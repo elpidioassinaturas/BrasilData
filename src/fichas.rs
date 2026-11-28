@@ -41,6 +41,8 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "cemaden-chuva"
     } else if nome == cemaden::ALERTAS {
         "cemaden-alertas"
+    } else if crate::radar_pc::eh_dos_3_meses(nome) {
+        "radar-3-meses"
     } else if crate::radar_pc::eh_daqui(nome) {
         if n.starts_with("Composição") { "radar-10m-cor" } else { "radar-10m" }
     } else if nisar::eh_do_nisar(nome) {

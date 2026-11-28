@@ -151,6 +151,7 @@ ESTATISTICAS_BDC = ["Média das datas", "Máxima", "Mínima", "Desvio-padrão"]
 # As escolhas da imagem sem nuvens (as mesmas de src/dialogos.rs): sem o MODIS, que não tem as bandas de cor.
 SATELITES_SEM_NUVENS = SATELITES_BDC[:3]
 COMPOSICOES = ["Cor verdadeira (vermelho, verde e azul)", "Falsa-cor (infravermelho, vermelho e verde)"]
+PERIODOS_DO_RADAR = ["Safra de verão: out, dez e fev", "Safra e safrinha: nov, jan e abr", "Seca e chuva: ago, dez e abr", "Os meses do campo Meses"]
 SATELITES_DAS_CENAS = ["Sentinel-2 L2A (10 m, desde 2018)", "Landsat Coleção 2 (30 m, desde 1985)"]
 # As partes do texto Sobre (as mesmas de src/dialogos.rs).
 # As abas Sobre do fim do painel: o comando de cada uma e o rótulo (os mesmos de src/lib.rs, ABAS_SOBRE).
@@ -1031,6 +1032,22 @@ EM_MENUS = [
             "params": "{\"passagens\"?: de 2 a 30, quantas passagens (padrão 10), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 10)}",
             "form": [
                 {"name": "passagens", "label": "Passagens", "kind": "choice", "choices": ["4", "6", "10", "15", "20", "30"], "default": "10", "help": "Quantas passagens da mesma órbita, das mais recentes (uma a cada 12 dias): mais passagens, menos granulado e mais tempo, mas misturam estações do ano."},
+            ],
+        },
+    ),
+    (
+        "Vegetação e meio ambiente",
+        "Uso e cobertura",
+        {
+            "id": "radar-3-meses",
+            "label": "Radar 10 m em 3 meses (Sentinel-1)",
+            "help": "O radar Sentinel-1 em 10 m em 3 meses, numa cor cada: a mediana do 1º mês no vermelho, a do 2º no verde e a do 3º no azul, na mesma escala. A cor de um talhão diz quando ele teve mais retorno (a lavoura crescida, o solo arado); cinza não mudou, água preta, cidade branca. Mesma órbita nos 3 meses. Do Planetary Computer, sem login; uns 3 min num município.",
+            "icon": "rgb",
+            "params": "{\"polarizacao\"?: \"VH\" (padrão) ou \"VV\", \"periodo\"?: \"safra-verao\" (padrão: out, dez e fev) | \"safra-safrinha\" (nov, jan e abr) | \"seca-chuva\" (ago, dez e abr) | \"meses\", \"meses\"?: \"mm/aaaa, mm/aaaa, mm/aaaa\" (com periodo meses), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 10)}",
+            "form": [
+                {"name": "polarizacao", "label": "Polarização", "kind": "choice", "choices": ["VH: volume da vegetação", "VV: solo, água e construções"], "default": "VH: volume da vegetação", "help": "VH acompanha o crescimento da lavoura; VV, o solo arado, o arroz alagado e a água."},
+                {"name": "periodo", "label": "Meses", "kind": "choice", "choices": PERIODOS_DO_RADAR, "default": PERIODOS_DO_RADAR[0], "help": "As predefinições usam a última safra completa."},
+                {"name": "meses", "label": "Meses (mm/aaaa)", "kind": "text", "help": "Com Os meses do campo Meses: três meses em ordem, como 10/2025, 12/2025, 02/2026."},
             ],
         },
     ),

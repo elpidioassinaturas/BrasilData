@@ -79,6 +79,14 @@ pub const PALETAS: [(&str, &str); 2] = [("A do BrasilData: etapa e confiança", 
 /// As polarizações do radar de 10 m.
 pub const POLARIZACOES: [(&str, &str); 2] = [("VV: solo, água e construções", "VV"), ("VH: volume da vegetação", "VH")];
 
+/// As escolhas dos meses do radar em 3 meses e o `periodo` de cada uma.
+pub const PERIODOS_DO_RADAR: [(&str, &str); 4] = [
+    ("Safra de verão: out, dez e fev", "safra-verao"),
+    ("Safra e safrinha: nov, jan e abr", "safra-safrinha"),
+    ("Seca e chuva: ago, dez e abr", "seca-chuva"),
+    ("Os meses do campo Meses", "meses"),
+];
+
 /// As escolhas do modelo do GEM-15 e o `modelo` de cada uma.
 pub const MODELOS_GEM15: [(&str, &str); 3] = [
     ("Terreno nu (DTM)", "dtm"),
@@ -283,6 +291,8 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("bam-previsao", "variavel", &VARIAVEIS_BAM),
     ("dist-situacao", "paleta", &PALETAS),
     ("radar-10m", "polarizacao", &POLARIZACOES),
+    ("radar-3-meses", "polarizacao", &POLARIZACOES),
+    ("radar-3-meses", "periodo", &PERIODOS_DO_RADAR),
     ("gem15", "modelo", &MODELOS_GEM15),
     ("olm-solo", "propriedade", &PROPRIEDADES_OLM),
     ("olm-solo", "profundidade", &PROFUNDIDADES_OLM),

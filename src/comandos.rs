@@ -286,6 +286,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "nisar-tempo" => nisar_no_tempo(&req),
         "radar-10m" => radar_10m_no_tempo(&req),
         "radar-10m-cor" => radar_10m_cor(&req),
+        "radar-3-meses" => radar_3_meses(&req),
         "dist-situacao" => perturbacao(&req, dist::Camada::Situacao),
         "dist-data" => perturbacao(&req, dist::Camada::Data),
         "dist-confianca" => perturbacao(&req, dist::Camada::Confianca),
@@ -3853,12 +3854,131 @@ fn radar_10m_cor(req: &Request) -> Result<Value, String> {
     Ok(com_aviso_de_posicao(saida))
 }
 
-/// O radar do Sentinel-1 em 10 m do Planetary Computer ([`radar_pc`]): a mediana das passagens
-/// mais recentes da mesma órbita, na polarização `pol`, em dB, na grade do projeto, em Viridis. A
-/// janela da área de cada cena é lida por faixas; na janela do RustGIS, o comando roda de novo
-/// quando elas chegam. Com `reaproveitar`, a camada já no mapa com as mesmas passagens serve.
-fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value, String> {
-    let n = req.f64("passagens").map_or(radar_pc::PASSAGENS, |x| x.round().max(0.0) as usize).clamp(2, radar_pc::MAX_PASSAGENS);
+/// O radar em 3 meses ([`radar_pc::nome_dos_3_meses`]): a mediana de cada mês de uma polarização
+/// (as camadas do Radar 10 m, que ficam no mapa), da mesma órbita e do mesmo sentido, o 1º mês no
+/// vermelho, o 2º no verde e o 3º no azul, na mesma escala de dB. Os meses vêm de uma
+/// predefinição (a safra de verão, a safra e a safrinha, a seca e a chuva), contada a partir da
+/// cena mais recente da área, ou do campo `meses`.
+fn radar_3_meses(req: &Request) -> Result<Value, String> {
+    let pol = match req.str("polarizacao").map(str::trim) {
+        None | Some("") | Some("VH") | Some("vh") => radar::Pol::Vh,
+        Some("VV") | Some("vv") => radar::Pol::Vv,
+        Some(o) => return Err(format!("polarização '{o}': use VH ou VV")),
+    };
+    let (c, g) = area_do_radar_10m(req)?;
+    let periodo = req.str("periodo").map(str::trim).filter(|t| !t.is_empty()).unwrap_or("safra-verao");
+    let meses = if periodo == "meses" {
+        radar_pc::ler_meses(req.str("meses").unwrap_or_default())?
+    } else {
+        radar_pc::meses_da_predefinicao(periodo)
+            .ok_or(format!("período '{periodo}': use safra-verao, safra-safrinha, seca-chuva ou meses"))?;
+        // A cena mais recente da área dá o último mês completo.
+        let r = match buscar_varios(&[radar_pc::url_busca(c)])? {
+            Ok(r) => r,
+            Err(p) => return Ok(p),
+        };
+        let mais_recente = radar_pc::passagens(&r[0], pol, 1).first().map(|p| p.data);
+        let mais_recente = mais_recente.ok_or("o Planetary Computer não tem passagens do Sentinel-1 nesta área")?;
+        radar_pc::meses_antes_de(periodo, mais_recente).ok_or("predefinição sem meses")?
+    };
+    // As cenas de cada mês e o token.
+    let mut urls: Vec<String> = meses.iter().map(|m| radar_pc::url_busca_do_mes(c, *m)).collect();
+    urls.push(radar_pc::URL_DO_TOKEN.to_string());
+    let r = match buscar_varios(&urls)? {
+        Ok(r) => r,
+        Err(p) => return Ok(p),
+    };
+    let token = radar_pc::token(&r[3]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
+    let Some((orbita, sentido, cobre)) = radar_pc::orbita_dos_meses(&r[..3], pol, c) else {
+        let sem: Vec<String> = meses
+            .iter()
+            .zip(&r[..3])
+            .filter(|(_, x)| radar_pc::passagens(x, pol, 1).is_empty())
+            .map(|(m, _)| radar_pc::texto_do_mes(*m))
+            .collect();
+        return Err(if sem.is_empty() {
+            "nenhuma órbita do Sentinel-1 passa sobre a área nos 3 meses: escolha outros meses".into()
+        } else {
+            format!("o Planetary Computer não tem passagem do Sentinel-1 nesta área em {}: escolha outros meses", sem.join(", "))
+        });
+    };
+    let por_mes: Vec<Vec<radar_pc::Passagem>> = r[..3].iter().map(|x| radar_pc::passagens_na_orbita(x, pol, orbita, &sentido)).collect();
+    // A mediana de cada mês (as janelas de todos os meses lidas juntas).
+    let mut camadas = Vec::new();
+    let mut lendo = 0;
+    let ha = nomes()?;
+    for ps in &por_mes {
+        let (ultima, primeira) = (ps[0].data, ps[ps.len() - 1].data);
+        let nome = radar_pc::nome_da_camada(pol, ps.len(), primeira, ultima);
+        if !ha.contains(&nome)
+            && let Err(n) = mediana_das_passagens(pol, c, &g, ps, &token, &nome)?
+        {
+            lendo += n;
+        }
+        camadas.push(nome);
+    }
+    if lendo > 0 {
+        avisar(&format!(
+            "Radar {} em 3 meses (Sentinel-1, Planetary Computer): lendo a área em {lendo} cena(s); a composição vem quando chegarem",
+            pol.sigla()
+        ));
+        return Ok(json!({"pending": lendo}));
+    }
+    let nome = radar_pc::nome_dos_3_meses(pol, meses);
+    remover(&[&nome])?;
+    let (min, max) = radar_pc::escala_dos_3_meses(pol);
+    // O filtro sigma de Lee em cada mês (as medianas no mapa ficam sem ele), e a junção.
+    let (lado, sigma) = radar_pc::LEE_DOS_3_MESES;
+    let filtradas: Vec<String> = camadas.iter().map(|k| format!("{k} (filtro de Lee)")).collect();
+    let feito = (|| -> Result<(), String> {
+        for (k, f) in camadas.iter().zip(&filtradas) {
+            remover(&[f])?;
+            ferramenta("geolibre:lee_filter", json!({"input": k, "filter_size_x": lado, "filter_size_y": lado, "sigma": sigma}), f)?;
+        }
+        ferramenta("geolibre:composite_bands", json!({"inputs": filtradas}), &nome)
+    })();
+    let fora: Vec<&str> = filtradas.iter().map(String::as_str).collect();
+    remover(&fora)?;
+    feito.map_err(|e| {
+        if sem_nuvens::ferramenta_ausente(&e) {
+            "o radar em 3 meses precisa do GeoLibre (o filtro de Lee e a Composite Bands; instale-o no painel Ferramentas)".to_string()
+        } else {
+            e
+        }
+    })?;
+    host::run("raster.symbology", json!({"layer": nome, "type": "rgb", "red": 1, "green": 2, "blue": 3}))?;
+    host::run("raster.stretch", json!({"layer": nome, "type": "custom", "min": [min, min, min], "max": [max, max, max]}))?;
+    sob_as_linhas(&nome)?;
+    let passagens: Vec<String> = por_mes.iter().map(|ps| ps.len().to_string()).collect();
+    let texto = format!(
+        "{}: vermelho, a mediana do {} de {}; verde, a de {}; azul, a de {} ({} passagens da órbita {} {}), com o filtro sigma de Lee, todas de {} a {} dB. A cor de um talhão diz quando ele teve mais retorno (a lavoura crescida, o solo arado); cinza não mudou (mata clara, pasto médio), água preta, cidade branca. As medianas de cada mês também ficam no mapa",
+        nome.trim_start_matches(PREFIXO),
+        pol.sigla(),
+        radar_pc::texto_do_mes(meses[0]),
+        radar_pc::texto_do_mes(meses[1]),
+        radar_pc::texto_do_mes(meses[2]),
+        passagens.join(", "),
+        orbita,
+        if sentido == "ascending" { "ascendente" } else { "descendente" },
+        decimal(min, 0),
+        decimal(max, 0)
+    );
+    let texto = if cobre < 0.99 {
+        format!("{texto}. A órbita que passa nos 3 meses cobre {}% do retângulo da área: o resto fica sem dado", (cobre * 100.0).round())
+    } else {
+        texto
+    };
+    avisar(&texto);
+    Ok(com_aviso_de_posicao(json!({
+        "layer": nome, "layers": camadas, "months": meses.iter().map(|m| radar_pc::texto_do_mes(*m)).collect::<Vec<_>>(),
+        "orbit": orbita, "direction": sentido, "report": texto,
+    })))
+}
+
+/// A área e a grade do radar de 10 m: a área escolhida, de até [`radar_pc::MAX_GRAUS`] de lado,
+/// num RustGIS que lê só a janela de um arquivo remoto; sem grade no mapa, uma de 10 m (ou a de
+/// `celula` m do pedido).
+fn area_do_radar_10m(req: &Request) -> Result<([f64; 4], Grade), String> {
     let celula = req.f64("celula");
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
@@ -3873,9 +3993,8 @@ fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value
             decimal(radar_pc::MAX_GRAUS, 1)
         ));
     }
-    let sem_janela = "o radar de 10 m precisa de um RustGIS que leia só a janela da área de um arquivo remoto (desktop ou linha de comando, depois da 0.5.0)";
     if !le_janela_remota()? {
-        return Err(sem_janela.into());
+        return Err(SEM_JANELA_DO_RADAR_10M.into());
     }
     // Sem grade no mapa, uma de 10 m, a célula do dado (se couber na área).
     let celula = match (celula, grade_no_mapa()?) {
@@ -3884,25 +4003,25 @@ fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value
     };
     let g = grade_para(c, celula)?;
     conferir_grade_fina(c, g.celula, "o radar de 10 m")?;
-    // As passagens e o token.
-    let r = match buscar_varios(&[radar_pc::url_busca(c), radar_pc::URL_DO_TOKEN.to_string()])? {
-        Ok(r) => r,
-        Err(p) => return Ok(p),
-    };
-    let passagens = radar_pc::passagens(&r[0], pol, n);
-    if passagens.len() < 2 {
-        return Err(format!(
-            "o Planetary Computer tem {} passagem(ns) do Sentinel-1 nesta área: a mediana precisa de pelo menos 2",
-            passagens.len()
-        ));
-    }
-    let token = radar_pc::token(&r[1]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
-    let (ultima, primeira) = (passagens[0].data, passagens[passagens.len() - 1].data);
-    let nome = radar_pc::nome_da_camada(pol, passagens.len(), primeira, ultima);
-    let datas: Vec<String> = passagens.iter().map(|p| p.data.iso()).collect();
-    if reaproveitar && nomes()?.contains(&nome) {
-        return Ok(json!({"layer": nome, "dates": datas}));
-    }
+    Ok((c, g))
+}
+
+/// O que o radar de 10 m diz quando o RustGIS não lê só a janela da área de um arquivo remoto.
+const SEM_JANELA_DO_RADAR_10M: &str = "o radar de 10 m precisa de um RustGIS que leia só a janela da área de um arquivo remoto (desktop ou linha de comando, depois da 0.5.0)";
+
+/// A camada `nome` do radar de 10 m ([`radar_pc`]): a mediana das `passagens`, na polarização
+/// `pol`, em dB, na grade `g`, recortada pela área, em Viridis. Lê a janela do retângulo `c` de
+/// cada cena (as de um clique anterior ficam); `Ok(Err(n))` quando `n` janelas ainda estão
+/// chegando (na janela do RustGIS, o comando roda de novo quando chegam). Uma passagem só vai como
+/// está. Diz a estatística (mediana, média num RustGIS antes da 0.8.0, ou passagem única).
+fn mediana_das_passagens(
+    pol: radar::Pol,
+    c: [f64; 4],
+    g: &Grade,
+    passagens: &[radar_pc::Passagem],
+    token: &str,
+    nome: &str,
+) -> Result<Result<&'static str, usize>, String> {
     let leitura = radar_pc::celula_de_leitura(c, g.celula);
     let folga = 0.005;
     let janela = [c[0] - folga, c[1] - folga, c[2] + folga, c[3] + folga];
@@ -3910,7 +4029,7 @@ fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value
     let ha = nomes()?;
     let mut lendo = 0;
     let mut sem_janela_lida = false;
-    for ps in &passagens {
+    for ps in passagens {
         for (i, href) in ps.arquivos.iter().enumerate() {
             let nome = radar_pc::nome_da_janela(pol, ps.data, i);
             if ha.contains(&nome) {
@@ -3924,7 +4043,7 @@ fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value
                 // Com folga: a célula de uma visão reduzida passa um pouco do dobro (20,007 m
                 // numa janela de largura ímpar), e o RustGIS só a escolhe se ela não passar do
                 // pedido.
-                json!({"url": radar_pc::assinar(href, &token), "name": nome, "bbox": janela, "cellSize": leitura * 1.05, "zoom": false}),
+                json!({"url": radar_pc::assinar(href, token), "name": nome, "bbox": janela, "cellSize": leitura * 1.05, "zoom": false}),
             )
             .map_err(|e| {
                 if falha_passageira(&e) || e.contains("timeout") || e.contains("403") {
@@ -3945,25 +4064,20 @@ fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value
             passagens.iter().flat_map(|ps| (0..ps.arquivos.len()).map(move |i| radar_pc::nome_da_janela(pol, ps.data, i))).collect();
         let fora: Vec<&str> = fora.iter().map(String::as_str).collect();
         remover(&fora)?;
-        return Err(sem_janela.into());
+        return Err(SEM_JANELA_DO_RADAR_10M.into());
     }
     if lendo > 0 {
-        avisar(&format!(
-            "Radar {} 10 m (Sentinel-1, Planetary Computer): lendo a área em {lendo} cena(s) de {} passagens; a mediana vem quando chegarem",
-            pol.sigla(),
-            passagens.len()
-        ));
-        return Ok(json!({"pending": lendo}));
+        return Ok(Err(lendo));
     }
     let (mediana, log, recorte) = (format!("{nome} linear"), format!("{nome} log"), format!("{nome} recorte"));
     let mut temporarias: Vec<String> = Vec::new();
-    remover(&[&nome, &mediana, &log, &recorte])?;
+    remover(&[nome, &mediana, &log, &recorte])?;
     let mut estatistica = "mediana";
     let feito = (|| -> Result<(), String> {
         // Cada passagem na grade, no retângulo da área: as cenas do dia juntadas.
         let mut na_grade = Vec::new();
         let mut datas = Vec::new();
-        for ps in &passagens {
+        for ps in passagens {
             let mut partes = Vec::new();
             for i in 0..ps.arquivos.len() {
                 let bruta = radar_pc::nome_da_janela(pol, ps.data, i);
@@ -3993,7 +4107,11 @@ fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value
             datas.push(ps.data.iso());
         }
         // A mediana; um RustGIS antes da 0.8.0 (sem a mediana no `cube.reduce`) fica com a média.
-        if let Err(e) = host::run("cube.reduce", json!({"layers": na_grade, "dates": datas, "stat": "median", "name": mediana})) {
+        // Uma passagem só (um mês com uma passagem, no radar em 3 meses) vai como está.
+        if na_grade.len() == 1 {
+            estatistica = "passagem única";
+            host::run("raster.function", json!({"layer": na_grade[0], "function": "bandMath", "expression": "b1", "name": mediana}))?;
+        } else if let Err(e) = host::run("cube.reduce", json!({"layers": na_grade, "dates": datas, "stat": "median", "name": mediana})) {
             host::log(&format!("radar 10 m: sem a mediana no cube.reduce ({e}); vai a média"));
             estatistica = "média";
             host::run("cube.reduce", json!({"layers": na_grade, "dates": datas, "stat": "mean", "name": mediana}))?;
@@ -4021,7 +4139,48 @@ fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value
     let fora: Vec<&str> = temporarias.iter().map(String::as_str).collect();
     remover(&fora)?;
     feito?;
-    sob_as_linhas(&nome)?;
+    sob_as_linhas(nome)?;
+    Ok(Ok(estatistica))
+}
+
+/// O radar do Sentinel-1 em 10 m do Planetary Computer ([`radar_pc`]): a mediana das passagens
+/// mais recentes da mesma órbita, na polarização `pol`, em dB, na grade do projeto, em Viridis. A
+/// janela da área de cada cena é lida por faixas; na janela do RustGIS, o comando roda de novo
+/// quando elas chegam. Com `reaproveitar`, a camada já no mapa com as mesmas passagens serve.
+fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value, String> {
+    let n = req.f64("passagens").map_or(radar_pc::PASSAGENS, |x| x.round().max(0.0) as usize).clamp(2, radar_pc::MAX_PASSAGENS);
+    let (c, g) = area_do_radar_10m(req)?;
+    // As passagens e o token.
+    let r = match buscar_varios(&[radar_pc::url_busca(c), radar_pc::URL_DO_TOKEN.to_string()])? {
+        Ok(r) => r,
+        Err(p) => return Ok(p),
+    };
+    let passagens = radar_pc::passagens(&r[0], pol, n);
+    if passagens.len() < 2 {
+        return Err(format!(
+            "o Planetary Computer tem {} passagem(ns) do Sentinel-1 nesta área: a mediana precisa de pelo menos 2",
+            passagens.len()
+        ));
+    }
+    let token = radar_pc::token(&r[1]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
+    let (ultima, primeira) = (passagens[0].data, passagens[passagens.len() - 1].data);
+    let nome = radar_pc::nome_da_camada(pol, passagens.len(), primeira, ultima);
+    let datas: Vec<String> = passagens.iter().map(|p| p.data.iso()).collect();
+    if reaproveitar && nomes()?.contains(&nome) {
+        return Ok(json!({"layer": nome, "dates": datas}));
+    }
+    let leitura = radar_pc::celula_de_leitura(c, g.celula);
+    let estatistica = match mediana_das_passagens(pol, c, &g, &passagens, &token, &nome)? {
+        Ok(e) => e,
+        Err(lendo) => {
+            avisar(&format!(
+                "Radar {} 10 m (Sentinel-1, Planetary Computer): lendo a área em {lendo} cena(s) de {} passagens; a mediana vem quando chegarem",
+                pol.sigla(),
+                passagens.len()
+            ));
+            return Ok(json!({"pending": lendo}));
+        }
+    };
     let (min, max) = radar_pc::escala(pol);
     let mut texto = format!(
         "{}: a {estatistica} do retroespalhamento {} de {} passagens da órbita {} ({}), de {} a {}, em dB, na grade do projeto, {}; lida em células de {} m. A {estatistica} de várias passagens tira o granulado sem borrar as bordas. Viridis de {} a {} dB: água e sombra do relevo escuras, cidade e encostas viradas para o satélite em amarelo",

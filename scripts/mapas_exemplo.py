@@ -39,7 +39,7 @@ EARTHDATA = ("gedi-", "radar-v", "radar-razao", "nisar-", "dist-")
 RAMPAS = {"solos": "Set2", "vegetacao": "Set3", "geomorfologia": "tab20", "ana-bho": "Blues"}
 RAMPAS.update({i: "YlOrRd" for i in ("prodes-cerrado", "prodes-caatinga", "prodes-amazonia", "prodes-mata-atlantica", "prodes-pantanal", "prodes-pampa")})
 # A grade do projeto (em metros) do mapa exemplo, quando a automática é mais grossa que o dado.
-GRADES = {"radar-10m": 10, "radar-10m-cor": 10}
+GRADES = {"radar-10m": 10, "radar-10m-cor": 10, "radar-3-meses": 10}
 # As classes dos números (os limites de cima) e as cores e os nomes delas (os das legendas da ANA).
 NUMEROS = {
     "ana-disponibilidade": (

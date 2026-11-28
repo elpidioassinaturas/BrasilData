@@ -1707,6 +1707,45 @@
       ]
     },
     {
+      "id": "radar-3-meses",
+      "label": "Radar 10 m em 3 meses (Sentinel-1)",
+      "help": "O radar Sentinel-1 em 10 m em 3 meses, numa cor cada: a mediana do 1º mês no vermelho, a do 2º no verde e a do 3º no azul, na mesma escala. A cor de um talhão diz quando ele teve mais retorno (a lavoura crescida, o solo arado); cinza não mudou, água preta, cidade branca. Mesma órbita nos 3 meses. Do Planetary Computer, sem login; uns 3 min num município. Período: 3 meses desde 10/2014, em até 2 anos; cada mês, 2 a 4 passagens da mesma órbita. Resolução ou escala: 10 m. Unidades: dB em cada canal (VH ou VV). Licença: CC-BY 4.0, com citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/radar-3-meses.md",
+      "icon": "rgb",
+      "params": "{\"polarizacao\"?: \"VH\" (padrão) ou \"VV\", \"periodo\"?: \"safra-verao\" (padrão: out, dez e fev) | \"safra-safrinha\" (nov, jan e abr) | \"seca-chuva\" (ago, dez e abr) | \"meses\", \"meses\"?: \"mm/aaaa, mm/aaaa, mm/aaaa\" (com periodo meses), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 10)}",
+      "form": [
+        {
+          "name": "polarizacao",
+          "label": "Polarização",
+          "kind": "choice",
+          "choices": [
+            "VH: volume da vegetação",
+            "VV: solo, água e construções"
+          ],
+          "default": "VH: volume da vegetação",
+          "help": "VH acompanha o crescimento da lavoura; VV, o solo arado, o arroz alagado e a água."
+        },
+        {
+          "name": "periodo",
+          "label": "Meses",
+          "kind": "choice",
+          "choices": [
+            "Safra de verão: out, dez e fev",
+            "Safra e safrinha: nov, jan e abr",
+            "Seca e chuva: ago, dez e abr",
+            "Os meses do campo Meses"
+          ],
+          "default": "Safra de verão: out, dez e fev",
+          "help": "As predefinições usam a última safra completa."
+        },
+        {
+          "name": "meses",
+          "label": "Meses (mm/aaaa)",
+          "kind": "text",
+          "help": "Com Os meses do campo Meses: três meses em ordem, como 10/2025, 12/2025, 02/2026."
+        }
+      ]
+    },
+    {
       "id": "nisar-cor",
       "label": "Composição colorida (NISAR, banda L)",
       "help": "A composição colorida: HH no vermelho, HV no verde e HH − HV no azul. No estilo das imagens do NISAR da NASA: mata em verde forte, cidade em rosa e magenta, pasto e solo exposto em azul e roxo escuros, água escura; as camadas HH, HV e a razão da mesma passagem também ficam no mapa. O radar de banda L do NISAR (NASA e ISRO), o GCOV corrigido do relevo, 20 m, em dB e com o filtro sigma de Lee contra o granulado: as cenas da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, tiradas do HDF5 e recortadas pelo retângulo da área pelo Harmony da NASA, juntadas, recortadas pela área e postas na grade do projeto. A banda L (24 cm) atravessa mais as copas que a banda C do Sentinel-1. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 110 km; cerca de 40 s por cena. Período: a passagem mais recente, ou a do dia escolhido. Resolução ou escala: 20 m. Unidades: dB em cada canal. Licença: dados da NASA de uso livre e aberto, com citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/nisar-cor.md",
@@ -3667,6 +3706,7 @@
               "nisar-tempo",
               "radar-10m",
               "radar-10m-cor",
+              "radar-3-meses",
               "nisar-cor"
             ]
           },

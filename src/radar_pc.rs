@@ -96,6 +96,20 @@ pub struct Passagem {
 /// As `n` passagens mais recentes da resposta da busca `r`, na polarização `p`, todas da órbita e
 /// do sentido da cena mais recente; da mais nova para a mais velha.
 pub fn passagens(r: &Value, p: Pol, n: usize) -> Vec<Passagem> {
+    let cenas = cenas_da_resposta(r, p);
+    let Some((_, orbita, sentido, _)) = cenas.first().cloned() else { return Vec::new() };
+    agrupar(cenas, orbita, &sentido, n)
+}
+
+/// Todas as passagens da resposta `r` na órbita `orbita` e no sentido `sentido`, na polarização
+/// `p`; da mais nova para a mais velha.
+pub fn passagens_na_orbita(r: &Value, p: Pol, orbita: u64, sentido: &str) -> Vec<Passagem> {
+    agrupar(cenas_da_resposta(r, p), orbita, sentido, usize::MAX)
+}
+
+/// As cenas da resposta da busca `r` que têm o arquivo da polarização `p`: (quando, órbita,
+/// sentido, arquivo), as mais recentes primeiro.
+fn cenas_da_resposta(r: &Value, p: Pol) -> Vec<(String, u64, String, String)> {
     let mut cenas: Vec<(String, u64, String, String)> = r["features"]
         .as_array()
         .into_iter()
@@ -110,7 +124,12 @@ pub fn passagens(r: &Value, p: Pol, n: usize) -> Vec<Passagem> {
         .collect();
     // As mais recentes primeiro (a busca já pede assim; aqui, por garantia).
     cenas.sort_by(|a, b| b.0.cmp(&a.0));
-    let Some((_, orbita, sentido, _)) = cenas.first().cloned() else { return Vec::new() };
+    cenas
+}
+
+/// As `n` passagens mais recentes das `cenas` da órbita `orbita` e do sentido `sentido`: as cenas
+/// do mesmo dia juntas numa passagem.
+fn agrupar(cenas: Vec<(String, u64, String, String)>, orbita: u64, sentido: &str, n: usize) -> Vec<Passagem> {
     let mut saida: Vec<Passagem> = Vec::new();
     for (quando, o, s, href) in cenas {
         if o != orbita || s != sentido {
@@ -127,7 +146,7 @@ pub fn passagens(r: &Value, p: Pol, n: usize) -> Vec<Passagem> {
                 if saida.len() == n {
                     break;
                 }
-                saida.push(Passagem { data, orbita, sentido: sentido.clone(), arquivos: vec![href] });
+                saida.push(Passagem { data, orbita, sentido: sentido.to_string(), arquivos: vec![href] });
             }
         }
     }
@@ -192,12 +211,286 @@ pub const ESCALAS_DA_COMPOSICAO: [(f64, f64); 3] = [(-15.0, -3.0), (-21.0, -10.0
 
 /// Se uma camada do mapa é desta fonte (para a citação).
 pub fn eh_daqui(nome: &str) -> bool {
-    nome.strip_prefix(crate::PREFIXO)
-        .is_some_and(|n| (n.starts_with("Radar V") || n.starts_with("Composição VV, VH")) && n.contains(" 10 m, mediana de "))
+    eh_dos_3_meses(nome)
+        || nome
+            .strip_prefix(crate::PREFIXO)
+            .is_some_and(|n| (n.starts_with("Radar V") || n.starts_with("Composição VV, VH")) && n.contains(" 10 m, mediana de "))
+}
+
+// --- O radar em 3 meses: o comando "radar-3-meses" --------------------------------------------
+//
+// Uma composição colorida multitemporal: a mediana de cada mês de uma polarização, o 1º mês no
+// vermelho, o 2º no verde e o 3º no azul, todos na mesma escala de dB. A cor de um talhão diz
+// quando ele teve mais retorno (a lavoura crescida, o solo arado), e o cinza, que não mudou. Os 3
+// meses vêm da mesma órbita e do mesmo sentido: órbitas diferentes iluminam as encostas de lados
+// opostos, e o relevo viraria cor.
+
+/// O mês mais antigo das cenas da coleção no Planetary Computer.
+pub const PRIMEIRO_MES: Data = Data { ano: 2014, mes: 10, dia: 1 };
+
+/// Os meses das predefinições, como (mês, anos antes do ano do último mês): a safra de verão
+/// (outubro, dezembro e fevereiro), a safra e a safrinha (novembro, janeiro e abril) e a seca e a
+/// chuva (agosto, dezembro e abril).
+pub fn meses_da_predefinicao(id: &str) -> Option<[(u32, i64); 3]> {
+    match id {
+        "safra-verao" => Some([(10, 1), (12, 1), (2, 0)]),
+        "safra-safrinha" => Some([(11, 1), (1, 0), (4, 0)]),
+        "seca-chuva" => Some([(8, 1), (12, 1), (4, 0)]),
+        _ => None,
+    }
+}
+
+/// Os 3 meses (o dia 1 de cada) da predefinição `id`, com o último mês completo antes do mês de
+/// `referencia` (a cena mais recente da área).
+pub fn meses_antes_de(id: &str, referencia: Data) -> Option<[Data; 3]> {
+    let m = meses_da_predefinicao(id)?;
+    let ultimo = m[2].0;
+    let ano = if ultimo < referencia.mes { referencia.ano } else { referencia.ano - 1 };
+    Some(m.map(|(mes, antes)| Data { ano: ano - antes, mes, dia: 1 }))
+}
+
+/// Os 3 meses escritos "mm/aaaa", separados por vírgula, espaço ou "e" ("10/2025, 12/2025 e
+/// 02/2026"), em ordem e sem repetir, desde [`PRIMEIRO_MES`] e em até 2 anos.
+pub fn ler_meses(texto: &str) -> Result<[Data; 3], String> {
+    let mut v = Vec::new();
+    for parte in texto.split(|c: char| c == ',' || c == ';' || c.is_whitespace()).filter(|p| !p.is_empty() && *p != "e") {
+        let (m, a) = parte.split_once('/').ok_or(format!("o mês '{parte}' não é mm/aaaa"))?;
+        let (Ok(mes), Ok(ano)) = (m.parse::<u32>(), a.parse::<i64>()) else {
+            return Err(format!("o mês '{parte}' não é mm/aaaa"));
+        };
+        if !(1..=12).contains(&mes) || !(1000..=9999).contains(&ano) {
+            return Err(format!("o mês '{parte}' não é mm/aaaa"));
+        }
+        v.push(Data { ano, mes, dia: 1 });
+    }
+    let [a, b, c]: [Data; 3] = v.try_into().map_err(|v: Vec<Data>| format!("são 3 meses, e vieram {}", v.len()))?;
+    if !(a < b && b < c) {
+        return Err("os 3 meses vão em ordem, do mais antigo ao mais recente, sem repetir".into());
+    }
+    if a < PRIMEIRO_MES {
+        return Err(format!("o radar do Planetary Computer começa em {}", texto_do_mes(PRIMEIRO_MES)));
+    }
+    if (c.ano - a.ano) * 12 + i64::from(c.mes) - i64::from(a.mes) > 24 {
+        return Err("os 3 meses cabem em até 2 anos".into());
+    }
+    Ok([a, b, c])
+}
+
+/// O mês como "mm/aaaa".
+pub fn texto_do_mes(d: Data) -> String {
+    format!("{:02}/{}", d.mes, d.ano)
+}
+
+/// O último dia do mês de `d`.
+pub fn fim_do_mes(d: Data) -> Data {
+    Data { dia: crate::datas::dias_no_mes(d.ano, d.mes), ..d }
+}
+
+/// A busca das cenas que cruzam o retângulo `c` no mês de `d`, as mais recentes primeiro, com o
+/// contorno de cada cena (para a [`cobertura`]).
+pub fn url_busca_do_mes(c: [f64; 4], d: Data) -> String {
+    format!("{},geometry&datetime={}T00:00:00Z/{}T23:59:59Z", url_busca(c), d.iso(), fim_do_mes(d).iso())
+}
+
+/// Os pontos de amostra da cobertura: uma grade de 20 × 20 no retângulo da área.
+const AMOSTRAS: usize = 20;
+
+/// A parte do retângulo `c` (de 0 a 1) que as cenas da resposta `r` da órbita `orbita` e do
+/// sentido `sentido` cobrem juntas, pelos contornos delas (`geometry`), numa grade de 20 × 20
+/// pontos. A borda da faixa de uma órbita pode cortar a área: a outra órbita a cobre inteira.
+pub fn cobertura(r: &Value, orbita: u64, sentido: &str, c: [f64; 4]) -> f64 {
+    let aneis: Vec<Vec<[f64; 2]>> = r["features"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|f| {
+            f["properties"]["sat:relative_orbit"].as_u64() == Some(orbita) && f["properties"]["sat:orbit_state"].as_str() == Some(sentido)
+        })
+        .flat_map(|f| aneis_do_contorno(&f["geometry"]))
+        .collect();
+    let mut dentro = 0;
+    for i in 0..AMOSTRAS {
+        for j in 0..AMOSTRAS {
+            let x = c[0] + (c[2] - c[0]) * (i as f64 + 0.5) / AMOSTRAS as f64;
+            let y = c[1] + (c[3] - c[1]) * (j as f64 + 0.5) / AMOSTRAS as f64;
+            if aneis.iter().any(|a| no_anel(a, x, y)) {
+                dentro += 1;
+            }
+        }
+    }
+    dentro as f64 / (AMOSTRAS * AMOSTRAS) as f64
+}
+
+/// Os anéis externos de um Polygon ou MultiPolygon do GeoJSON.
+fn aneis_do_contorno(g: &Value) -> Vec<Vec<[f64; 2]>> {
+    let anel = |a: &Value| -> Vec<[f64; 2]> {
+        a.as_array().into_iter().flatten().filter_map(|p| Some([p.get(0)?.as_f64()?, p.get(1)?.as_f64()?])).collect()
+    };
+    match g["type"].as_str() {
+        Some("Polygon") => g["coordinates"].get(0).map(anel).into_iter().collect(),
+        Some("MultiPolygon") => g["coordinates"].as_array().into_iter().flatten().filter_map(|p| p.get(0).map(anel)).collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Se o ponto (`x`, `y`) cai dentro do anel `a` (o raio par-ímpar).
+fn no_anel(a: &[[f64; 2]], x: f64, y: f64) -> bool {
+    let mut dentro = false;
+    let n = a.len();
+    for i in 0..n {
+        let (p, q) = (a[i], a[(i + n - 1) % n]);
+        if (p[1] > y) != (q[1] > y) && x < (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]) + p[0] {
+            dentro = !dentro;
+        }
+    }
+    dentro
+}
+
+/// A órbita e o sentido dos 3 meses, pelas respostas das buscas de cada mês, e a parte do
+/// retângulo `c` que ela cobre no mês de menor cobertura: entre as que têm passagem nos 3, a que
+/// mais cobre a área (em pontos percentuais), depois a de mais passagens no mês mais pobre, a de
+/// mais passagens no todo e a da cena mais recente. `None` quando nenhuma passa nos 3 meses.
+pub fn orbita_dos_meses(respostas: &[Value], p: Pol, c: [f64; 4]) -> Option<(u64, String, f64)> {
+    let mut candidatas: Vec<(u64, String, String)> = Vec::new();
+    for r in respostas {
+        for (quando, o, s, _) in cenas_da_resposta(r, p) {
+            match candidatas.iter_mut().find(|(co, cs, _)| *co == o && *cs == s) {
+                Some(c) if quando > c.2 => c.2 = quando,
+                Some(_) => {}
+                None => candidatas.push((o, s, quando)),
+            }
+        }
+    }
+    candidatas
+        .into_iter()
+        .filter_map(|(o, s, ultima)| {
+            let por_mes: Vec<usize> = respostas.iter().map(|r| passagens_na_orbita(r, p, o, &s).len()).collect();
+            let menor = *por_mes.iter().min()?;
+            let cobre = respostas.iter().map(|r| cobertura(r, o, &s, c)).fold(1.0_f64, f64::min);
+            let pontos = (cobre * 100.0).round() as u32;
+            (menor > 0).then(|| ((pontos, menor, por_mes.iter().sum::<usize>(), ultima), o, s, cobre))
+        })
+        .max_by(|a, b| a.0.cmp(&b.0))
+        .map(|(_, o, s, cobre)| (o, s, cobre))
+}
+
+/// O nome da composição: "BrasilData: Composição do radar VH em 3 meses (Sentinel-1, 10/2025,
+/// 12/2025 e 02/2026)".
+pub fn nome_dos_3_meses(p: Pol, m: [Data; 3]) -> String {
+    format!(
+        "{}Composição do radar {} em 3 meses (Sentinel-1, {}, {} e {})",
+        crate::PREFIXO,
+        p.sigla(),
+        texto_do_mes(m[0]),
+        texto_do_mes(m[1]),
+        texto_do_mes(m[2])
+    )
+}
+
+/// Se a camada é uma composição do radar em 3 meses.
+pub fn eh_dos_3_meses(nome: &str) -> bool {
+    nome.strip_prefix(crate::PREFIXO).is_some_and(|n| n.starts_with("Composição do radar V") && n.contains(" em 3 meses (Sentinel-1, "))
+}
+
+/// Os meses da composição de nome `nome`, como "mm/aaaa", e a polarização.
+pub fn meses_do_nome(nome: &str) -> Option<(&str, [&str; 3])> {
+    let n = nome.strip_prefix(crate::PREFIXO)?.strip_prefix("Composição do radar ")?;
+    let (pol, resto) = n.split_once(" em 3 meses (Sentinel-1, ")?;
+    let resto = resto.strip_suffix(')')?;
+    let (a, resto) = resto.split_once(", ")?;
+    let (b, c) = resto.split_once(" e ")?;
+    Some((pol, [a, b, c]))
+}
+
+/// O filtro sigma de Lee da mediana de cada mês, no dB, antes de juntar as cores: a janela (em
+/// células) e o sigma, em dB. Com 2 a 4 passagens, a mediana ainda tem granulado; no dB, o filtro
+/// só mistura vizinhos parecidos e guarda as bordas dos talhões (como no NISAR).
+pub const LEE_DOS_3_MESES: (u32, f64) = (7, 3.5);
+
+/// A escala, em dB, dos 3 canais da composição (a mesma nos 3, para o cinza ser "não mudou"):
+/// a média ± 2 desvios dos 3 meses num pedaço agrícola de Cascavel (VH de 10/2025, 12/2025 e
+/// 02/2026: −14,2 ± 1,2, −13,7 ± 0,9 e −16,4 ± 2,0 dB), arredondada; o VV, uns 6 dB acima.
+pub fn escala_dos_3_meses(p: Pol) -> (f64, f64) {
+    match p {
+        Pol::Vv => (-14.0, -5.0),
+        Pol::Vh => (-20.0, -12.0),
+    }
 }
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn tres_meses_predefinicoes_e_leitura() {
+        use super::*;
+        let d = |ano, mes, dia| Data { ano, mes, dia };
+        // A safra de verão antes de 28/11/2026: out/2025, dez/2025 e fev/2026.
+        assert_eq!(meses_antes_de("safra-verao", d(2026, 11, 28)), Some([d(2025, 10, 1), d(2025, 12, 1), d(2026, 2, 1)]));
+        // Em fevereiro, o fevereiro ainda não acabou: a safra anterior.
+        assert_eq!(meses_antes_de("safra-verao", d(2026, 2, 20)), Some([d(2024, 10, 1), d(2024, 12, 1), d(2025, 2, 1)]));
+        assert_eq!(meses_antes_de("safra-safrinha", d(2026, 5, 3)), Some([d(2025, 11, 1), d(2026, 1, 1), d(2026, 4, 1)]));
+        assert_eq!(meses_antes_de("seca-chuva", d(2026, 11, 28)), Some([d(2025, 8, 1), d(2025, 12, 1), d(2026, 4, 1)]));
+        assert_eq!(meses_antes_de("meses", d(2026, 11, 28)), None);
+        assert_eq!(ler_meses("10/2025, 12/2025 e 02/2026"), Ok([d(2025, 10, 1), d(2025, 12, 1), d(2026, 2, 1)]));
+        assert_eq!(ler_meses("1/2026 3/2026 5/2026"), Ok([d(2026, 1, 1), d(2026, 3, 1), d(2026, 5, 1)]));
+        assert!(ler_meses("10/2025, 12/2025").unwrap_err().contains("3 meses"));
+        assert!(ler_meses("12/2025, 10/2025, 02/2026").unwrap_err().contains("ordem"));
+        assert!(ler_meses("13/2025, 12/2025, 02/2026").unwrap_err().contains("mm/aaaa"));
+        assert!(ler_meses("01/2014, 12/2014, 02/2015").unwrap_err().contains("10/2014"));
+        assert!(ler_meses("01/2020, 12/2021, 02/2022").unwrap_err().contains("2 anos"));
+        assert_eq!(fim_do_mes(d(2024, 2, 1)), d(2024, 2, 29));
+        assert!(
+            url_busca_do_mes([-53.5, -25.0, -53.4, -24.9], d(2025, 12, 1)).ends_with("&datetime=2025-12-01T00:00:00Z/2025-12-31T23:59:59Z")
+        );
+    }
+
+    #[test]
+    fn tres_meses_orbita_e_nomes() {
+        use super::*;
+        // Cada cena cobre o quadrado de -54 a -53 e de -25 a -24 (a área de teste, inteira).
+        let cena = |quando: &str, o: u64, s: &str| {
+            serde_json::json!({"properties": {"datetime": quando, "sat:relative_orbit": o, "sat:orbit_state": s}, "assets": {"vh": {"href": format!("https://x/{quando}-{o}.tif")}},
+                "geometry": {"type": "Polygon", "coordinates": [[[-54.0, -25.0], [-53.0, -25.0], [-53.0, -24.0], [-54.0, -24.0], [-54.0, -25.0]]]}})
+        };
+        let area = [-53.6, -24.6, -53.4, -24.4];
+        let mes = |cenas: Vec<Value>| serde_json::json!({"features": cenas});
+        // A órbita 97 tem passagem nos 3 meses; a 163, mais passagens, mas nenhuma no 2º.
+        let r = [
+            mes(vec![
+                cena("2025-10-04T09:00:00Z", 97, "descending"),
+                cena("2025-10-10T21:00:00Z", 163, "ascending"),
+                cena("2025-10-22T21:00:00Z", 163, "ascending"),
+            ]),
+            mes(vec![cena("2025-12-03T09:00:00Z", 97, "descending")]),
+            mes(vec![
+                cena("2026-02-01T09:00:00Z", 97, "descending"),
+                cena("2026-02-13T09:00:00Z", 97, "descending"),
+                cena("2026-02-20T21:00:00Z", 163, "ascending"),
+            ]),
+        ];
+        assert_eq!(orbita_dos_meses(&r, Pol::Vh, area), Some((97, "descending".to_string(), 1.0)));
+        assert_eq!(passagens_na_orbita(&r[2], Pol::Vh, 97, "descending").len(), 2);
+        assert_eq!(orbita_dos_meses(&r[1..2], Pol::Vv, area), None);
+        // Uma órbita que cobre só a metade oeste da área perde para a que cobre a área inteira,
+        // mesmo com mais passagens.
+        let metade = |quando: &str| {
+            serde_json::json!({"properties": {"datetime": quando, "sat:relative_orbit": 170, "sat:orbit_state": "descending"}, "assets": {"vh": {"href": format!("https://x/{quando}-170.tif")}},
+                "geometry": {"type": "MultiPolygon", "coordinates": [[[[-54.0, -25.0], [-53.5, -25.0], [-53.5, -24.0], [-54.0, -24.0], [-54.0, -25.0]]]]}})
+        };
+        let r2 = [
+            mes(vec![metade("2025-10-01T09:00:00Z"), metade("2025-10-13T09:00:00Z"), cena("2025-10-04T21:00:00Z", 163, "ascending")]),
+            mes(vec![metade("2025-12-01T09:00:00Z"), metade("2025-12-13T09:00:00Z"), cena("2025-12-04T21:00:00Z", 163, "ascending")]),
+            mes(vec![metade("2026-02-01T09:00:00Z"), metade("2026-02-13T09:00:00Z"), cena("2026-02-04T21:00:00Z", 163, "ascending")]),
+        ];
+        assert_eq!(cobertura(&r2[0], 170, "descending", area), 0.5);
+        assert_eq!(orbita_dos_meses(&r2, Pol::Vh, area), Some((163, "ascending".to_string(), 1.0)));
+        let d = |ano, mes| Data { ano, mes, dia: 1 };
+        let n = nome_dos_3_meses(Pol::Vh, [d(2025, 10), d(2025, 12), d(2026, 2)]);
+        assert_eq!(n, "BrasilData: Composição do radar VH em 3 meses (Sentinel-1, 10/2025, 12/2025 e 02/2026)");
+        assert!(eh_dos_3_meses(&n) && eh_daqui(&n));
+        assert_eq!(meses_do_nome(&n), Some(("VH", ["10/2025", "12/2025", "02/2026"])));
+        assert!(!eh_dos_3_meses("BrasilData: Radar VH 10 m, mediana de 3 passagens (Sentinel-1, 04/10/2025 a 28/10/2025)"));
+    }
+
     use super::*;
     use serde_json::json;
 

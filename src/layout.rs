@@ -44,6 +44,7 @@ const NOTA_JAXA: &str =
 const NOTA_ERA5: &str = "Reanálise ERA5 do ECMWF (Copernicus), em nós de uma grade de 0,25° (cerca de 28 km) ou mais aberta, interpolados para a grade: mostra o clima regional, não o de cada encosta ou vale.";
 const NOTA_SEM_NUVENS: &str = "O melhor pixel das datas de 16 dias do cubo de dados do INPE (Brazil Data Cube): cada célula vem da primeira data limpa, da menos nublada na área para a mais nublada; bordas de nuvem e sombras finas ainda podem aparecer.";
 const NOTA_CENAS: &str = "A primeira cena limpa de cada célula, das cenas do cubo de dados do INPE (Brazil Data Cube), da menos nublada na área para a mais nublada, pela máscara de cada cena; bordas de nuvem e sombras finas ainda podem aparecer.";
+const NOTA_RADAR_3_MESES: &str = "A cor diz em qual mês o radar teve mais retorno: a lavoura crescida, o solo arado. Cinza não mudou (mata clara, pasto médio), água preta, cidade branca. Mesma órbita nos 3 meses; a posição do dado pode estar de 13 a 33 m a oeste.";
 const NOTA_BDC: &str = "Compostos de 16 dias do cubo de dados do INPE (Brazil Data Cube), com o pixel mais limpo de cada período; nuvens e sombras persistentes ainda podem aparecer.";
 const NOTA_CTREES: &str = "Biomassa estimada por um modelo de IA calibrado com lidar aéreo e parcelas de campo, a partir do Landsat, do radar ALOS PALSAR-2 e das alturas do GEDI; a série da CTrees ainda está em pré-publicação, sem revisão por pares.";
 const NOTA_FORTY: &str = "Códigos da legenda: 1 floresta primária, 2 em regeneração natural, 3 plantada, 4 plantio florestal comercial, 5 culturas arbóreas e agrofloresta, 6 outros usos. Classes de um modelo de IA sobre imagens de 2020, alinhadas à FAO e ao EUDR.";
@@ -466,6 +467,17 @@ pub fn receita(nome: &str) -> Option<Receita> {
             nota: None,
         });
     }
+    if let Some((pol, [a, b, c])) = crate::radar_pc::meses_do_nome(nome) {
+        // "Composição do radar VH em 3 meses (Sentinel-1, 10/2025, 12/2025 e 02/2026)".
+        return Some(Receita {
+            subtitulo: format!(
+                "Radar {pol} do Sentinel-1 em 3 meses: vermelho {a}, verde {b}, azul {c} (mediana de cada mês, Planetary Computer)"
+            ),
+            barra: None,
+            legenda: None,
+            nota: Some(NOTA_RADAR_3_MESES),
+        });
+    }
     if crate::radar_pc::eh_daqui(nome) {
         // "Radar VV 10 m, mediana de 10 passagens (Sentinel-1, 03/08/2026 a 19/11/2026)": antes do
         // OPERA, que tem o mesmo começo.
@@ -764,6 +776,12 @@ mod tests {
         assert_eq!(e.barra, Some(("Temperatura máxima do ar, média (°C)".into(), 5)));
         let b = receita("BrasilData: NDVI médio de 01/06/2025 a 31/08/2025 (Sentinel-2, cubo do INPE)").unwrap();
         assert_eq!(b.subtitulo, "NDVI médio pelo cubo de dados do INPE (Sentinel-2, 16 dias), de 01/06/2025 a 31/08/2025");
+        let r = receita("BrasilData: Composição do radar VH em 3 meses (Sentinel-1, 10/2025, 12/2025 e 02/2026)").unwrap();
+        assert_eq!(
+            r.subtitulo,
+            "Radar VH do Sentinel-1 em 3 meses: vermelho 10/2025, verde 12/2025, azul 02/2026 (mediana de cada mês, Planetary Computer)"
+        );
+        assert_eq!((r.barra, r.legenda, r.nota), (None, None, Some(NOTA_RADAR_3_MESES)));
         let c = receita("BrasilData: Imagem sem nuvens das cenas em cor verdadeira de 01/06/2025 a 31/08/2025 (Sentinel-2, cubo do INPE)")
             .unwrap();
         assert_eq!(
