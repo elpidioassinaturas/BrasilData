@@ -180,7 +180,7 @@ mod tests {
             ("BrasilData: Anomalia da umidade do solo nas raízes, setembro de 2024 (NASA POWER)", "power-umidade"),
             ("BrasilData: Evapotranspiração, média do ano (NASA POWER)", "power-evapotranspiracao"),
             ("BrasilData: Radar VV 10 m, mediana de 10 passagens (Sentinel-1, 03/08/2026 a 19/11/2026)", "radar-10m"),
-            ("BrasilData: Composição VV, VH, VV/VH 10 m, mediana de 10 passagens (Sentinel-1, 03/08/2026 a 19/11/2026)", "radar-10m-cor"),
+            ("BrasilData: Composição VV, VH, RVI 10 m, mediana de 10 passagens (Sentinel-1, 03/08/2026 a 19/11/2026)", "radar-10m-cor"),
             ("BrasilData: Perturbação, dias antes de 28/02/2026 (OPERA DIST-S1)", "dist-data"),
             ("BrasilData: Perturbação da vegetação (OPERA DIST-S1, até 28/02/2026)", "dist-situacao"),
             ("BrasilData: Biomassa acima do solo (GEDI L4D)", "gedi-biomassa"),

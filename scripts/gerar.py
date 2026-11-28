@@ -151,7 +151,7 @@ ESTATISTICAS_BDC = ["Média das datas", "Máxima", "Mínima", "Desvio-padrão"]
 # As escolhas da imagem sem nuvens (as mesmas de src/dialogos.rs): sem o MODIS, que não tem as bandas de cor.
 SATELITES_SEM_NUVENS = SATELITES_BDC[:3]
 COMPOSICOES = ["Cor verdadeira (vermelho, verde e azul)", "Falsa-cor (infravermelho, vermelho e verde)"]
-PERIODOS_DO_RADAR = ["Safra de verão: out, dez e fev", "Safra e safrinha: nov, jan e abr", "Seca e chuva: ago, dez e abr", "Os meses do campo Meses"]
+PERIODOS_DO_RADAR = ["Safra de verão: out, dez e fev", "Safra e safrinha: nov, jan e abr", "Seca e chuva: ago, dez e abr", "Os 3 últimos meses completos", "Os meses do campo Meses"]
 SATELITES_DAS_CENAS = ["Sentinel-2 L2A (10 m, desde 2018)", "Landsat Coleção 2 (30 m, desde 1985)"]
 # As partes do texto Sobre (as mesmas de src/dialogos.rs).
 # As abas Sobre do fim do painel: o comando de cada uma e o rótulo (os mesmos de src/lib.rs, ABAS_SOBRE).
@@ -1027,7 +1027,7 @@ EM_MENUS = [
         {
             "id": "radar-10m-cor",
             "label": "Radar 10 m, composição colorida (Sentinel-1)",
-            "help": "A composição colorida do radar Sentinel-1 em 10 m: a mediana do VV no vermelho, a do VH no verde e VV − VH (a razão VV/VH, em dB) no azul. Cidade e construções em rosa e magenta, mata e cerrado em amarelo e verde, lavoura e solo exposto em lilás, roxo e azul, água preta: separa bem pivôs centrais e talhões. As camadas VV e VH da mediana (as do Radar 10 m, mediana no tempo) também ficam no mapa. Do Planetary Computer da Microsoft (coleção sentinel-1-rtc, CC-BY 4.0), sem login; só a janela da área de cada cena. Áreas de até cerca de 220 km; o dobro do tempo do Radar 10 m (uma leitura por polarização). A posição do dado não é exata: de 13 a 33 m a oeste do Sentinel-2 em oito áreas planas do Brasil, e variável no relevo forte.",
+            "help": "A composição colorida do radar Sentinel-1 em 10 m: a mediana do VV no vermelho, a do VH no verde e o índice de vegetação do radar (RVI = 4·VH/(VV+VH)) no azul. Mata em verde e amarelo-claros, lavoura baixa e solo exposto em laranja e marrom, vegetação nova em azul e lilás, cidade e construções em amarelo vivo, água em azul forte (nela, o RVI é só ruído): separa bem talhões, matas ciliares e açudes. As camadas VV e VH da mediana (as do Radar 10 m, mediana no tempo) também ficam no mapa. Do Planetary Computer da Microsoft (coleção sentinel-1-rtc, CC-BY 4.0), sem login; só a janela da área de cada cena. Áreas de até cerca de 220 km; o dobro do tempo do Radar 10 m (uma leitura por polarização). A posição do dado não é exata: de 13 a 33 m a oeste do Sentinel-2 em oito áreas planas do Brasil, e variável no relevo forte.",
             "icon": "rgb",
             "params": "{\"passagens\"?: de 2 a 30, quantas passagens (padrão 10), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 10)}",
             "form": [
@@ -1043,9 +1043,9 @@ EM_MENUS = [
             "label": "Radar 10 m em 3 meses (Sentinel-1)",
             "help": "O radar Sentinel-1 em 10 m em 3 meses, numa cor cada: a mediana do 1º mês no vermelho, a do 2º no verde e a do 3º no azul, na mesma escala. A cor de um talhão diz quando ele teve mais retorno (a lavoura crescida, o solo arado); cinza não mudou, água preta, cidade branca. Mesma órbita nos 3 meses. Do Planetary Computer, sem login; uns 3 min num município.",
             "icon": "rgb",
-            "params": "{\"polarizacao\"?: \"VH\" (padrão) ou \"VV\", \"periodo\"?: \"safra-verao\" (padrão: out, dez e fev) | \"safra-safrinha\" (nov, jan e abr) | \"seca-chuva\" (ago, dez e abr) | \"meses\", \"meses\"?: \"mm/aaaa, mm/aaaa, mm/aaaa\" (com periodo meses), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 10)}",
+            "params": "{\"polarizacao\"?: \"VH\" (padrão), \"VV\" ou \"RVI\" (o índice de vegetação do radar, das duas), \"periodo\"?: \"safra-verao\" (padrão: out, dez e fev) | \"safra-safrinha\" (nov, jan e abr) | \"seca-chuva\" (ago, dez e abr) | \"ultimos-3\" (os 3 últimos meses completos) | \"meses\", \"meses\"?: \"mm/aaaa, mm/aaaa, mm/aaaa\" (com periodo meses), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 10)}",
             "form": [
-                {"name": "polarizacao", "label": "Polarização", "kind": "choice", "choices": ["VH: volume da vegetação", "VV: solo, água e construções"], "default": "VH: volume da vegetação", "help": "VH acompanha o crescimento da lavoura; VV, o solo arado, o arroz alagado e a água."},
+                {"name": "polarizacao", "label": "Medida", "kind": "choice", "choices": ["VH: volume da vegetação", "VV: solo, água e construções", "RVI: índice de vegetação do radar"], "default": "VH: volume da vegetação", "help": "VH acompanha o crescimento da lavoura; VV, o solo arado, o arroz alagado e a água; o RVI (das duas), a lavoura, com menos efeito da chuva."},
                 {"name": "periodo", "label": "Meses", "kind": "choice", "choices": PERIODOS_DO_RADAR, "default": PERIODOS_DO_RADAR[0], "help": "As predefinições usam a última safra completa."},
                 {"name": "meses", "label": "Meses (mm/aaaa)", "kind": "text", "help": "Com Os meses do campo Meses: três meses em ordem, como 10/2025, 12/2025, 02/2026."},
             ],

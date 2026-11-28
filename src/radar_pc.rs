@@ -107,6 +107,36 @@ pub fn passagens_na_orbita(r: &Value, p: Pol, orbita: u64, sentido: &str) -> Vec
     agrupar(cenas_da_resposta(r, p), orbita, sentido, usize::MAX)
 }
 
+/// Todas as passagens da resposta `r` na polarização `p`, de todas as órbitas e dos dois
+/// sentidos, da mais nova para a mais velha; as cenas do mesmo dia numa passagem. Serve ao RVI:
+/// uma razão entre o VH e o VV da mesma cena, que quase não sente a geometria da visada.
+pub fn passagens_de_todas_as_orbitas(r: &Value, p: Pol) -> Vec<Passagem> {
+    let mut saida: Vec<Passagem> = Vec::new();
+    for (quando, o, s, href) in cenas_da_resposta(r, p) {
+        let Some(data) = data_iso(&quando) else { continue };
+        match saida.last_mut() {
+            Some(u) if u.data == data => {
+                if !u.arquivos.contains(&href) {
+                    u.arquivos.push(href);
+                }
+            }
+            _ => saida.push(Passagem { data, orbita: o, sentido: s, arquivos: vec![href] }),
+        }
+    }
+    saida
+}
+
+/// O nome da mediana de `n` passagens de todas as órbitas (o RVI do radar em 3 meses).
+pub fn nome_da_camada_de_todas(p: Pol, n: usize, de: Data, ate: Data) -> String {
+    format!(
+        "{}Radar {} 10 m, mediana de {n} passagens de todas as órbitas (Sentinel-1, {} a {})",
+        crate::PREFIXO,
+        p.sigla(),
+        de.texto(),
+        ate.texto()
+    )
+}
+
 /// As cenas da resposta da busca `r` que têm o arquivo da polarização `p`: (quando, órbita,
 /// sentido, arquivo), as mais recentes primeiro.
 fn cenas_da_resposta(r: &Value, p: Pol) -> Vec<(String, u64, String, String)> {
@@ -200,14 +230,15 @@ pub fn nome_da_camada(p: Pol, n: usize, de: Data, ate: Data) -> String {
 /// passagens vêm dele).
 pub fn nome_da_composicao(vv: &str) -> Option<String> {
     let resto = vv.strip_prefix(crate::PREFIXO)?.strip_prefix("Radar VV 10 m, ")?;
-    Some(format!("{}Composição VV, VH, VV/VH 10 m, {resto}", crate::PREFIXO))
+    Some(format!("{}Composição VV, VH, RVI 10 m, {resto}", crate::PREFIXO))
 }
 
-/// As escalas, em dB, do vermelho (VV), do verde (VH) e do azul (VV − VH) da composição: entre os
-/// percentis 2 e 98 de Viçosa (VV de −12,5 a −2,8; VH de −17,8 a −9,1; VV − VH de 3,2 a 8,5) e os
-/// de uma área de pivôs de João Pinheiro (−16,1 a −5,9; −23,1 a −11,4; 3,3 a 9,6), com 10
-/// passagens de agosto a novembro de 2026.
-pub const ESCALAS_DA_COMPOSICAO: [(f64, f64); 3] = [(-15.0, -3.0), (-21.0, -10.0), (3.0, 9.0)];
+/// As escalas do vermelho (VV, em dB), do verde (VH, em dB) e do azul (o RVI) da composição: o VV
+/// e o VH entre os percentis 2 e 98 de Viçosa (VV de −12,5 a −2,8; VH de −17,8 a −9,1) e os de
+/// uma área de pivôs de João Pinheiro (−16,1 a −5,9; −23,1 a −11,4), com 10 passagens de agosto a
+/// novembro de 2026; o RVI, a média ± 2 desvios de Viçosa (0,89 ± 0,20) com 10 passagens de
+/// agosto a novembro de 2026.
+pub const ESCALAS_DA_COMPOSICAO: [(f64, f64); 3] = [(-15.0, -3.0), (-21.0, -10.0), (0.5, 1.3)];
 
 /// Se uma camada do mapa é desta fonte (para a citação).
 pub fn eh_daqui(nome: &str) -> bool {
@@ -240,9 +271,23 @@ pub fn meses_da_predefinicao(id: &str) -> Option<[(u32, i64); 3]> {
     }
 }
 
+/// As predefinições de meses do radar em 3 meses: as de [`meses_da_predefinicao`] e os 3 últimos
+/// meses completos ("ultimos-3", como no script de RVI do Sentinel Hub).
+pub const PREDEFINICOES: [&str; 4] = ["safra-verao", "safra-safrinha", "seca-chuva", "ultimos-3"];
+
+/// O mês antes do de `d` (o dia 1).
+fn mes_anterior(d: Data) -> Data {
+    if d.mes == 1 { Data { ano: d.ano - 1, mes: 12, dia: 1 } } else { Data { ano: d.ano, mes: d.mes - 1, dia: 1 } }
+}
+
 /// Os 3 meses (o dia 1 de cada) da predefinição `id`, com o último mês completo antes do mês de
 /// `referencia` (a cena mais recente da área).
 pub fn meses_antes_de(id: &str, referencia: Data) -> Option<[Data; 3]> {
+    if id == "ultimos-3" {
+        let c = mes_anterior(referencia);
+        let b = mes_anterior(c);
+        return Some([mes_anterior(b), b, c]);
+    }
     let m = meses_da_predefinicao(id)?;
     let ultimo = m[2].0;
     let ano = if ultimo < referencia.mes { referencia.ano } else { referencia.ano - 1 };
@@ -374,9 +419,42 @@ pub fn orbita_dos_meses(respostas: &[Value], p: Pol, c: [f64; 4]) -> Option<(u64
         .map(|(_, o, s, cobre)| (o, s, cobre))
 }
 
+/// O que cada cor do radar em 3 meses mostra: o retroespalhamento de uma polarização, em dB, ou
+/// o índice de vegetação do radar (RVI = 4·VH / (VV + VH), na potência linear), que, por ser uma
+/// razão, sofre bem menos com a chuva e a umidade do solo (elas sobem o VV e o VH juntos).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Medida {
+    Pol(Pol),
+    Rvi,
+}
+
+impl Medida {
+    /// "VV", "VH" ou "RVI".
+    pub fn sigla(self) -> &'static str {
+        match self {
+            Medida::Pol(p) => p.sigla(),
+            Medida::Rvi => "RVI",
+        }
+    }
+
+    /// As polarizações que ela lê.
+    pub fn polarizacoes(self) -> Vec<Pol> {
+        match self {
+            Medida::Pol(p) => vec![p],
+            Medida::Rvi => vec![Pol::Vv, Pol::Vh],
+        }
+    }
+}
+
+/// A expressão da Raster Calculator do RVI de um mês, das medianas em dB do VV (`vv`) e do VH
+/// (`vh`): 4·VH / (VV + VH) na potência linear é 4 / (1 + 10^((VV − VH) / 10)).
+pub fn expressao_do_rvi(vv: &str, vh: &str) -> String {
+    format!("4 / (1 + 10 ^ ((\"{vv}\" - \"{vh}\") / 10))")
+}
+
 /// O nome da composição: "BrasilData: Composição do radar VH em 3 meses (Sentinel-1, 10/2025,
 /// 12/2025 e 02/2026)".
-pub fn nome_dos_3_meses(p: Pol, m: [Data; 3]) -> String {
+pub fn nome_dos_3_meses(p: Medida, m: [Data; 3]) -> String {
     format!(
         "{}Composição do radar {} em 3 meses (Sentinel-1, {}, {} e {})",
         crate::PREFIXO,
@@ -389,7 +467,7 @@ pub fn nome_dos_3_meses(p: Pol, m: [Data; 3]) -> String {
 
 /// Se a camada é uma composição do radar em 3 meses.
 pub fn eh_dos_3_meses(nome: &str) -> bool {
-    nome.strip_prefix(crate::PREFIXO).is_some_and(|n| n.starts_with("Composição do radar V") && n.contains(" em 3 meses (Sentinel-1, "))
+    nome.strip_prefix(crate::PREFIXO).is_some_and(|n| n.starts_with("Composição do radar ") && n.contains(" em 3 meses (Sentinel-1, "))
 }
 
 /// Os meses da composição de nome `nome`, como "mm/aaaa", e a polarização.
@@ -407,13 +485,21 @@ pub fn meses_do_nome(nome: &str) -> Option<(&str, [&str; 3])> {
 /// só mistura vizinhos parecidos e guarda as bordas dos talhões (como no NISAR).
 pub const LEE_DOS_3_MESES: (u32, f64) = (7, 3.5);
 
+/// O filtro sigma de Lee do RVI de cada mês: a razão das duas medianas soma o granulado delas
+/// (o desvio dentro de um talhão de Cascavel passava de 0,1).
+pub const LEE_DO_RVI: (u32, f64) = (7, 0.2);
+
 /// A escala, em dB, dos 3 canais da composição (a mesma nos 3, para o cinza ser "não mudou"):
 /// a média ± 2 desvios dos 3 meses num pedaço agrícola de Cascavel (VH de 10/2025, 12/2025 e
-/// 02/2026: −14,2 ± 1,2, −13,7 ± 0,9 e −16,4 ± 2,0 dB), arredondada; o VV, uns 6 dB acima.
-pub fn escala_dos_3_meses(p: Pol) -> (f64, f64) {
+/// 02/2026: −14,2 ± 1,2, −13,7 ± 0,9 e −16,4 ± 2,0 dB), arredondada; o VV, uns 6 dB acima. O
+/// RVI do mesmo pedaço: 0,77 ± 0,18, 0,66 ± 0,13 e 0,64 ± 0,19. É mais alto que o 0,25 a 0,75 do
+/// script de RVI do Sentinel Hub, que lê outro produto (o sigma0 do GRD) e soma 0,2 à média de
+/// cada mês.
+pub fn escala_dos_3_meses(p: Medida) -> (f64, f64) {
     match p {
-        Pol::Vv => (-14.0, -5.0),
-        Pol::Vh => (-20.0, -12.0),
+        Medida::Pol(Pol::Vv) => (-14.0, -5.0),
+        Medida::Pol(Pol::Vh) => (-20.0, -12.0),
+        Medida::Rvi => (0.35, 1.05),
     }
 }
 
@@ -430,6 +516,9 @@ mod tests {
         assert_eq!(meses_antes_de("safra-safrinha", d(2026, 5, 3)), Some([d(2025, 11, 1), d(2026, 1, 1), d(2026, 4, 1)]));
         assert_eq!(meses_antes_de("seca-chuva", d(2026, 11, 28)), Some([d(2025, 8, 1), d(2025, 12, 1), d(2026, 4, 1)]));
         assert_eq!(meses_antes_de("meses", d(2026, 11, 28)), None);
+        assert_eq!(meses_antes_de("ultimos-3", d(2026, 11, 28)), Some([d(2026, 8, 1), d(2026, 9, 1), d(2026, 10, 1)]));
+        assert_eq!(meses_antes_de("ultimos-3", d(2026, 2, 15)), Some([d(2025, 11, 1), d(2025, 12, 1), d(2026, 1, 1)]));
+        assert!(PREDEFINICOES.iter().all(|p| meses_antes_de(p, d(2026, 11, 28)).is_some()));
         assert_eq!(ler_meses("10/2025, 12/2025 e 02/2026"), Ok([d(2025, 10, 1), d(2025, 12, 1), d(2026, 2, 1)]));
         assert_eq!(ler_meses("1/2026 3/2026 5/2026"), Ok([d(2026, 1, 1), d(2026, 3, 1), d(2026, 5, 1)]));
         assert!(ler_meses("10/2025, 12/2025").unwrap_err().contains("3 meses"));
@@ -483,8 +572,20 @@ mod tests {
         ];
         assert_eq!(cobertura(&r2[0], 170, "descending", area), 0.5);
         assert_eq!(orbita_dos_meses(&r2, Pol::Vh, area), Some((163, "ascending".to_string(), 1.0)));
+        // Todas as órbitas: as 3 cenas de outubro, em 3 dias.
+        let todas = passagens_de_todas_as_orbitas(&r2[0], Pol::Vh);
+        assert_eq!(todas.iter().map(|p| p.data.texto()).collect::<Vec<_>>(), ["13/10/2025", "04/10/2025", "01/10/2025"]);
+        let out = Data { ano: 2025, mes: 10, dia: 1 };
+        let n = nome_da_camada_de_todas(Pol::Vv, 7, out, out);
+        assert!(eh_daqui(&n) && n.contains("de todas as órbitas"));
         let d = |ano, mes| Data { ano, mes, dia: 1 };
-        let n = nome_dos_3_meses(Pol::Vh, [d(2025, 10), d(2025, 12), d(2026, 2)]);
+        let n = nome_dos_3_meses(Medida::Pol(Pol::Vh), [d(2025, 10), d(2025, 12), d(2026, 2)]);
+        let rvi = nome_dos_3_meses(Medida::Rvi, [d(2025, 10), d(2025, 12), d(2026, 2)]);
+        assert_eq!(rvi, "BrasilData: Composição do radar RVI em 3 meses (Sentinel-1, 10/2025, 12/2025 e 02/2026)");
+        assert!(eh_dos_3_meses(&rvi) && eh_daqui(&rvi));
+        assert_eq!(meses_do_nome(&rvi).map(|m| m.0), Some("RVI"));
+        assert_eq!(Medida::Rvi.polarizacoes(), vec![Pol::Vv, Pol::Vh]);
+        assert_eq!(expressao_do_rvi("a", "b"), "4 / (1 + 10 ^ ((\"a\" - \"b\") / 10))");
         assert_eq!(n, "BrasilData: Composição do radar VH em 3 meses (Sentinel-1, 10/2025, 12/2025 e 02/2026)");
         assert!(eh_dos_3_meses(&n) && eh_daqui(&n));
         assert_eq!(meses_do_nome(&n), Some(("VH", ["10/2025", "12/2025", "02/2026"])));
@@ -556,7 +657,7 @@ mod tests {
         assert_eq!(n, "BrasilData: Radar VV 10 m, mediana de 10 passagens (Sentinel-1, 03/08/2026 a 19/11/2026)");
         assert!(eh_daqui(&n) && !eh_daqui("BrasilData: Radar VV em dB (Sentinel-1, 19/11/2026)"));
         let cor = nome_da_composicao(&n).unwrap();
-        assert_eq!(cor, "BrasilData: Composição VV, VH, VV/VH 10 m, mediana de 10 passagens (Sentinel-1, 03/08/2026 a 19/11/2026)");
+        assert_eq!(cor, "BrasilData: Composição VV, VH, RVI 10 m, mediana de 10 passagens (Sentinel-1, 03/08/2026 a 19/11/2026)");
         assert!(eh_daqui(&cor));
         assert_eq!(nome_da_composicao("BrasilData: Radar VH 10 m, mediana de 10 passagens"), None);
         assert_eq!(nome_da_janela(Pol::Vh, d, 0), "BrasilData: radar 10 m VH 2026-11-19 1");

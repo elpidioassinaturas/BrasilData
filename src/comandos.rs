@@ -3807,8 +3807,8 @@ fn com_aviso_de_posicao(mut r: Value) -> Value {
     r
 }
 
-/// A composição colorida do radar de 10 m: a mediana do VV no vermelho, a do VH no verde e VV − VH
-/// (a razão VV/VH, em dB) no azul. Faz antes as camadas VV e VH ([`radar_10m`]), que ficam no
+/// A composição colorida do radar de 10 m: a mediana do VV no vermelho, a do VH no verde e o
+/// índice de vegetação do radar (RVI = 4·VH / (VV + VH)) no azul. Faz antes as camadas VV e VH ([`radar_10m`]), que ficam no
 /// mapa; as de um clique anterior com as mesmas passagens servem.
 fn radar_10m_cor(req: &Request) -> Result<Value, String> {
     let vv = radar_10m(req, radar::Pol::Vv, true)?;
@@ -3827,8 +3827,8 @@ fn radar_10m_cor(req: &Request) -> Result<Value, String> {
     let azul = format!("{nome} azul");
     remover(&[&nome, &azul])?;
     let feito = (|| -> Result<(), String> {
-        // VV − VH: a razão VV/VH em dB.
-        calculadora(&format!("\"{camada_vv}\" - \"{camada_vh}\""), &azul)?;
+        // O índice de vegetação do radar: 4·VH / (VV + VH), na potência linear.
+        calculadora(&radar_pc::expressao_do_rvi(&camada_vv, &camada_vh), &azul)?;
         ferramenta("geolibre:composite_bands", json!({"inputs": [camada_vv, camada_vh, azul]}), &nome)?;
         host::run("raster.symbology", json!({"layer": nome, "type": "rgb"}))?;
         let [r, g, b] = radar_pc::ESCALAS_DA_COMPOSICAO;
@@ -3841,11 +3841,12 @@ fn radar_10m_cor(req: &Request) -> Result<Value, String> {
     let [r, g, b] = radar_pc::ESCALAS_DA_COMPOSICAO;
     let faixa = |e: (f64, f64)| format!("{} a {} dB", decimal(e.0, 0), decimal(e.1, 1).trim_end_matches(",0"));
     let texto = format!(
-        "{}: vermelho, a mediana do VV ({}); verde, a do VH ({}); azul, VV − VH, a razão VV/VH ({}). Cidade e construções em rosa e magenta, mata e cerrado em amarelo e verde, lavoura e solo exposto em lilás, roxo e azul, água preta; as camadas VV e VH também ficam no mapa",
+        "{}: vermelho, a mediana do VV ({}); verde, a do VH ({}); azul, o índice de vegetação do radar, RVI = 4·VH/(VV+VH) ({} a {}). Mata em verde e amarelo-claros, lavoura baixa e solo exposto em laranja e marrom, vegetação nova em azul e lilás, cidade e construções em amarelo vivo, água em azul forte (nela, o RVI é só ruído); as camadas VV e VH também ficam no mapa",
         nome.trim_start_matches(PREFIXO),
         faixa(r),
         faixa(g),
-        faixa(b)
+        decimal(b.0, 1),
+        decimal(b.1, 1)
     );
     avisar(&texto);
     let mut saida = vv;
@@ -3855,23 +3856,29 @@ fn radar_10m_cor(req: &Request) -> Result<Value, String> {
 }
 
 /// O radar em 3 meses ([`radar_pc::nome_dos_3_meses`]): a mediana de cada mês de uma polarização
-/// (as camadas do Radar 10 m, que ficam no mapa), da mesma órbita e do mesmo sentido, o 1º mês no
-/// vermelho, o 2º no verde e o 3º no azul, na mesma escala de dB. Os meses vêm de uma
-/// predefinição (a safra de verão, a safra e a safrinha, a seca e a chuva), contada a partir da
-/// cena mais recente da área, ou do campo `meses`.
+/// (as camadas do Radar 10 m, que ficam no mapa), ou o índice de vegetação do radar (RVI) das
+/// medianas do VV e do VH, da mesma órbita e do mesmo sentido, o 1º mês no vermelho, o 2º no
+/// verde e o 3º no azul, na mesma escala. Os meses vêm de uma predefinição (a safra de verão, a
+/// safra e a safrinha, a seca e a chuva), contada a partir da cena mais recente da área, ou do
+/// campo `meses`.
 fn radar_3_meses(req: &Request) -> Result<Value, String> {
-    let pol = match req.str("polarizacao").map(str::trim) {
-        None | Some("") | Some("VH") | Some("vh") => radar::Pol::Vh,
-        Some("VV") | Some("vv") => radar::Pol::Vv,
-        Some(o) => return Err(format!("polarização '{o}': use VH ou VV")),
+    use radar_pc::Medida;
+    let medida = match req.str("polarizacao").map(str::trim) {
+        None | Some("") | Some("VH") | Some("vh") => Medida::Pol(radar::Pol::Vh),
+        Some("VV") | Some("vv") => Medida::Pol(radar::Pol::Vv),
+        Some("RVI") | Some("rvi") => Medida::Rvi,
+        Some(o) => return Err(format!("polarização '{o}': use VH, VV ou RVI")),
     };
+    // A órbita e a data mais recente vêm das cenas com o VH (as do RVI têm as duas).
+    let pol = medida.polarizacoes()[medida.polarizacoes().len() - 1];
     let (c, g) = area_do_radar_10m(req)?;
     let periodo = req.str("periodo").map(str::trim).filter(|t| !t.is_empty()).unwrap_or("safra-verao");
     let meses = if periodo == "meses" {
         radar_pc::ler_meses(req.str("meses").unwrap_or_default())?
     } else {
-        radar_pc::meses_da_predefinicao(periodo)
-            .ok_or(format!("período '{periodo}': use safra-verao, safra-safrinha, seca-chuva ou meses"))?;
+        if !radar_pc::PREDEFINICOES.contains(&periodo) {
+            return Err(format!("período '{periodo}': use safra-verao, safra-safrinha, seca-chuva, ultimos-3 ou meses"));
+        }
         // A cena mais recente da área dá o último mês completo.
         let r = match buscar_varios(&[radar_pc::url_busca(c)])? {
             Ok(r) => r,
@@ -3889,7 +3896,10 @@ fn radar_3_meses(req: &Request) -> Result<Value, String> {
         Err(p) => return Ok(p),
     };
     let token = radar_pc::token(&r[3]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
-    let Some((orbita, sentido, cobre)) = radar_pc::orbita_dos_meses(&r[..3], pol, c) else {
+    // O RVI junta todas as órbitas (mais passagens, menos granulado); o VH e o VV, uma só.
+    let todas = medida == Medida::Rvi;
+    let escolha = if todas { Some((0, String::new(), 1.0)) } else { radar_pc::orbita_dos_meses(&r[..3], pol, c) };
+    let Some((orbita, sentido, cobre)) = escolha else {
         let sem: Vec<String> = meses
             .iter()
             .zip(&r[..3])
@@ -3902,46 +3912,93 @@ fn radar_3_meses(req: &Request) -> Result<Value, String> {
             format!("o Planetary Computer não tem passagem do Sentinel-1 nesta área em {}: escolha outros meses", sem.join(", "))
         });
     };
-    let por_mes: Vec<Vec<radar_pc::Passagem>> = r[..3].iter().map(|x| radar_pc::passagens_na_orbita(x, pol, orbita, &sentido)).collect();
-    // A mediana de cada mês (as janelas de todos os meses lidas juntas).
-    let mut camadas = Vec::new();
+    // A mediana de cada mês de cada polarização (as janelas de todas lidas juntas): `camadas[k]`,
+    // as do mês `k`, na ordem de `medida.polarizacoes()`.
+    let mut camadas: Vec<Vec<String>> = vec![Vec::new(); 3];
+    let mut passagens = Vec::new();
     let mut lendo = 0;
     let ha = nomes()?;
-    for ps in &por_mes {
-        let (ultima, primeira) = (ps[0].data, ps[ps.len() - 1].data);
-        let nome = radar_pc::nome_da_camada(pol, ps.len(), primeira, ultima);
-        if !ha.contains(&nome)
-            && let Err(n) = mediana_das_passagens(pol, c, &g, ps, &token, &nome)?
-        {
-            lendo += n;
+    for p in medida.polarizacoes() {
+        for (k, x) in r[..3].iter().enumerate() {
+            let ps =
+                if todas { radar_pc::passagens_de_todas_as_orbitas(x, p) } else { radar_pc::passagens_na_orbita(x, p, orbita, &sentido) };
+            let Some((ultima, primeira)) = ps.first().zip(ps.last()).map(|(a, b)| (a.data, b.data)) else {
+                return Err(format!(
+                    "o mês {} não tem passagem do Sentinel-1 com o {}{}: escolha outros meses",
+                    radar_pc::texto_do_mes(meses[k]),
+                    p.sigla(),
+                    if todas { String::new() } else { format!(" na órbita {orbita}") }
+                ));
+            };
+            let nome = if todas {
+                radar_pc::nome_da_camada_de_todas(p, ps.len(), primeira, ultima)
+            } else {
+                radar_pc::nome_da_camada(p, ps.len(), primeira, ultima)
+            };
+            if !ha.contains(&nome)
+                && let Err(n) = mediana_das_passagens(p, c, &g, &ps, &token, &nome)?
+            {
+                lendo += n;
+            }
+            if p == pol {
+                passagens.push(ps.len().to_string());
+            }
+            camadas[k].push(nome);
         }
-        camadas.push(nome);
     }
     if lendo > 0 {
         avisar(&format!(
             "Radar {} em 3 meses (Sentinel-1, Planetary Computer): lendo a área em {lendo} cena(s); a composição vem quando chegarem",
-            pol.sigla()
+            medida.sigla()
         ));
         return Ok(json!({"pending": lendo}));
     }
-    let nome = radar_pc::nome_dos_3_meses(pol, meses);
+    let nome = radar_pc::nome_dos_3_meses(medida, meses);
     remover(&[&nome])?;
-    let (min, max) = radar_pc::escala_dos_3_meses(pol);
-    // O filtro sigma de Lee em cada mês (as medianas no mapa ficam sem ele), e a junção.
+    let (min, max) = radar_pc::escala_dos_3_meses(medida);
+    // O filtro sigma de Lee em cada mediana (as do mapa ficam sem ele), o RVI de cada mês, e a
+    // junção.
     let (lado, sigma) = radar_pc::LEE_DOS_3_MESES;
-    let filtradas: Vec<String> = camadas.iter().map(|k| format!("{k} (filtro de Lee)")).collect();
+    let mut temporarias: Vec<String> = Vec::new();
     let feito = (|| -> Result<(), String> {
-        for (k, f) in camadas.iter().zip(&filtradas) {
-            remover(&[f])?;
-            ferramenta("geolibre:lee_filter", json!({"input": k, "filter_size_x": lado, "filter_size_y": lado, "sigma": sigma}), f)?;
+        let mut canais = Vec::new();
+        for (k, mes) in camadas.iter().enumerate() {
+            let mut filtradas = Vec::new();
+            for m in mes {
+                let f = format!("{m} (filtro de Lee)");
+                remover(&[&f])?;
+                ferramenta("geolibre:lee_filter", json!({"input": m, "filter_size_x": lado, "filter_size_y": lado, "sigma": sigma}), &f)?;
+                temporarias.push(f.clone());
+                filtradas.push(f);
+            }
+            match medida {
+                Medida::Rvi => {
+                    // A razão soma o granulado das duas: o RVI passa por outro filtro sigma de Lee.
+                    let bruto = format!("{nome} mês {} (bruto)", k + 1);
+                    let rvi = format!("{nome} mês {}", k + 1);
+                    calculadora(&radar_pc::expressao_do_rvi(&filtradas[0], &filtradas[1]), &bruto)?;
+                    temporarias.push(bruto.clone());
+                    let (lado_rvi, sigma_rvi) = radar_pc::LEE_DO_RVI;
+                    remover(&[&rvi])?;
+                    ferramenta(
+                        "geolibre:lee_filter",
+                        json!({"input": bruto, "filter_size_x": lado_rvi, "filter_size_y": lado_rvi, "sigma": sigma_rvi}),
+                        &rvi,
+                    )?;
+                    temporarias.push(rvi.clone());
+                    canais.push(rvi);
+                }
+                Medida::Pol(_) => canais.push(filtradas.remove(0)),
+            }
         }
-        ferramenta("geolibre:composite_bands", json!({"inputs": filtradas}), &nome)
+        ferramenta("geolibre:composite_bands", json!({"inputs": canais}), &nome)
     })();
-    let fora: Vec<&str> = filtradas.iter().map(String::as_str).collect();
+    let fora: Vec<&str> = temporarias.iter().map(String::as_str).collect();
     remover(&fora)?;
     feito.map_err(|e| {
         if sem_nuvens::ferramenta_ausente(&e) {
-            "o radar em 3 meses precisa do GeoLibre (o filtro de Lee e a Composite Bands; instale-o no painel Ferramentas)".to_string()
+            "o radar em 3 meses precisa do GeoLibre (o filtro de Lee, a Raster Calculator e a Composite Bands; instale-o no painel Ferramentas)"
+                .to_string()
         } else {
             e
         }
@@ -3949,19 +4006,25 @@ fn radar_3_meses(req: &Request) -> Result<Value, String> {
     host::run("raster.symbology", json!({"layer": nome, "type": "rgb", "red": 1, "green": 2, "blue": 3}))?;
     host::run("raster.stretch", json!({"layer": nome, "type": "custom", "min": [min, min, min], "max": [max, max, max]}))?;
     sob_as_linhas(&nome)?;
-    let passagens: Vec<String> = por_mes.iter().map(|ps| ps.len().to_string()).collect();
+    let (o_que, escala) = match medida {
+        Medida::Rvi => (
+            "o índice de vegetação do radar (RVI = 4·VH / (VV + VH)) das medianas".to_string(),
+            format!("de {} a {}", decimal(min, 2), decimal(max, 2)),
+        ),
+        Medida::Pol(p) => (format!("a mediana do {}", p.sigla()), format!("de {} a {} dB", decimal(min, 0), decimal(max, 0))),
+    };
+    let de_onde = if todas {
+        "de todas as órbitas".to_string()
+    } else {
+        format!("da órbita {orbita} {}", if sentido == "ascending" { "ascendente" } else { "descendente" })
+    };
     let texto = format!(
-        "{}: vermelho, a mediana do {} de {}; verde, a de {}; azul, a de {} ({} passagens da órbita {} {}), com o filtro sigma de Lee, todas de {} a {} dB. A cor de um talhão diz quando ele teve mais retorno (a lavoura crescida, o solo arado); cinza não mudou (mata clara, pasto médio), água preta, cidade branca. As medianas de cada mês também ficam no mapa",
+        "{}: vermelho, {o_que} de {}; verde, de {}; azul, de {} ({} passagens {de_onde}), com o filtro sigma de Lee, todas {escala}. A cor de um talhão diz quando ele teve mais retorno (a lavoura crescida, o solo arado); cinza não mudou (mata clara, pasto médio), água preta, cidade branca. As medianas de cada mês também ficam no mapa",
         nome.trim_start_matches(PREFIXO),
-        pol.sigla(),
         radar_pc::texto_do_mes(meses[0]),
         radar_pc::texto_do_mes(meses[1]),
         radar_pc::texto_do_mes(meses[2]),
         passagens.join(", "),
-        orbita,
-        if sentido == "ascending" { "ascendente" } else { "descendente" },
-        decimal(min, 0),
-        decimal(max, 0)
     );
     let texto = if cobre < 0.99 {
         format!("{texto}. A órbita que passa nos 3 meses cobre {}% do retângulo da área: o resto fica sem dado", (cobre * 100.0).round())
@@ -3970,7 +4033,7 @@ fn radar_3_meses(req: &Request) -> Result<Value, String> {
     };
     avisar(&texto);
     Ok(com_aviso_de_posicao(json!({
-        "layer": nome, "layers": camadas, "months": meses.iter().map(|m| radar_pc::texto_do_mes(*m)).collect::<Vec<_>>(),
+        "layer": nome, "layers": camadas.concat(), "months": meses.iter().map(|m| radar_pc::texto_do_mes(*m)).collect::<Vec<_>>(),
         "orbit": orbita, "direction": sentido, "report": texto,
     })))
 }
