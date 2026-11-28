@@ -34,6 +34,7 @@ use crate::gedtm;
 use crate::gem15;
 use crate::grace;
 use crate::grade::{self, Escolha, GRADE, Grade};
+use crate::hybras;
 use crate::indicadores::{self, Fonte};
 use crate::irrigacao;
 use crate::jaxa;
@@ -313,6 +314,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "saude-estabelecimentos" => estabelecimentos_de_saude(),
         "solo-pontos" => pontos_de_solo(&req),
         "mapbiomas-solo-pontos" => pontos_de_treino_mapbiomas(&req),
+        "solo-hybras" => propriedades_hidricas(&req),
         "geologia-sgb" => geologia_sgb(&req),
         "sgb-aerolevantamentos" => aerolevantamentos_sgb(),
         "sgb-sismos" => sismos_sgb(),
@@ -2246,6 +2248,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": saude::CITACAO, "license": saude::LICENCA}));
         } else if soildata::eh_daqui(&n) {
             lista.push(json!({"layer": n, "source": soildata::CITACAO, "license": soildata::LICENCA}));
+        } else if hybras::eh_daqui(&n) {
+            lista.push(json!({"layer": n, "source": hybras::CITACAO, "license": hybras::LICENCA}));
         } else if let Some(e) = sgb::escala_da_camada(&n) {
             lista.push(json!({"layer": n, "source": e.tema().fonte, "license": e.tema().licenca}));
         } else if n == sgb::CAMADA_AERO {
@@ -5111,6 +5115,56 @@ fn pontos_de_treino_mapbiomas(req: &Request) -> Result<Value, String> {
         ficaram: &ficaram,
         fonte,
     })
+}
+
+/// As propriedades hídricas dos horizontes de solo do HYBRAS na área ([`hybras`]): o horizonte que
+/// contém a profundidade pedida, colorido pela propriedade, do zip do RIGEO (1,65 MB). Num RustGIS
+/// que não lê as coordenadas de uma planilha dentro de um zip (a 0.8.0), recusa antes de baixar.
+fn propriedades_hidricas(req: &Request) -> Result<Value, String> {
+    let p = hybras::Propriedade::ler(req.str("propriedade"))?;
+    let d = hybras::ler_profundidade(req.str("profundidade"), req.f64("profundidade"))?;
+    if !parametros_do_comando("layer.addData")?.is_some_and(|t| t.contains(hybras::SINAL_DO_RUSTGIS)) {
+        return Err(hybras::SEM_RUSTGIS.into());
+    }
+    let nome = hybras::camada(p, d);
+    // O aviso conta os horizontes no baricentro do município ou do estado, depois do recorte.
+    let ficaram = |n: u64| {
+        let estimadas = host::run("select.byAttributes", json!({"layer": nome, "where": hybras::onde_baricentro()}))
+            .ok()
+            .and_then(|r| r["selected"].as_u64())
+            .unwrap_or(0);
+        let _ = host::run("select.clear", json!({"layer": nome}));
+        let horizontes = if n == 1 { "1 horizonte".to_string() } else { format!("{n} horizontes") };
+        match estimadas {
+            0 => format!("{horizontes} de solo a {d} cm"),
+            e => {
+                format!("{horizontes} de solo a {d} cm, {e} com a coordenada no baricentro do município ou do estado (campo coord_origem)")
+            }
+        }
+    };
+    let fica = hybras::fica_o_campo;
+    pontos_recortados(&PontosDeArquivo {
+        nome: nome.clone(),
+        bruto: hybras::BRUTO,
+        pedidos: vec![hybras::pedido()],
+        baixando: format!(
+            "Propriedades hídricas do solo: baixando o HYBRAS do RIGEO (1,65 MB); o comando continua quando \"{}\" chegar",
+            hybras::BRUTO
+        ),
+        validas: None,
+        filtro: hybras::filtro(p, d),
+        campos: hybras::campos(p),
+        fica: &fica,
+        nao_comercial: None,
+        estilo: (hybras::nome_do_estilo(p), hybras::estilo(p)),
+        nada: format!(
+            "nenhum horizonte de solo com {} a {d} cm na área (o HYBRAS tem 445 perfis, a maioria no RS, em SP e no RJ)",
+            minuscula_inicial(p.nome())
+        ),
+        ficaram: &ficaram,
+        fonte: "HYBRAS, Ottoni et al. (2018), SGB; licença não declarada, use com a citação",
+    })
+    .map_err(|e| hybras::erro_do_rigeo(&e).unwrap_or(e))
 }
 
 /// Mais UFs que isto no retângulo é área grande demais para a chuva do CEMADEN: cada UF é um

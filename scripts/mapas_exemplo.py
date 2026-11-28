@@ -64,6 +64,7 @@ NOMES = {
     "solo-pontos": "BrasilData: Argila a 10 cm (SoilData)",
     "geologia-sgb": "BrasilData: Geologia do SGB, 1:1.000.000",
     "mapbiomas-solo-pontos": "BrasilData: Carbono orgânico de 0 a 30 cm, pontos de treino (MapBiomas Solo)",
+    "solo-hybras": "BrasilData: Água disponível a 10 cm (HYBRAS)",
     **{i: "BrasilData: Indicadores por município" for i in ("censo-municipios", "censo-agro", "censo-agroecologia", "indicadores-pix", "indicadores-credito", "indicadores-tse", "indicadores-caged", "indicadores-todos")},
 }
 

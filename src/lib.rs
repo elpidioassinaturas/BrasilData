@@ -50,6 +50,7 @@ pub mod gedi;
 pub mod gedtm;
 pub mod gem15;
 pub mod grace;
+pub mod hybras;
 pub mod layout;
 pub mod localidades;
 pub mod luzes;

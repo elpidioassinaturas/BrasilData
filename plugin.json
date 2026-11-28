@@ -2860,6 +2860,46 @@
       ]
     },
     {
+      "id": "solo-hybras",
+      "label": "Propriedades hídricas do solo (HYBRAS)",
+      "help": "Os horizontes de solo do HYBRAS, a base hidrofísica dos solos do Brasil (Ottoni et al., 2018; SGB): 1.075 horizontes de 445 perfis, com a água retida a 33 e a 1.500 kPa, a água disponível, a condutividade saturada, a densidade, a porosidade e os parâmetros de van Genuchten. Fica o horizonte que contém a profundidade escolhida. Medidas de laboratório, poucas e desiguais: a maioria no RS, em SP e no RJ. 262 horizontes estão no centro do município ou do estado (campo coord_origem). A licença não é declarada: use com a citação. Precisa de um RustGIS depois da 0.8.0, que lê a planilha dentro do zip do RIGEO. Período: trabalhos de origem de várias décadas (campo year); versão 1 da base, de 2020. Resolução ou escala: pontos: um horizonte de um perfil; 703 coordenadas vêm do trabalho de origem, 110 foram convertidas de UTM e 262 são o baricentro do município ou do estado (campo coord_origem). Unidades: cm³/cm³ (água retida, água disponível, porosidade, θs e θr de van Genuchten), cm/dia (condutividade saturada), g/cm³ (densidade do solo), % (argila, silte e areia), 1/cm (α de van Genuchten). Licença: não declarada (o RIGEO: todos os direitos reservados, salvo indicação); use com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/solo-hybras.md",
+      "icon": "point_layer",
+      "params": "{\"propriedade\"?: \"agua-disponivel\" (padrão) | \"capacidade-de-campo\" | \"ponto-de-murcha\" | \"ksat\" | \"densidade\" | \"porosidade\", \"profundidade\"?: 5, 10 (padrão), 30, 50 ou 100 cm (o horizonte que contém essa profundidade)}",
+      "form": [
+        {
+          "name": "propriedade",
+          "label": "Propriedade",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Água disponível: retida a 33 kPa menos a 1.500 kPa (cm³/cm³)",
+            "Capacidade de campo: retida a 33 kPa (cm³/cm³)",
+            "Ponto de murcha: retida a 1.500 kPa (cm³/cm³)",
+            "Condutividade hidráulica saturada (cm/dia)",
+            "Densidade do solo (g/cm³)",
+            "Porosidade (cm³/cm³)"
+          ],
+          "default": "Água disponível: retida a 33 kPa menos a 1.500 kPa (cm³/cm³)",
+          "help": "O que colore os pontos. Todas as propriedades e os parâmetros de van Genuchten ficam nos campos de cada ponto."
+        },
+        {
+          "name": "profundidade",
+          "label": "Profundidade",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "5 cm",
+            "10 cm",
+            "30 cm",
+            "50 cm",
+            "100 cm"
+          ],
+          "default": "10 cm",
+          "help": "O horizonte do perfil que contém essa profundidade, a partir da superfície."
+        }
+      ]
+    },
+    {
       "id": "geologia-sgb",
       "label": "Geologia do SGB",
       "help": "As unidades geológicas (litoestratigráficas) do Serviço Geológico do Brasil na área, nas cores oficiais do SGB, com a sigla, o nome, a hierarquia, os litotipos, a legenda e a idade: o mapa 1:1.000.000 do Brasil, o mapa geológico do estado ou as cartas 1:250.000, 1:100.000, 1:50.000 e 1:25.000, que só existem onde houve mapeamento. Quando a escala escolhida não tem mapa na área, o aviso diz as que têm. A legenda mostra só as unidades da área. Período: mapeamentos do SGB de várias décadas, compilados no GeoSGB; o campo mapa diz a carta de origem. Resolução ou escala: a escala escolhida: 1:1.000.000 (Brasil), mapas estaduais (1:500.000 a 1:1.000.000), ou as cartas 1:250.000, 1:100.000, 1:50.000 e 1:25.000 onde existem. Unidades: idades em milhões de anos (idade_min, idade_max). Licença: dados abertos do SGB; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/geologia-sgb.md",
@@ -3500,6 +3540,7 @@
               "soilgrids-solo",
               "solo-pontos",
               "mapbiomas-solo-pontos",
+              "solo-hybras",
               "gdo-seca",
               "emit-cenas"
             ]
