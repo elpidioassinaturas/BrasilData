@@ -1881,6 +1881,29 @@
       ]
     },
     {
+      "id": "area-queimada",
+      "label": "Área queimada (MODIS, 500 m)",
+      "help": "A área queimada mapeada pelo satélite MODIS (NASA, MCD64A1, coleção 6.1), a 500 m, desde novembro de 2000: num mês, onde queimou; no ano, o mês da última queima de cada célula, e a área queimada em km². Completa os focos de calor do INPE com a cicatriz. Só a área, lida dos tiles do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login. Período: um mês, ou um ano inteiro, de novembro de 2000 até uns dois meses atrás (coleção 6.1). Resolução ou escala: 463 m (a grade senoidal do MODIS), posta na grade do projeto pela célula mais próxima. Unidades: mês da última queima (1 a 12); a área queimada em km² no aviso. Licença: dados da NASA (EOSDIS): uso livre, com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/area-queimada.md",
+      "icon": "raster_layer",
+      "params": "{\"ano\"?: 2001 a 2026 (padrão 2025), \"mes\"?: 1 a 12 (vazio: o ano todo), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "ano",
+          "label": "Ano",
+          "kind": "number",
+          "required": true,
+          "default": 2025,
+          "help": "De 2001 a 2026 (o mês mais recente sai uns dois meses depois)."
+        },
+        {
+          "name": "mes",
+          "label": "Mês (1 a 12; vazio: o ano todo)",
+          "kind": "number",
+          "help": "Vazio: o ano inteiro, com o mês da última queima de cada célula."
+        }
+      ]
+    },
+    {
       "id": "risco-fogo",
       "label": "Risco de fogo (INPE)",
       "help": "O perigo meteorológico de fogo, de 0 a 1, do modelo de Risco de Fogo do INPE (Programa Queimadas, versão 11: dias de secura pela chuva, umidade, temperatura, vegetação, relevo e latitude): a média de 2001 a 2025 de um mês, a 1 km. Só a área, lida do arquivo do mês, posta na grade do projeto e recortada pelo contorno, nas cores das cinco classes do INPE: mínimo (abaixo de 0,15), baixo (até 0,40), médio (até 0,70), alto (até 0,95) e crítico. O mês vem da janela do comando, ou do controle Risco de fogo: mês no painel Área de trabalho (setembro até você mudar). Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área). Período: climatologia de um mês: a média de 2001 a 2025. Resolução ou escala: 0,01° (cerca de 1 km). Unidades: índice de 0 a 1. Licença: licença não declarada nos arquivos; uso com a citação do INPE e do método. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/risco-fogo.md",
@@ -2554,6 +2577,23 @@
           ],
           "default": "média do ano",
           "help": "O ano inteiro ou um mês."
+        }
+      ]
+    },
+    {
+      "id": "modis-evapotranspiracao",
+      "label": "Evapotranspiração do ano (MODIS, 500 m)",
+      "help": "A evapotranspiração real de um ano (a água que o solo e as plantas devolvem ao ar), em mm, do MODIS (NASA, MOD16A3GF, coleção 6.1, com as falhas preenchidas), a 500 m, de 2001 a 2025. Mais fina que a do NASA POWER (cerca de 55 km) e com série mais longa que a do JAXA. Só a área, lida dos tiles do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login. Cidades e água ficam sem dado. Período: um ano, de 2001 a 2025 (coleção 6.1). Resolução ou escala: 463 m (a grade senoidal do MODIS); numa grade mais fina, interpolada. Unidades: mm por ano (kg/m² por ano). Licença: dados da NASA (EOSDIS): uso livre, com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/modis-evapotranspiracao.md",
+      "icon": "raster_layer",
+      "params": "{\"ano\"?: 2001 a 2025 (padrão 2025), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "ano",
+          "label": "Ano",
+          "kind": "number",
+          "required": true,
+          "default": 2025,
+          "help": "De 2001 a 2025."
         }
       ]
     },
@@ -3664,6 +3704,7 @@
               "sol-radiacao",
               "vento-50m",
               "power-umidade",
+              "modis-evapotranspiracao",
               "power-evapotranspiracao",
               "risco-fogo"
             ]
@@ -3820,6 +3861,7 @@
               "inpe-focos-7d",
               "inpe-focos-mes",
               "inpe-focos-periodo",
+              "area-queimada",
               "risco-fogo"
             ]
           },

@@ -48,7 +48,7 @@ use crate::municipios::{self, Territorio};
 use crate::ndvi_cdse;
 use crate::nisar;
 use crate::olm;
-use crate::{blocos, ghsl, glofas, gpw, gsw};
+use crate::{blocos, ghsl, glofas, gpw, gsw, modis};
 use crate::power;
 use crate::radar;
 use crate::radar_pc;
@@ -237,6 +237,8 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "inundacao-glofas" => inundacao_glofas(&req),
         "ghsl" => ghsl_na_area(&req),
         "pastagens-gpw" => pastagens_gpw(&req),
+        "area-queimada" => modis_na_area(&req, modis::Produto::AreaQueimada),
+        "modis-evapotranspiracao" => modis_na_area(&req, modis::Produto::Evapotranspiracao),
         "sol-radiacao" => sol_na_area(&req),
         "vento-50m" => vento_na_area(&req),
         "emit-cenas" => cenas_do_emit(&req),
@@ -2336,6 +2338,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": ghsl::citacao(c, ano), "license": ghsl::LICENCA}));
         } else if let Some((c, ano)) = gpw::da_camada(&n) {
             lista.push(json!({"layer": n, "source": gpw::citacao(c, ano), "license": gpw::LICENCA}));
+        } else if let Some((p, ano, mes)) = modis::da_camada(&n) {
+            lista.push(json!({"layer": n, "source": modis::citacao(p, ano, mes), "license": modis::LICENCA}));
         } else if let Some(rp) = glofas::da_camada(&n) {
             lista.push(json!({"layer": n, "source": glofas::citacao(rp), "license": glofas::LICENCA}));
         } else if let Some((p, prof, per)) = olm::da_camada(&n) {
@@ -7607,6 +7611,184 @@ fn pastagens_gpw(req: &Request) -> Result<Value, String> {
     avisar(&texto);
     Ok(json!({
         "layer": l.saida, "camada": camada.valor(), "year": ano, "level": k, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula,
+        "report": texto.trim_start_matches(PREFIXO),
+    }))
+}
+
+/// A área queimada (por mês ou no ano) ou a evapotranspiração do ano, do MODIS no Planetary Computer
+/// ([`modis`]): a janela da área em cada tile e data, limpa das marcas, posta na grade do projeto,
+/// juntada (o mês da última queima; a média dos tiles) e recortada pela área.
+fn modis_na_area(req: &Request, p: modis::Produto) -> Result<Value, String> {
+    let ano = match req.f64("ano") {
+        Some(a) if a.fract() == 0.0 && (p.primeiro_ano()..=2026).contains(&(a as i64)) => a as i64,
+        Some(_) => return Err(format!("o ano do MODIS vai de {} a 2026", p.primeiro_ano())),
+        None => modis::ANO_PADRAO,
+    };
+    let mes = match (p, req.f64("mes")) {
+        (modis::Produto::AreaQueimada, Some(m)) if m.fract() == 0.0 && (1.0..=12.0).contains(&m) => Some(m as u32),
+        (modis::Produto::AreaQueimada, Some(_)) => return Err("o mês é de 1 a 12".into()),
+        _ => None,
+    };
+    let (c, g) = area_e_grade(req)?;
+    let dado = match p {
+        modis::Produto::AreaQueimada => "a área queimada do MODIS",
+        modis::Produto::Evapotranspiracao => "a evapotranspiração do MODIS",
+    };
+    let sem_janela = format!("{} precisa de um RustGIS que leia só a janela da área de um arquivo remoto (desktop ou linha de comando, depois da 0.5.0)", maiuscula(dado));
+    if !le_janela_remota()? {
+        return Err(sem_janela);
+    }
+    let (inicio, fim) = modis::periodo(ano, mes);
+    let r = match buscar_varios(&[modis::url_busca(p, c, &inicio, &fim), modis::URL_DO_TOKEN.to_string()])? {
+        Ok(r) => r,
+        Err(pendente) => return Ok(pendente),
+    };
+    let arquivos = modis::arquivos(&r[0], p);
+    if arquivos.is_empty() {
+        return Err(format!("o Planetary Computer não tem arquivos d{} de {inicio} a {fim} nesta área", dado.trim_start_matches('a')));
+    }
+    if arquivos.len() > modis::MAX_ARQUIVOS {
+        return Err(format!(
+            "a área e o período pedem {} arquivos do MODIS (tiles × meses); o limite de um clique é {}: escolha uma área menor ou um mês só",
+            arquivos.len(),
+            modis::MAX_ARQUIVOS
+        ));
+    }
+    let token = radar_pc::token(&r[1]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
+    let a = cog_global::Arquivo { url: String::new(), graus: modis::CELULA_M / 111_320.0, piramides: modis::PIRAMIDES };
+    let lat = (c[1] + c[3]) / 2.0;
+    let k = a.nivel_que_cabe(c, a.nivel(g.celula, lat)).ok_or(format!("a área é grande demais para {dado}: escolha uma área menor"))?;
+    // As janelas de um clique anterior servem se cobrem a área.
+    let ha = nomes()?;
+    let mut lidas = Vec::new();
+    let mut lendo = 0;
+    for arq in &arquivos {
+        let nome = modis::janela_nome(p, arq, k, c);
+        if ha.contains(&nome) {
+            lidas.push(nome);
+            continue;
+        }
+        if lendo >= crate::FILA_DO_APP {
+            break;
+        }
+        let mut pedido = json!({"url": radar_pc::assinar(&arq.href, &token), "name": nome, "bbox": a.janela(c, k), "zoom": false});
+        if k > 0 {
+            pedido["cellSize"] = json!(cog_global::celula_pedida(a.graus_do_nivel(k)));
+        }
+        let resposta = host::run("layer.addUrl", pedido).map_err(|e| {
+            let e = e.replace(&format!("?{token}"), "");
+            if falha_passageira(&e) || e.contains("timeout") || e.contains("403") {
+                format!("o Planetary Computer não respondeu agora: tente de novo daqui a pouco ({e})")
+            } else {
+                e
+            }
+        })?;
+        if pendente(&resposta) {
+            lendo += 1;
+            continue;
+        }
+        if resposta.get("inPlace").and_then(Value::as_bool) == Some(true) || resposta.get("window").is_none() {
+            tirar_janela(&nome)?;
+            return Err(sem_janela);
+        }
+        lidas.push(nome);
+    }
+    if lendo > 0 {
+        avisar(&format!("{}: lendo a área em {lendo} de {} arquivo(s); a camada vem quando chegarem", maiuscula(dado), arquivos.len()));
+        return Ok(json!({"pending": lendo, "files": arquivos.len()}));
+    }
+    let saida = modis::camada(p, ano, mes);
+    let lido = a.metros_do_nivel(k, lat);
+    let resampling = if p.classes() { "nearest" } else { cog_global::reamostragem(g.celula, lido) };
+    let n = lidas.len();
+    let nomes_de = |o_que: &str| (0..n).map(|i| format!("{PREFIXO}MODIS {o_que} {i}")).collect::<Vec<_>>();
+    let (sem_marcas, limpas) = (nomes_de("sem marcas"), nomes_de("limpo"));
+    // Os tiles, na ordem em que aparecem; as datas de um tile se juntam na grade dele (pequena), antes
+    // de ir para a grade do projeto, que numa área grande passaria do limite do `cube.reduce`.
+    let mut tiles: Vec<String> = Vec::new();
+    for arq in arquivos.iter().take(n) {
+        if !tiles.contains(&arq.tile) {
+            tiles.push(arq.tile.clone());
+        }
+    }
+    let por_tile = |t: &str, o_que: &str| format!("{PREFIXO}MODIS {o_que} {t}");
+    let juntos_no_tile: Vec<String> = tiles.iter().map(|t| por_tile(t, "datas juntas")).collect();
+    let na_grade: Vec<String> = tiles.iter().map(|t| por_tile(t, "na grade")).collect();
+    let junto = format!("{PREFIXO}MODIS junto");
+    let meses = format!("{PREFIXO}MODIS meses");
+    let mut temporarias: Vec<&str> =
+        lidas.iter().chain(&sem_marcas).chain(&limpas).chain(&juntos_no_tile).chain(&na_grade).map(String::as_str).collect();
+    temporarias.extend([junto.as_str(), meses.as_str()]);
+    remover(&[&saida])?;
+    let feito = (|| -> Result<(), String> {
+        for i in 0..n {
+            host::run("raster.function", json!({"layer": lidas[i], "function": "remap", "ranges": p.marcas(), "keep": true, "name": sem_marcas[i]}))?;
+            host::run("raster.function", json!({"layer": sem_marcas[i], "function": "bandMath", "expression": p.expressao(), "name": limpas[i]}))?;
+        }
+        for (j, t) in tiles.iter().enumerate() {
+            let do_tile: Vec<String> = (0..n).filter(|&i| &arquivos[i].tile == t).map(|i| limpas[i].clone()).collect();
+            let fonte = if do_tile.len() == 1 {
+                do_tile[0].clone()
+            } else {
+                juntar_na_grade(&do_tile, &juntos_no_tile[j], p.estatistica())?;
+                juntos_no_tile[j].clone()
+            };
+            host::run(
+                "raster.project",
+                json!({"layer": fonte, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": resampling, "name": na_grade[j]}),
+            )?;
+        }
+        let mut fonte = if na_grade.len() == 1 {
+            na_grade[0].clone()
+        } else {
+            mosaicar(&na_grade, &junto)?;
+            junto.clone()
+        };
+        if p == modis::Produto::AreaQueimada {
+            host::run("raster.function", json!({"layer": fonte, "function": "remap", "ranges": modis::dias_para_meses(ano), "keep": false, "name": meses}))?;
+            fonte = meses.clone();
+        }
+        recortar(&fonte, AREA, &saida)?;
+        Ok(())
+    })();
+    remover(&temporarias)?;
+    feito?;
+    let medida = match p {
+        modis::Produto::AreaQueimada => {
+            host::run("style.importQgis", json!({"layer": saida, "text": modis::qml_dos_meses()}))?;
+            let celulas = host::run("raster.info", json!({"layer": saida})).ok().and_then(|i| i["bands"][0]["validPixels"].as_f64()).unwrap_or(0.0);
+            let km2 = celulas * g.celula * g.celula / 1e6;
+            if celulas == 0.0 {
+                "; nenhuma queima mapeada na área".to_string()
+            } else {
+                format!("; área queimada: {} km² (cores: o mês da última queima)", formatar_decimal(km2))
+            }
+        }
+        modis::Produto::Evapotranspiracao => {
+            cores_na_escala(&saida, modis::RAMPA_ET, "YlGnBu", modis::ESCALA_ET)?;
+            media_na_area(&saida, "mm por ano")
+        }
+    };
+    let texto = format!(
+        "{}: {} arquivo(s), {}{medida}",
+        saida.trim_start_matches(PREFIXO),
+        n,
+        texto_da_leitura(k, lido, resampling, &g)
+    );
+    avisar(&texto);
+    if p == modis::Produto::AreaQueimada && mes.is_none() {
+        let faltam = modis::meses_que_faltam(&arquivos, ano);
+        if !faltam.is_empty() {
+            avisar(&format!("Área queimada em {ano}: o Planetary Computer ainda não tem {} de algum tile da área; a camada vem sem eles", faltam.join(", ")));
+        }
+    }
+    if let Some(av) = grade::aviso_de_reamostragem(dado, modis::CELULA_M, g.celula, "é a média") {
+        if p == modis::Produto::Evapotranspiracao {
+            avisar(&av);
+        }
+    }
+    Ok(json!({
+        "layer": saida, "year": ano, "month": mes, "files": n, "level": k, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula,
         "report": texto.trim_start_matches(PREFIXO),
     }))
 }

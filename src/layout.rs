@@ -81,6 +81,7 @@ const NOTA_LUZES: &str = "Número relativo, sem unidade. A série usa o satélit
 const NOTA_NDVI_COPERNICUS: &str = "Células de cerca de 300 m, com um valor para cada 10 dias. Sem cor: água ou sem dado.";
 const NOTA_BAM: &str = "Previsão de uma rodada do BAM, o modelo global do CPTEC/INPE, em células de cerca de 20 km interpoladas para a grade: mostra a variação regional, não a chuva de uma encosta nem de uma tempestade isolada.";
 
+const NOTA_MODIS: &str = "Do satélite MODIS (NASA), em células de cerca de 500 m: queimadas pequenas, sob a copa ou de menos de um dia de fumaça escapam. Para os focos de calor e as cicatrizes do Brasil, o INPE e o MapBiomas Fogo.";
 const NOTA_GHSL: &str = "Modelo global do JRC (Comissão Europeia) com o Landsat, o Sentinel-2 e os censos: a população vem do censo de cada país distribuída pela área construída, em células de cerca de 90 m (a urbanização, de 1 km). 2025 e 2030 são projeções.";
 const NOTA_GPW: &str = "Mapa de um modelo de aprendizado de máquina sobre o Landsat, a 30 m: pastagem é a área com pelo menos 30% de vegetação baixa de gramíneas, até 50% de copa de árvores. Sem cor: outro uso.";
 const NOTA_AGUA: &str = "Do Landsat, de 1984 a 2020, em células de cerca de 30 m: só onde houve água em algum mês. Nuvens, sombras e rios estreitos (menos de 30 m) escapam.";
@@ -476,6 +477,16 @@ pub fn receita(nome: &str) -> Option<Receita> {
             legenda: None,
             nota: Some(NOTA_GPW),
         });
+    }
+    if let Some((p, ano, mes)) = crate::modis::da_camada(nome) {
+        let (subtitulo, barra) = match (p, mes) {
+            (crate::modis::Produto::AreaQueimada, Some(m)) => (format!("Área queimada em {m:02}/{ano} (MODIS MCD64A1, 500 m)"), None),
+            (crate::modis::Produto::AreaQueimada, None) => (format!("Área queimada em {ano}, pelo mês da última queima (MODIS MCD64A1, 500 m)"), None),
+            (crate::modis::Produto::Evapotranspiracao, _) => {
+                (format!("Evapotranspiração de {ano} (MODIS MOD16A3GF, 500 m)"), Some(("Evapotranspiração (mm por ano)".into(), 5)))
+            }
+        };
+        return Some(Receita { subtitulo, barra, legenda: None, nota: Some(NOTA_MODIS) });
     }
     if let Some(rp) = crate::glofas::da_camada(nome) {
         return Some(Receita {

@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 215 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 217 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -139,6 +139,7 @@ A ficha de cada uma das 215 camadas que os botões da aba BrasilData trazem: o q
 | [Vento a 50 m (NASA POWER)](vento-50m.md) | Tempo e clima › Clima | A velocidade média do vento a 50 m de altura, da reanálise MERRA-2. |
 | [Umidade do solo nas raízes (NASA POWER)](power-umidade.md) | Tempo e clima › Clima | A umidade do solo na zona das raízes (o primeiro metro), da reanálise MERRA-2, e a anomalia dela. |
 | [Evapotranspiração (NASA POWER)](power-evapotranspiracao.md) | Tempo e clima › Clima | A evapotranspiração da terra (a água que o solo e as plantas devolvem ao ar), da reanálise MERRA-2, e a anomalia dela. |
+| [Evapotranspiração do ano (MODIS, 500 m)](modis-evapotranspiracao.md) | Tempo e clima › Clima | A evapotranspiração real de um ano (a água que o solo e as plantas devolvem ao ar), do MODIS (NASA, MOD16A3GF, com as falhas preenchidas). |
 | [Chuva nas estações (CEMADEN)](cemaden-chuva.md) | Tempo e clima › Chuva observada | A chuva medida nas estações automáticas do CEMADEN: os acumulados das últimas horas em cada pluviômetro e nas estações hidrológicas, geotécnicas e agrometeorológicas. |
 | [Chuva agora (PARDIG)](pardig-agora.md) | Tempo e clima › Chuva observada | A taxa de chuva de um instante, estimada por inteligência artificial a partir de satélites geoestacionários e de micro-ondas, treinada nas medidas do radar do satélite GPM (PARDIG, do Google DeepMind e do Google Research). |
 | [Alertas vigentes (CEMADEN)](cemaden-alertas.md) | Tempo e clima › Desastres | Os alertas de risco geo-hidrológico vigentes que o CEMADEN emite para a Defesa Civil: risco hidrológico (enxurradas, inundações) e movimentos de massa (deslizamentos), por município. |
@@ -220,6 +221,7 @@ A ficha de cada uma das 215 camadas que os botões da aba BrasilData trazem: o q
 | [Perturbação da vegetação: confiança (OPERA DIST-S1)](dist-confianca.md) | Vegetação e meio ambiente › Desmatamento | A confiança do alerta de perturbação, que cresce a cada passagem que a confirma. |
 | [Perturbação da vegetação: intensidade (OPERA DIST-S1)](dist-intensidade.md) | Vegetação e meio ambiente › Desmatamento | A intensidade da perturbação: o maior desvio do sinal do radar em relação ao histórico do lugar. |
 | [Focos de calor: período (INPE)](inpe-focos-periodo.md) | Vegetação e meio ambiente › Queimadas | Os focos de calor do INPE de uma data a outra do mês corrente. |
+| [Área queimada (MODIS, 500 m)](area-queimada.md) | Vegetação e meio ambiente › Queimadas | A área queimada mapeada pelo satélite MODIS (NASA, MCD64A1): num mês, onde queimou; no ano, o mês da última queima de cada célula. |
 | [Risco de fogo (INPE)](risco-fogo.md) | Vegetação e meio ambiente › Queimadas | O perigo meteorológico de fogo do modelo de Risco de Fogo do INPE: dias de secura, umidade, temperatura, vegetação, relevo e latitude. |
 | [Cobertura da terra 100 m (Copernicus)](clms-cobertura.md) | Vegetação e meio ambiente › Uso e cobertura | A cobertura da terra global do serviço de terra do Copernicus (CLMS Land Cover 100 m, coleção 3), feita com imagens do satélite PROBA-V. |
 | [Cobertura da terra a 10 m (ESA WorldCover)](worldcover.md) | Vegetação e meio ambiente › Uso e cobertura | A cobertura da terra do ESA WorldCover a 10 m: onze classes num mapa mundial, feito com imagens do Sentinel-1 e do Sentinel-2 por um consórcio liderado pela VITO. |

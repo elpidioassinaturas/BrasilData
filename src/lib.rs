@@ -62,6 +62,7 @@ pub mod malhas;
 pub mod mapbiomas;
 pub mod mbsolo;
 pub mod metano;
+pub mod modis;
 pub mod municipios;
 pub mod ndvi_cdse;
 pub mod nisar;
