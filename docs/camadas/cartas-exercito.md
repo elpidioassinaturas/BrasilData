@@ -4,7 +4,9 @@
 
 As cartas do Sistema Cartográfico Nacional da Diretoria de Serviço Geográfico (DSG) do Exército, pelo BDGEx, só para ver: a carta topográfica (a mais detalhada que houver em cada lugar, ou numa escala), as curvas de nível, a carta-imagem ou o mosaico RapidEye de 2013.
 
-*O mapa exemplo, de Viçosa (MG), ainda não foi gerado: rode `scripts/mapas_exemplo.py cartas-exercito`.*
+![Mapa exemplo: Cartas do Exército (BDGEx) em Viçosa (MG)](cartas-exercito.png)
+
+*Mapa exemplo: Viçosa (MG), feito com o plugin.*
 
 | | |
 |---|---|

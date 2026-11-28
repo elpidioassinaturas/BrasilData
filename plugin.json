@@ -2591,6 +2591,13 @@
       ]
     },
     {
+      "id": "vazao-estacoes",
+      "label": "Vazão nas estações (ANA)",
+      "help": "A vazão (m³/s) e o nível (cm) medidos agora nas estações telemétricas da ANA (rede hidrometeorológica nacional, do setor elétrico, de açudes e de setores regulados), de 15 em 15 minutos: a leitura mais recente de ontem e de hoje, com a hora (Brasília). A cor diz se a vazão de agora está baixa ou alta para aquele rio, pelas estatísticas da série da estação no SNIRH: muito baixa (abaixo da Q95), abaixo ou acima da mediana, alta (acima da Q10) ou cheia (acima da cheia de 10 anos); a estação sem curva-chave traz só o nível. Só as estações dentro da área, recortadas por ela (até 60 no retângulo); sem área, as da vista. As coordenadas vêm da lista das estações que vem no plugin: uma estação instalada depois desta versão fica de fora. Dado bruto da telemetria, sem consistência. Período: agora: a leitura mais recente de ontem e de hoje, de 15 em 15 minutos; as estatísticas, das séries de cada estação até 2019 ou 2020. Resolução ou escala: pontos (a posição de cada estação). Unidades: m³/s (vazao_m3s, media_m3s, q95_m3s, q50_m3s, q10_m3s, cheia_10anos_m3s); cm (nivel_cm); % da média de longo termo (pct_da_media); horas no horário de Brasília (dd/mm/aaaa hh:mm). Licença: dados abertos da ANA; licença não declarada no serviço; cite a ANA. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/vazao-estacoes.md",
+      "icon": "point_layer",
+      "params": "{}"
+    },
+    {
       "id": "mapbiomas-irrigacao",
       "label": "Sistemas de irrigação (MapBiomas)",
       "help": "Os sistemas de irrigação mapeados pelo MapBiomas a 30 m com imagens Landsat: pivô central (roxo), outros sistemas, sobretudo no Semiárido (azul-claro), e inundação, o arroz irrigado (rosa). O ano, de 1985 a 2025, vem da janela do comando; num RustGIS sem janelas de plugin, do controle MapBiomas: ano, no painel Área de trabalho (2025 até você mudar). Um mapa para ver, do Brasil inteiro, que vale por algumas horas: o MapBiomas não publica um arquivo dele que se leia pela área. Para a área equipada em números, há a do GMIA v5 (FAO); para os pivôs como polígonos, os da ANA. Período: um ano de 1985 a 2025. Resolução ou escala: 30 m (Landsat). Unidades: classes (sem unidade). Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-irrigacao.md",
@@ -3674,6 +3681,13 @@
               "drenagem",
               "massas-dagua",
               "ana-bho"
+            ]
+          },
+          {
+            "menu": "Vazão e nível",
+            "icon": "chart",
+            "items": [
+              "vazao-estacoes"
             ]
           },
           {

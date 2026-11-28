@@ -1541,6 +1541,17 @@ EM_MENUS = [
     ),
     (
         "Água",
+        "Vazão e nível",
+        {
+            "id": "vazao-estacoes",
+            "label": "Vazão nas estações (ANA)",
+            "help": "A vazão (m³/s) e o nível (cm) medidos agora nas estações telemétricas da ANA (rede hidrometeorológica nacional, do setor elétrico, de açudes e de setores regulados), de 15 em 15 minutos: a leitura mais recente de ontem e de hoje, com a hora (Brasília). A cor diz se a vazão de agora está baixa ou alta para aquele rio, pelas estatísticas da série da estação no SNIRH: muito baixa (abaixo da Q95), abaixo ou acima da mediana, alta (acima da Q10) ou cheia (acima da cheia de 10 anos); a estação sem curva-chave traz só o nível. Só as estações dentro da área, recortadas por ela (até 60 no retângulo); sem área, as da vista. As coordenadas vêm da lista das estações que vem no plugin: uma estação instalada depois desta versão fica de fora. Dado bruto da telemetria, sem consistência.",
+            "icon": "point_layer",
+            "params": "{}",
+        },
+    ),
+    (
+        "Água",
         "Recursos hídricos",
         {
             "id": "mapbiomas-irrigacao",
@@ -2002,7 +2013,7 @@ TOPICOS = {
     "Sociedade e economia": ["População", "Economia", "Agricultura", "Eleições", "Saúde"],
     "Meio físico": ["Geologia e recursos minerais", "Geofísica", "Riscos geológicos", "Relevo", "Solos"],
     "Tempo e clima": ["Previsão", "Chuva observada", "Desastres", "Clima", "Clima passado (ERA5)", "Satélites do JAXA", "Atmosfera"],
-    "Água": ["Hidrografia", "Bacias", "Recursos hídricos"],
+    "Água": ["Hidrografia", "Vazão e nível", "Bacias", "Recursos hídricos"],
     "Vegetação e meio ambiente": ["Vegetação", "Cubo de dados do INPE", "Uso e cobertura", "Desmatamento", "Queimadas", "Áreas protegidas", "Fiscalização"],
     "Infraestrutura": ["Energia", "Petróleo e gás", "Transportes", "Edificações"],
 }
@@ -2035,6 +2046,7 @@ MENU_ICONES = {
     "Clima": "brightness",
     "Clima passado (ERA5)": "time_slider",
     "Satélites do JAXA": "globe_view",
+    "Vazão e nível": "chart",
     "Bacias": "dissolve",
     "Recursos hídricos": "graduated",
     "Vegetação": "dra",

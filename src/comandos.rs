@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use rustgis_plugin::{Request, Value, geojson, host, json};
 
 use crate::amostragem::{self, Candidato, Sorteio};
+use crate::ana;
 use crate::anadem;
 use crate::aqueduct;
 use crate::bam;
@@ -319,6 +320,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "sgb-sismos" => sismos_sgb(),
         "sgb-gama-magneto" => mapa_geofisico_sgb(&req),
         "cartas-exercito" => cartas_do_exercito(&req),
+        "vazao-estacoes" => vazao_nas_estacoes(),
         "cemaden-chuva" => chuva_cemaden(),
         "cemaden-alertas" => alertas_cemaden(),
         id if gedi::Variavel::do_comando(id).is_some() => {
@@ -2262,6 +2264,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": mbsolo::CITACAO_CARBONO, "license": mbsolo::LICENCA_CARBONO}));
         } else if mbsolo::eh_daqui(&n) {
             lista.push(json!({"layer": n, "source": mbsolo::CITACAO_TEXTURA, "license": mbsolo::LICENCA_TEXTURA}));
+        } else if n == ana::VAZAO {
+            lista.push(json!({"layer": n, "source": ana::CITACAO, "license": ana::LICENCA}));
         } else if n == cemaden::CHUVA {
             lista.push(json!({"layer": n, "source": cemaden::CITACAO, "license": cemaden::LICENCA}));
         } else if n == cemaden::ALERTAS {
@@ -5538,6 +5542,81 @@ fn chuva_cemaden() -> Result<Value, String> {
     Ok(
         json!({"layer": nome, "read": lidas, "features": ficaram, "withReading": chuva.com_leitura, "latest": chuva.ultima, "missingCoordinates": chuva.sem_coordenadas}),
     )
+}
+
+/// Quantas estações telemétricas da ANA o comando lê de uma vez (um pedido por estação).
+const MAX_ESTACOES_ANA: usize = 60;
+
+/// A vazão e o nível medidos agora nas estações telemétricas da ANA na área ([`ana`]), com a
+/// situação da vazão diante das estatísticas da série da estação no SNIRH; sem área, as da vista.
+fn vazao_nas_estacoes() -> Result<Value, String> {
+    let nome = ana::VAZAO;
+    let curto = nome.trim_start_matches(PREFIXO);
+    let (c, area) = retangulo()?;
+    let onde = if area { "na área" } else { "na vista" };
+    let estacoes = ana::no_retangulo(c);
+    if estacoes.is_empty() {
+        remover(&[nome])?;
+        avisar(&format!("{curto}: nenhuma estação telemétrica da ANA {onde}"));
+        return Ok(json!({"layer": null, "features": 0}));
+    }
+    if estacoes.len() > MAX_ESTACOES_ANA {
+        return Err(format!(
+            "o retângulo da área tem {} estações telemétricas da ANA; o limite é {MAX_ESTACOES_ANA} por vez (um pedido por estação): escolha uma área menor",
+            estacoes.len()
+        ));
+    }
+    // O plugin não tem relógio: o dia de hoje (em Brasília) vem de um pedido mínimo à previsão.
+    let hoje = match buscar(&[era5::HOJE.to_string()])? {
+        Ok(r) => r.first().and_then(|r| r.get("json")).and_then(era5::hoje).ok_or("o Open-Meteo não disse o dia de hoje")?,
+        Err(p) => return Ok(p),
+    };
+    // As estatísticas só dão a cor: sem elas (o SNIRH fora do ar), as estações vêm sem a situação.
+    let referencias = match buscar(&[ana::url_estatisticas(c)]) {
+        Ok(Ok(r)) => r.first().and_then(|r| r.get("json")).map(ana::referencias).unwrap_or_default(),
+        Ok(Err(p)) => return Ok(p),
+        Err(e) => {
+            host::log(&format!("estatísticas do SNIRH: {e}"));
+            HashMap::new()
+        }
+    };
+    let urls: Vec<String> = estacoes.iter().map(|e| ana::url_leituras(e.codigo, hoje)).collect();
+    let respostas = match buscar_bytes(&urls)? {
+        Ok(r) => r,
+        Err(p) => return Ok(p),
+    };
+    let mut feicoes = Vec::with_capacity(estacoes.len());
+    let (mut com_vazao, mut so_nivel) = (0, 0);
+    let mut ultima: Option<String> = None;
+    for (e, b) in estacoes.iter().zip(&respostas) {
+        let l = ana::leitura(b);
+        for (_, h) in l.vazao.iter().chain(l.nivel.iter()) {
+            if ultima.as_ref().is_none_or(|u| h > u) {
+                ultima = Some(h.clone());
+            }
+        }
+        if l.vazao.is_some() {
+            com_vazao += 1;
+        } else if l.nivel.is_some() {
+            so_nivel += 1;
+        }
+        feicoes.push(ana::ponto(e, Some(&l), referencias.get(e.codigo)).0);
+    }
+    let lidas = feicoes.len() as u64;
+    let ficaram = por_feicoes(nome, &feicoes, area)?;
+    if ficaram == 0 {
+        avisar(&format!("{curto}: nenhuma estação telemétrica dentro da área ({lidas} no retângulo)"));
+        return Ok(json!({"layer": null, "read": lidas, "features": 0}));
+    }
+    estilo_padrao(nome, ana::ESTILO, &ana::estilo());
+    let recorte = if area { format!(" de {lidas} no retângulo, recortadas pela área") } else { " na vista".into() };
+    let quando = ultima.as_deref().map(|u| format!("; leitura mais recente em {} (horário de Brasília)", ana::hora_br(u))).unwrap_or_default();
+    let sem_ref = if referencias.is_empty() { "; o SNIRH não deu as estatísticas das estações, e a cor da situação ficou de fora" } else { "" };
+    avisar(&format!(
+        "{curto}: {ficaram} {}{recorte} (no retângulo, {com_vazao} com vazão e {so_nivel} só com o nível, de ontem e de hoje{quando}){sem_ref}. A cor compara a vazão de agora com a série da estação: abaixo da Q95 é muito baixa; acima da Q10, alta. Dado bruto da telemetria, sem consistência. Fonte: ANA",
+        if ficaram == 1 { "estação" } else { "estações" },
+    ));
+    Ok(json!({"layer": nome, "read": lidas, "features": ficaram, "withFlow": com_vazao, "levelOnly": so_nivel, "latest": ultima}))
 }
 
 /// Os códigos dos municípios (`feicoes`, com o `cod_ibge`) que têm ao menos

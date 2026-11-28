@@ -11,6 +11,7 @@
 //! o UTM SIRGAS 2000 do fuso da área, com células de 30 m) e recortadas pela área.
 
 pub mod amostragem;
+pub mod ana;
 pub mod anadem;
 pub mod aqueduct;
 pub mod bam;

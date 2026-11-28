@@ -37,6 +37,8 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "mapbiomas-irrigacao"
     } else if n.starts_with("Estabelecimentos de saúde") {
         "saude-estabelecimentos"
+    } else if nome == crate::ana::VAZAO {
+        "vazao-estacoes"
     } else if nome == cemaden::CHUVA {
         "cemaden-chuva"
     } else if nome == cemaden::ALERTAS {
@@ -170,6 +172,7 @@ mod tests {
     fn as_camadas_do_mapa_achadas_pelo_nome() {
         let casos = [
             ("BrasilData: Solos (BDiA 1:250.000)", "solos"),
+            ("BrasilData: Vazão nas estações (ANA)", "vazao-estacoes"),
             ("BrasilData: Chuva nas estações (CEMADEN)", "cemaden-chuva"),
             ("BrasilData: Alertas vigentes (CEMADEN)", "cemaden-alertas"),
             ("BrasilData: Radar HV em dB (NISAR, 01/11/2026)", "nisar-hv"),
