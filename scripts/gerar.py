@@ -122,6 +122,8 @@ PROFUNDIDADES_SOLO = ["5 cm", "10 cm", "30 cm", "50 cm", "100 cm"]
 DADOS_MBSOLO = ["Carbono orgânico: estoque de 0 a 30 cm (t/ha)", "Argila (g/kg)", "Areia (g/kg)", "Silte (g/kg)", "Fração grossa: cascalho e calhaus (g/kg)"]
 PROFUNDIDADES_MBSOLO = ["5 cm", "10 cm", "30 cm", "50 cm", "90 cm"]
 ESCALAS_SGB = ["1:1.000.000 (Brasil)", "Mapa do estado", "1:250.000", "1:100.000", "1:50.000", "1:25.000"]
+PRODUTOS_BDGEX = ["Carta topográfica", "Curvas de nível", "Carta-imagem", "Imagem RapidEye de 2013 (5 m, o Brasil todo)"]
+ESCALAS_BDGEX = ["Automática: na carta, a mais detalhada que houver", "1:25.000", "1:50.000", "1:100.000", "1:250.000 (quase o Brasil todo)"]
 MAPAS_SGB = ["Ternário de gamaespectrometria (K, eTh, eU)", "Amplitude do sinal analítico magnético"]
 PERIODOS_OLM = ["2020 a 2022", "2015 a 2020 (só carbono e pH)", "2010 a 2015 (só carbono e pH)", "2005 a 2010 (só carbono e pH)", "2000 a 2005 (só carbono e pH)"]
 VARIAVEIS_GEDTM = [
@@ -1715,6 +1717,21 @@ EM_MENUS = [
         },
     ),
     (
+        "Território",
+        "Cartografia",
+        {
+            "id": "cartas-exercito",
+            "label": "Cartas do Exército (BDGEx)",
+            "help": "As cartas do Sistema Cartográfico Nacional, da Diretoria de Serviço Geográfico do Exército, pelo BDGEx, só para ver, por cima do mapa: a carta topográfica, as curvas de nível, a carta-imagem ou o mosaico RapidEye de 2013 (5 m). Na escala automática, a carta mostra em cada lugar a mais detalhada que houver (de 1:25.000 a 1:250.000); os outros produtos vêm na escala que cabe no tamanho da área. As escalas maiores que 1:250.000 só cobrem parte do país: se vier vazio, escolha outra. Não é recortado pela área nem traz os valores; os arquivos das cartas ficam no BDGEx, com cadastro.",
+            "icon": "map",
+            "params": "{\"produto\"?: \"carta\" (padrão) | \"curvas\" | \"carta-imagem\" | \"rapideye\", \"escala\"?: \"auto\" (padrão) | \"25\" | \"50\" | \"100\" | \"250\"}",
+            "form": [
+                {"name": "produto", "label": "Produto", "kind": "choice", "required": True, "choices": PRODUTOS_BDGEX, "default": PRODUTOS_BDGEX[0], "help": "A carta topográfica, as curvas de nível, a carta-imagem ou a imagem RapidEye de 2013."},
+                {"name": "escala", "label": "Escala", "kind": "choice", "required": True, "choices": ESCALAS_BDGEX, "default": ESCALAS_BDGEX[0], "help": "Na automática, a carta mostra a mais detalhada que houver em cada lugar, e os outros produtos vêm na escala que cabe na área. O RapidEye não tem escala."},
+            ],
+        },
+    ),
+    (
         "Meio físico",
         "Riscos geológicos",
         {
@@ -1981,7 +1998,7 @@ def texto_da_ficha(nome: str, fi: dict) -> str:
 # aqui, ou que ficou vazio, para o gerar.py.
 TOPICOS = {
     "Área": ["Amostragem"],
-    "Território": ["Limites", "Recortes especiais", "Zoneamento ecológico-econômico", "Cadastro fundiário", "Terras indígenas"],
+    "Território": ["Limites", "Cartografia", "Recortes especiais", "Zoneamento ecológico-econômico", "Cadastro fundiário", "Terras indígenas"],
     "Sociedade e economia": ["População", "Economia", "Agricultura", "Eleições", "Saúde"],
     "Meio físico": ["Geologia e recursos minerais", "Geofísica", "Riscos geológicos", "Relevo", "Solos"],
     "Tempo e clima": ["Previsão", "Chuva observada", "Desastres", "Clima", "Clima passado (ERA5)", "Satélites do JAXA", "Atmosfera"],

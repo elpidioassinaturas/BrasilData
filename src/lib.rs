@@ -15,6 +15,7 @@ pub mod anadem;
 pub mod aqueduct;
 pub mod bam;
 pub mod bdc;
+pub mod bdgex;
 mod catalogo;
 pub mod cemaden;
 pub mod censo;

@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 211 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 212 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -37,6 +37,7 @@ A ficha de cada uma das 211 camadas que os botões da aba BrasilData trazem: o q
 | [Arranjos populacionais (IBGE 2025)](arranjos-populacionais.md) | Território › Recortes especiais | Os arranjos populacionais do IBGE: municípios integrados pelo deslocamento para trabalho e estudo e pela contiguidade urbana. |
 | [Hierarquia urbana das cidades (IBGE 2025)](hierarquia-urbana.md) | Território › Recortes especiais | A hierarquia urbana das cidades do estudo REGIC (Regiões de Influência das Cidades) do IBGE: metrópole, capital regional, centro sub-regional, centro de zona e centro local. |
 | [Zonas ecológico-econômicas (ZEE-MG)](mg-zee-zonas.md) | Território › Zoneamento ecológico-econômico | As zonas ecológico-econômicas de Minas Gerais: o cruzamento da potencialidade social com a vulnerabilidade natural, síntese do ZEE-MG. |
+| [Cartas do Exército (BDGEx)](cartas-exercito.md) | Território › Cartografia | As cartas do Sistema Cartográfico Nacional da Diretoria de Serviço Geográfico (DSG) do Exército, pelo BDGEx, só para ver: a carta topográfica (a mais detalhada que houver em cada lugar, ou numa escala), as curvas de nível, a carta-imagem ou o mosaico RapidEye de 2013. |
 | [Zoneamento ecológico-econômico do DF (subzonas)](zee-df.md) | Território › Zoneamento ecológico-econômico | As subzonas do Zoneamento Ecológico-Econômico do Distrito Federal (ZEE-DF): as 7 subzonas da Zona de Diversificação Produtiva e Serviços Ecossistêmicos (SZSE) e as 7 da Zona de Dinamização Produtiva com Equidade (SZDPE). |
 | [Zoneamento ecológico-econômico do Paraná](zee-pr.md) | Território › Zoneamento ecológico-econômico | As 12 zonas do Zoneamento Ecológico-Econômico do Paraná (ZEE-PR), na etapa de prognóstico, do Instituto Água e Terra (IAT). |
 | [Zoneamento ecológico-econômico do Litoral do Paraná](zee-pr-litoral.md) | Território › Zoneamento ecológico-econômico | As zonas do Zoneamento Ecológico-Econômico do Litoral do Paraná (prognóstico): urbana, de desenvolvimento, de expansão de unidades de conservação e protegidas por lei. |

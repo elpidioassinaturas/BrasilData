@@ -277,6 +277,23 @@ pub const ESCALAS_SGB: [(&str, &str); 6] = [
     ("1:25.000", "25k"),
 ];
 
+/// Os produtos das cartas do Exército (BDGEx) e o valor de cada um.
+pub const PRODUTOS_BDGEX: [(&str, &str); 4] = [
+    ("Carta topográfica", "carta"),
+    ("Curvas de nível", "curvas"),
+    ("Carta-imagem", "carta-imagem"),
+    ("Imagem RapidEye de 2013 (5 m, o Brasil todo)", "rapideye"),
+];
+
+/// As escalas das cartas do Exército e o valor de cada uma.
+pub const ESCALAS_BDGEX: [(&str, &str); 5] = [
+    ("Automática: na carta, a mais detalhada que houver", "auto"),
+    ("1:25.000", "25"),
+    ("1:50.000", "50"),
+    ("1:100.000", "100"),
+    ("1:250.000 (quase o Brasil todo)", "250"),
+];
+
 /// As escolhas do mapa de geofísica do Brasil do SGB e o `mapa` de cada uma.
 pub const MAPAS_SGB: [(&str, &str); 2] =
     [("Ternário de gamaespectrometria (K, eTh, eU)", "ternario"), ("Amplitude do sinal analítico magnético", "magnetico")];
@@ -338,6 +355,8 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("mapbiomas-solo-pontos", "profundidade", &PROFUNDIDADES_MBSOLO),
     ("geologia-sgb", "escala", &ESCALAS_SGB),
     ("sgb-gama-magneto", "mapa", &MAPAS_SGB),
+    ("cartas-exercito", "produto", &PRODUTOS_BDGEX),
+    ("cartas-exercito", "escala", &ESCALAS_BDGEX),
 ];
 
 /// O número do mês de nome `nome` (janeiro é 1).

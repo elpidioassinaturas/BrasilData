@@ -313,6 +313,14 @@ pub fn receita(nome: &str) -> Option<Receita> {
             nota: Some(NOTA_BDC),
         });
     }
+    if crate::bdgex::eh_do_bdgex(nome) {
+        return Some(Receita {
+            subtitulo: crate::bdgex::subtitulo(nome),
+            barra: None,
+            legenda: None,
+            nota: Some(crate::bdgex::nota(nome)),
+        });
+    }
     if crate::gdo::eh_do_gdo(nome) {
         let o_que = n.trim_start_matches("Seca: ");
         return Some(Receita {

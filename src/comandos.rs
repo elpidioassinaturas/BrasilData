@@ -318,6 +318,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "sgb-aerolevantamentos" => aerolevantamentos_sgb(),
         "sgb-sismos" => sismos_sgb(),
         "sgb-gama-magneto" => mapa_geofisico_sgb(&req),
+        "cartas-exercito" => cartas_do_exercito(&req),
         "cemaden-chuva" => chuva_cemaden(),
         "cemaden-alertas" => alertas_cemaden(),
         id if gedi::Variavel::do_comando(id).is_some() => {
@@ -2319,6 +2320,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": enderecos::CITACAO, "license": enderecos::LICENCA}));
         } else if rodovias::eh_do_osm(&n) {
             lista.push(json!({"layer": n, "source": rodovias::CITACAO_OSM, "license": rodovias::LICENCA_OSM}));
+        } else if crate::bdgex::eh_do_bdgex(&n) {
+            lista.push(json!({"layer": n, "source": crate::bdgex::CITACAO, "license": crate::bdgex::LICENCA}));
         } else if gdo::eh_do_gdo(&n) {
             lista.push(json!({"layer": n, "source": gdo::CITACAO, "license": gdo::LICENCA}));
         } else if n == forty::CAMADA {
@@ -5125,6 +5128,24 @@ fn sismos_sgb() -> Result<Value, String> {
         ficaram: &ficaram,
         fonte: "SGB, catálogo de sismos, 1720 a 2013, sem os de fora do Brasil sentidos aqui (categoria E); o boletim atual é o da RSBR (USP)",
     })
+}
+
+/// As cartas do Exército na área, só para ver ([`crate::bdgex`]): a camada do WMS do BDGEx que o
+/// produto e a escala pedem, pelo `service.add`, que a desenha na projeção do mapa.
+fn cartas_do_exercito(req: &Request) -> Result<Value, String> {
+    let produto = crate::bdgex::Produto::ler(req.str("produto"))?;
+    let escala = crate::bdgex::Escala::ler(req.str("escala"))?;
+    let (c, _) = retangulo()?;
+    let (camada, valeu) = crate::bdgex::escolha(produto, escala, crate::bdgex::largura_km(c));
+    let nome = crate::bdgex::nome_da_camada(produto, valeu);
+    remover(&[nome.as_str()])?;
+    let r = host::run("service.add", json!({"url": crate::bdgex::WMS, "type": "wms", "layer": camada, "name": nome}))?;
+    // No app desktop, as capacidades chegam fora do quadro, e o RustGIS roda o comando de novo.
+    if r.get("pending").and_then(Value::as_bool) == Some(true) {
+        return Ok(r);
+    }
+    avisar(&crate::bdgex::aviso(&nome, produto, escala, valeu));
+    Ok(json!({"layer": nome, "wms": camada}))
 }
 
 /// Um mapa do Brasil do SGB só para ver ([`sgb::MapaGeofisico`]): imagens do MapServer, sem os
@@ -10017,6 +10038,8 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
     // As cenas do EMIT são inteiras, de uns 80 km: num município, a folha enquadra as cenas (a área
     // ficaria toda dentro de uma), e o contorno da área vai por cima delas, em vermelho.
     let emit = emit::eh_do_emit(&principal);
+    // As cartas do Exército cobrem a área inteira: o contorno vai por cima delas, em vermelho.
+    let por_cima = emit || crate::bdgex::eh_do_bdgex(&principal);
     let c = match extensao(&principal) {
         Ok(Some(e)) if emit && (e[2] - e[0] > 1.5 * (c[2] - c[0]) || e[3] - e[1] > 1.5 * (c[3] - c[1])) => e,
         _ => c,
@@ -10057,9 +10080,9 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
     host::run("layer.color", json!({"layer": AREA, "color": "#00000000"}))?;
     host::run(
         "layer.outline",
-        json!({"layer": AREA, "color": if emit { "#D7301F" } else { "#5E5547" }, "width": if emit { 1.6 } else { 1.2 }}),
+        json!({"layer": AREA, "color": if por_cima { "#D7301F" } else { "#5E5547" }, "width": if por_cima { 1.6 } else { 1.2 }}),
     )?;
-    if emit {
+    if por_cima {
         host::run("layer.move", json!({"layer": AREA, "to": 0}))?;
     }
     // O fim do comando devolve a cada camada o estilo do começo ([`devolver_estilos`]): o da

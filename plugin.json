@@ -2954,6 +2954,44 @@
       ]
     },
     {
+      "id": "cartas-exercito",
+      "label": "Cartas do Exército (BDGEx)",
+      "help": "As cartas do Sistema Cartográfico Nacional, da Diretoria de Serviço Geográfico do Exército, pelo BDGEx, só para ver, por cima do mapa: a carta topográfica, as curvas de nível, a carta-imagem ou o mosaico RapidEye de 2013 (5 m). Na escala automática, a carta mostra em cada lugar a mais detalhada que houver (de 1:25.000 a 1:250.000); os outros produtos vêm na escala que cabe no tamanho da área. As escalas maiores que 1:250.000 só cobrem parte do país: se vier vazio, escolha outra. Não é recortado pela área nem traz os valores; os arquivos das cartas ficam no BDGEx, com cadastro. Período: cartas de várias épocas (das folhas escaneadas às digitais); RapidEye de 2013. Resolução ou escala: escalas de 1:25.000 a 1:250.000; RapidEye de 5 m. Unidades: sem unidade: imagens das cartas. Licença: acesso público pelo BDGEx; licença não declarada no serviço; cite a DSG. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/cartas-exercito.md",
+      "icon": "map",
+      "params": "{\"produto\"?: \"carta\" (padrão) | \"curvas\" | \"carta-imagem\" | \"rapideye\", \"escala\"?: \"auto\" (padrão) | \"25\" | \"50\" | \"100\" | \"250\"}",
+      "form": [
+        {
+          "name": "produto",
+          "label": "Produto",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Carta topográfica",
+            "Curvas de nível",
+            "Carta-imagem",
+            "Imagem RapidEye de 2013 (5 m, o Brasil todo)"
+          ],
+          "default": "Carta topográfica",
+          "help": "A carta topográfica, as curvas de nível, a carta-imagem ou a imagem RapidEye de 2013."
+        },
+        {
+          "name": "escala",
+          "label": "Escala",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Automática: na carta, a mais detalhada que houver",
+            "1:25.000",
+            "1:50.000",
+            "1:100.000",
+            "1:250.000 (quase o Brasil todo)"
+          ],
+          "default": "Automática: na carta, a mais detalhada que houver",
+          "help": "Na automática, a carta mostra a mais detalhada que houver em cada lugar, e os outros produtos vêm na escala que cabe na área. O RapidEye não tem escala."
+        }
+      ]
+    },
+    {
       "id": "sgb-sismos",
       "label": "Sismos (SGB, 1720 a 2013)",
       "help": "Os sismos do catálogo do SGB na área, de 1720 a 2013: a data, a magnitude, a profundidade, a intensidade e a localidade, coloridos pela magnitude, sem os de fora do Brasil sentidos aqui (a categoria E do catálogo, que os põe na cidade onde foram sentidos com a magnitude da origem). O SGB não aceita o recorte no pedido e corta as respostas em 1.000: o RustGIS baixa o catálogo do Brasil em partes, e o comando continua sozinho quando elas chegam. O boletim atual é o da Rede Sismográfica Brasileira (USP). Período: de 1720 a 2013. Resolução ou escala: pontos: o epicentro, com o erro de localização (os antigos, deduzidos dos relatos). Unidades: magnitude (escala do catálogo, campo magnitude_num); km (PROFUNDIDADE); IO, a intensidade Mercalli no epicentro. Licença: dados abertos do SGB; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-sismos.md",
@@ -3362,6 +3400,13 @@
               "subdistritos",
               "bairros",
               "localidades"
+            ]
+          },
+          {
+            "menu": "Cartografia",
+            "icon": "map",
+            "items": [
+              "cartas-exercito"
             ]
           },
           {

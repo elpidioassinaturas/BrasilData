@@ -95,6 +95,8 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "chm-amazonia"
     } else if crate::gba::eh_do_gba(nome) {
         "gba-edificacoes"
+    } else if crate::bdgex::eh_do_bdgex(nome) {
+        "cartas-exercito"
     } else if crate::gdo::eh_do_gdo(nome) {
         "gdo-seca"
     } else if crate::grace::da_camada(nome).is_some() {
