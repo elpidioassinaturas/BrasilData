@@ -138,6 +138,10 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "elevacao"
     } else if nome == crate::copdem::CAMADA_HAND {
         "hand"
+    } else if crate::gsw::Camada::da_camada(nome).is_some() {
+        "agua-superficial"
+    } else if crate::glofas::da_camada(nome).is_some() {
+        "inundacao-glofas"
     } else if n.starts_with("Setores censitários") {
         "censo-setores"
     } else {
@@ -187,6 +191,8 @@ mod tests {
             ("BrasilData: Uso e cobertura 2024 (MapBiomas, recortado)", "mapbiomas-cobertura"),
             ("BrasilData: Elevação (Copernicus GLO-30)", "elevacao"),
             ("BrasilData: Altura acima da drenagem (HAND, ASF)", "hand"),
+            ("BrasilData: Água superficial: meses com água em 2020 (JRC)", "agua-superficial"),
+            ("BrasilData: Inundação de 500 anos: profundidade (GloFAS, JRC)", "inundacao-glofas"),
             (chm::CAMADA, "chm-altura"),
             (crate::chm_amazonia::CAMADA, "chm-amazonia"),
             ("BrasilData: Edificações e alturas (GlobalBuildingAtlas)", "gba-edificacoes"),

@@ -81,6 +81,8 @@ const NOTA_LUZES: &str = "Número relativo, sem unidade. A série usa o satélit
 const NOTA_NDVI_COPERNICUS: &str = "Células de cerca de 300 m, com um valor para cada 10 dias. Sem cor: água ou sem dado.";
 const NOTA_BAM: &str = "Previsão de uma rodada do BAM, o modelo global do CPTEC/INPE, em células de cerca de 20 km interpoladas para a grade: mostra a variação regional, não a chuva de uma encosta nem de uma tempestade isolada.";
 
+const NOTA_AGUA: &str = "Do Landsat, de 1984 a 2020, em células de cerca de 30 m: só onde houve água em algum mês. Nuvens, sombras e rios estreitos (menos de 30 m) escapam.";
+const NOTA_GLOFAS: &str = "Modelo global (LISFLOOD e LISFLOOD-FP) dos rios de bacia maior que uns 500 km², em células de cerca de 90 m: não vê os córregos nem as obras de proteção. Fora da mancha, sem dado.";
 const NOTA_HAND: &str = "Desnível de cada célula até o fundo do canal mais próximo para onde ela drena, na rede tirada do Copernicus GLO-30 (de superfície: na mata, conta a altura das copas). Valores baixos marcam várzeas e baixadas sujeitas a encharcar.";
 const NOTA_GRACE: &str = "Percentil (0 seco, 100 úmido) da semana na distribuição de 1948 a 2012 do mesmo lugar e da mesma época: 5 é mais seco que em 95% do tempo. Não é a quantidade de água. Células de 0,25° (cerca de 28 km) de um modelo da NASA que assimila os satélites GRACE e GRACE-FO.";
 
@@ -426,6 +428,30 @@ pub fn receita(nome: &str) -> Option<Receita> {
             barra: Some((barra.into(), 5)),
             legenda: None,
             nota: Some(NOTA_GEM15),
+        });
+    }
+    if let Some(c) = crate::gsw::Camada::da_camada(nome) {
+        let barra = match c {
+            crate::gsw::Camada::Ocorrencia => Some(("Meses com água (%)".into(), 5)),
+            crate::gsw::Camada::Recorrencia => Some(("Anos em que a água voltou (%)".into(), 5)),
+            crate::gsw::Camada::Sazonalidade => Some(("Meses com água".into(), 5)),
+            crate::gsw::Camada::Mudanca => Some(("Mudança (pontos percentuais)".into(), 5)),
+            crate::gsw::Camada::Transicoes => None,
+        };
+        let titulo = c.titulo();
+        return Some(Receita {
+            subtitulo: format!("{}{} (JRC Global Surface Water, Landsat)", titulo[..1].to_uppercase(), &titulo[1..]),
+            barra,
+            legenda: None,
+            nota: Some(NOTA_AGUA),
+        });
+    }
+    if let Some(rp) = crate::glofas::da_camada(nome) {
+        return Some(Receita {
+            subtitulo: format!("Profundidade da inundação dos rios numa cheia de {rp} anos (GloFAS, JRC)"),
+            barra: Some(("Profundidade (m)".into(), 5)),
+            legenda: None,
+            nota: Some(NOTA_GLOFAS),
         });
     }
     if n == "Altura acima da drenagem (HAND, ASF)" {

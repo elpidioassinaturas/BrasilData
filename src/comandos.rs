@@ -48,6 +48,7 @@ use crate::municipios::{self, Territorio};
 use crate::ndvi_cdse;
 use crate::nisar;
 use crate::olm;
+use crate::{blocos, glofas, gsw};
 use crate::power;
 use crate::radar;
 use crate::radar_pc;
@@ -232,6 +233,8 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "escolher-area" => escolher_area(&req),
         "elevacao" => elevacao(&req),
         "hand" => hand(&req),
+        "agua-superficial" => agua_superficial(&req),
+        "inundacao-glofas" => inundacao_glofas(&req),
         "sol-radiacao" => sol_na_area(&req),
         "vento-50m" => vento_na_area(&req),
         "emit-cenas" => cenas_do_emit(&req),
@@ -2325,6 +2328,10 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": forty::CITACAO, "license": forty::LICENCA}));
         } else if let Some((v, ano)) = ctrees::da_camada(&n) {
             lista.push(json!({"layer": n, "source": ctrees::citacao(v, ano), "license": ctrees::LICENCA}));
+        } else if let Some(c) = gsw::Camada::da_camada(&n) {
+            lista.push(json!({"layer": n, "source": gsw::citacao(c), "license": gsw::LICENCA}));
+        } else if let Some(rp) = glofas::da_camada(&n) {
+            lista.push(json!({"layer": n, "source": glofas::citacao(rp), "license": glofas::LICENCA}));
         } else if let Some((p, prof, per)) = olm::da_camada(&n) {
             lista.push(json!({"layer": n, "source": olm::citacao(p, prof, per), "license": olm::LICENCA}));
         } else if let Some((p, prof, e)) = soilgrids::da_camada(&n) {
@@ -7507,6 +7514,254 @@ fn worldcover_na_area(req: &Request) -> Result<Value, String> {
     Ok(json!({
         "layer": saida, "year": ano, "tiles": bs.len(), "level": k, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula,
         "report": texto.trim_start_matches(PREFIXO),
+    }))
+}
+
+/// Um raster em blocos de mesma grade ([`blocos`]), lido pela janela da área de cada bloco.
+struct LeituraEmBlocos<'a> {
+    blocos: Vec<blocos::Bloco>,
+    arquivo: cog_global::Arquivo,
+    /// O token anônimo do Planetary Computer, quando os arquivos o pedem.
+    token: Option<String>,
+    /// O nome da janela de um bloco lida no nível `k`.
+    janela: &'a dyn Fn(&blocos::Bloco, i32) -> String,
+    saida: String,
+    /// As faixas `[de, até, 0]` do `remap` que levam a 0 as marcas e o sem dado não declarado do
+    /// arquivo, antes da conta (`None`: o arquivo declara o sem dado).
+    marcas: Option<Value>,
+    /// A conta sobre `b1` que passa o valor à unidade e apaga o 0 do `remap` (`b1 / (b1 / b1)`);
+    /// `None`: o valor como está.
+    expressao: Option<&'a str>,
+    /// Os valores que ficam, na unidade (o resto some do desenho).
+    faixa: (f64, f64),
+    /// Se a camada é recortada pelo contorno da área (senão, fica no retângulo dela, na grade).
+    recorta: bool,
+    /// Se é uma classe (a classe mais frequente numa grade mais grossa, a mais próxima senão).
+    classes: bool,
+    /// O dado, nas mensagens ("a água superficial do JRC").
+    dado: &'a str,
+    /// O servidor, nas mensagens.
+    servidor: &'a str,
+}
+
+/// As janelas da área nos blocos de `l`, postas na grade `g`, juntas e recortadas pela área, na
+/// camada `l.saida`. Devolve o nível lido, a célula dele em metros e a reamostragem; ou o `pending`
+/// das leituras que ainda vêm (no desktop, o comando roda de novo quando elas chegam).
+fn ler_em_blocos(l: &LeituraEmBlocos, c: [f64; 4], g: &Grade) -> Result<Result<(i32, f64, &'static str), Value>, String> {
+    let sem_janela =
+        format!("{} precisa de um RustGIS que leia só a janela da área de um arquivo remoto (desktop ou linha de comando, depois da 0.5.0)", maiuscula(l.dado));
+    if !le_janela_remota()? {
+        return Err(sem_janela);
+    }
+    let lat = (c[1] + c[3]) / 2.0;
+    let a = &l.arquivo;
+    let k = blocos::nivel(&l.blocos, a, g.celula, lat).ok_or(format!("a área é grande demais para {}: escolha uma área menor", l.dado))?;
+    let sem_resposta = |e: String| {
+        if falha_passageira(&e) || e.contains("timeout") || e.contains("403") {
+            format!("{} não respondeu agora: tente de novo daqui a pouco ({e})", l.servidor)
+        } else {
+            e
+        }
+    };
+    // As janelas de um clique anterior servem se cobrem a parte da área.
+    let ha = nomes()?;
+    let mut lidas: Vec<String> = Vec::new();
+    let mut lendo = 0;
+    for b in &l.blocos {
+        let nome = (l.janela)(b, k);
+        if ha.contains(&nome)
+            && let Some(e) = extensao(&nome)?
+            && retangulo_cabe(b.parte, e)
+        {
+            lidas.push(nome);
+            continue;
+        }
+        if lendo >= crate::FILA_DO_APP {
+            break;
+        }
+        tirar_janela(&nome)?;
+        let url = l.token.as_deref().map_or_else(|| b.href.clone(), |t| radar_pc::assinar(&b.href, t));
+        let mut p = json!({"url": url, "name": nome, "bbox": a.janela(b.parte, k), "zoom": false});
+        if k > 0 {
+            p["cellSize"] = json!(cog_global::celula_pedida(a.graus_do_nivel(k)));
+        }
+        let r = host::run("layer.addUrl", p).map_err(|e| match l.token.as_deref() {
+            Some(t) => sem_resposta(e.replace(&format!("?{t}"), "")),
+            None => sem_resposta(e),
+        })?;
+        if pendente(&r) {
+            lendo += 1;
+            continue;
+        }
+        if r.get("inPlace").and_then(Value::as_bool) == Some(true) || r.get("window").is_none() {
+            tirar_janela(&nome)?;
+            return Err(sem_janela);
+        }
+        lidas.push(nome);
+    }
+    if lendo > 0 {
+        avisar(&format!("{}: lendo a área em {lendo} bloco(s); a camada vem quando chegarem", maiuscula(l.dado)));
+        return Ok(Err(json!({"pending": lendo, "tiles": l.blocos.len()})));
+    }
+    let lido = a.metros_do_nivel(k, lat);
+    let resampling = if l.classes { forty::reamostragem(g.celula, lido) } else { cog_global::reamostragem(g.celula, lido) };
+    let n = lidas.len();
+    let nomes_de = |o_que: &str| (0..n).map(|i| format!("{PREFIXO}blocos {o_que} {i}")).collect::<Vec<_>>();
+    let (sem_marcas, limpas, na_grade) = (nomes_de("sem marcas"), nomes_de("na unidade"), nomes_de("na grade"));
+    let junto = format!("{PREFIXO}blocos juntos");
+    let mut temporarias: Vec<&str> = lidas.iter().chain(&sem_marcas).chain(&limpas).chain(&na_grade).map(String::as_str).collect();
+    temporarias.push(junto.as_str());
+    remover(&[&l.saida])?;
+    let feito = (|| -> Result<(), String> {
+        if n == 0 {
+            return Err(format!("{} não tem dados na área", l.dado));
+        }
+        for i in 0..n {
+            // As marcas e o sem dado não declarado saem antes da reamostragem, para não entrarem na
+            // média: o remap os leva a 0, e o 0 / 0 da conta os apaga.
+            let mut fonte = lidas[i].clone();
+            if let Some(faixas) = &l.marcas {
+                host::run("raster.function", json!({"layer": fonte, "function": "remap", "ranges": faixas, "keep": true, "name": sem_marcas[i]}))?;
+                fonte = sem_marcas[i].clone();
+            }
+            if let Some(x) = l.expressao {
+                host::run("raster.function", json!({"layer": fonte, "function": "bandMath", "expression": x, "name": limpas[i]}))?;
+                fonte = limpas[i].clone();
+            }
+            // Sem recorte e num bloco só, a camada é a da grade.
+            let destino = if !l.recorta && n == 1 { l.saida.clone() } else { na_grade[i].clone() };
+            host::run(
+                "raster.project",
+                json!({"layer": fonte, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": resampling, "name": destino}),
+            )?;
+        }
+        if !l.recorta {
+            if n > 1 {
+                mosaicar(&na_grade, &l.saida)?;
+            }
+        } else {
+            let mosaico = if n == 1 {
+                na_grade[0].clone()
+            } else {
+                mosaicar(&na_grade, &junto)?;
+                junto.clone()
+            };
+            recortar(&mosaico, AREA, &l.saida)?;
+        }
+        host::run("raster.mask", json!({"layer": l.saida, "min": l.faixa.0, "max": l.faixa.1}))?;
+        Ok(())
+    })();
+    remover(&temporarias)?;
+    feito?;
+    Ok(Ok((k, lido, resampling)))
+}
+
+/// A água superficial de 1984 a 2020 do JRC na área ([`gsw`]): a camada escolhida, dos blocos de 10°
+/// do Planetary Computer, posta na grade do projeto e recortada pela área.
+fn agua_superficial(req: &Request) -> Result<Value, String> {
+    let camada = gsw::Camada::ler(req.str("camada"))?;
+    let (c, g) = area_e_grade(req)?;
+    let quantos = gsw::quantos_blocos(c);
+    if quantos > gsw::MAX_BLOCOS {
+        return Err(format!("a área toca {quantos} blocos de 10° da água superficial; o limite de um clique é {}: escolha uma área menor", gsw::MAX_BLOCOS));
+    }
+    let r = match buscar_varios(&[gsw::url_busca(c), gsw::URL_DO_TOKEN.to_string()])? {
+        Ok(r) => r,
+        Err(p) => return Ok(p),
+    };
+    let bs = gsw::blocos(&r[0], camada, c);
+    if bs.is_empty() {
+        return Err("o Planetary Computer não tem blocos da água superficial do JRC nesta área (no mar não há)".into());
+    }
+    let token = radar_pc::token(&r[1]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
+    let janela = |b: &blocos::Bloco, k: i32| camada.janela_nome(b, k);
+    let l = LeituraEmBlocos {
+        blocos: bs,
+        arquivo: gsw::arquivo(),
+        token: Some(token),
+        janela: &janela,
+        saida: camada.camada(),
+        marcas: Some(camada.marcas()),
+        expressao: Some(camada.expressao()),
+        faixa: camada.faixa(),
+        recorta: true,
+        classes: camada.classes(),
+        dado: "a água superficial do JRC",
+        servidor: "o Planetary Computer",
+    };
+    let (k, lido, resampling) = match ler_em_blocos(&l, c, &g)? {
+        Ok(r) => r,
+        Err(pendente) => return Ok(pendente),
+    };
+    let (media, chave) = if camada.classes() {
+        host::run("style.importQgis", json!({"layer": l.saida, "text": gsw::qml_das_transicoes()}))?;
+        (String::new(), format!(". Códigos: {}", gsw::chave_das_transicoes()))
+    } else {
+        let (rampa, cores, escala) = camada.rampa();
+        cores_na_escala(&l.saida, (rampa, cores), "Blues", escala)?;
+        (media_na_area(&l.saida, camada.unidade()), String::new())
+    };
+    let onde = if camada == gsw::Camada::Mudanca { "" } else { ", só onde houve água" };
+    let texto = format!(
+        "{}: {} bloco(s), {}{media}{onde}{chave}",
+        l.saida.trim_start_matches(PREFIXO),
+        l.blocos.len(),
+        texto_da_leitura(k, lido, if resampling == "mode" { "a classe mais frequente" } else { resampling }, &g)
+    );
+    avisar(&texto);
+    Ok(json!({
+        "layer": l.saida, "camada": camada.valor(), "tiles": l.blocos.len(), "level": k, "crs": format!("EPSG:{}", g.epsg),
+        "cellSize": g.celula, "report": texto.trim_start_matches(PREFIXO),
+    }))
+}
+
+/// A profundidade da inundação dos rios num tempo de retorno ([`glofas`]): dos blocos de 10° do
+/// Source Cooperative, posta na grade do projeto e recortada pela área.
+fn inundacao_glofas(req: &Request) -> Result<Value, String> {
+    let rp = glofas::conferir_retorno(req.f64("retorno"))?;
+    let (c, g) = area_e_grade(req)?;
+    let quantos = glofas::quantos_blocos(c);
+    if quantos > glofas::MAX_BLOCOS {
+        return Err(format!("a área toca {quantos} blocos de 10° do GloFAS; o limite de um clique é {}: escolha uma área menor", glofas::MAX_BLOCOS));
+    }
+    let bs = glofas::blocos(c, rp);
+    if bs.is_empty() {
+        return Err("o GloFAS não tem dados nesta área (no mar não há)".into());
+    }
+    let janela = |b: &blocos::Bloco, k: i32| glofas::janela_nome(rp, b, k);
+    let l = LeituraEmBlocos {
+        blocos: bs,
+        arquivo: glofas::arquivo(),
+        token: None,
+        janela: &janela,
+        saida: glofas::camada(rp),
+        marcas: None,
+        expressao: None,
+        faixa: glofas::FAIXA,
+        // O recorte do RustGIS 0.8.0 (o `raster.process clip` e o `cube.reduce`) relê estes COGs
+        // (DEFLATE com o preditor de ponto flutuante) e devolve 1 em toda célula com dado: a camada
+        // fica no retângulo da área.
+        recorta: false,
+        classes: false,
+        dado: "a inundação do GloFAS",
+        servidor: "o Source Cooperative (data.source.coop)",
+    };
+    let (k, lido, resampling) = match ler_em_blocos(&l, c, &g)? {
+        Ok(r) => r,
+        Err(pendente) => return Ok(pendente),
+    };
+    cores_na_escala(&l.saida, glofas::RAMPA, "Blues", glofas::ESCALA)?;
+    let media = media_na_area(&l.saida, "m");
+    let texto = format!(
+        "{}: {} bloco(s), {}{media}, só na mancha da cheia (rios de bacia maior que uns 500 km²; fora dela, sem dado), no retângulo da área",
+        l.saida.trim_start_matches(PREFIXO),
+        l.blocos.len(),
+        texto_da_leitura(k, lido, resampling, &g)
+    );
+    avisar(&texto);
+    Ok(json!({
+        "layer": l.saida, "returnPeriod": rp, "tiles": l.blocos.len(), "level": k, "crs": format!("EPSG:{}", g.epsg),
+        "cellSize": g.celula, "report": texto.trim_start_matches(PREFIXO),
     }))
 }
 

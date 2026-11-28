@@ -84,6 +84,8 @@ ESTILOS = ["Clássico", "Faixa", "Painel", "Editorial", "Modular", "Pôster"]
 # As escolhas do limite de nuvem das cenas do EMIT (as mesmas de src/dialogos.rs).
 NUVENS_EMIT = ["até 10%", "até 30%", "até 50%", "todas as cenas"]
 # As escolhas do ano do WorldCover (as mesmas de src/dialogos.rs).
+CAMADAS_AGUA = ["Ocorrência (% dos meses com água, 1984–2020)", "Recorrência (% dos anos em que a água voltou)", "Meses com água em 2020", "Mudança da ocorrência (1984–1999 a 2000–2020)", "Transições (permanente, sazonal, nova, perdida...)"]
+RETORNOS_GLOFAS = ["10 anos", "20 anos", "50 anos", "75 anos", "100 anos", "200 anos", "500 anos"]
 ANOS_WORLDCOVER = ["2021 (o mais recente)", "2020 (algoritmo anterior)"]
 PALETAS = ["A do BrasilData: etapa e confiança", "A oficial da OPERA"]
 # As escolhas do tema Tempo e clima (iguais às de src/tempo.rs).
@@ -1518,6 +1520,34 @@ EM_MENUS = [
             "icon": "dra",
             "params": PARAMS_POWER,
             "form": CAMPOS_POWER,
+        },
+    ),
+    (
+        "Água",
+        "Recursos hídricos",
+        {
+            "id": "agua-superficial",
+            "label": "Água superficial 1984–2020 (JRC)",
+            "help": "Onde houve água em 37 anos de imagens do Landsat, a 30 m, do Global Surface Water do JRC (Comissão Europeia e Google): a ocorrência (% dos meses com água), a recorrência (% dos anos em que ela voltou), os meses com água em 2020, a mudança da ocorrência de 1984–1999 para 2000–2020 ou as transições (água permanente, sazonal, nova, perdida...). Mostra as várzeas, as lagoas temporárias e os reservatórios que encolheram. Só a área, lida dos blocos de 10° do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login.",
+            "icon": "raster_layer",
+            "params": "{\"camada\"?: \"ocorrencia\" (padrão) | \"recorrencia\" | \"sazonalidade\" | \"mudanca\" | \"transicoes\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "camada", "label": "Camada", "kind": "choice", "required": True, "choices": CAMADAS_AGUA, "default": CAMADAS_AGUA[0], "help": "A ocorrência diz quanto tempo houve água; a recorrência, se ela volta todo ano; a mudança e as transições, o que ganhou ou perdeu água entre os dois períodos."},
+            ],
+        },
+    ),
+    (
+        "Água",
+        "Recursos hídricos",
+        {
+            "id": "inundacao-glofas",
+            "label": "Inundação por tempo de retorno (GloFAS, JRC)",
+            "help": "A profundidade da água numa cheia de 10, 20, 50, 75, 100, 200 ou 500 anos de tempo de retorno, nos mapas globais de perigo de inundação do JRC (CEMS-GloFAS 2.1, modelos LISFLOOD e LISFLOOD-FP), a 90 m. Só nos rios de bacia maior que uns 500 km²: os córregos não entram, e fora da mancha da cheia fica sem dado. Só a área, lida dos blocos de 10° da cópia do Source Cooperative, posta na grade do projeto e recortada pelo contorno; sem login. Licença CC BY 4.0.",
+            "icon": "raster_layer",
+            "params": "{\"retorno\"?: 10 | 20 | 50 | 75 | 100 (padrão) | 200 | 500, \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "retorno", "label": "Tempo de retorno", "kind": "choice", "required": True, "choices": RETORNOS_GLOFAS, "default": RETORNOS_GLOFAS[4], "help": "A cheia de 100 anos tem 1% de chance de ser igualada ou passada em cada ano; a de 10 anos, 10%."},
+            ],
         },
     ),
     (

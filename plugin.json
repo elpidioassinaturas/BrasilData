@@ -2550,6 +2550,56 @@
       ]
     },
     {
+      "id": "agua-superficial",
+      "label": "Água superficial 1984–2020 (JRC)",
+      "help": "Onde houve água em 37 anos de imagens do Landsat, a 30 m, do Global Surface Water do JRC (Comissão Europeia e Google): a ocorrência (% dos meses com água), a recorrência (% dos anos em que ela voltou), os meses com água em 2020, a mudança da ocorrência de 1984–1999 para 2000–2020 ou as transições (água permanente, sazonal, nova, perdida...). Mostra as várzeas, as lagoas temporárias e os reservatórios que encolheram. Só a área, lida dos blocos de 10° do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login. Período: de março de 1984 a dezembro de 2020 (versão 1.3). Resolução ou escala: 0,00025° (cerca de 30 m); numa área grande, a pirâmide do arquivo (60 m, 120 m...). Unidades: % dos meses com água (ocorrência), % dos anos (recorrência), meses (sazonalidade), pontos percentuais (mudança) ou classes (transições). Licença: programa Copernicus: uso livre e sem restrição, com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/agua-superficial.md",
+      "icon": "raster_layer",
+      "params": "{\"camada\"?: \"ocorrencia\" (padrão) | \"recorrencia\" | \"sazonalidade\" | \"mudanca\" | \"transicoes\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "camada",
+          "label": "Camada",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Ocorrência (% dos meses com água, 1984–2020)",
+            "Recorrência (% dos anos em que a água voltou)",
+            "Meses com água em 2020",
+            "Mudança da ocorrência (1984–1999 a 2000–2020)",
+            "Transições (permanente, sazonal, nova, perdida...)"
+          ],
+          "default": "Ocorrência (% dos meses com água, 1984–2020)",
+          "help": "A ocorrência diz quanto tempo houve água; a recorrência, se ela volta todo ano; a mudança e as transições, o que ganhou ou perdeu água entre os dois períodos."
+        }
+      ]
+    },
+    {
+      "id": "inundacao-glofas",
+      "label": "Inundação por tempo de retorno (GloFAS, JRC)",
+      "help": "A profundidade da água numa cheia de 10, 20, 50, 75, 100, 200 ou 500 anos de tempo de retorno, nos mapas globais de perigo de inundação do JRC (CEMS-GloFAS 2.1, modelos LISFLOOD e LISFLOOD-FP), a 90 m. Só nos rios de bacia maior que uns 500 km²: os córregos não entram, e fora da mancha da cheia fica sem dado. Só a área, lida dos blocos de 10° da cópia do Source Cooperative, posta na grade do projeto e recortada pelo contorno; sem login. Licença CC BY 4.0. Período: versão 2.1 (2024), com as vazões de referência do modelo LISFLOOD. Resolução ou escala: 1/1200° (cerca de 90 m); numa área grande, a pirâmide do arquivo (180 m, 360 m...). Unidades: metros de água. Licença: CC BY 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/inundacao-glofas.md",
+      "icon": "raster_layer",
+      "params": "{\"retorno\"?: 10 | 20 | 50 | 75 | 100 (padrão) | 200 | 500, \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "retorno",
+          "label": "Tempo de retorno",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "10 anos",
+            "20 anos",
+            "50 anos",
+            "75 anos",
+            "100 anos",
+            "200 anos",
+            "500 anos"
+          ],
+          "default": "100 anos",
+          "help": "A cheia de 100 anos tem 1% de chance de ser igualada ou passada em cada ano; a de 10 anos, 10%."
+        }
+      ]
+    },
+    {
       "id": "mapbiomas-irrigacao",
       "label": "Sistemas de irrigação (MapBiomas)",
       "help": "Os sistemas de irrigação mapeados pelo MapBiomas a 30 m com imagens Landsat: pivô central (roxo), outros sistemas, sobretudo no Semiárido (azul-claro), e inundação, o arroz irrigado (rosa). O ano, de 1985 a 2025, vem da janela do comando; num RustGIS sem janelas de plugin, do controle MapBiomas: ano, no painel Área de trabalho (2025 até você mudar). Um mapa para ver, do Brasil inteiro, que vale por algumas horas: o MapBiomas não publica um arquivo dele que se leia pela área. Para a área equipada em números, há a do GMIA v5 (FAO); para os pivôs como polígonos, os da ANA. Período: um ano de 1985 a 2025. Resolução ou escala: 30 m (Landsat). Unidades: classes (sem unidade). Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-irrigacao.md",
@@ -3624,6 +3674,8 @@
               "mg-outorgas",
               "mg-uso-insignificante",
               "sgb-siagas",
+              "agua-superficial",
+              "inundacao-glofas",
               "mapbiomas-irrigacao",
               "irrigacao-gmia",
               "grace-seca"

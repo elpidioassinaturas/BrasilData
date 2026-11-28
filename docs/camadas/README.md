@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 211 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 213 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -166,6 +166,8 @@ A ficha de cada uma das 211 camadas que os botões da aba BrasilData trazem: o q
 | [Pivôs centrais mapeados (ANA)](ana-pivos.md) | Água › Recursos hídricos | Os pivôs centrais de irrigação mapeados pela ANA e pela Embrapa em imagens de satélite. |
 | [Municípios atingidos por seca em 2015 (ANA)](ana-seca-2015.md) | Água › Recursos hídricos | Os municípios em que a ANA registrou eventos de seca em 2015 (decretos e reconhecimentos). |
 | [Estresse hídrico de referência (Aqueduct 4.0, WRI)](aqueduct-estresse.md) | Água › Recursos hídricos | O estresse hídrico de referência do Aqueduct 4.0 (WRI): a retirada de água sobre a oferta renovável, por sub-bacia. |
+| [Água superficial 1984–2020 (JRC)](agua-superficial.md) | Água › Recursos hídricos | Onde houve água em 37 anos de imagens do Landsat, a 30 m (Global Surface Water do JRC): a ocorrência, a recorrência, os meses com água em 2020, a mudança da ocorrência entre 1984–1999 e 2000–2020 ou as transições entre água permanente, sazonal, nova e perdida. |
+| [Inundação por tempo de retorno (GloFAS, JRC)](inundacao-glofas.md) | Água › Recursos hídricos | A profundidade da água numa cheia de 10, 20, 50, 75, 100, 200 ou 500 anos de tempo de retorno, dos mapas globais de perigo de inundação dos rios do JRC (CEMS-GloFAS). |
 | [Sistemas de irrigação (MapBiomas)](mapbiomas-irrigacao.md) | Água › Recursos hídricos | Os sistemas de irrigação mapeados pelo MapBiomas: pivô central, inundação (arroz) e outros sistemas. |
 | [Área equipada para irrigação (GMIA v5, FAO)](irrigacao-gmia.md) | Água › Recursos hídricos | A porcentagem de cada célula equipada para irrigação, do Global Map of Irrigation Areas versão 5 (FAO e Universidade de Bonn). |
 | [Poços do SIAGAS (SGB)](sgb-siagas.md) | Água › Recursos hídricos | Os poços tubulares, cacimbas e fontes do SIAGAS, o Sistema de Informações de Águas Subterrâneas do SGB, com a profundidade, os níveis, a vazão e a qualidade da água. |
