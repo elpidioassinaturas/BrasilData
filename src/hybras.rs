@@ -203,44 +203,44 @@ impl Propriedade {
             // Uns poucos horizontes têm a retida a 1.500 kPa maior que a 33 kPa (valor negativo):
             // ficam na primeira faixa.
             Propriedade::AguaDisponivel => &[
-                (0.04, "menos de 0,04 cm³/cm³", "#F7FBFF"),
-                (0.08, "0,04 a 0,08 cm³/cm³", "#C6DBEF"),
-                (0.12, "0,08 a 0,12 cm³/cm³", "#6BAED6"),
+                (0.04, "menos de 0,04 cm³/cm³", "#DEEBF7"),
+                (0.08, "0,04 a 0,08 cm³/cm³", "#9ECAE1"),
+                (0.12, "0,08 a 0,12 cm³/cm³", "#4292C6"),
                 (0.16, "0,12 a 0,16 cm³/cm³", "#2171B5"),
                 (INF, "0,16 cm³/cm³ ou mais", "#08306B"),
             ],
             Propriedade::CapacidadeDeCampo => &[
-                (0.2, "menos de 0,20 cm³/cm³", "#F7FBFF"),
-                (0.3, "0,20 a 0,30 cm³/cm³", "#C6DBEF"),
-                (0.4, "0,30 a 0,40 cm³/cm³", "#6BAED6"),
+                (0.2, "menos de 0,20 cm³/cm³", "#DEEBF7"),
+                (0.3, "0,20 a 0,30 cm³/cm³", "#9ECAE1"),
+                (0.4, "0,30 a 0,40 cm³/cm³", "#4292C6"),
                 (0.5, "0,40 a 0,50 cm³/cm³", "#2171B5"),
                 (INF, "0,50 cm³/cm³ ou mais", "#08306B"),
             ],
             Propriedade::PontoDeMurcha => &[
-                (0.1, "menos de 0,10 cm³/cm³", "#FFF5EB"),
-                (0.2, "0,10 a 0,20 cm³/cm³", "#FDD0A2"),
-                (0.3, "0,20 a 0,30 cm³/cm³", "#FD8D3C"),
+                (0.1, "menos de 0,10 cm³/cm³", "#FDD0A2"),
+                (0.2, "0,10 a 0,20 cm³/cm³", "#FDAE6B"),
+                (0.3, "0,20 a 0,30 cm³/cm³", "#F16913"),
                 (0.4, "0,30 a 0,40 cm³/cm³", "#D94801"),
                 (INF, "0,40 cm³/cm³ ou mais", "#7F2704"),
             ],
             Propriedade::Ksat => &[
-                (10.0, "menos de 10 cm/dia", "#FFFFE5"),
-                (50.0, "10 a 50 cm/dia", "#D9F0A3"),
-                (150.0, "50 a 150 cm/dia", "#78C679"),
+                (10.0, "menos de 10 cm/dia", "#D9F0A3"),
+                (50.0, "10 a 50 cm/dia", "#ADDD8E"),
+                (150.0, "50 a 150 cm/dia", "#41AB5D"),
                 (500.0, "150 a 500 cm/dia", "#238443"),
                 (INF, "500 cm/dia ou mais", "#004529"),
             ],
             Propriedade::Densidade => &[
-                (1.0, "menos de 1,0 g/cm³", "#F1EEF6"),
+                (1.0, "menos de 1,0 g/cm³", "#E7D4E8"),
                 (1.2, "1,0 a 1,2 g/cm³", "#D7B5D8"),
                 (1.4, "1,2 a 1,4 g/cm³", "#DF65B0"),
                 (1.6, "1,4 a 1,6 g/cm³", "#DD1C77"),
                 (INF, "1,6 g/cm³ ou mais", "#980043"),
             ],
             Propriedade::Porosidade => &[
-                (0.4, "menos de 0,40 cm³/cm³", "#FFF7EC"),
-                (0.5, "0,40 a 0,50 cm³/cm³", "#FDD49E"),
-                (0.6, "0,50 a 0,60 cm³/cm³", "#FC8D59"),
+                (0.4, "menos de 0,40 cm³/cm³", "#FDD49E"),
+                (0.5, "0,40 a 0,50 cm³/cm³", "#FC8D59"),
+                (0.6, "0,50 a 0,60 cm³/cm³", "#E34A33"),
                 (INF, "0,60 cm³/cm³ ou mais", "#B30000"),
             ],
         }
@@ -375,6 +375,17 @@ mod testes {
             assert!(!fica_o_campo(pessoal));
         }
         assert!(!fica_o_campo("TH0.033Mpa") && !fica_o_campo("Comments_coordinates") && !fica_o_campo("publicn1"));
+    }
+
+    #[test]
+    fn a_primeira_faixa_aparece_num_fundo_branco() {
+        // Uma cor quase branca some no papel e no mapa base claro: a mais clara fica abaixo de 235.
+        for p in Propriedade::TODAS {
+            let h = p.classes()[0].2.trim_start_matches('#');
+            let n = u32::from_str_radix(h, 16).unwrap();
+            let (r, g, b) = ((n >> 16) & 255, (n >> 8) & 255, n & 255);
+            assert!(r.min(g).min(b) < 235, "{p:?}: {h}");
+        }
     }
 
     #[test]

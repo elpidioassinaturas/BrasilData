@@ -1855,6 +1855,7 @@ FOLHAS_PROPRIAS = {
     "sgb-cartas-anomalia",
     "solo-pontos",
     "mapbiomas-solo-pontos",
+    "solo-hybras",
     "sgb-suscet-corrida",
     "sgb-afloramentos",
     "sgb-geocronologia",

@@ -4,7 +4,9 @@
 
 Os horizontes de solo do HYBRAS (Hydrophysical Database for Brazilian Soils), a base hidrofísica dos solos do Brasil organizada por Ottoni et al. (2018) e publicada pelo Serviço Geológico do Brasil: a água retida a 33 kPa (capacidade de campo) e a 1.500 kPa (ponto de murcha), a água disponível, a condutividade hidráulica saturada, a densidade, a porosidade, a textura e os parâmetros de van Genuchten de 1.075 horizontes de 445 perfis, reunidos de trabalhos publicados.
 
-*O mapa exemplo, de Brasil, ainda não foi gerado: rode `scripts/mapas_exemplo.py solo-hybras`.*
+![Mapa exemplo: Propriedades hídricas do solo (HYBRAS) em Brasil](solo-hybras.png)
+
+*Mapa exemplo: Brasil, com o dado do plugin e a folha feita à parte no RustGIS.*
 
 | | |
 |---|---|
