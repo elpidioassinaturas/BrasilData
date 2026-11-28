@@ -10,6 +10,7 @@
 //! ela toca, juntadas, postas na grade do projeto (`raster.project`, módulo [`grade`]: por padrão,
 //! o UTM SIRGAS 2000 do fuso da área, com células de 30 m) e recortadas pela área.
 
+pub mod agro;
 pub mod amostragem;
 pub mod anadem;
 pub mod aqueduct;

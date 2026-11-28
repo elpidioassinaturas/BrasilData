@@ -146,6 +146,8 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "ghsl"
     } else if crate::gpw::da_camada(nome).is_some() {
         "pastagens-gpw"
+    } else if crate::agro::da_camada(nome).is_some() {
+        "agroindustria"
     } else if let Some((p, _, _)) = crate::modis::da_camada(nome) {
         match p {
             crate::modis::Produto::AreaQueimada => "area-queimada",
@@ -204,6 +206,7 @@ mod tests {
             ("BrasilData: Inundação de 500 anos: profundidade (GloFAS, JRC)", "inundacao-glofas"),
             ("BrasilData: Grau de urbanização 1990 (GHSL)", "ghsl"),
             ("BrasilData: Pastagens 2024 (Global Pasture Watch)", "pastagens-gpw"),
+            ("BrasilData: Silos e armazéns de grãos (CONAB), WRI", "agroindustria"),
             ("BrasilData: Área queimada em 2024: mês da última queima (MODIS)", "area-queimada"),
             ("BrasilData: Evapotranspiração de 2025 (MODIS, mm por ano)", "modis-evapotranspiracao"),
             (chm::CAMADA, "chm-altura"),

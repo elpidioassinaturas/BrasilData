@@ -260,6 +260,14 @@ pub const CAMADAS_GPW: [(&str, &str); 3] = [
     ("Probabilidade de pastagem natural ou seminatural", "natural"),
 ];
 
+/// As escolhas do tipo de estabelecimento da agroindústria e o `tipo` de cada um.
+pub const TIPOS_AGRO: [(&str, &str); 4] = [
+    ("Silos e armazéns de grãos (CONAB)", "silos"),
+    ("Frigoríficos e laticínios federais (SIF)", "frigorificos-sif"),
+    ("Frigoríficos e laticínios estaduais e municipais (SISBI)", "frigorificos-sisbi"),
+    ("Usinas de açúcar e etanol (ANP)", "usinas"),
+];
+
 pub const ANOS_WORLDCOVER: [(&str, &str); 2] = [("2021 (o mais recente)", "2021"), ("2020 (algoritmo anterior)", "2020")];
 
 /// As escolhas do atributo dos pontos de solo e o `atributo` de cada uma.
@@ -354,6 +362,7 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("worldcover", "ano", &ANOS_WORLDCOVER),
     ("agua-superficial", "camada", &CAMADAS_AGUA),
     ("ghsl", "camada", &CAMADAS_GHSL),
+    ("agroindustria", "tipo", &TIPOS_AGRO),
     ("pastagens-gpw", "camada", &CAMADAS_GPW),
     ("inundacao-glofas", "retorno", &RETORNOS_GLOFAS),
     ("solo-pontos", "atributo", &ATRIBUTOS_SOLO),

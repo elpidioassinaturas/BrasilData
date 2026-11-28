@@ -48,7 +48,7 @@ use crate::municipios::{self, Territorio};
 use crate::ndvi_cdse;
 use crate::nisar;
 use crate::olm;
-use crate::{blocos, ghsl, glofas, gpw, gsw, modis};
+use crate::{agro, blocos, ghsl, glofas, gpw, gsw, modis};
 use crate::power;
 use crate::radar;
 use crate::radar_pc;
@@ -237,6 +237,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "inundacao-glofas" => inundacao_glofas(&req),
         "ghsl" => ghsl_na_area(&req),
         "pastagens-gpw" => pastagens_gpw(&req),
+        "agroindustria" => agroindustria(&req),
         "area-queimada" => modis_na_area(&req, modis::Produto::AreaQueimada),
         "modis-evapotranspiracao" => modis_na_area(&req, modis::Produto::Evapotranspiracao),
         "sol-radiacao" => sol_na_area(&req),
@@ -2338,6 +2339,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": ghsl::citacao(c, ano), "license": ghsl::LICENCA}));
         } else if let Some((c, ano)) = gpw::da_camada(&n) {
             lista.push(json!({"layer": n, "source": gpw::citacao(c, ano), "license": gpw::LICENCA}));
+        } else if let Some(t) = agro::da_camada(&n) {
+            lista.push(json!({"layer": n, "source": agro::citacao(t), "license": agro::LICENCA}));
         } else if let Some((p, ano, mes)) = modis::da_camada(&n) {
             lista.push(json!({"layer": n, "source": modis::citacao(p, ano, mes), "license": modis::LICENCA}));
         } else if let Some(rp) = glofas::da_camada(&n) {
@@ -7791,6 +7794,54 @@ fn modis_na_area(req: &Request, p: modis::Produto) -> Result<Value, String> {
         "layer": saida, "year": ano, "month": mes, "files": n, "level": k, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula,
         "report": texto.trim_start_matches(PREFIXO),
     }))
+}
+
+/// Os estabelecimentos da agroindústria do WRI ([`agro`]) na área: o GeoParquet do Brasil lido no
+/// lugar e recortado pelo contorno.
+fn agroindustria(req: &Request) -> Result<Value, String> {
+    let t = agro::Tipo::ler(req.str("tipo"))?;
+    let (_, na_area) = retangulo()?;
+    if !na_area {
+        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
+    }
+    let nome = t.camada();
+    let bruto = format!("{nome} (sem recorte)");
+    if !nomes()?.contains(&bruto) {
+        remover(&[&nome])?;
+        let r = host::run("layer.addUrl", json!({"url": t.url(), "name": bruto, "zoom": false})).map_err(|e| {
+            if falha_passageira(&e) || e.contains("timeout") {
+                format!("o Source Cooperative (data.source.coop) não respondeu agora: tente de novo daqui a pouco ({e})")
+            } else {
+                e
+            }
+        })?;
+        if pendente(&r) {
+            avisar(&format!("{}: abrindo o arquivo do Source Cooperative; a camada vem quando chegar", nome.trim_start_matches(PREFIXO)));
+            return Ok(json!({"pending": 1}));
+        }
+    }
+    // Sem "output": para um plugin, o RustGIS conta essa chave como um arquivo e pede a permissão
+    // `files`. A camada recortada é renomeada depois.
+    let r = host::run("gp.run", json!({"tool": "clip", "params": {"input": bruto, "clip": AREA}}));
+    remover(&[&bruto])?;
+    let recortada = r?.get("layer").cloned().ok_or("o clip não disse a camada que fez")?;
+    host::run("layer.rename", json!({"layer": recortada, "name": nome}))?;
+    let quantos = host::layers()?
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|l| l["name"].as_str() == Some(nome.as_str()))
+        .and_then(|l| l["features"].as_u64())
+        .unwrap_or(0);
+    if quantos == 0 {
+        remover(&[&nome])?;
+        let texto = format!("{}: nenhum na área", nome.trim_start_matches(PREFIXO));
+        avisar(&texto);
+        return Ok(json!({"layer": null, "features": 0, "report": texto}));
+    }
+    let texto = format!("{}: {quantos} na área, com {}", nome.trim_start_matches(PREFIXO), t.campos());
+    avisar(&texto);
+    Ok(json!({"layer": nome, "features": quantos, "report": texto}))
 }
 
 /// Um raster em blocos de mesma grade ([`blocos`]), lido pela janela da área de cada bloco.

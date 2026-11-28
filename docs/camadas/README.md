@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 217 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 218 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -55,6 +55,7 @@ A ficha de cada uma das 217 camadas que os botões da aba BrasilData trazem: o q
 | [Setores censitários (IBGE)](censo-setores.md) | Sociedade e economia › População | Os setores censitários de 2022 com pessoas e domicílios: a menor unidade do Censo Demográfico. |
 | [Censos por município (IBGE)](censo-municipios.md) | Sociedade e economia › População | População, área e densidade de 2022 (Censo Demográfico) e estabelecimentos agropecuários e agricultura familiar de 2017 (Censo Agropecuário), por município. |
 | [Assentamentos humanos 1975–2030 (GHSL, JRC)](ghsl.md) | Sociedade e economia › População | Os assentamentos humanos do GHSL (Comissão Europeia, JRC): a população, a área construída e o grau de urbanização de 5 em 5 anos de 1975 a 2030, e a altura das construções em 2018. |
+| [Silos, frigoríficos e usinas (WRI)](agroindustria.md) | Sociedade e economia › Agricultura | Onde a produção agropecuária é armazenada, abatida e processada: os silos e armazéns de grãos da CONAB, os frigoríficos e laticínios de inspeção federal (SIF) ou estadual e municipal (SISBI) e as usinas de açúcar e etanol, do levantamento Soft Commodity Infrastructure do WRI. |
 | [Censo Agropecuário 2017 (IBGE)](censo-agro.md) | Sociedade e economia › Agricultura | O Censo Agropecuário 2017 por município: estabelecimentos, agricultura familiar, utilização das terras, rebanho, pessoal, máquinas, irrigação, agrotóxicos, energia, assistência técnica e valor da produção. |
 | [Agroecologia (Censo Agropecuário 2017)](censo-agroecologia.md) | Sociedade e economia › Agricultura | Práticas agroecológicas do Censo Agropecuário 2017 por município: produção orgânica, associativismo, práticas de conservação, plantio direto, adubação, uso de agrotóxicos e sistemas agroflorestais. |
 | [Pix (Banco Central)](indicadores-pix.md) | Sociedade e economia › Economia | O Pix do último mês completo por município: valor pago e recebido, transações e pessoas físicas pagadoras. |

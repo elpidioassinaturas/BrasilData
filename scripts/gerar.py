@@ -88,6 +88,7 @@ CAMADAS_AGUA = ["Ocorrência (% dos meses com água, 1984–2020)", "Recorrênci
 RETORNOS_GLOFAS = ["10 anos", "20 anos", "50 anos", "75 anos", "100 anos", "200 anos", "500 anos"]
 CAMADAS_GHSL = ["População (habitantes por km²)", "Área construída (% da célula)", "Altura das construções (2018)", "Grau de urbanização (classes da ONU)"]
 CAMADAS_GPW = ["Classe dominante (cultivada, natural, arbustiva)", "Probabilidade de pastagem cultivada", "Probabilidade de pastagem natural ou seminatural"]
+TIPOS_AGRO = ["Silos e armazéns de grãos (CONAB)", "Frigoríficos e laticínios federais (SIF)", "Frigoríficos e laticínios estaduais e municipais (SISBI)", "Usinas de açúcar e etanol (ANP)"]
 ANOS_WORLDCOVER = ["2021 (o mais recente)", "2020 (algoritmo anterior)"]
 PALETAS = ["A do BrasilData: etapa e confiança", "A oficial da OPERA"]
 # As escolhas do tema Tempo e clima (iguais às de src/tempo.rs).
@@ -567,6 +568,20 @@ EM_MENUS = [
             "help": "O custeio do último ano completo, do SICOR: total, Pronaf, agrícola e pecuário (R$) e área (ha). O SICOR é lento: cerca de 10 s para cada 6 municípios. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem.",
             "icon": "field",
             "params": "{}",
+        },
+    ),
+    (
+        "Sociedade e economia",
+        "Agricultura",
+        {
+            "id": "agroindustria",
+            "label": "Silos, frigoríficos e usinas (WRI)",
+            "help": "Onde a produção agropecuária da área é armazenada, abatida e processada, do levantamento Soft Commodity Infrastructure do WRI: os silos e armazéns de grãos da CONAB (com a capacidade estática em t), os frigoríficos e laticínios de inspeção federal (SIF) ou estadual e municipal (SISBI) e as usinas de açúcar e etanol da ANP. Pontos recortados pela área, lidos no lugar do Source Cooperative; sem login. Licença CC BY 4.0.",
+            "icon": "point_layer",
+            "params": "{\"tipo\"?: \"silos\" (padrão) | \"frigorificos-sif\" | \"frigorificos-sisbi\" | \"usinas\"}",
+            "form": [
+                {"name": "tipo", "label": "Estabelecimentos", "kind": "choice", "required": True, "choices": TIPOS_AGRO, "default": TIPOS_AGRO[0], "help": "As usinas ficam no centro do município, sem a coordenada da usina."},
+            ],
         },
     ),
     (

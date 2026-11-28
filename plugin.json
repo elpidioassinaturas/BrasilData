@@ -1062,6 +1062,29 @@
       "params": "{}"
     },
     {
+      "id": "agroindustria",
+      "label": "Silos, frigoríficos e usinas (WRI)",
+      "help": "Onde a produção agropecuária da área é armazenada, abatida e processada, do levantamento Soft Commodity Infrastructure do WRI: os silos e armazéns de grãos da CONAB (com a capacidade estática em t), os frigoríficos e laticínios de inspeção federal (SIF) ou estadual e municipal (SISBI) e as usinas de açúcar e etanol da ANP. Pontos recortados pela área, lidos no lugar do Source Cooperative; sem login. Licença CC BY 4.0. Período: a versão de 2026 do levantamento (os cadastros da CONAB, do Ministério da Agricultura, da Trase e da ANP). Resolução ou escala: um ponto por estabelecimento: a coordenada do cadastro (silos), geocodificada pelo endereço (frigoríficos) ou o centro do município (usinas). Unidades: sem unidade (pontos); a capacidade estática dos silos em toneladas. Licença: CC BY 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/agroindustria.md",
+      "icon": "point_layer",
+      "params": "{\"tipo\"?: \"silos\" (padrão) | \"frigorificos-sif\" | \"frigorificos-sisbi\" | \"usinas\"}",
+      "form": [
+        {
+          "name": "tipo",
+          "label": "Estabelecimentos",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Silos e armazéns de grãos (CONAB)",
+            "Frigoríficos e laticínios federais (SIF)",
+            "Frigoríficos e laticínios estaduais e municipais (SISBI)",
+            "Usinas de açúcar e etanol (ANP)"
+          ],
+          "default": "Silos e armazéns de grãos (CONAB)",
+          "help": "As usinas ficam no centro do município, sem a coordenada da usina."
+        }
+      ]
+    },
+    {
       "id": "censo-agro",
       "label": "Censo Agropecuário 2017 (IBGE)",
       "help": "Do Censo Agropecuário de 2017 (IBGE): estabelecimentos e agricultura familiar, utilização das terras (lavouras, pastagens e matas, ha), bovinos, pessoal ocupado, tratores, irrigação, uso de agrotóxicos, energia elétrica, orientação técnica e valor da produção (mil R$). Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem; o painel Fontes diz o que é cada campo. Período: 2017 (período de referência de 01/10/2016 a 30/09/2017). Resolução ou escala: município. Unidades: número de estabelecimentos; ha; cabeças; pessoas; mil R$. Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/censo-agro.md",
@@ -3561,6 +3584,7 @@
             "icon": "unique",
             "items": [
               "indicadores-credito",
+              "agroindustria",
               "censo-agro",
               "censo-agroecologia",
               "mapbiomas-irrigacao",
