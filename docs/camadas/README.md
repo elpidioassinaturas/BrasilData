@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 210 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 211 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -86,6 +86,7 @@ A ficha de cada uma das 210 camadas que os botões da aba BrasilData trazem: o q
 | [Barragens de rejeitos e resíduos de MG (Feam, ano base 2024)](mg-barragens.md) | Meio físico › Geologia e recursos minerais | As barragens de rejeitos e resíduos industriais e de mineração enquadradas na Política Estadual de Segurança de Barragens de Minas Gerais. |
 | [Área minerada por ano (MapBiomas, 1985–2024)](mapbiomas-mineracao.md) | Meio físico › Geologia e recursos minerais | A área minerada mapeada pelo MapBiomas em imagens Landsat, com o ano em que a mineração apareceu. |
 | [Elevação (Copernicus GLO-30)](elevacao.md) | Meio físico › Relevo | O modelo digital de superfície Copernicus GLO-30: a altitude do terreno com a vegetação e as construções. |
+| [Altura acima da drenagem (HAND, ASF)](hand.md) | Meio físico › Relevo | A altura acima da drenagem mais próxima (HAND): o desnível de cada célula até o fundo do canal para onde ela drena, calculado pela ASF sobre o Copernicus GLO-30. |
 | [Elevação a 15 m (Google GEM-15)](gem15.md) | Meio físico › Relevo | Os modelos de elevação do Google a 15 m (GEM-15, experimental): o terreno nu (DTM), a superfície (DSM) ou a altura acima do terreno. |
 | [Propriedades do solo a 30 m (OpenLandMap)](olm-solo.md) | Meio físico › Solos | Uma propriedade do solo a 30 m do OpenLandMap-soildb (OpenGeoHub): carbono orgânico, densidade de carbono, pH em água, densidade do solo, argila, areia ou silte, de 0 a 30, de 30 a 60 ou de 60 a 100 cm, prevista por aprendizado de máquina espaço-temporal sobre cerca de 400 mil amostras de solo do mundo inteiro. |
 | [Propriedades do solo a 250 m (SoilGrids)](soilgrids-solo.md) | Meio físico › Solos | Uma propriedade do solo a 250 m do SoilGrids 2.0 (ISRIC – World Soil Information): argila, areia, silte, carbono orgânico, densidade e estoque de carbono, pH em água, CTC a pH 7, nitrogênio, densidade do solo, fragmentos grossos e água retida a 10, 33 e 1500 kPa, em seis camadas de 0 a 200 cm, prevista por florestas aleatórias de quantis sobre os perfis do WoSIS, com a média, a mediana, os quantis de 5 e 95% e a incerteza. |

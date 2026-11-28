@@ -1560,6 +1560,17 @@ EM_MENUS = [
         "Meio físico",
         "Relevo",
         {
+            "id": "hand",
+            "label": "Altura acima da drenagem (HAND, ASF)",
+            "help": "A altura acima da drenagem mais próxima (HAND) da ASF a 30 m: o desnível de cada célula até o fundo do canal para onde ela drena, calculado sobre o Copernicus GLO-30 de 2021. Valores baixos marcam as várzeas, as baixadas e os solos sujeitos a encharcar; serve ao mapeamento de solos, às áreas úmidas e às APPs de margem. Só a área, lida de cada tile de 1° que ela toca (até 250 por clique), posta na grade do projeto e recortada pelo contorno; sem login. No app web, que ainda não lê só a área, tiles inteiros (até 4).",
+            "icon": "relief",
+            "params": "{\"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30); com grade, só o da grade é aceito}",
+        },
+    ),
+    (
+        "Meio físico",
+        "Relevo",
+        {
             "id": "gem15",
             "label": "Elevação a 15 m (Google GEM-15)",
             "help": "Os modelos de elevação do Google a 15 m (GEM-15, experimental, de imagens estéreo de satélite até 2024, licença CC-BY 4.0): o terreno nu (DTM), a superfície com a vegetação e as construções (DSM) ou a altura acima do terreno (DSM menos DTM). Só a área, lida de cada célula de 1° que ela toca, posta na grade do projeto e recortada pelo contorno; numa grade mais grossa, lida da pirâmide do arquivo. Alturas no geoide EGM96; água e superfícies sem textura ficam sem dado, e o DTM é pior sob mata densa. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área).",

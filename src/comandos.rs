@@ -69,7 +69,7 @@ use crate::zee;
 use crate::zoom;
 // A Chuva agora (PARDIG) fica em comandos/agora.rs.
 mod agora;
-use crate::{AREA, PREFIXO, TEMAS, Tema, falha_passageira, pedido_de_feicoes, tema_da_camada, tile_inexistente, tiles_que_nao_vieram};
+use crate::{AREA, PREFIXO, TEMAS, Tema, falha_passageira, pedido_de_feicoes, tema_da_camada, tile_inexistente};
 
 /// Os nomes das camadas dos censos, depois de [`PREFIXO`].
 const INDICADORES: &str = "Indicadores por município";
@@ -231,6 +231,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "painel" => painel(&req),
         "escolher-area" => escolher_area(&req),
         "elevacao" => elevacao(&req),
+        "hand" => hand(&req),
         "sol-radiacao" => sol_na_area(&req),
         "vento-50m" => vento_na_area(&req),
         "emit-cenas" => cenas_do_emit(&req),
@@ -2342,6 +2343,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": gem15::CITACAO, "license": gem15::LICENCA}));
         } else if n == ELEVACAO {
             lista.push(json!({"layer": n, "source": CITACAO_ELEVACAO, "license": "licença do Copernicus DEM: uso livre e gratuito, com esta citação"}));
+        } else if n == HAND {
+            lista.push(json!({"layer": n, "source": CITACAO_HAND, "license": "a do Copernicus DEM de que foi feito: uso livre e gratuito, com esta citação"}));
         } else if n.starts_with(&format!("{PREFIXO}{CENSO_SETORES}")) {
             lista.push(json!({"layer": n, "source": format!("IBGE, Censo Demográfico 2022, agregados por setores censitários (malha com atributos). {}", censo::CAMPOS_DOS_SETORES), "license": "uso livre com citação da fonte"}));
         }
@@ -2423,6 +2426,22 @@ const ELEVACAO: &str = "BrasilData: Elevação (Copernicus GLO-30)";
 /// A citação da elevação: a do Copernicus DEM, que a licença dele pede, e de onde vêm os tiles.
 const CITACAO_ELEVACAO: &str = "Copernicus DEM GLO-30, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Lido do Microsoft Planetary Computer";
 
+/// O nome da camada da altura acima da drenagem.
+const HAND: &str = copdem::CAMADA_HAND;
+
+/// A citação do HAND, com a do Copernicus DEM de que ele foi feito.
+const CITACAO_HAND: &str = "Alaska Satellite Facility (ASF), GLO-30 Height Above Nearest Drainage (HAND), 2022 (HydroSAR, sobre o Copernicus DEM GLO-30 de 2021). Produced using the Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Lido do balde aberto glo-30-hand da AWS";
+
+/// As cores do HAND: do azul (o fundo do vale, perto da drenagem) ao bege e ao marrom (o topo dos
+/// morros), com mais tons nos primeiros metros, onde ficam as várzeas e os solos hidromórficos.
+const RAMPA_HAND: (&str, &str) = (
+    "BrasilData: altura acima da drenagem",
+    "0 8 48 107\n2 33 113 181\n5 107 174 214\n10 199 233 192\n20 237 248 177\n40 217 184 122\n80 166 97 26\n150 102 51 0",
+);
+
+/// A escala das cores do HAND, em metros.
+const ESCALA_HAND: (f64, f64) = (0.0, 150.0);
+
 /// O erro de [`janelas_da_elevacao`] num RustGIS que não lê só a janela de um arquivo remoto.
 const ELEVACAO_SEM_JANELA: &str = "este RustGIS não lê só a janela da área de um arquivo remoto";
 
@@ -2431,6 +2450,64 @@ const ELEVACAO_SEM_JANELA: &str = "este RustGIS não lê só a janela da área d
 /// mosaico vai para a grade e é recortado pela área. Onde o RustGIS não lê janelas (o app web), os
 /// tiles inteiros ([`elevacao_inteira`]).
 fn elevacao(req: &Request) -> Result<Value, String> {
+    relevo_em_tiles(req, &RELEVO_ELEVACAO)
+}
+
+/// A altura acima da drenagem mais próxima (HAND, da ASF) na área, na grade do projeto: os mesmos
+/// tiles de 1° e o mesmo caminho da [`elevacao`], lidos do balde aberto da AWS, sem token.
+fn hand(req: &Request) -> Result<Value, String> {
+    let mut r = relevo_em_tiles(req, &RELEVO_HAND)?;
+    if r.get("pending").is_some() {
+        return Ok(r);
+    }
+    cores_na_escala(HAND, RAMPA_HAND, "Blues", ESCALA_HAND)?;
+    let media = media_na_area(HAND, "m");
+    if !media.is_empty() {
+        avisar(&format!("{}{media}", HAND.trim_start_matches(PREFIXO)));
+        if let Some(t) = r["report"].as_str() {
+            r["report"] = json!(format!("{t}{media}"));
+        }
+    }
+    Ok(r)
+}
+
+/// O que um comando de relevo lê dos tiles de 1° ([`copdem::Modelo`]) e como as mensagens o chamam.
+struct Relevo {
+    modelo: copdem::Modelo,
+    /// A camada que o comando faz.
+    camada: &'static str,
+    /// O dado, nas mensagens ("o Copernicus").
+    dado: &'static str,
+    /// O mesmo dado depois de "de" ("do Copernicus").
+    do_dado: &'static str,
+    /// O botão, nas mensagens.
+    botao: &'static str,
+    /// O tamanho de um tile inteiro, nas mensagens do app web.
+    tamanho: &'static str,
+}
+
+const RELEVO_ELEVACAO: Relevo = Relevo {
+    modelo: copdem::Modelo::Elevacao,
+    camada: ELEVACAO,
+    dado: "o Copernicus",
+    do_dado: "do Copernicus",
+    botao: "Elevação",
+    tamanho: "cerca de 45 MB",
+};
+
+const RELEVO_HAND: Relevo = Relevo {
+    modelo: copdem::Modelo::Hand,
+    camada: HAND,
+    dado: "o HAND",
+    do_dado: "do HAND",
+    botao: "Altura acima da drenagem",
+    tamanho: "de 15 a 75 MB",
+};
+
+/// A camada `r` na área, na grade do projeto: a janela da área em cada tile de 1° que ela toca; as
+/// janelas se juntam na rede de células do arquivo, e o mosaico vai para a grade e é recortado pela
+/// área. Onde o RustGIS não lê janelas (o app web), os tiles inteiros ([`elevacao_inteira`]).
+fn relevo_em_tiles(req: &Request, r: &Relevo) -> Result<Value, String> {
     let (c, g) = area_e_grade(req)?;
     // Antes de ler os tiles: sem a Imagens, o recorte de uma grade maior pararia no fim.
     let celulas = grade::celulas_no_sistema(c, g.epsg, g.celula);
@@ -2444,34 +2521,34 @@ fn elevacao(req: &Request) -> Result<Value, String> {
     let (arquivo, lat) = (copdem::arquivo(), (c[1] + c[3]) / 2.0);
     let k = arquivo.nivel(g.celula, lat);
     let m = copdem::margem(k, g.celula);
-    let ts = tiles_no_contorno(copdem::tiles(c, m), m)?;
+    let ts = tiles_no_contorno(copdem::tiles(c, m), m, r)?;
     if ts.is_empty() {
-        return Err("o Copernicus não tem dados na área".into());
+        return Err(format!("{} não tem dados na área", r.dado));
     }
-    let janelas = if le_janela_remota()? { janelas_da_elevacao(&ts, k) } else { Err(ELEVACAO_SEM_JANELA.into()) };
+    let janelas = if le_janela_remota()? { janelas_da_elevacao(&ts, k, r) } else { Err(ELEVACAO_SEM_JANELA.into()) };
     let lidas = match janelas {
         Ok(Ok(l)) => l,
         Ok(Err(pendente)) => return Ok(pendente),
-        Err(e) if e == ELEVACAO_SEM_JANELA => return elevacao_inteira(&copdem::inteiros(&ts, c), &g),
+        Err(e) if e == ELEVACAO_SEM_JANELA => return elevacao_inteira(&copdem::inteiros(&ts, c), &g, r),
         Err(e) => return Err(e),
     };
     if lidas.is_empty() {
-        return Err("o Copernicus não tem dados na área".into());
+        return Err(format!("{} não tem dados na área", r.dado));
     }
     let lido = arquivo.metros_do_nivel(k, lat);
     let resampling = cog_global::reamostragem(g.celula, lido);
-    remover(&[ELEVACAO])?;
+    remover(&[r.camada])?;
     let mut temporarias = Vec::new();
-    let feito = juntar_elevacao(&lidas, c, &g, (k, m, resampling), &mut temporarias);
+    let feito = juntar_elevacao(&lidas, c, &g, (k, m, resampling), &mut temporarias, r);
     tirar_as_de_passagem(&lidas.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>());
     let t: Vec<&str> = temporarias.iter().map(String::as_str).collect();
     remover(&t)?;
-    let r = feito?;
-    let texto = format!("{}: {} tile(s), {}", ELEVACAO.trim_start_matches(PREFIXO), ts.len(), texto_da_leitura(k, lido, resampling, &g));
+    let feito = feito?;
+    let texto = format!("{}: {} tile(s), {}", r.camada.trim_start_matches(PREFIXO), ts.len(), texto_da_leitura(k, lido, resampling, &g));
     avisar(&texto);
     Ok(json!({
-        "layer": ELEVACAO, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula, "tiles": ts.len(), "level": k,
-        "width": r["width"], "height": r["height"], "corner": r["corner"], "report": texto,
+        "layer": r.camada, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula, "tiles": ts.len(), "level": k,
+        "width": feito["width"], "height": feito["height"], "corner": feito["corner"], "report": texto,
     }))
 }
 
@@ -2485,17 +2562,19 @@ fn token_do_copdem() -> Result<Result<String, Value>, String> {
     Ok(Ok(token))
 }
 
-/// A Elevação dos tiles `ts` baixados inteiros (cerca de 45 MB cada), para o app web: juntos,
-/// recortados pela área e postos na grade `g`.
-fn elevacao_inteira(ts: &[copdem::Tile], g: &Grade) -> Result<Value, String> {
+/// A camada `r` dos tiles `ts` baixados inteiros, para o app web: juntos, recortados pela área e
+/// postos na grade `g`.
+fn elevacao_inteira(ts: &[copdem::Tile], g: &Grade, r: &Relevo) -> Result<Value, String> {
     if ts.len() > copdem::MAX_INTEIROS {
         return Err(format!(
-            "{ELEVACAO_SEM_JANELA} (o app web ainda não lê), e a área pede {} tiles inteiros do Copernicus (cerca de 45 MB cada; o limite é {}): escolha uma área menor, ou use o RustGIS do desktop",
+            "{ELEVACAO_SEM_JANELA} (o app web ainda não lê), e a área pede {} tiles inteiros {} ({} cada; o limite é {}): escolha uma área menor, ou use o RustGIS do desktop",
             ts.len(),
+            r.do_dado,
+            r.tamanho,
             copdem::MAX_INTEIROS
         ));
     }
-    remover(&[ELEVACAO])?;
+    remover(&[r.camada])?;
     // Os tiles já baixados: rasters no mapa com o nome do tile.
     let rasters: Vec<String> = host::layers()?
         .as_array()
@@ -2504,39 +2583,52 @@ fn elevacao_inteira(ts: &[copdem::Tile], g: &Grade) -> Result<Value, String> {
         .filter(|l| l["raster"].as_bool() == Some(true))
         .filter_map(|l| l["name"].as_str().map(str::to_string))
         .collect();
-    let token = match token_do_copdem()? {
-        Ok(t) => t,
-        Err(p) => return Ok(p),
+    let token = if r.modelo.com_token() {
+        match token_do_copdem()? {
+            Ok(t) => Some(t),
+            Err(p) => return Ok(p),
+        }
+    } else {
+        None
+    };
+    let assinado = |url: &str| token.as_deref().map_or_else(|| url.to_string(), |t| radar_pc::assinar(url, t));
+    let sem_token = |e: String| match token.as_deref() {
+        Some(t) => e.replace(&format!("?{t}"), ""),
+        None => e,
     };
     let mut partes: Vec<String> = Vec::new();
     let mut baixando = 0;
     let mut falhas: Vec<(String, String)> = Vec::new();
     for t in ts {
-        let nome = format!("{PREFIXO}tile {}", t.rotulo());
+        let nome = match r.modelo {
+            copdem::Modelo::Elevacao => format!("{PREFIXO}tile {}", t.rotulo()),
+            copdem::Modelo::Hand => format!("{PREFIXO}tile HAND {}", t.rotulo()),
+        };
         if rasters.contains(&nome) {
             partes.push(nome);
             continue;
         }
-        let url = t.url();
-        match host::run("layer.addUrl", json!({"url": radar_pc::assinar(&url, &token), "name": nome, "whole": true, "zoom": false})) {
+        let url = t.url_de(r.modelo);
+        match host::run("layer.addUrl", json!({"url": assinado(&url), "name": nome, "whole": true, "zoom": false})) {
             Ok(r) if pendente(&r) => baixando += 1,
             Ok(_) => partes.push(nome),
             // Mar: o Copernicus não tem tile ali. Um tile que existe e não veio não é mar.
             Err(e) if tile_inexistente(&e) => host::log(&format!("sem tile em {url}")),
-            Err(e) => falhas.push((t.rotulo(), e.replace(&format!("?{token}"), ""))),
+            Err(e) => falhas.push((t.rotulo(), sem_token(e))),
         }
     }
     if baixando > 0 {
         avisar(&format!(
-            "Elevação: baixando {baixando} tile(s) do Copernicus (cerca de 45 MB cada). Se a camada não vier quando eles aparecerem no mapa, clique em Elevação de novo"
+            "{}: baixando {baixando} tile(s) {} ({} cada). Se a camada não vier quando eles aparecerem no mapa, clique em {} de novo",
+            r.botao, r.do_dado, r.tamanho, r.botao
         ));
         return Ok(json!({"pending": baixando, "tiles": ts.len()}));
     }
     if !falhas.is_empty() {
-        return Err(tiles_que_nao_vieram(&falhas, ts.len()));
+        return Err(crate::tiles_que_nao_vieram_de(&falhas, ts.len(), r.do_dado, r.botao));
     }
     if partes.is_empty() {
-        return Err("o Copernicus não tem dados na área".into());
+        return Err(format!("{} não tem dados na área", r.dado));
     }
     let mut temporarias = partes.clone();
     let mosaico = if let [um] = partes.as_slice() {
@@ -2551,21 +2643,21 @@ fn elevacao_inteira(ts: &[copdem::Tile], g: &Grade) -> Result<Value, String> {
     recortar(&mosaico, AREA, &recorte)?;
     temporarias.push(recorte.clone());
     let resampling = cog_global::reamostragem(g.celula, copdem::arquivo().metros_do_nivel(0, 0.0));
-    let r = host::run(
+    let feito = host::run(
         "raster.project",
-        json!({"layer": recorte, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": resampling, "name": ELEVACAO}),
+        json!({"layer": recorte, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": resampling, "name": r.camada}),
     )?;
     remover(&temporarias.iter().map(String::as_str).collect::<Vec<_>>())?;
     let texto = format!(
         "{}: {} tile(s) inteiros, na grade do projeto, {} ({resampling})",
-        ELEVACAO.trim_start_matches(PREFIXO),
+        r.camada.trim_start_matches(PREFIXO),
         ts.len(),
         g.texto()
     );
     avisar(&texto);
     Ok(json!({
-        "layer": ELEVACAO, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula, "tiles": ts.len(), "level": 0,
-        "width": r["width"], "height": r["height"], "corner": r["corner"], "report": texto,
+        "layer": r.camada, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula, "tiles": ts.len(), "level": 0,
+        "width": feito["width"], "height": feito["height"], "corner": feito["corner"], "report": texto,
     }))
 }
 
@@ -2575,13 +2667,18 @@ const CONTORNOS_ELEVACAO: &str = "BrasilData: contornos da elevação";
 /// Dos tiles `ts`, os do retângulo da área, só os que o contorno toca, com a margem `m`. Quem compara é
 /// o RustGIS: ler o contorno de um estado aqui gastaria a cota de instruções. Se ele não comparar, vão
 /// todos, que só custam leituras à toa. Mais que [`copdem::MAX_TILES`] é área grande demais.
-fn tiles_no_contorno(ts: Vec<(copdem::Tile, [f64; 4])>, m: f64) -> Result<Vec<(copdem::Tile, [f64; 4])>, String> {
+fn tiles_no_contorno(ts: Vec<(copdem::Tile, [f64; 4])>, m: f64, r: &Relevo) -> Result<Vec<(copdem::Tile, [f64; 4])>, String> {
     let conferir = |n: usize| {
         if n <= copdem::MAX_TILES {
             return Ok(());
         }
+        let outro = match r.modelo {
+            copdem::Modelo::Elevacao => ", ou o Terreno da América do Sul (ANADEM), que é um arquivo só",
+            copdem::Modelo::Hand => "",
+        };
         Err(format!(
-            "a área toca {n} tiles de 1° do Copernicus; o limite de um clique é {}: escolha uma área menor, ou o Terreno da América do Sul (ANADEM), que é um arquivo só",
+            "a área toca {n} tiles de 1° {}; o limite de um clique é {}: escolha uma área menor{outro}",
+            r.do_dado,
             copdem::MAX_TILES
         ))
     };
@@ -2619,16 +2716,16 @@ type JanelaDeTile = (String, [f64; 4]);
 
 /// As janelas dos tiles `ts` no nível `k`, as que faltam lidas agora. `Err(pendente)` dentro do `Ok`
 /// quando o app ficou esperando as leituras.
-fn janelas_da_elevacao(ts: &[(copdem::Tile, [f64; 4])], k: i32) -> Result<Result<Vec<JanelaDeTile>, Value>, String> {
+fn janelas_da_elevacao(ts: &[(copdem::Tile, [f64; 4])], k: i32, r: &Relevo) -> Result<Result<Vec<JanelaDeTile>, Value>, String> {
     // As janelas de um clique anterior servem se cobrem a parte (no desktop, o comando roda de novo
     // quando cada uma chega).
     let ha = nomes()?;
-    let onde = extensoes_das(copdem::JANELAS)?;
+    let onde = extensoes_das(r.modelo.janelas())?;
     let mosaicos = mosaicos_no_mapa()?;
     let mut lidas: Vec<JanelaDeTile> = Vec::new();
     let mut faltam = Vec::new();
     for (t, parte) in ts {
-        let nome = t.nome_da_janela(k);
+        let nome = t.nome_da_janela_de(r.modelo, k);
         if ha.contains(&nome)
             && let Some(e) = onde.get(&nome)
             && retangulo_cabe(*parte, *e)
@@ -2641,9 +2738,18 @@ fn janelas_da_elevacao(ts: &[(copdem::Tile, [f64; 4])], k: i32) -> Result<Result
     if faltam.is_empty() {
         return Ok(Ok(lidas));
     }
-    let token = match token_do_copdem()? {
-        Ok(t) => t,
-        Err(p) => return Ok(Err(p)),
+    let token = if r.modelo.com_token() {
+        match token_do_copdem()? {
+            Ok(t) => Some(t),
+            Err(p) => return Ok(Err(p)),
+        }
+    } else {
+        None
+    };
+    let assinado = |url: &str| token.as_deref().map_or_else(|| url.to_string(), |t| radar_pc::assinar(url, t));
+    let sem_token = |e: String| match token.as_deref() {
+        Some(t) => e.replace(&format!("?{t}"), ""),
+        None => e,
     };
     let mut lendo = 0;
     let mut falhas: Vec<(String, String)> = Vec::new();
@@ -2654,8 +2760,8 @@ fn janelas_da_elevacao(ts: &[(copdem::Tile, [f64; 4])], k: i32) -> Result<Result
         if ha.contains(&nome) || mosaicos.contains(&nome) {
             tirar_janela(&nome)?;
         }
-        let url = t.url();
-        let mut p = json!({"url": radar_pc::assinar(&url, &token), "name": nome, "bbox": parte, "zoom": false});
+        let url = t.url_de(r.modelo);
+        let mut p = json!({"url": assinado(&url), "name": nome, "bbox": parte, "zoom": false});
         if k > 0 {
             p["cellSize"] = json!(cog_global::celula_pedida(copdem::arquivo().graus_do_nivel(k)));
         }
@@ -2677,22 +2783,23 @@ fn janelas_da_elevacao(ts: &[(copdem::Tile, [f64; 4])], k: i32) -> Result<Result
             Err(e) if crate::fila_cheia(&e) && lendo > 0 => break,
             // Mar: o Copernicus não tem tile ali. Um tile que existe e não veio não é mar.
             Err(e) if tile_inexistente(&e) => host::log(&format!("sem tile em {url}")),
-            Err(e) => falhas.push((t.rotulo(), e.replace(&format!("?{token}"), ""))),
+            Err(e) => falhas.push((t.rotulo(), sem_token(e))),
         }
     }
     if lendo > 0 {
         avisar(&format!(
-            "Elevação: lendo a área em {lendo} tile(s) do Copernicus; a camada vem quando chegarem (se não vier, clique de novo)"
+            "{}: lendo a área em {lendo} tile(s) {}; a camada vem quando chegarem (se não vier, clique de novo)",
+            r.botao, r.do_dado
         ));
         return Ok(Err(json!({"pending": lendo, "tiles": ts.len()})));
     }
     if !falhas.is_empty() {
-        return Err(tiles_que_nao_vieram(&falhas, ts.len()));
+        return Err(crate::tiles_que_nao_vieram_de(&falhas, ts.len(), r.do_dado, r.botao));
     }
     Ok(Ok(lidas))
 }
 
-/// As janelas `lidas` juntas, na grade `g` e recortadas pela área `c`, na camada [`ELEVACAO`]: em uma
+/// As janelas `lidas` juntas, na grade `g` e recortadas pela área `c`, na camada `r.camada`: em uma
 /// faixa ou em várias ([`copdem::faixas`]). O nível lido, a margem e a reamostragem vêm em `leitura`;
 /// as camadas de passagem vão para `temporarias`, que quem chama tira.
 fn juntar_elevacao(
@@ -2701,6 +2808,7 @@ fn juntar_elevacao(
     g: &Grade,
     leitura: (i32, f64, &str),
     temporarias: &mut Vec<String>,
+    r: &Relevo,
 ) -> Result<Value, String> {
     let (k, m, resampling) = leitura;
     let faixas = copdem::faixas(c, k, m);
@@ -2745,7 +2853,7 @@ fn juntar_elevacao(
         na_grade.push(cortada);
     }
     let inteira = match na_grade.as_slice() {
-        [] => return Err("o Copernicus não tem dados na área".into()),
+        [] => return Err(format!("{} não tem dados na área", r.dado)),
         [uma] => uma.clone(),
         varias => {
             let n = passo("inteira", 0);
@@ -2759,7 +2867,7 @@ fn juntar_elevacao(
     // células, para que todo raster na grade tenha as mesmas linhas e colunas.
     host::run(
         "raster.project",
-        json!({"layer": recorte, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": "nearest", "name": ELEVACAO}),
+        json!({"layer": recorte, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": "nearest", "name": r.camada}),
     )
 }
 

@@ -81,6 +81,7 @@ const NOTA_LUZES: &str = "Número relativo, sem unidade. A série usa o satélit
 const NOTA_NDVI_COPERNICUS: &str = "Células de cerca de 300 m, com um valor para cada 10 dias. Sem cor: água ou sem dado.";
 const NOTA_BAM: &str = "Previsão de uma rodada do BAM, o modelo global do CPTEC/INPE, em células de cerca de 20 km interpoladas para a grade: mostra a variação regional, não a chuva de uma encosta nem de uma tempestade isolada.";
 
+const NOTA_HAND: &str = "Desnível de cada célula até o fundo do canal mais próximo para onde ela drena, na rede tirada do Copernicus GLO-30 (de superfície: na mata, conta a altura das copas). Valores baixos marcam várzeas e baixadas sujeitas a encharcar.";
 const NOTA_GRACE: &str = "Percentil (0 seco, 100 úmido) da semana na distribuição de 1948 a 2012 do mesmo lugar e da mesma época: 5 é mais seco que em 95% do tempo. Não é a quantidade de água. Células de 0,25° (cerca de 28 km) de um modelo da NASA que assimila os satélites GRACE e GRACE-FO.";
 
 const NOTA_METANO: &str = "Metano na coluna de ar, não a emissão de cada lugar: o valor cai com a altitude (há menos ar acima) e varia com a estação. Grade de 0,1° (cerca de 11 km) calculada pelo BrasilData dos pixels de boa qualidade do satélite.";
@@ -425,6 +426,14 @@ pub fn receita(nome: &str) -> Option<Receita> {
             barra: Some((barra.into(), 5)),
             legenda: None,
             nota: Some(NOTA_GEM15),
+        });
+    }
+    if n == "Altura acima da drenagem (HAND, ASF)" {
+        return Some(Receita {
+            subtitulo: "Altura acima da drenagem mais próxima (HAND, ASF, sobre o Copernicus GLO-30)".into(),
+            barra: Some(("Altura acima da drenagem (m)".into(), 5)),
+            legenda: None,
+            nota: Some(NOTA_HAND),
         });
     }
     if n == "Elevação (Copernicus GLO-30)" {

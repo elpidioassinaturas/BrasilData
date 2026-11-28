@@ -136,6 +136,8 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "worldcover"
     } else if n.starts_with("Elevação (Copernicus") {
         "elevacao"
+    } else if nome == crate::copdem::CAMADA_HAND {
+        "hand"
     } else if n.starts_with("Setores censitários") {
         "censo-setores"
     } else {
@@ -184,6 +186,7 @@ mod tests {
             ("BrasilData: Biomassa acima do solo (GEDI L4D)", "gedi-biomassa"),
             ("BrasilData: Uso e cobertura 2024 (MapBiomas, recortado)", "mapbiomas-cobertura"),
             ("BrasilData: Elevação (Copernicus GLO-30)", "elevacao"),
+            ("BrasilData: Altura acima da drenagem (HAND, ASF)", "hand"),
             (chm::CAMADA, "chm-altura"),
             (crate::chm_amazonia::CAMADA, "chm-amazonia"),
             ("BrasilData: Edificações e alturas (GlobalBuildingAtlas)", "gba-edificacoes"),
