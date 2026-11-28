@@ -27,6 +27,7 @@ use crate::era5;
 use crate::estilo;
 use crate::extensoes;
 use crate::forty;
+use crate::gaez;
 use crate::gba;
 use crate::gdo;
 use crate::gedi;
@@ -64,6 +65,7 @@ use crate::tempo;
 use crate::transportes;
 use crate::vento;
 use crate::versao;
+use crate::wapor;
 use crate::worldcover;
 use crate::zee;
 use crate::zoom;
@@ -255,6 +257,10 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "forty-tipologia" => forty_na_area(&req),
         "ctrees-biomassa" => ctrees_na_area(&req),
         "olm-solo" => olm_solo_na_area(&req),
+        "wapor-evapotranspiracao" | "wapor-biomassa" | "wapor-umidade" => wapor_na_area(&req),
+        "gaez-aptidao" => gaez_aptidao(&req),
+        "gaez-clima" => gaez_clima(&req),
+        "gaez-qualidade-solo" => gaez_qualidade_solo(&req),
         "zee-estado" => zee_do_estado(),
         "soilgrids-solo" => soilgrids_na_area(&req),
         "gedtm-relevo" => gedtm_na_area(&req),
@@ -2300,6 +2306,10 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": risco_fogo::CITACAO, "license": risco_fogo::LICENCA}));
         } else if n == irrigacao::CAMADA {
             lista.push(json!({"layer": n, "source": irrigacao::CITACAO, "license": irrigacao::LICENCA}));
+        } else if wapor::da_camada(&n).is_some() {
+            lista.push(json!({"layer": n, "source": wapor::CITACAO, "license": wapor::LICENCA}));
+        } else if gaez::comando_da_camada(&n).is_some() {
+            lista.push(json!({"layer": n, "source": gaez::CITACAO, "license": gaez::LICENCA}));
         } else if gedi::eh_do_gedi(&n) {
             lista.push(json!({"layer": n, "source": gedi::CITACAO, "license": gedi::LICENCA}));
         } else if dist::eh_do_dist(&n) {
@@ -9214,6 +9224,340 @@ fn olm_solo_na_area(req: &Request) -> Result<Value, String> {
         "layer": l.saida, "property": p.valor(), "depth": format!("{}-{}", prof.0, prof.1), "period": format!("{}-{}", per.0, per.1),
         "level": k, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula, "report": texto.trim_start_matches(PREFIXO),
     }))
+}
+
+/// O servidor dos arquivos da FAO, nas mensagens.
+const SERVIDOR_DA_FAO: &str = "o servidor da FAO (storage.googleapis.com)";
+
+/// O que [`ler_cog_da_fao`] leu: o nível de pirâmide, a célula lida em metros, a reamostragem e se
+/// ficou na resolução do dado.
+type LidaDaFao = (i32, f64, &'static str, bool);
+
+/// [`ler_cog_global`], ou, num dado grosso (`grosso`) com uma grade mais fina que ele, a janela na
+/// resolução do dado, só recortada pela área, como a irrigação do GMIA: pôr 9 km numa grade de 30
+/// m repetiria cada célula milhares de vezes.
+fn ler_cog_da_fao(l: &LeituraGlobal, c: [f64; 4], g: &Grade, grosso: bool) -> Result<Result<LidaDaFao, Value>, String> {
+    let lado = l.arquivo.metros_do_nivel(0, (c[1] + c[3]) / 2.0);
+    if !grosso || g.celula >= lado / 1.5 {
+        return Ok(ler_cog_global(l, c, g)?.map(|(k, lido, r)| (k, lido, r, false)));
+    }
+    let k = match pedir_janela_global(l, c, g)? {
+        Ok(k) => k,
+        Err(p) => return Ok(Err(p)),
+    };
+    let bruto = (l.janela)(k);
+    let na_unidade = format!("{PREFIXO}FAO na unidade");
+    remover(&[&l.saida])?;
+    let feito = (|| -> Result<(), String> {
+        let fonte = if l.divisor == 1.0 {
+            bruto.clone()
+        } else {
+            host::run(
+                "raster.function",
+                json!({"layer": bruto, "function": "bandMath", "expression": format!("b1 / {}", l.divisor), "name": na_unidade}),
+            )?;
+            na_unidade.clone()
+        };
+        recortar(&fonte, AREA, &l.saida)?;
+        host::run("raster.mask", json!({"layer": l.saida, "min": l.faixa.0, "max": l.faixa.1}))?;
+        Ok(())
+    })();
+    remover(&[&bruto, &na_unidade])?;
+    feito?;
+    Ok(Ok((k, lado, "nearest", true)))
+}
+
+/// Onde a camada ficou, para o aviso: na grade do projeto, ou na resolução do dado.
+fn onde_ficou(nativa: bool, k: i32, lido: f64, resampling: &str, g: &Grade) -> String {
+    if nativa {
+        format!("na resolução do dado (5′, cerca de 9 km, em graus), fora da grade do projeto, que é mais fina ({})", g.texto())
+    } else {
+        texto_da_leitura(k, lido, resampling, g)
+    }
+}
+
+/// Um 404 do arquivo da FAO: o período, a cultura ou o manejo que não existe.
+fn sem_o_arquivo_da_fao(e: String, o_que: &str) -> String {
+    if e.contains("404") { format!("a FAO não tem {o_que} (o arquivo não existe)") } else { e }
+}
+
+/// Uma escolha de `t` (`ler`), ou o `padrao`; o erro diz as que há.
+fn escolha<T: Copy>(
+    t: Option<&str>,
+    nome: &str,
+    ler: impl Fn(&str) -> Option<T>,
+    padrao: T,
+    todas: &[T],
+    valor: fn(T) -> &'static str,
+) -> Result<T, String> {
+    match t {
+        None => Ok(padrao),
+        Some(t) => ler(t).ok_or_else(|| format!("{nome} '{t}': use {}", todas.iter().map(|x| valor(*x)).collect::<Vec<_>>().join(", "))),
+    }
+}
+
+/// Um produto do WaPOR v3 a 300 m ([`wapor`]): a evapotranspiração real e as partes dela, a
+/// biomassa ou a umidade do solo de um ano, mês ou decêndio (sem data, o último que a FAO tem),
+/// lido só na área, na unidade, posto na grade do projeto e recortado pela área.
+fn wapor_na_area(req: &Request) -> Result<Value, String> {
+    let padrao = match req.id.as_str() {
+        "wapor-biomassa" => wapor::Medida::Biomassa,
+        "wapor-umidade" => wapor::Medida::Umidade,
+        _ => wapor::Medida::Aeti,
+    };
+    let do_comando: Vec<wapor::Medida> = wapor::Medida::TODAS.into_iter().filter(|m| m.comando() == padrao.comando()).collect();
+    let m = escolha(
+        req.str("medida"),
+        "medida",
+        |t| wapor::Medida::ler(t).filter(|m| m.comando() == padrao.comando()),
+        padrao,
+        &do_comando,
+        wapor::Medida::valor,
+    )?;
+    let passo = escolha(req.str("passo"), "passo", wapor::Passo::ler, m.passo_padrao(), m.passos(), wapor::Passo::valor)?;
+    if !m.passos().contains(&passo) {
+        let passos: Vec<&str> = m.passos().iter().map(|p| p.valor()).collect();
+        return Err(format!("{} do WaPOR sai só por {}", minuscula_inicial(m.nome()), passos.join(" ou ")));
+    }
+    let (c, g) = area_e_grade(req)?;
+    let per = match req.f64("ano") {
+        Some(a) => wapor::periodo_pedido(passo, a, req.f64("mes"), req.f64("decendio"))?,
+        None => {
+            let r = match buscar_varios(&[wapor::url_do_ultimo(m, passo)]).map_err(|e| {
+                if falha_passageira(&e) || e.contains("timeout") {
+                    format!("o catálogo da FAO (data.apps.fao.org) não respondeu agora: tente de novo daqui a pouco ({e})")
+                } else {
+                    e
+                }
+            })? {
+                Ok(r) => r,
+                Err(pendente) => return Ok(pendente),
+            };
+            wapor::ultimo(&r, passo).ok_or("a lista das datas do WaPOR veio vazia: tente de novo daqui a pouco")?
+        }
+    };
+    let dado = format!("{} do WaPOR", minuscula_inicial(m.nome()));
+    let janela = |k: i32| wapor::janela_nome(m, passo, &per, k);
+    let l = LeituraGlobal {
+        arquivo: wapor::arquivo(m, passo, &per),
+        janela: &janela,
+        saida: wapor::camada(m, &per),
+        divisor: m.divisor(),
+        faixa: m.faixa(),
+        classes: false,
+        dado: &dado,
+        servidor: SERVIDOR_DA_FAO,
+    };
+    let (k, lido, resampling) = match ler_cog_global(&l, c, &g).map_err(|e| sem_o_arquivo_da_fao(e, &format!("{dado} {}", per.com_de())))? {
+        Ok(r) => r,
+        Err(pendente) => return Ok(pendente),
+    };
+    cores_na_escala(&l.saida, m.rampa(), "YlGnBu", m.escala(passo))?;
+    let unidade = m.unidade(passo);
+    let (a, b) = m.escala(passo);
+    let texto = format!(
+        "{}: {} em {unidade}, {} (WaPOR v3, FAO, 300 m), {}; cores de {} a {}{}",
+        l.saida,
+        minuscula_inicial(m.nome()),
+        per.com_de(),
+        texto_da_leitura(k, lido, resampling, &g),
+        formatar_decimal(a),
+        formatar_decimal(b),
+        media_na_area(&l.saida, unidade)
+    );
+    avisar(&texto);
+    if let Some(a) = grade::aviso_de_reamostragem(&dado, l.arquivo.metros_do_nivel(0, (c[1] + c[3]) / 2.0), g.celula, "é a média") {
+        avisar(&a);
+    }
+    Ok(json!({
+        "layer": l.saida, "measure": m.valor(), "step": passo.valor(), "period": per.codigo(), "level": k,
+        "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula, "report": texto.trim_start_matches(PREFIXO),
+    }))
+}
+
+/// A aptidão, o índice ou o rendimento atingível de uma cultura do GAEZ v5 ([`gaez`]): a 1 km no
+/// clima de 1981–2000 ou 2001–2020, a 9 km nos cenários futuros.
+fn gaez_aptidao(req: &Request) -> Result<Value, String> {
+    let a = gaez::Aptidao {
+        cultura: gaez::cultura(req.str("cultura").unwrap_or("soja"))?,
+        medida: escolha(req.str("medida"), "medida", gaez::Medida::ler, gaez::Medida::Classe, &gaez::Medida::TODAS, gaez::Medida::valor)?,
+        manejo: escolha(
+            req.str("manejo"),
+            "manejo",
+            gaez::Manejo::ler,
+            gaez::Manejo::SequeiroAlto,
+            &gaez::Manejo::TODOS,
+            gaez::Manejo::valor,
+        )?,
+        periodo: escolha(
+            req.str("periodo"),
+            "período",
+            gaez::Periodo::ler,
+            gaez::Periodo::P2001,
+            &gaez::Periodo::TODOS,
+            gaez::Periodo::valor,
+        )?,
+        cenario: escolha(
+            req.str("cenario"),
+            "cenário",
+            gaez::Cenario::ler,
+            gaez::Cenario::Ssp370,
+            &gaez::Cenario::TODOS,
+            gaez::Cenario::valor,
+        )?,
+    };
+    let (c, g) = area_e_grade(req)?;
+    let dado = format!("{} de {} do GAEZ", minuscula_inicial(a.medida.nome()), a.cultura.2);
+    let janela = |k: i32| a.janela_nome(k);
+    let l = LeituraGlobal {
+        arquivo: a.arquivo(),
+        janela: &janela,
+        saida: a.camada(),
+        divisor: a.medida.divisor(),
+        faixa: a.medida.faixa(),
+        classes: a.medida.classes(),
+        dado: &dado,
+        servidor: SERVIDOR_DA_FAO,
+    };
+    let o_que = format!("{dado} com {} em {}", a.manejo.nome(), a.periodo.texto());
+    let (k, lido, resampling, nativa) = match ler_cog_da_fao(&l, c, &g, !a.fino()).map_err(|e| sem_o_arquivo_da_fao(e, &o_que))? {
+        Ok(r) => r,
+        Err(pendente) => return Ok(pendente),
+    };
+    let detalhe = match a.medida {
+        gaez::Medida::Classe => {
+            host::run("style.importQgis", json!({"layer": l.saida, "text": gaez::qml(&gaez::CLASSES_APTIDAO)}))?;
+            format!("Códigos: {}", gaez::chave(&gaez::CLASSES_APTIDAO))
+        }
+        gaez::Medida::Indice => {
+            cores_na_escala(&l.saida, gaez::RAMPA, "YlGn", (0.0, 100.0))?;
+            format!("cores de 0 a 100{}", media_na_area(&l.saida, ""))
+        }
+        gaez::Medida::Rendimento | gaez::Medida::RendimentoLavoura => {
+            let (rampa, cores) = gaez::RAMPA;
+            let _ = host::run("ramp.add", json!({"text": cores, "format": "gdal", "name": rampa}));
+            if host::run("raster.symbology", json!({"layer": l.saida, "type": "stretch", "ramp": rampa})).is_err() {
+                host::run("raster.symbology", json!({"layer": l.saida, "type": "stretch", "ramp": "YlGn"}))?;
+            }
+            format!("cores do mínimo ao máximo na área{}", media_na_area(&l.saida, "kg/ha"))
+        }
+    };
+    let unidade = if a.medida.unidade().is_empty() { String::new() } else { format!(" ({})", a.medida.unidade()) };
+    let clima = if a.periodo.passado() { "clima AgERA5".to_string() } else { format!("média de 5 modelos CMIP6, {}", a.cenario.nome()) };
+    let texto = format!(
+        "{}: {}{unidade}, {}, {clima}, {}; {detalhe}",
+        l.saida,
+        minuscula_inicial(a.medida.nome()),
+        a.manejo.nome(),
+        onde_ficou(nativa, k, lido, resampling, &g)
+    );
+    avisar(&texto);
+    Ok(json!({
+        "layer": l.saida, "crop": a.cultura.0, "measure": a.medida.valor(), "management": a.manejo.valor(), "period": a.periodo.valor(),
+        "native": nativa, "level": k, "report": texto.trim_start_matches(PREFIXO),
+    }))
+}
+
+/// Um indicador do clima agrícola do GAEZ v5 a 9 km ([`gaez`]): Köppen, período de crescimento,
+/// P/PET, temperatura, chuva ou dias de geada, de 1981–2000 ou 2001–2020.
+fn gaez_clima(req: &Request) -> Result<Value, String> {
+    let i = escolha(
+        req.str("indicador"),
+        "indicador",
+        gaez::Indicador::ler,
+        gaez::Indicador::Koppen,
+        &gaez::Indicador::TODOS,
+        gaez::Indicador::valor,
+    )?;
+    let passados = [gaez::Periodo::P2001, gaez::Periodo::P1981];
+    let p = escolha(
+        req.str("periodo"),
+        "período",
+        |t| gaez::Periodo::ler(t).filter(|p| p.passado()),
+        gaez::Periodo::P2001,
+        &passados,
+        gaez::Periodo::valor,
+    )?;
+    let (c, g) = area_e_grade(req)?;
+    let dado = format!("{} do GAEZ", minuscula_inicial(i.nome()));
+    let janela = |k: i32| i.janela_nome(p, k);
+    let l = LeituraGlobal {
+        arquivo: gaez::arquivo(i.url(p), false),
+        janela: &janela,
+        saida: i.camada(p),
+        divisor: 1.0,
+        faixa: i.faixa(),
+        classes: i.classes(),
+        dado: &dado,
+        servidor: SERVIDOR_DA_FAO,
+    };
+    let (k, lido, resampling, nativa) =
+        match ler_cog_da_fao(&l, c, &g, true).map_err(|e| sem_o_arquivo_da_fao(e, &format!("{dado} de {}", p.texto())))? {
+            Ok(r) => r,
+            Err(pendente) => return Ok(pendente),
+        };
+    let detalhe = if i.classes() {
+        host::run("style.importQgis", json!({"layer": l.saida, "text": gaez::qml(&gaez::CLASSES_KOPPEN)}))?;
+        format!("Códigos: {}", gaez::siglas(&gaez::CLASSES_KOPPEN))
+    } else {
+        let (a, b) = i.escala();
+        cores_na_escala(&l.saida, i.rampa(), "RdYlBu", (a, b))?;
+        format!("cores de {} a {}{}", formatar_decimal(a), formatar_decimal(b), media_na_area(&l.saida, i.unidade()))
+    };
+    let unidade = if i.unidade().is_empty() { String::new() } else { format!(" em {}", i.unidade()) };
+    let texto = format!(
+        "{}: {}{unidade}, média de {} (clima AgERA5), {}; {detalhe}",
+        l.saida,
+        minuscula_inicial(i.nome()),
+        p.texto(),
+        onde_ficou(nativa, k, lido, resampling, &g)
+    );
+    avisar(&texto);
+    Ok(
+        json!({"layer": l.saida, "indicator": i.valor(), "period": p.valor(), "native": nativa, "level": k, "report": texto.trim_start_matches(PREFIXO)}),
+    )
+}
+
+/// Uma qualidade do solo para a agricultura do GAEZ v5 a 1 km ([`gaez`]): a que mais limita, ou a
+/// nota de 0 a 1 de uma das sete, com insumo alto ou baixo.
+fn gaez_qualidade_solo(req: &Request) -> Result<Value, String> {
+    let todas: Vec<gaez::Qualidade> = std::iter::once(gaez::Qualidade::Limitante).chain((1..=7).map(gaez::Qualidade::Sq)).collect();
+    let q = escolha(req.str("qualidade"), "qualidade", gaez::Qualidade::ler, gaez::Qualidade::Limitante, &todas, gaez::Qualidade::valor)?;
+    let alto = match req.str("insumo").map(str::trim) {
+        None | Some("alto") => true,
+        Some("baixo") => false,
+        Some(t) => return Err(format!("insumo '{t}': use alto ou baixo")),
+    };
+    let (c, g) = area_e_grade(req)?;
+    let dado = format!("{} do GAEZ", minuscula_inicial(q.nome()));
+    let janela = |k: i32| q.janela_nome(alto, k);
+    let l = LeituraGlobal {
+        arquivo: gaez::arquivo(q.url(alto), true),
+        janela: &janela,
+        saida: q.camada(alto),
+        divisor: 1.0,
+        faixa: q.faixa(),
+        classes: true,
+        dado: &dado,
+        servidor: SERVIDOR_DA_FAO,
+    };
+    let (k, lido, resampling) = match ler_cog_global(&l, c, &g)? {
+        Ok(r) => r,
+        Err(pendente) => return Ok(pendente),
+    };
+    host::run("style.importQgis", json!({"layer": l.saida, "text": gaez::qml(q.classes())}))?;
+    let detalhe = match q {
+        gaez::Qualidade::Limitante => format!("Códigos: {}", gaez::chave(q.classes())),
+        gaez::Qualidade::Sq(_) => {
+            "nota de 0 (a pior) a 1 (sem limitação), em classes de 0,1 (códigos 1 a 10); o relevo íngreme, a terra sem informação (como a cidade) e a água ficam sem dado"
+                .to_string()
+        }
+    };
+    let texto = format!("{}: {}, {}; {detalhe}", l.saida, minuscula_inicial(q.nome()), texto_da_leitura(k, lido, resampling, &g));
+    avisar(&texto);
+    Ok(
+        json!({"layer": l.saida, "quality": q.valor(), "input": if alto { "alto" } else { "baixo" }, "level": k, "report": texto.trim_start_matches(PREFIXO)}),
+    )
 }
 
 /// Uma propriedade do solo do SoilGrids 2.0 a 250 m ([`soilgrids`]): a área pedida ao WCS do ISRIC

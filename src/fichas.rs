@@ -75,6 +75,10 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "risco-fogo"
     } else if nome == irrigacao::CAMADA {
         "irrigacao-gmia"
+    } else if let Some(m) = crate::wapor::da_camada(nome) {
+        m.comando()
+    } else if let Some(id) = crate::gaez::comando_da_camada(nome) {
+        id
     } else if gedi::eh_do_gedi(nome) {
         gedi::Variavel::TODAS.into_iter().find(|v| v.camada() == nome)?.comando()
     } else if dist::eh_do_dist(nome) {
