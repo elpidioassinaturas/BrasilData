@@ -81,6 +81,8 @@ const NOTA_LUZES: &str = "Número relativo, sem unidade. A série usa o satélit
 const NOTA_NDVI_COPERNICUS: &str = "Células de cerca de 300 m, com um valor para cada 10 dias. Sem cor: água ou sem dado.";
 const NOTA_BAM: &str = "Previsão de uma rodada do BAM, o modelo global do CPTEC/INPE, em células de cerca de 20 km interpoladas para a grade: mostra a variação regional, não a chuva de uma encosta nem de uma tempestade isolada.";
 
+const NOTA_GHSL: &str = "Modelo global do JRC (Comissão Europeia) com o Landsat, o Sentinel-2 e os censos: a população vem do censo de cada país distribuída pela área construída, em células de cerca de 90 m (a urbanização, de 1 km). 2025 e 2030 são projeções.";
+const NOTA_GPW: &str = "Mapa de um modelo de aprendizado de máquina sobre o Landsat, a 30 m: pastagem é a área com pelo menos 30% de vegetação baixa de gramíneas, até 50% de copa de árvores. Sem cor: outro uso.";
 const NOTA_AGUA: &str = "Do Landsat, de 1984 a 2020, em células de cerca de 30 m: só onde houve água em algum mês. Nuvens, sombras e rios estreitos (menos de 30 m) escapam.";
 const NOTA_GLOFAS: &str = "Modelo global (LISFLOOD e LISFLOOD-FP) dos rios de bacia maior que uns 500 km², em células de cerca de 90 m: não vê os córregos nem as obras de proteção. Fora da mancha, sem dado.";
 const NOTA_HAND: &str = "Desnível de cada célula até o fundo do canal mais próximo para onde ela drena, na rede tirada do Copernicus GLO-30 (de superfície: na mata, conta a altura das copas). Valores baixos marcam várzeas e baixadas sujeitas a encharcar.";
@@ -444,6 +446,35 @@ pub fn receita(nome: &str) -> Option<Receita> {
             barra,
             legenda: None,
             nota: Some(NOTA_AGUA),
+        });
+    }
+    if let Some((c, ano)) = crate::ghsl::da_camada(nome) {
+        use crate::ghsl::Camada;
+        let projecao = if ano > 2020 && c != Camada::Altura { ", projeção" } else { "" };
+        let (titulo, barra) = match c {
+            Camada::Populacao => ("População", Some(("Habitantes por km²".into(), 5))),
+            Camada::Construido => ("Área construída", Some(("Área construída (% da célula)".into(), 5))),
+            Camada::Altura => ("Altura média das construções", Some(("Altura (m)".into(), 5))),
+            Camada::Urbanizacao => ("Grau de urbanização", None),
+        };
+        return Some(Receita {
+            subtitulo: format!("{titulo} em {ano}{projecao} (GHSL R2023A, Comissão Europeia, JRC)"),
+            barra,
+            legenda: None,
+            nota: Some(NOTA_GHSL),
+        });
+    }
+    if let Some((c, ano)) = crate::gpw::da_camada(nome) {
+        let (titulo, barra) = match c {
+            crate::gpw::Camada::Classe => ("Pastagens", None),
+            crate::gpw::Camada::Cultivada => ("Probabilidade de pastagem cultivada", Some(("Probabilidade (%)".into(), 5))),
+            crate::gpw::Camada::Natural => ("Probabilidade de pastagem natural ou seminatural", Some(("Probabilidade (%)".into(), 5))),
+        };
+        return Some(Receita {
+            subtitulo: format!("{titulo} em {ano} (Global Pasture Watch, 30 m)"),
+            barra,
+            legenda: None,
+            nota: Some(NOTA_GPW),
         });
     }
     if let Some(rp) = crate::glofas::da_camada(nome) {

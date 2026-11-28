@@ -245,6 +245,21 @@ pub const RETORNOS_GLOFAS: [(&str, &str); 7] = [
     ("500 anos", "500"),
 ];
 
+/// As escolhas da camada do GHSL e o `camada` de cada uma.
+pub const CAMADAS_GHSL: [(&str, &str); 4] = [
+    ("População (habitantes por km²)", "populacao"),
+    ("Área construída (% da célula)", "construido"),
+    ("Altura das construções (2018)", "altura"),
+    ("Grau de urbanização (classes da ONU)", "urbanizacao"),
+];
+
+/// As escolhas da camada das pastagens do Global Pasture Watch e o `camada` de cada uma.
+pub const CAMADAS_GPW: [(&str, &str); 3] = [
+    ("Classe dominante (cultivada, natural, arbustiva)", "classe"),
+    ("Probabilidade de pastagem cultivada", "cultivada"),
+    ("Probabilidade de pastagem natural ou seminatural", "natural"),
+];
+
 pub const ANOS_WORLDCOVER: [(&str, &str); 2] = [("2021 (o mais recente)", "2021"), ("2020 (algoritmo anterior)", "2020")];
 
 /// As escolhas do atributo dos pontos de solo e o `atributo` de cada uma.
@@ -338,6 +353,8 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("emit-cenas", "nuvem", &NUVENS_EMIT),
     ("worldcover", "ano", &ANOS_WORLDCOVER),
     ("agua-superficial", "camada", &CAMADAS_AGUA),
+    ("ghsl", "camada", &CAMADAS_GHSL),
+    ("pastagens-gpw", "camada", &CAMADAS_GPW),
     ("inundacao-glofas", "retorno", &RETORNOS_GLOFAS),
     ("solo-pontos", "atributo", &ATRIBUTOS_SOLO),
     ("solo-pontos", "profundidade", &PROFUNDIDADES_SOLO),

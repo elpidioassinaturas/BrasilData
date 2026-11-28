@@ -86,6 +86,8 @@ NUVENS_EMIT = ["até 10%", "até 30%", "até 50%", "todas as cenas"]
 # As escolhas do ano do WorldCover (as mesmas de src/dialogos.rs).
 CAMADAS_AGUA = ["Ocorrência (% dos meses com água, 1984–2020)", "Recorrência (% dos anos em que a água voltou)", "Meses com água em 2020", "Mudança da ocorrência (1984–1999 a 2000–2020)", "Transições (permanente, sazonal, nova, perdida...)"]
 RETORNOS_GLOFAS = ["10 anos", "20 anos", "50 anos", "75 anos", "100 anos", "200 anos", "500 anos"]
+CAMADAS_GHSL = ["População (habitantes por km²)", "Área construída (% da célula)", "Altura das construções (2018)", "Grau de urbanização (classes da ONU)"]
+CAMADAS_GPW = ["Classe dominante (cultivada, natural, arbustiva)", "Probabilidade de pastagem cultivada", "Probabilidade de pastagem natural ou seminatural"]
 ANOS_WORLDCOVER = ["2021 (o mais recente)", "2020 (algoritmo anterior)"]
 PALETAS = ["A do BrasilData: etapa e confiança", "A oficial da OPERA"]
 # As escolhas do tema Tempo e clima (iguais às de src/tempo.rs).
@@ -523,6 +525,21 @@ EM_MENUS = [
         "Sociedade e economia",
         "População",
         {
+            "id": "ghsl",
+            "label": "Assentamentos humanos 1975–2030 (GHSL, JRC)",
+            "help": "O Global Human Settlement Layer da Comissão Europeia (JRC, R2023A): a população (habitantes por km²) e a área construída (% da célula) a 90 m, ou o grau de urbanização da ONU a 1 km (do centro urbano à área rural de muito baixa densidade), de 5 em 5 anos de 1975 a 2030 (2025 e 2030 são projeções); ou a altura média das construções em 2018. Serve para ver o crescimento das cidades no tempo, comparável entre países. Só a área, lida do arquivo do mundo, posta na grade do projeto e recortada pelo contorno; sem login. Licença CC BY 4.0.",
+            "icon": "raster_layer",
+            "params": "{\"camada\"?: \"populacao\" (padrão) | \"construido\" | \"altura\" | \"urbanizacao\", \"ano\"?: 1975 a 2030, de 5 em 5 (padrão 2020; a altura só tem 2018), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "camada", "label": "Camada", "kind": "choice", "required": True, "choices": CAMADAS_GHSL, "default": CAMADAS_GHSL[0], "help": "A população e a área construída a 90 m; o grau de urbanização em classes, a 1 km; a altura das construções só em 2018."},
+                {"name": "ano", "label": "Ano", "kind": "number", "required": True, "default": 2020, "help": "De 1975 a 2030, de 5 em 5 (2025 e 2030 são projeções). A altura das construções só tem 2018."},
+            ],
+        },
+    ),
+    (
+        "Sociedade e economia",
+        "População",
+        {
             "id": "censo-municipios",
             "label": "Censos por município (IBGE)",
             "help": "População, área e densidade de 2022 (Censo Demográfico) e estabelecimentos agropecuários e agricultura familiar de 2017 (Censo Agropecuário), do IBGE. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem.",
@@ -655,6 +672,21 @@ EM_MENUS = [
             "params": "{\"ano\"?: de 2015 a 2019 (padrão 2019)}",
             "form": [
                 {"name": "ano", "label": "Ano", "kind": "number", "required": True, "default": 2019, "help": "O ano do mapa, de 2015 a 2019 (2015 é a base; 2016 a 2018, consolidados; 2019, quase em tempo real)."},
+            ],
+        },
+    ),
+    (
+        "Vegetação e meio ambiente",
+        "Uso e cobertura",
+        {
+            "id": "pastagens-gpw",
+            "label": "Pastagens 2000–2024 (Global Pasture Watch)",
+            "help": "As pastagens a 30 m, por ano de 2000 a 2024, do Global Pasture Watch (Land & Carbon Lab e OpenGeoHub): a classe dominante (pastagem cultivada, pastagem natural ou seminatural, vegetação arbustiva aberta) ou a probabilidade de cada tipo de pastagem, de um modelo de aprendizado de máquina sobre o Landsat. Completa o MapBiomas com a separação entre o pasto plantado e o nativo. Só a área, lida do arquivo do mundo, posta na grade do projeto e recortada pelo contorno; sem login. Licença CC BY 4.0.",
+            "icon": "raster_layer",
+            "params": "{\"camada\"?: \"classe\" (padrão) | \"cultivada\" | \"natural\", \"ano\"?: 2000 a 2024 (padrão 2024), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "camada", "label": "Camada", "kind": "choice", "required": True, "choices": CAMADAS_GPW, "default": CAMADAS_GPW[0], "help": "A classe mais provável em cada célula, ou a probabilidade (0 a 100) de um tipo de pastagem."},
+                {"name": "ano", "label": "Ano", "kind": "number", "required": True, "default": 2024, "help": "De 2000 a 2024."},
             ],
         },
     ),

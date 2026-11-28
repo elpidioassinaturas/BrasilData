@@ -1010,6 +1010,37 @@
       "params": "{}"
     },
     {
+      "id": "ghsl",
+      "label": "Assentamentos humanos 1975–2030 (GHSL, JRC)",
+      "help": "O Global Human Settlement Layer da Comissão Europeia (JRC, R2023A): a população (habitantes por km²) e a área construída (% da célula) a 90 m, ou o grau de urbanização da ONU a 1 km (do centro urbano à área rural de muito baixa densidade), de 5 em 5 anos de 1975 a 2030 (2025 e 2030 são projeções); ou a altura média das construções em 2018. Serve para ver o crescimento das cidades no tempo, comparável entre países. Só a área, lida do arquivo do mundo, posta na grade do projeto e recortada pelo contorno; sem login. Licença CC BY 4.0. Período: de 5 em 5 anos, de 1975 a 2030 (2025 e 2030 são projeções); a altura, 2018. Resolução ou escala: 3″ (cerca de 90 m) na população, na área construída e na altura; 30″ (cerca de 1 km) no grau de urbanização; numa área grande, a pirâmide do arquivo. Unidades: habitantes por km² (população), % da célula (área construída), metros (altura) ou classes (grau de urbanização). Licença: CC BY 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ghsl.md",
+      "icon": "raster_layer",
+      "params": "{\"camada\"?: \"populacao\" (padrão) | \"construido\" | \"altura\" | \"urbanizacao\", \"ano\"?: 1975 a 2030, de 5 em 5 (padrão 2020; a altura só tem 2018), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "camada",
+          "label": "Camada",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "População (habitantes por km²)",
+            "Área construída (% da célula)",
+            "Altura das construções (2018)",
+            "Grau de urbanização (classes da ONU)"
+          ],
+          "default": "População (habitantes por km²)",
+          "help": "A população e a área construída a 90 m; o grau de urbanização em classes, a 1 km; a altura das construções só em 2018."
+        },
+        {
+          "name": "ano",
+          "label": "Ano",
+          "kind": "number",
+          "required": true,
+          "default": 2020,
+          "help": "De 1975 a 2030, de 5 em 5 (2025 e 2030 são projeções). A altura das construções só tem 2018."
+        }
+      ]
+    },
+    {
       "id": "censo-municipios",
       "label": "Censos por município (IBGE)",
       "help": "População, área e densidade de 2022 (Censo Demográfico) e estabelecimentos agropecuários e agricultura familiar de 2017 (Censo Agropecuário), do IBGE. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem. Período: 2022 (população) e 2017 (estabelecimentos). Resolução ou escala: município. Unidades: habitantes; km²; habitantes por km²; número de estabelecimentos; ha. Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/censo-municipios.md",
@@ -1117,6 +1148,36 @@
           "required": true,
           "default": 2019,
           "help": "O ano do mapa, de 2015 a 2019 (2015 é a base; 2016 a 2018, consolidados; 2019, quase em tempo real)."
+        }
+      ]
+    },
+    {
+      "id": "pastagens-gpw",
+      "label": "Pastagens 2000–2024 (Global Pasture Watch)",
+      "help": "As pastagens a 30 m, por ano de 2000 a 2024, do Global Pasture Watch (Land & Carbon Lab e OpenGeoHub): a classe dominante (pastagem cultivada, pastagem natural ou seminatural, vegetação arbustiva aberta) ou a probabilidade de cada tipo de pastagem, de um modelo de aprendizado de máquina sobre o Landsat. Completa o MapBiomas com a separação entre o pasto plantado e o nativo. Só a área, lida do arquivo do mundo, posta na grade do projeto e recortada pelo contorno; sem login. Licença CC BY 4.0. Período: um ano de 2000 a 2024 (versão 2). Resolução ou escala: 0,00025° (cerca de 30 m); numa área grande, a pirâmide do arquivo (60 m, 120 m...). Unidades: classes (classe dominante) ou probabilidade de 0 a 100 %. Licença: CC BY 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/pastagens-gpw.md",
+      "icon": "raster_layer",
+      "params": "{\"camada\"?: \"classe\" (padrão) | \"cultivada\" | \"natural\", \"ano\"?: 2000 a 2024 (padrão 2024), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "camada",
+          "label": "Camada",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Classe dominante (cultivada, natural, arbustiva)",
+            "Probabilidade de pastagem cultivada",
+            "Probabilidade de pastagem natural ou seminatural"
+          ],
+          "default": "Classe dominante (cultivada, natural, arbustiva)",
+          "help": "A classe mais provável em cada célula, ou a probabilidade (0 a 100) de um tipo de pastagem."
+        },
+        {
+          "name": "ano",
+          "label": "Ano",
+          "kind": "number",
+          "required": true,
+          "default": 2024,
+          "help": "De 2000 a 2024."
         }
       ]
     },
@@ -3441,6 +3502,7 @@
               "area-rural",
               "favelas",
               "censo-setores",
+              "ghsl",
               "censo-municipios"
             ]
           },
@@ -3716,6 +3778,7 @@
             "items": [
               "mapbiomas-cobertura",
               "clms-cobertura",
+              "pastagens-gpw",
               "worldcover",
               "radar-vv",
               "radar-vh",

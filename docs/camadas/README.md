@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 213 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 215 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -54,6 +54,7 @@ A ficha de cada uma das 213 camadas que os botões da aba BrasilData trazem: o q
 | [Favelas e comunidades urbanas (IBGE, Censo 2022)](favelas.md) | Sociedade e economia › População | As favelas e comunidades urbanas do Censo 2022 (antes chamadas aglomerados subnormais). |
 | [Setores censitários (IBGE)](censo-setores.md) | Sociedade e economia › População | Os setores censitários de 2022 com pessoas e domicílios: a menor unidade do Censo Demográfico. |
 | [Censos por município (IBGE)](censo-municipios.md) | Sociedade e economia › População | População, área e densidade de 2022 (Censo Demográfico) e estabelecimentos agropecuários e agricultura familiar de 2017 (Censo Agropecuário), por município. |
+| [Assentamentos humanos 1975–2030 (GHSL, JRC)](ghsl.md) | Sociedade e economia › População | Os assentamentos humanos do GHSL (Comissão Europeia, JRC): a população, a área construída e o grau de urbanização de 5 em 5 anos de 1975 a 2030, e a altura das construções em 2018. |
 | [Censo Agropecuário 2017 (IBGE)](censo-agro.md) | Sociedade e economia › Agricultura | O Censo Agropecuário 2017 por município: estabelecimentos, agricultura familiar, utilização das terras, rebanho, pessoal, máquinas, irrigação, agrotóxicos, energia, assistência técnica e valor da produção. |
 | [Agroecologia (Censo Agropecuário 2017)](censo-agroecologia.md) | Sociedade e economia › Agricultura | Práticas agroecológicas do Censo Agropecuário 2017 por município: produção orgânica, associativismo, práticas de conservação, plantio direto, adubação, uso de agrotóxicos e sistemas agroflorestais. |
 | [Pix (Banco Central)](indicadores-pix.md) | Sociedade e economia › Economia | O Pix do último mês completo por município: valor pago e recebido, transações e pessoas físicas pagadoras. |
@@ -222,6 +223,7 @@ A ficha de cada uma das 213 camadas que os botões da aba BrasilData trazem: o q
 | [Risco de fogo (INPE)](risco-fogo.md) | Vegetação e meio ambiente › Queimadas | O perigo meteorológico de fogo do modelo de Risco de Fogo do INPE: dias de secura, umidade, temperatura, vegetação, relevo e latitude. |
 | [Cobertura da terra 100 m (Copernicus)](clms-cobertura.md) | Vegetação e meio ambiente › Uso e cobertura | A cobertura da terra global do serviço de terra do Copernicus (CLMS Land Cover 100 m, coleção 3), feita com imagens do satélite PROBA-V. |
 | [Cobertura da terra a 10 m (ESA WorldCover)](worldcover.md) | Vegetação e meio ambiente › Uso e cobertura | A cobertura da terra do ESA WorldCover a 10 m: onze classes num mapa mundial, feito com imagens do Sentinel-1 e do Sentinel-2 por um consórcio liderado pela VITO. |
+| [Pastagens 2000–2024 (Global Pasture Watch)](pastagens-gpw.md) | Vegetação e meio ambiente › Uso e cobertura | As pastagens a 30 m do Global Pasture Watch (Land & Carbon Lab e OpenGeoHub): a classe dominante (pastagem cultivada, natural ou seminatural, ou vegetação arbustiva aberta) ou a probabilidade de cada tipo de pastagem, por ano. |
 | [Composição temporal (NISAR, banda L)](nisar-tempo.md) | Vegetação e meio ambiente › Uso e cobertura | A composição temporal do NISAR: a mediana do HH no vermelho, a mediana do HV no verde e o desvio-padrão do HV entre as passagens no azul. |
 | [Radar 10 m, mediana no tempo (Sentinel-1)](radar-10m.md) | Vegetação e meio ambiente › Uso e cobertura | O retroespalhamento do radar Sentinel-1 (banda C) em 10 m, corrigido do relevo: a mediana das passagens mais recentes da mesma órbita, como no Sentinel-1 Global Backscatter Model. |
 | [Radar 10 m, composição colorida (Sentinel-1)](radar-10m-cor.md) | Vegetação e meio ambiente › Uso e cobertura | A composição colorida do radar Sentinel-1 em 10 m: a mediana do VV no vermelho, a do VH no verde e VV − VH (a razão VV/VH) no azul. |

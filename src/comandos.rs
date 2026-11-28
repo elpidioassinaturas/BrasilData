@@ -48,7 +48,7 @@ use crate::municipios::{self, Territorio};
 use crate::ndvi_cdse;
 use crate::nisar;
 use crate::olm;
-use crate::{blocos, glofas, gsw};
+use crate::{blocos, ghsl, glofas, gpw, gsw};
 use crate::power;
 use crate::radar;
 use crate::radar_pc;
@@ -235,6 +235,8 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "hand" => hand(&req),
         "agua-superficial" => agua_superficial(&req),
         "inundacao-glofas" => inundacao_glofas(&req),
+        "ghsl" => ghsl_na_area(&req),
+        "pastagens-gpw" => pastagens_gpw(&req),
         "sol-radiacao" => sol_na_area(&req),
         "vento-50m" => vento_na_area(&req),
         "emit-cenas" => cenas_do_emit(&req),
@@ -2330,6 +2332,10 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": ctrees::citacao(v, ano), "license": ctrees::LICENCA}));
         } else if let Some(c) = gsw::Camada::da_camada(&n) {
             lista.push(json!({"layer": n, "source": gsw::citacao(c), "license": gsw::LICENCA}));
+        } else if let Some((c, ano)) = ghsl::da_camada(&n) {
+            lista.push(json!({"layer": n, "source": ghsl::citacao(c, ano), "license": ghsl::LICENCA}));
+        } else if let Some((c, ano)) = gpw::da_camada(&n) {
+            lista.push(json!({"layer": n, "source": gpw::citacao(c, ano), "license": gpw::LICENCA}));
         } else if let Some(rp) = glofas::da_camada(&n) {
             lista.push(json!({"layer": n, "source": glofas::citacao(rp), "license": glofas::LICENCA}));
         } else if let Some((p, prof, per)) = olm::da_camada(&n) {
@@ -7517,6 +7523,94 @@ fn worldcover_na_area(req: &Request) -> Result<Value, String> {
     }))
 }
 
+/// Uma camada do GHSL num ano ([`ghsl`]): a janela da área no COG do mundo, na unidade, posta na
+/// grade do projeto e recortada pela área.
+fn ghsl_na_area(req: &Request) -> Result<Value, String> {
+    let camada = ghsl::Camada::ler(req.str("camada"))?;
+    let ano = camada.conferir_ano(req.f64("ano"))?;
+    let (c, g) = area_e_grade(req)?;
+    let lat = (c[1] + c[3]) / 2.0;
+    let janela = |k: i32| camada.janela_nome(ano, k);
+    let l = LeituraGlobal {
+        arquivo: camada.arquivo(ano),
+        janela: &janela,
+        saida: camada.camada(ano),
+        divisor: camada.divisor(lat),
+        limpeza: camada.sem_o_zero().then(|| (json!([]), "b1 / (b1 / b1)")),
+        faixa: camada.faixa(),
+        classes: camada.classes(),
+        dado: "o GHSL",
+        servidor: "o balde do GHSL na AWS (jrc-ghsl)",
+    };
+    let (k, lido, resampling) = match ler_cog_global(&l, c, &g)? {
+        Ok(r) => r,
+        Err(pendente) => return Ok(pendente),
+    };
+    let (media, chave) = if camada.classes() {
+        host::run("style.importQgis", json!({"layer": l.saida, "text": ghsl::qml_smod()}))?;
+        (String::new(), format!(". Classes: {}", ghsl::chave_smod()))
+    } else {
+        let (rampa, cores, escala) = camada.rampa();
+        cores_na_escala(&l.saida, (rampa, cores), "YlOrRd", escala)?;
+        (media_na_area(&l.saida, camada.unidade()), String::new())
+    };
+    let projecao = if ano > 2020 && camada != ghsl::Camada::Altura { ", projeção" } else { "" };
+    let texto = format!(
+        "{}{projecao}: {}{media}{chave}",
+        l.saida.trim_start_matches(PREFIXO),
+        texto_da_leitura(k, lido, if resampling == "mode" { "a classe mais frequente" } else { resampling }, &g)
+    );
+    avisar(&texto);
+    if let Some(a) = grade::aviso_de_reamostragem("o GHSL", l.arquivo.metros_do_nivel(0, lat), g.celula, "é a média") {
+        avisar(&a);
+    }
+    Ok(json!({
+        "layer": l.saida, "camada": camada.valor(), "year": ano, "level": k, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula,
+        "report": texto.trim_start_matches(PREFIXO),
+    }))
+}
+
+/// As pastagens do Global Pasture Watch num ano ([`gpw`]): a classe dominante ou a probabilidade, da
+/// janela da área no COG do mundo, posta na grade do projeto e recortada pela área.
+fn pastagens_gpw(req: &Request) -> Result<Value, String> {
+    let camada = gpw::Camada::ler(req.str("camada"))?;
+    let ano = gpw::conferir_ano(req.f64("ano"))?;
+    let (c, g) = area_e_grade(req)?;
+    let janela = |k: i32| camada.janela_nome(ano, k);
+    let l = LeituraGlobal {
+        arquivo: camada.arquivo(ano),
+        janela: &janela,
+        saida: camada.camada(ano),
+        divisor: 1.0,
+        limpeza: camada.sem_o_zero().then(|| (camada.marcas(), "b1 / (b1 / b1)")),
+        faixa: camada.faixa(),
+        classes: camada.classes(),
+        dado: "as pastagens do Global Pasture Watch",
+        servidor: "o servidor da OpenGeoHub (s3.eu-central-1.wasabisys.com)",
+    };
+    let (k, lido, resampling) = match ler_cog_global(&l, c, &g)? {
+        Ok(r) => r,
+        Err(pendente) => return Ok(pendente),
+    };
+    let (media, chave) = if camada.classes() {
+        host::run("style.importQgis", json!({"layer": l.saida, "text": gpw::qml()}))?;
+        (String::new(), format!(". Classes: {}; sem cor: outro uso", gpw::chave()))
+    } else {
+        cores_na_escala(&l.saida, gpw::RAMPA, "Greens", (0.0, 100.0))?;
+        (media_na_area(&l.saida, "%"), String::new())
+    };
+    let texto = format!(
+        "{}: {}{media}{chave}",
+        l.saida.trim_start_matches(PREFIXO),
+        texto_da_leitura(k, lido, if resampling == "mode" { "a classe mais frequente" } else { resampling }, &g)
+    );
+    avisar(&texto);
+    Ok(json!({
+        "layer": l.saida, "camada": camada.valor(), "year": ano, "level": k, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula,
+        "report": texto.trim_start_matches(PREFIXO),
+    }))
+}
+
 /// Um raster em blocos de mesma grade ([`blocos`]), lido pela janela da área de cada bloco.
 struct LeituraEmBlocos<'a> {
     blocos: Vec<blocos::Bloco>,
@@ -9286,6 +9380,9 @@ struct LeituraGlobal<'a> {
     saida: String,
     /// Por quanto o arquivo multiplica o valor (1: o valor como está).
     divisor: f64,
+    /// As faixas do `remap` que levam a 0 as marcas do arquivo (vazias: nenhuma) e a conta que
+    /// apaga o 0 antes da grade (`b1 / (b1 / b1)`); `None`: o arquivo declara o sem dado.
+    limpeza: Option<(Value, &'a str)>,
     /// Os valores que ficam, depois da divisão.
     faixa: (f64, f64),
     /// Se é uma classe (a classe mais frequente numa grade mais grossa, a mais próxima senão).
@@ -9362,8 +9459,19 @@ fn ler_cog_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Result<(i
     let resampling = if l.classes { forty::reamostragem(g.celula, lido) } else { cog_global::reamostragem(g.celula, lido) };
     let na_unidade = format!("{PREFIXO}OpenGeoHub na unidade");
     let na_grade = format!("{PREFIXO}OpenGeoHub na grade");
+    let sem_marcas = format!("{PREFIXO}OpenGeoHub sem marcas");
+    let limpo = format!("{PREFIXO}OpenGeoHub limpo");
     remover(&[&l.saida])?;
     let feito = (|| -> Result<(), String> {
+        let mut bruto = bruto.clone();
+        if let Some((faixas, conta)) = &l.limpeza {
+            if faixas.as_array().is_some_and(|f| !f.is_empty()) {
+                host::run("raster.function", json!({"layer": bruto, "function": "remap", "ranges": faixas, "keep": true, "name": sem_marcas}))?;
+                bruto = sem_marcas.clone();
+            }
+            host::run("raster.function", json!({"layer": bruto, "function": "bandMath", "expression": conta, "name": limpo}))?;
+            bruto = limpo.clone();
+        }
         let fonte = if l.divisor == 1.0 {
             bruto.clone()
         } else {
@@ -9381,7 +9489,7 @@ fn ler_cog_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Result<(i
         host::run("raster.mask", json!({"layer": l.saida, "min": l.faixa.0, "max": l.faixa.1}))?;
         Ok(())
     })();
-    remover(&[&bruto, &na_unidade, &na_grade])?;
+    remover(&[&bruto, &na_unidade, &na_grade, &sem_marcas, &limpo])?;
     feito?;
     Ok(Ok((k, lido, resampling)))
 }
@@ -9399,6 +9507,7 @@ fn leitura_das_luzes<'a>(ano: i64, saida: String, janela: &'a dyn Fn(i32) -> Str
         janela,
         saida,
         divisor: 1.0,
+        limpeza: None,
         faixa: luzes::FAIXA,
         classes: false,
         dado: "as luzes noturnas",
@@ -9538,6 +9647,7 @@ fn olm_solo_na_area(req: &Request) -> Result<Value, String> {
         janela: &janela,
         saida: olm::camada(p, prof, per),
         divisor: p.divisor(),
+        limpeza: None,
         faixa: p.faixa(),
         classes: false,
         dado: &dado,
@@ -9713,6 +9823,7 @@ fn gedtm_na_area(req: &Request) -> Result<Value, String> {
         janela: &janela,
         saida: gedtm::camada(v, escala),
         divisor: v.divisor(),
+        limpeza: None,
         faixa: v.faixa(),
         classes: v.classes(),
         dado: &dado,
@@ -10089,6 +10200,7 @@ fn anadem_na_area(req: &Request) -> Result<Value, String> {
         janela: &anadem::janela_nome,
         saida: anadem::CAMADA.to_string(),
         divisor: 1.0,
+        limpeza: None,
         faixa: anadem::FAIXA,
         classes: false,
         dado: "o terreno do ANADEM",

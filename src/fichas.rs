@@ -142,6 +142,10 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "agua-superficial"
     } else if crate::glofas::da_camada(nome).is_some() {
         "inundacao-glofas"
+    } else if crate::ghsl::da_camada(nome).is_some() {
+        "ghsl"
+    } else if crate::gpw::da_camada(nome).is_some() {
+        "pastagens-gpw"
     } else if n.starts_with("Setores censitários") {
         "censo-setores"
     } else {
@@ -193,6 +197,8 @@ mod tests {
             ("BrasilData: Altura acima da drenagem (HAND, ASF)", "hand"),
             ("BrasilData: Água superficial: meses com água em 2020 (JRC)", "agua-superficial"),
             ("BrasilData: Inundação de 500 anos: profundidade (GloFAS, JRC)", "inundacao-glofas"),
+            ("BrasilData: Grau de urbanização 1990 (GHSL)", "ghsl"),
+            ("BrasilData: Pastagens 2024 (Global Pasture Watch)", "pastagens-gpw"),
             (chm::CAMADA, "chm-altura"),
             (crate::chm_amazonia::CAMADA, "chm-amazonia"),
             ("BrasilData: Edificações e alturas (GlobalBuildingAtlas)", "gba-edificacoes"),
