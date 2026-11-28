@@ -134,7 +134,8 @@ pub fn qml() -> String {
 }
 
 /// A rampa das probabilidades.
-pub const RAMPA: (&str, &str) = ("BrasilData: probabilidade de pastagem", "0 255 255 229\n25 247 252 185\n50 173 221 142\n75 65 171 93\n100 0 90 50");
+pub const RAMPA: (&str, &str) =
+    ("BrasilData: probabilidade de pastagem", "0 255 255 229\n25 247 252 185\n50 173 221 142\n75 65 171 93\n100 0 90 50");
 
 pub fn citacao(c: Camada, ano: i64) -> String {
     format!(

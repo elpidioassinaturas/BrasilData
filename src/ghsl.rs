@@ -81,10 +81,15 @@ impl Camada {
     /// O arquivo da camada no ano.
     pub fn arquivo(self, ano: i64) -> Arquivo {
         let (pasta, nome, graus, piramides) = match self {
-            Camada::Populacao => (format!("ghs-pop/r2023a/4326/3asec/{ano}"), format!("GHS_POP_E{ano}_GLOBE_R2023A_4326_3ss_V1_0.tif"), 1.0 / 1200.0, 5),
-            Camada::Construido => {
-                (format!("ghs-built-s/r2023a/4326/3asec/{ano}"), format!("GHS_BUILT_S_E{ano}_GLOBE_R2023A_4326_3ss_V1_0.tif"), 1.0 / 1200.0, 11)
+            Camada::Populacao => {
+                (format!("ghs-pop/r2023a/4326/3asec/{ano}"), format!("GHS_POP_E{ano}_GLOBE_R2023A_4326_3ss_V1_0.tif"), 1.0 / 1200.0, 5)
             }
+            Camada::Construido => (
+                format!("ghs-built-s/r2023a/4326/3asec/{ano}"),
+                format!("GHS_BUILT_S_E{ano}_GLOBE_R2023A_4326_3ss_V1_0.tif"),
+                1.0 / 1200.0,
+                11,
+            ),
             Camada::Altura => (
                 "ghs-built-h-anbh/r2023a/4326/3asec/2018".into(),
                 "GHS_BUILT_H_ANBH_E2018_GLOBE_R2023A_4326_3ss_V1_0.tif".into(),
@@ -218,7 +223,9 @@ pub fn citacao(c: Camada, ano: i64) -> String {
         Camada::Populacao => "GHS-POP R2023A, GHS population grid multitemporal (1975-2030)",
         Camada::Construido => "GHS-BUILT-S R2023A, GHS built-up surface grid (1975-2030)",
         Camada::Altura => "GHS-BUILT-H R2023A, GHS building height, 2018",
-        Camada::Urbanizacao => "GHS-SMOD R2023A, GHS settlement layers, application of the Degree of Urbanisation methodology (stage I) (1975-2030)",
+        Camada::Urbanizacao => {
+            "GHS-SMOD R2023A, GHS settlement layers, application of the Degree of Urbanisation methodology (stage I) (1975-2030)"
+        }
     };
     format!("European Commission, Joint Research Centre (JRC) (2023), {produto}; época de {ano}; lido do balde aberto jrc-ghsl da AWS")
 }
@@ -239,7 +246,9 @@ mod tests {
             Camada::Urbanizacao.arquivo(2020).url,
             "https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-smod/r2023a/4326/30asec/2020/GHS_SMOD_E2020_GLOBE_R2023A_4326_30ss_V2_0.tif"
         );
-        assert!(Camada::Populacao.arquivo(1990).url.ends_with("/ghs-pop/r2023a/4326/3asec/1990/GHS_POP_E1990_GLOBE_R2023A_4326_3ss_V1_0.tif"));
+        assert!(
+            Camada::Populacao.arquivo(1990).url.ends_with("/ghs-pop/r2023a/4326/3asec/1990/GHS_POP_E1990_GLOBE_R2023A_4326_3ss_V1_0.tif")
+        );
         for c in Camada::TODAS {
             let ano = c.conferir_ano(None).unwrap();
             assert_eq!(da_camada(&c.camada(ano)), Some((c, ano)));

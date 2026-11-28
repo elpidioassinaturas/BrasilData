@@ -191,8 +191,9 @@ pub const MESES: [&str; 12] = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", 
 
 /// As cores dos meses da última queima: do amarelo (começo do ano) ao vermelho e ao roxo (fim).
 pub fn qml_dos_meses() -> String {
-    const CORES: [&str; 12] =
-        ["#ffffb2", "#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#bd0026", "#a50f15", "#800026", "#67001f", "#49006a", "#2d004b"];
+    const CORES: [&str; 12] = [
+        "#ffffb2", "#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#bd0026", "#a50f15", "#800026", "#67001f", "#49006a", "#2d004b",
+    ];
     let mut q = String::from(r#"<qgis><pipe><rasterrenderer type="paletted" band="1" opacity="1"><colorPalette>"#);
     for (i, (m, cor)) in MESES.iter().zip(CORES).enumerate() {
         q.push_str(&format!(r#"<paletteEntry value="{}" color="{cor}" alpha="255" label="{m}"/>"#, i + 1));
@@ -202,8 +203,10 @@ pub fn qml_dos_meses() -> String {
 }
 
 /// As cores da evapotranspiração (mm por ano).
-pub const RAMPA_ET: (&str, &str) =
-    ("BrasilData: evapotranspiração (MODIS)", "0 255 255 204\n300 199 233 180\n600 127 205 187\n900 65 182 196\n1200 29 145 192\n1500 34 94 168\n2000 12 44 132");
+pub const RAMPA_ET: (&str, &str) = (
+    "BrasilData: evapotranspiração (MODIS)",
+    "0 255 255 204\n300 199 233 180\n600 127 205 187\n900 65 182 196\n1200 29 145 192\n1500 34 94 168\n2000 12 44 132",
+);
 pub const ESCALA_ET: (f64, f64) = (0.0, 2000.0);
 
 /// O nome da camada.
@@ -268,12 +271,18 @@ mod tests {
             item("MCD64A1.A2024214.h13v11.061.2024317164324", "2024-08-01T00:00:00Z", "Burn_Date"),
         ]});
         let a = arquivos(&r, Produto::AreaQueimada);
-        assert_eq!(a.iter().map(|x| (x.data.as_str(), x.tile.as_str())).collect::<Vec<_>>(), [("2024-08", "h13v11"), ("2024-09", "h13v11"), ("2024-09", "h14v11")]);
+        assert_eq!(
+            a.iter().map(|x| (x.data.as_str(), x.tile.as_str())).collect::<Vec<_>>(),
+            [("2024-08", "h13v11"), ("2024-09", "h13v11"), ("2024-09", "h14v11")]
+        );
         assert!(a[0].href.ends_with("_Burn_Date.tif"));
         // A ET do Aqua fica de fora.
         let e = json!({"features": [item("MYD16A3GF.A2025001.h14v11.061.1", "2025-01-01T00:00:00Z", "ET_500m"), item("MOD16A3GF.A2025001.h14v11.061.1", "2025-01-01T00:00:00Z", "ET_500m")]});
         assert_eq!(arquivos(&e, Produto::Evapotranspiracao).len(), 1);
-        assert!(url_busca(Produto::AreaQueimada, [-43.0, -20.8, -42.7, -20.6], "2024-01-01", "2024-12-31").contains("collections=modis-64A1-061&bbox=-43.0000,-20.8000,"));
+        assert!(
+            url_busca(Produto::AreaQueimada, [-43.0, -20.8, -42.7, -20.6], "2024-01-01", "2024-12-31")
+                .contains("collections=modis-64A1-061&bbox=-43.0000,-20.8000,")
+        );
     }
 
     #[test]
@@ -284,12 +293,15 @@ mod tests {
         assert_eq!(m[1], json!([32, 61, 2]));
         assert_eq!(m[11], json!([336, 367, 12]));
         assert_eq!(dias_para_meses(2023)[2], json!([60, 91, 3]));
-        for (p, a, mes) in [(Produto::AreaQueimada, 2024, Some(9)), (Produto::AreaQueimada, 2024, None), (Produto::Evapotranspiracao, 2025, None)] {
+        for (p, a, mes) in
+            [(Produto::AreaQueimada, 2024, Some(9)), (Produto::AreaQueimada, 2024, None), (Produto::Evapotranspiracao, 2025, None)]
+        {
             assert_eq!(da_camada(&camada(p, a, mes)), Some((p, a, mes)));
         }
         assert_eq!(camada(Produto::AreaQueimada, 2024, Some(9)), "BrasilData: Área queimada em 09/2024 (MODIS)");
         let a = |t: &str, d: &str| Arquivo { href: String::new(), tile: t.into(), data: d.into() };
-        let v: Vec<Arquivo> = (1..=12).map(|m| a("h13v11", &format!("2024-{m:02}"))).chain((1..=10).map(|m| a("h14v11", &format!("2024-{m:02}")))).collect();
+        let v: Vec<Arquivo> =
+            (1..=12).map(|m| a("h13v11", &format!("2024-{m:02}"))).chain((1..=10).map(|m| a("h14v11", &format!("2024-{m:02}")))).collect();
         assert_eq!(meses_que_faltam(&v, 2024), ["nov/2024", "dez/2024"]);
         assert!(meses_que_faltam(&v[..12], 2024).is_empty());
         assert!(qml_dos_meses().contains(r##"value="12" color="#2d004b" alpha="255" label="dez""##));

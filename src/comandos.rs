@@ -48,7 +48,6 @@ use crate::municipios::{self, Territorio};
 use crate::ndvi_cdse;
 use crate::nisar;
 use crate::olm;
-use crate::{agro, blocos, ghsl, glofas, gpw, gsw, modis};
 use crate::power;
 use crate::radar;
 use crate::radar_pc;
@@ -68,6 +67,7 @@ use crate::versao;
 use crate::worldcover;
 use crate::zee;
 use crate::zoom;
+use crate::{agro, blocos, ghsl, glofas, gpw, gsw, modis};
 // A Chuva agora (PARDIG) fica em comandos/agora.rs.
 mod agora;
 use crate::{AREA, PREFIXO, TEMAS, Tema, falha_passageira, pedido_de_feicoes, tema_da_camada, tile_inexistente};
@@ -7637,7 +7637,10 @@ fn modis_na_area(req: &Request, p: modis::Produto) -> Result<Value, String> {
         modis::Produto::AreaQueimada => "a área queimada do MODIS",
         modis::Produto::Evapotranspiracao => "a evapotranspiração do MODIS",
     };
-    let sem_janela = format!("{} precisa de um RustGIS que leia só a janela da área de um arquivo remoto (desktop ou linha de comando, depois da 0.5.0)", maiuscula(dado));
+    let sem_janela = format!(
+        "{} precisa de um RustGIS que leia só a janela da área de um arquivo remoto (desktop ou linha de comando, depois da 0.5.0)",
+        maiuscula(dado)
+    );
     if !le_janela_remota()? {
         return Err(sem_janela);
     }
@@ -7725,8 +7728,14 @@ fn modis_na_area(req: &Request, p: modis::Produto) -> Result<Value, String> {
     remover(&[&saida])?;
     let feito = (|| -> Result<(), String> {
         for i in 0..n {
-            host::run("raster.function", json!({"layer": lidas[i], "function": "remap", "ranges": p.marcas(), "keep": true, "name": sem_marcas[i]}))?;
-            host::run("raster.function", json!({"layer": sem_marcas[i], "function": "bandMath", "expression": p.expressao(), "name": limpas[i]}))?;
+            host::run(
+                "raster.function",
+                json!({"layer": lidas[i], "function": "remap", "ranges": p.marcas(), "keep": true, "name": sem_marcas[i]}),
+            )?;
+            host::run(
+                "raster.function",
+                json!({"layer": sem_marcas[i], "function": "bandMath", "expression": p.expressao(), "name": limpas[i]}),
+            )?;
         }
         for (j, t) in tiles.iter().enumerate() {
             let do_tile: Vec<String> = (0..n).filter(|&i| &arquivos[i].tile == t).map(|i| limpas[i].clone()).collect();
@@ -7748,7 +7757,10 @@ fn modis_na_area(req: &Request, p: modis::Produto) -> Result<Value, String> {
             junto.clone()
         };
         if p == modis::Produto::AreaQueimada {
-            host::run("raster.function", json!({"layer": fonte, "function": "remap", "ranges": modis::dias_para_meses(ano), "keep": false, "name": meses}))?;
+            host::run(
+                "raster.function",
+                json!({"layer": fonte, "function": "remap", "ranges": modis::dias_para_meses(ano), "keep": false, "name": meses}),
+            )?;
             fonte = meses.clone();
         }
         recortar(&fonte, AREA, &saida)?;
@@ -7759,7 +7771,8 @@ fn modis_na_area(req: &Request, p: modis::Produto) -> Result<Value, String> {
     let medida = match p {
         modis::Produto::AreaQueimada => {
             host::run("style.importQgis", json!({"layer": saida, "text": modis::qml_dos_meses()}))?;
-            let celulas = host::run("raster.info", json!({"layer": saida})).ok().and_then(|i| i["bands"][0]["validPixels"].as_f64()).unwrap_or(0.0);
+            let celulas =
+                host::run("raster.info", json!({"layer": saida})).ok().and_then(|i| i["bands"][0]["validPixels"].as_f64()).unwrap_or(0.0);
             let km2 = celulas * g.celula * g.celula / 1e6;
             if celulas == 0.0 {
                 "; nenhuma queima mapeada na área".to_string()
@@ -7772,23 +7785,21 @@ fn modis_na_area(req: &Request, p: modis::Produto) -> Result<Value, String> {
             media_na_area(&saida, "mm por ano")
         }
     };
-    let texto = format!(
-        "{}: {} arquivo(s), {}{medida}",
-        saida.trim_start_matches(PREFIXO),
-        n,
-        texto_da_leitura(k, lido, resampling, &g)
-    );
+    let texto = format!("{}: {} arquivo(s), {}{medida}", saida.trim_start_matches(PREFIXO), n, texto_da_leitura(k, lido, resampling, &g));
     avisar(&texto);
     if p == modis::Produto::AreaQueimada && mes.is_none() {
         let faltam = modis::meses_que_faltam(&arquivos, ano);
         if !faltam.is_empty() {
-            avisar(&format!("Área queimada em {ano}: o Planetary Computer ainda não tem {} de algum tile da área; a camada vem sem eles", faltam.join(", ")));
+            avisar(&format!(
+                "Área queimada em {ano}: o Planetary Computer ainda não tem {} de algum tile da área; a camada vem sem eles",
+                faltam.join(", ")
+            ));
         }
     }
-    if let Some(av) = grade::aviso_de_reamostragem(dado, modis::CELULA_M, g.celula, "é a média") {
-        if p == modis::Produto::Evapotranspiracao {
-            avisar(&av);
-        }
+    if p == modis::Produto::Evapotranspiracao
+        && let Some(av) = grade::aviso_de_reamostragem(dado, modis::CELULA_M, g.celula, "é a média")
+    {
+        avisar(&av);
     }
     Ok(json!({
         "layer": saida, "year": ano, "month": mes, "files": n, "level": k, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula,
@@ -7875,8 +7886,10 @@ struct LeituraEmBlocos<'a> {
 /// camada `l.saida`. Devolve o nível lido, a célula dele em metros e a reamostragem; ou o `pending`
 /// das leituras que ainda vêm (no desktop, o comando roda de novo quando elas chegam).
 fn ler_em_blocos(l: &LeituraEmBlocos, c: [f64; 4], g: &Grade) -> Result<Result<(i32, f64, &'static str), Value>, String> {
-    let sem_janela =
-        format!("{} precisa de um RustGIS que leia só a janela da área de um arquivo remoto (desktop ou linha de comando, depois da 0.5.0)", maiuscula(l.dado));
+    let sem_janela = format!(
+        "{} precisa de um RustGIS que leia só a janela da área de um arquivo remoto (desktop ou linha de comando, depois da 0.5.0)",
+        maiuscula(l.dado)
+    );
     if !le_janela_remota()? {
         return Err(sem_janela);
     }
@@ -7948,7 +7961,10 @@ fn ler_em_blocos(l: &LeituraEmBlocos, c: [f64; 4], g: &Grade) -> Result<Result<(
             // média: o remap os leva a 0, e o 0 / 0 da conta os apaga.
             let mut fonte = lidas[i].clone();
             if let Some(faixas) = &l.marcas {
-                host::run("raster.function", json!({"layer": fonte, "function": "remap", "ranges": faixas, "keep": true, "name": sem_marcas[i]}))?;
+                host::run(
+                    "raster.function",
+                    json!({"layer": fonte, "function": "remap", "ranges": faixas, "keep": true, "name": sem_marcas[i]}),
+                )?;
                 fonte = sem_marcas[i].clone();
             }
             if let Some(x) = l.expressao {
@@ -7990,7 +8006,10 @@ fn agua_superficial(req: &Request) -> Result<Value, String> {
     let (c, g) = area_e_grade(req)?;
     let quantos = gsw::quantos_blocos(c);
     if quantos > gsw::MAX_BLOCOS {
-        return Err(format!("a área toca {quantos} blocos de 10° da água superficial; o limite de um clique é {}: escolha uma área menor", gsw::MAX_BLOCOS));
+        return Err(format!(
+            "a área toca {quantos} blocos de 10° da água superficial; o limite de um clique é {}: escolha uma área menor",
+            gsw::MAX_BLOCOS
+        ));
     }
     let r = match buscar_varios(&[gsw::url_busca(c), gsw::URL_DO_TOKEN.to_string()])? {
         Ok(r) => r,
@@ -8049,7 +8068,10 @@ fn inundacao_glofas(req: &Request) -> Result<Value, String> {
     let (c, g) = area_e_grade(req)?;
     let quantos = glofas::quantos_blocos(c);
     if quantos > glofas::MAX_BLOCOS {
-        return Err(format!("a área toca {quantos} blocos de 10° do GloFAS; o limite de um clique é {}: escolha uma área menor", glofas::MAX_BLOCOS));
+        return Err(format!(
+            "a área toca {quantos} blocos de 10° do GloFAS; o limite de um clique é {}: escolha uma área menor",
+            glofas::MAX_BLOCOS
+        ));
     }
     let bs = glofas::blocos(c, rp);
     if bs.is_empty() {
@@ -9699,7 +9721,10 @@ fn ler_cog_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Result<(i
         let mut bruto = bruto.clone();
         if let Some((faixas, conta)) = &l.limpeza {
             if faixas.as_array().is_some_and(|f| !f.is_empty()) {
-                host::run("raster.function", json!({"layer": bruto, "function": "remap", "ranges": faixas, "keep": true, "name": sem_marcas}))?;
+                host::run(
+                    "raster.function",
+                    json!({"layer": bruto, "function": "remap", "ranges": faixas, "keep": true, "name": sem_marcas}),
+                )?;
                 bruto = sem_marcas.clone();
             }
             host::run("raster.function", json!({"layer": bruto, "function": "bandMath", "expression": conta, "name": limpo}))?;

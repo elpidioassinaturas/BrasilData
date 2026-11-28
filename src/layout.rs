@@ -481,7 +481,9 @@ pub fn receita(nome: &str) -> Option<Receita> {
     if let Some((p, ano, mes)) = crate::modis::da_camada(nome) {
         let (subtitulo, barra) = match (p, mes) {
             (crate::modis::Produto::AreaQueimada, Some(m)) => (format!("Área queimada em {m:02}/{ano} (MODIS MCD64A1, 500 m)"), None),
-            (crate::modis::Produto::AreaQueimada, None) => (format!("Área queimada em {ano}, pelo mês da última queima (MODIS MCD64A1, 500 m)"), None),
+            (crate::modis::Produto::AreaQueimada, None) => {
+                (format!("Área queimada em {ano}, pelo mês da última queima (MODIS MCD64A1, 500 m)"), None)
+            }
             (crate::modis::Produto::Evapotranspiracao, _) => {
                 (format!("Evapotranspiração de {ano} (MODIS MOD16A3GF, 500 m)"), Some(("Evapotranspiração (mm por ano)".into(), 5)))
             }
