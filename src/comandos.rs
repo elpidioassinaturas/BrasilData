@@ -5138,8 +5138,19 @@ fn cartas_do_exercito(req: &Request) -> Result<Value, String> {
     let (c, _) = retangulo()?;
     let (camada, valeu) = crate::bdgex::escolha(produto, escala, crate::bdgex::largura_km(c));
     let nome = crate::bdgex::nome_da_camada(produto, valeu);
+    // As capacidades anunciam os mapas em `http://`, que o app web (em `https`) não pede: elas vêm
+    // à parte e vão ao `service.add` com o `https` do serviço.
+    let caps =
+        host::call("host.fetch", json!({"url": format!("{}?SERVICE=WMS&REQUEST=GetCapabilities", crate::bdgex::WMS), "json": false}))?;
+    if caps.get("pending").and_then(Value::as_bool) == Some(true) {
+        return Ok(caps);
+    }
+    let texto = caps["text"].as_str().ok_or("o BDGEx não mandou as capacidades do WMS")?;
     remover(&[nome.as_str()])?;
-    let r = host::run("service.add", json!({"url": crate::bdgex::WMS, "type": "wms", "layer": camada, "name": nome}))?;
+    let r = host::run(
+        "service.add",
+        json!({"url": crate::bdgex::WMS, "type": "wms", "layer": camada, "name": nome, "text": crate::com_https(texto, crate::bdgex::WMS)}),
+    )?;
     // No app desktop, as capacidades chegam fora do quadro, e o RustGIS roda o comando de novo.
     if r.get("pending").and_then(Value::as_bool) == Some(true) {
         return Ok(r);
@@ -10019,17 +10030,20 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
         .filter(|n| n.starts_with(PREFIXO) && ![AREA, GRADE, DESENHO, FONTES].contains(n))
         .map(str::to_string)
         .collect();
-    // Os mapas do BrasilData para ver (os mosaicos do MapBiomas) contam depois das camadas.
-    let mosaicos: Vec<String> = host::run("map.tiles", json!({}))?
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter(|t| t["visible"].as_bool() != Some(false))
-        .filter_map(|t| t["name"].as_str())
-        .filter(|n| n.starts_with(PREFIXO))
-        .map(str::to_string)
-        .collect();
-    let com_mosaicos: Vec<&String> = visiveis.iter().chain(&mosaicos).collect();
+    // Os mapas do BrasilData para ver: os desenhados por cima de uma camada (`over`: as cartas do
+    // Exército, o GDO) contam logo antes dela; os de baixo (os mosaicos do MapBiomas), depois das
+    // camadas.
+    let mut com_mosaicos: Vec<String> = visiveis.clone();
+    let mut de_baixo: Vec<String> = Vec::new();
+    for t in info["tileLayers"].as_array().into_iter().flatten().filter(|t| t["visible"].as_bool() != Some(false)) {
+        let Some(n) = t["name"].as_str().filter(|n| n.starts_with(PREFIXO)) else { continue };
+        let sobre = t["over"].as_str().and_then(|o| com_mosaicos.iter().position(|v| v == o));
+        match sobre {
+            Some(i) if t["overlay"].as_bool() == Some(true) => com_mosaicos.insert(i, n.to_string()),
+            _ => de_baixo.push(n.to_string()),
+        }
+    }
+    com_mosaicos.extend(de_baixo);
     let (principal, r) = com_mosaicos
         .iter()
         .find_map(|n| layout::receita(n).map(|r| ((*n).clone(), r)))
@@ -10083,7 +10097,8 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
         json!({"layer": AREA, "color": if por_cima { "#D7301F" } else { "#5E5547" }, "width": if por_cima { 1.6 } else { 1.2 }}),
     )?;
     if por_cima {
-        host::run("layer.move", json!({"layer": AREA, "to": 0}))?;
+        // A 0.5.0 recusa mover a camada para onde ela já está ("the layer is already there").
+        let _ = host::run("layer.move", json!({"layer": AREA, "to": 0}));
     }
     // O fim do comando devolve a cada camada o estilo do começo ([`devolver_estilos`]): o da
     // área passa a ser este.
