@@ -224,6 +224,49 @@ pub const PERIODOS_METANO: [(&str, &str); 13] = [
 /// As escolhas do limite de nuvem das cenas do EMIT, em %.
 pub const NUVENS_EMIT: [(&str, &str); 4] = [("até 10%", "10"), ("até 30%", "30"), ("até 50%", "50"), ("todas as cenas", "100")];
 
+/// As escolhas da camada da água superficial do JRC e o `camada` de cada uma.
+pub const CAMADAS_AGUA: [(&str, &str); 5] = [
+    ("Ocorrência (% dos meses com água, 1984–2020)", "ocorrencia"),
+    ("Recorrência (% dos anos em que a água voltou)", "recorrencia"),
+    ("Meses com água em 2020", "sazonalidade"),
+    ("Mudança da ocorrência (1984–1999 a 2000–2020)", "mudanca"),
+    ("Transições (permanente, sazonal, nova, perdida...)", "transicoes"),
+];
+
+/// As escolhas do tempo de retorno da inundação do GloFAS e o `retorno` de cada uma.
+pub const RETORNOS_GLOFAS: [(&str, &str); 7] = [
+    ("10 anos", "10"),
+    ("20 anos", "20"),
+    ("50 anos", "50"),
+    ("75 anos", "75"),
+    ("100 anos", "100"),
+    ("200 anos", "200"),
+    ("500 anos", "500"),
+];
+
+/// As escolhas da camada do GHSL e o `camada` de cada uma.
+pub const CAMADAS_GHSL: [(&str, &str); 4] = [
+    ("População (habitantes por km²)", "populacao"),
+    ("Área construída (% da célula)", "construido"),
+    ("Altura das construções (2018)", "altura"),
+    ("Grau de urbanização (classes da ONU)", "urbanizacao"),
+];
+
+/// As escolhas da camada das pastagens do Global Pasture Watch e o `camada` de cada uma.
+pub const CAMADAS_GPW: [(&str, &str); 3] = [
+    ("Classe dominante (cultivada, natural, arbustiva)", "classe"),
+    ("Probabilidade de pastagem cultivada", "cultivada"),
+    ("Probabilidade de pastagem natural ou seminatural", "natural"),
+];
+
+/// As escolhas do tipo de estabelecimento da agroindústria e o `tipo` de cada um.
+pub const TIPOS_AGRO: [(&str, &str); 4] = [
+    ("Silos e armazéns de grãos (CONAB)", "silos"),
+    ("Frigoríficos e laticínios federais (SIF)", "frigorificos-sif"),
+    ("Frigoríficos e laticínios estaduais e municipais (SISBI)", "frigorificos-sisbi"),
+    ("Usinas de açúcar e etanol (ANP)", "usinas"),
+];
+
 /// As escolhas do ano do WorldCover e o `ano` de cada uma.
 pub const ANOS_WORLDCOVER: [(&str, &str); 2] = [("2021 (o mais recente)", "2021"), ("2020 (algoritmo anterior)", "2020")];
 
@@ -317,6 +360,11 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("metano-tropomi", "periodo", &PERIODOS_METANO),
     ("emit-cenas", "nuvem", &NUVENS_EMIT),
     ("worldcover", "ano", &ANOS_WORLDCOVER),
+    ("agua-superficial", "camada", &CAMADAS_AGUA),
+    ("ghsl", "camada", &CAMADAS_GHSL),
+    ("agroindustria", "tipo", &TIPOS_AGRO),
+    ("pastagens-gpw", "camada", &CAMADAS_GPW),
+    ("inundacao-glofas", "retorno", &RETORNOS_GLOFAS),
     ("solo-pontos", "atributo", &ATRIBUTOS_SOLO),
     ("solo-pontos", "profundidade", &PROFUNDIDADES_SOLO),
     ("mapbiomas-solo-pontos", "dado", &DADOS_MBSOLO),
