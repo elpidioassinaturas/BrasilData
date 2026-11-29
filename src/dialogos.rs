@@ -335,6 +335,35 @@ pub const MEDIDAS_CHELSA: [(&str, &str); 3] = [
     ("Valor em 1981–2010 (referência)", "referencia"),
 ];
 
+/// As variáveis das normais em mapa (CHELSA) e o valor de cada uma.
+pub const VARIAVEIS_NORMAIS: [(&str, &str); 8] = [
+    ("Chuva (mm)", "chuva"),
+    ("Temperatura média (°C)", "temperatura"),
+    ("Temperatura máxima (°C)", "temp-max"),
+    ("Temperatura mínima (°C)", "temp-min"),
+    ("Umidade relativa do ar (%)", "umidade"),
+    ("Evapotranspiração potencial (mm)", "evapotranspiracao"),
+    ("Radiação solar (W/m²)", "radiacao"),
+    ("Velocidade do vento (m/s)", "vento"),
+];
+
+/// O ano ou o mês das normais em mapa e o valor de cada um.
+pub const MESES_NORMAIS: [(&str, &str); 13] = [
+    ("Ano: total da chuva, extremos das temperaturas, média das outras", "ano"),
+    ("Janeiro", "1"),
+    ("Fevereiro", "2"),
+    ("Março", "3"),
+    ("Abril", "4"),
+    ("Maio", "5"),
+    ("Junho", "6"),
+    ("Julho", "7"),
+    ("Agosto", "8"),
+    ("Setembro", "9"),
+    ("Outubro", "10"),
+    ("Novembro", "11"),
+    ("Dezembro", "12"),
+];
+
 /// As escolhas do mapa de geofísica do Brasil do SGB e o `mapa` de cada uma.
 pub const MAPAS_SGB: [(&str, &str); 2] =
     [("Ternário de gamaespectrometria (K, eTh, eU)", "ternario"), ("Amplitude do sinal analítico magnético", "magnetico")];
@@ -403,6 +432,8 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("clima-futuro", "periodo", &PERIODOS_CHELSA),
     ("clima-futuro", "modelo", &MODELOS_CHELSA),
     ("clima-futuro", "medida", &MEDIDAS_CHELSA),
+    ("normais-mapa", "variavel", &VARIAVEIS_NORMAIS),
+    ("normais-mapa", "mes", &MESES_NORMAIS),
 ];
 
 /// O número do mês de nome `nome` (janeiro é 1).

@@ -267,6 +267,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "luzes-noturnas" => luzes_na_area(&req),
         "luzes-mudanca" => mudanca_das_luzes(&req),
         "clima-futuro" => clima_futuro(&req),
+        "normais-mapa" => normais_mapa(&req),
         "bdc-indice" => bdc_indice(&req),
         "bdc-sem-nuvens" => bdc_sem_nuvens(&req),
         "cenas-sem-nuvens" => cenas_sem_nuvens(&req),
@@ -2291,7 +2292,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
         } else if mbsolo::eh_daqui(&n) {
             lista.push(json!({"layer": n, "source": mbsolo::CITACAO_TEXTURA, "license": mbsolo::LICENCA_TEXTURA}));
         } else if chelsa::eh_do_chelsa(&n) {
-            lista.push(json!({"layer": n, "source": chelsa::CITACAO, "license": chelsa::LICENCA}));
+            let fonte = if chelsa::eh_normal(&n) { chelsa::CITACAO_NORMAL } else { chelsa::CITACAO };
+            lista.push(json!({"layer": n, "source": fonte, "license": chelsa::LICENCA}));
         } else if n == ana::VAZAO {
             lista.push(json!({"layer": n, "source": ana::CITACAO, "license": ana::LICENCA}));
         } else if n == cemaden::CHUVA {
@@ -9657,6 +9659,60 @@ fn clima_futuro(req: &Request) -> Result<Value, String> {
         "models": modelos.iter().map(|&i| chelsa::MODELOS[i].0).collect::<Vec<_>>(),
         "reference": media_ref, "future": media_fut,
         "level": k, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula, "report": texto.trim_start_matches(PREFIXO),
+    }))
+}
+
+/// As normais climatológicas 1981–2010 do CHELSA em mapa ([`chelsa::Normal`]): uma variável num
+/// mês ou no ano (o arquivo anual pronto), a 30″, posta na grade do projeto e recortada pela área.
+fn normais_mapa(req: &Request) -> Result<Value, String> {
+    let n = chelsa::Normal::ler(req.str("variavel"))?;
+    let mes = match req.params.get("mes") {
+        Some(Value::Number(x)) => chelsa::ler_mes(Some(&x.to_string()))?,
+        _ => chelsa::ler_mes(req.str("mes"))?,
+    };
+    let (c, g) = area_e_grade(req)?;
+    let (arquivo, (divisor, soma)) = chelsa::arquivo_da_normal(n, mes);
+    let saida = chelsa::camada_da_normal(n, mes);
+    let url = arquivo.url.clone();
+    let janela = move |k: i32| chelsa::janela_nome(&url, k);
+    let dado = format!("a normal do CHELSA ({})", minuscula_inicial(n.nome()));
+    let l = LeituraGlobal {
+        arquivo,
+        janela: &janela,
+        saida: saida.clone(),
+        divisor,
+        soma,
+        faixa: n.faixa(),
+        classes: false,
+        dado: &dado,
+        servidor: "o servidor do CHELSA (os.unil.cloud.switch.ch)",
+    };
+    let (k, lido, resampling) = match ler_cog_global(&l, c, &g)? {
+        Ok(r) => r,
+        Err(pd) => return Ok(pd),
+    };
+    let passo = match n {
+        chelsa::Normal::Chuva | chelsa::Normal::Evapotranspiracao => {
+            if mes.is_some() {
+                1.0
+            } else {
+                10.0
+            }
+        }
+        chelsa::Normal::Umidade | chelsa::Normal::Radiacao => 1.0,
+        _ => 0.1,
+    };
+    let reserva = if n.temperatura() { "Spectral" } else { "YlGnBu" };
+    if let Some((a, b)) = faixa_do_raster(&saida) {
+        cores_na_escala(&saida, n.rampa(), reserva, chelsa::escala_da_area(a, b, false, passo))?;
+    }
+    let u = n.unidade(mes.is_some());
+    let media = media_do_raster(&saida).map(|x| format!("; média na área: {} {u}", formatar_decimal(x))).unwrap_or_default();
+    let texto = format!("{saida}: em {u}, {}{media}", texto_da_leitura(k, lido, resampling, &g));
+    avisar(&texto);
+    Ok(json!({
+        "layer": saida, "variable": n.codigo(), "month": mes, "level": k, "crs": format!("EPSG:{}", g.epsg),
+        "cellSize": g.celula, "report": texto.trim_start_matches(PREFIXO),
     }))
 }
 

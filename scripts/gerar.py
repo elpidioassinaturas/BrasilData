@@ -127,6 +127,8 @@ CENARIOS_CHELSA = ['SSP1-2.6: emissões baixas', 'SSP3-7.0: emissões altas', 'S
 PERIODOS_CHELSA = ['2011–2040', '2041–2070', '2071–2100']
 MODELOS_CHELSA = ['Média dos 5 modelos', 'GFDL-ESM4', 'IPSL-CM6A-LR', 'MPI-ESM1-2-HR', 'MRI-ESM2-0', 'UKESM1-0-LL']
 MEDIDAS_CHELSA = ['Mudança em relação a 1981–2010', 'Valor no futuro', 'Valor em 1981–2010 (referência)']
+VARIAVEIS_NORMAIS = ['Chuva (mm)', 'Temperatura média (°C)', 'Temperatura máxima (°C)', 'Temperatura mínima (°C)', 'Umidade relativa do ar (%)', 'Evapotranspiração potencial (mm)', 'Radiação solar (W/m²)', 'Velocidade do vento (m/s)']
+MESES_NORMAIS = ['Ano: total da chuva, extremos das temperaturas, média das outras', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 PRODUTOS_BDGEX = ["Carta topográfica", "Curvas de nível", "Carta-imagem", "Imagem RapidEye de 2013 (5 m, o Brasil todo)"]
 ESCALAS_BDGEX = ["Automática: na carta, a mais detalhada que houver", "1:25.000", "1:50.000", "1:100.000", "1:250.000 (quase o Brasil todo)"]
 MAPAS_SGB = ["Ternário de gamaespectrometria (K, eTh, eU)", "Amplitude do sinal analítico magnético"]
@@ -749,6 +751,21 @@ EM_MENUS = [
             "help": "A altura das árvores em metros, a cerca de 1 m, da Meta e do World Resources Institute (Canopy Height Maps v2, licença CC BY 4.0): estimada por um modelo de IA (DINOv3) sobre imagens de satélite de alta resolução, de datas diferentes conforme o lugar. Só a área, lida de cada tile que ela toca, posta na grade do projeto e recortada pelo contorno; numa grade mais grossa, lida da pirâmide do arquivo, que tira a média. Para ver as copas, use uma grade de 1 a 5 m (Grade do projeto) numa área pequena. O 0 é sem árvore, e também sem dado. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área).",
             "icon": "proportional",
             "params": "{\"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+        },
+    ),
+    (
+        "Tempo e clima",
+        "Clima",
+        {
+            "id": "normais-mapa",
+            "label": "Normais climatológicas em mapa (CHELSA)",
+            "help": 'As normais climatológicas de 1981–2010 em mapa, a 1 km, do CHELSA v2.1 (WSL, licença CC0), o substituto do WorldClim: chuva, temperaturas média, máxima e mínima, umidade relativa, evapotranspiração potencial, radiação solar e vento, num mês ou no ano (a chuva e a evapotranspiração somadas; a máxima do mês mais quente e a mínima do mês mais frio; as outras, a média). É a reanálise do clima corrigida pelas estações e posta a 1 km pelo relevo: perto de uma estação, pode diferir da normal do INMET. Só a área, lida dos arquivos mundiais, posta na grade do projeto e recortada pelo contorno, com as cores do menor ao maior valor da área. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área).',
+            "icon": "brightness",
+            "params": "{\"variavel\"?: \"chuva\" (padrão) | \"temperatura\" | \"temp-max\" | \"temp-min\" | \"umidade\" | \"evapotranspiracao\" | \"radiacao\" | \"vento\", \"mes\"?: \"ano\" (padrão) | de 1 a 12, \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "variavel", "label": "Variável", "kind": "choice", "required": True, "choices": VARIAVEIS_NORMAIS, "default": VARIAVEIS_NORMAIS[0], "help": "A variável da normal de 1981–2010."},
+                {"name": "mes", "label": "Período", "kind": "choice", "required": True, "choices": MESES_NORMAIS, "default": MESES_NORMAIS[0], "help": "O ano ou um mês."},
+            ],
         },
     ),
     (

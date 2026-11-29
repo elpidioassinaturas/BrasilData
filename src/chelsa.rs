@@ -26,6 +26,9 @@ pub const VISOES: i32 = 7;
 /// A citação.
 pub const CITACAO: &str = "Karger, D. N. e outros (2017), Climatologies at high resolution for the earth's land surface areas, Scientific Data 4, 170122, doi:10.1038/sdata.2017.122; CHELSA v2.1 (Karger e outros, 2023, EnviDat, doi:10.16904/envidat.228), com os modelos do CMIP6 da seleção do ISIMIP3b";
 
+/// A citação das normais 1981–2010 (sem os modelos do futuro).
+pub const CITACAO_NORMAL: &str = "Karger, D. N. e outros (2017), Climatologies at high resolution for the earth's land surface areas, Scientific Data 4, 170122, doi:10.1038/sdata.2017.122; CHELSA v2.1, climatologias de 1981–2010 (Karger e outros, 2023, EnviDat, doi:10.16904/envidat.228)";
+
 /// A licença.
 pub const LICENCA: &str = "CC0 1.0 (domínio público), segundo o CHELSA; cite os autores";
 
@@ -366,12 +369,15 @@ fn minuscula(t: &str) -> String {
     c.next().map(|p| p.to_lowercase().chain(c).collect()).unwrap_or_default()
 }
 
+/// A nota do layout das normais.
+pub const NOTA_NORMAL: &str = "Normal de 1981–2010 do CHELSA: a reanálise do clima corrigida pelas estações e posta a 1 km pelo relevo; perto de uma estação, pode diferir da normal dela (em Viçosa, cerca de 1 °C mais quente que a do INMET).";
+
 /// A nota do layout.
 pub const NOTA: &str = "Clima simulado por modelos do CMIP6 e posto a 1 km pelo CHELSA: mostra a tendência da região, não a previsão de um lugar; os modelos discordam entre si, e a média esconde essa incerteza.";
 
 /// O subtítulo e o título da barra de cores do layout de uma camada deste comando.
 pub fn receita(nome: &str) -> Option<(String, String)> {
-    if !eh_do_chelsa(nome) {
+    if !eh_do_chelsa(nome) || eh_normal(nome) {
         return None;
     }
     let curto = nome.trim_start_matches(PREFIXO).trim_end_matches(FIM);
@@ -379,6 +385,235 @@ pub fn receita(nome: &str) -> Option<(String, String)> {
     let v = Variavel::TODAS.into_iter().find(|v| l.contains(&v.nome().to_lowercase()))?;
     let titulo = if curto.starts_with("Mudança") { format!("Mudança ({})", v.unidade()) } else { format!("{} ({})", v.nome(), v.unidade()) };
     Some((format!("{curto} (CHELSA v2.1, 1 km)"), titulo))
+}
+
+/// Uma variável das normais 1981–2010 em mapa.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Normal {
+    Chuva,
+    Temperatura,
+    TempMaxima,
+    TempMinima,
+    Umidade,
+    Evapotranspiracao,
+    Radiacao,
+    Vento,
+}
+
+/// Os meses, para os nomes.
+pub const MESES: [&str; 12] = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+/// O mês pedido (1 a 12), ou `None` para o ano: aceita o número ou o nome.
+pub fn ler_mes(t: Option<&str>) -> Result<Option<u32>, String> {
+    let Some(t) = t.map(str::trim).filter(|t| !t.is_empty()) else { return Ok(None) };
+    let l = t.to_lowercase();
+    if l.starts_with("ano") || l == "anual" {
+        return Ok(None);
+    }
+    if let Ok(n) = l.parse::<u32>() {
+        return if (1..=12).contains(&n) { Ok(Some(n)) } else { Err(format!("o mês '{t}' não existe: de 1 a 12, ou ano")) };
+    }
+    MESES
+        .iter()
+        .position(|m| l == *m || l == m.replace('ç', "c"))
+        .map(|i| Some(i as u32 + 1))
+        .ok_or(format!("o mês '{t}' não existe: de 1 a 12, o nome do mês, ou ano"))
+}
+
+impl Normal {
+    pub const TODAS: [Normal; 8] = [
+        Normal::Chuva,
+        Normal::Temperatura,
+        Normal::TempMaxima,
+        Normal::TempMinima,
+        Normal::Umidade,
+        Normal::Evapotranspiracao,
+        Normal::Radiacao,
+        Normal::Vento,
+    ];
+
+    /// O valor do parâmetro (padrão: a chuva).
+    pub fn ler(t: Option<&str>) -> Result<Normal, String> {
+        let Some(t) = t.map(str::trim).filter(|t| !t.is_empty()) else { return Ok(Normal::Chuva) };
+        let l = t.to_lowercase();
+        Normal::TODAS.into_iter().find(|n| n.valor() == l || n.codigo() == l).ok_or(format!(
+            "a variável '{t}' não existe: use {}",
+            Normal::TODAS.iter().map(|n| n.valor()).collect::<Vec<_>>().join(", ")
+        ))
+    }
+
+    pub fn valor(self) -> &'static str {
+        match self {
+            Normal::Chuva => "chuva",
+            Normal::Temperatura => "temperatura",
+            Normal::TempMaxima => "temp-max",
+            Normal::TempMinima => "temp-min",
+            Normal::Umidade => "umidade",
+            Normal::Evapotranspiracao => "evapotranspiracao",
+            Normal::Radiacao => "radiacao",
+            Normal::Vento => "vento",
+        }
+    }
+
+    /// O código da variável mensal do CHELSA.
+    pub fn codigo(self) -> &'static str {
+        match self {
+            Normal::Chuva => "pr",
+            Normal::Temperatura => "tas",
+            Normal::TempMaxima => "tasmax",
+            Normal::TempMinima => "tasmin",
+            Normal::Umidade => "hurs",
+            Normal::Evapotranspiracao => "pet",
+            Normal::Radiacao => "rsds",
+            Normal::Vento => "sfcWind",
+        }
+    }
+
+    pub fn nome(self) -> &'static str {
+        match self {
+            Normal::Chuva => "Chuva",
+            Normal::Temperatura => "Temperatura média",
+            Normal::TempMaxima => "Temperatura máxima",
+            Normal::TempMinima => "Temperatura mínima",
+            Normal::Umidade => "Umidade relativa do ar",
+            Normal::Evapotranspiracao => "Evapotranspiração potencial",
+            Normal::Radiacao => "Radiação solar",
+            Normal::Vento => "Velocidade do vento",
+        }
+    }
+
+    /// Se é uma temperatura.
+    pub fn temperatura(self) -> bool {
+        matches!(self, Normal::Temperatura | Normal::TempMaxima | Normal::TempMinima)
+    }
+
+    /// Se o ano é a soma dos meses (a chuva e a evapotranspiração), não a média.
+    pub fn soma_no_ano(self) -> bool {
+        matches!(self, Normal::Chuva | Normal::Evapotranspiracao)
+    }
+
+    /// A unidade, no mês (`true`) ou no ano.
+    pub fn unidade(self, no_mes: bool) -> &'static str {
+        match self {
+            Normal::Chuva | Normal::Evapotranspiracao if no_mes => "mm/mês",
+            Normal::Chuva | Normal::Evapotranspiracao => "mm/ano",
+            Normal::Temperatura | Normal::TempMaxima | Normal::TempMinima => "°C",
+            Normal::Umidade => "%",
+            Normal::Radiacao => "W/m²",
+            Normal::Vento => "m/s",
+        }
+    }
+
+    /// O arquivo do ano já pronto no CHELSA (a variável bioclimática) e a conversão dele
+    /// (valor / divisor + soma). No ano, a máxima é a do mês mais quente e a mínima a do mês mais
+    /// frio (os extremos; a média dos 12 meses leria 12 arquivos, o que passa da cota de
+    /// processamento do comando). A radiação média anual vem em W/m² apesar da escala 0,01 do
+    /// cabeçalho (168 em Viçosa), e a evapotranspiração média é a do mês: vezes 12, o total do ano.
+    pub fn anual(self) -> (&'static str, f64, f64) {
+        match self {
+            Normal::Chuva => ("bio12", 1.0, 0.0),
+            Normal::Temperatura => ("bio01", 10.0, -273.15),
+            Normal::TempMaxima => ("bio05", 10.0, -273.15),
+            Normal::TempMinima => ("bio06", 10.0, -273.15),
+            Normal::Umidade => ("hursmean", 100.0, 0.0),
+            Normal::Evapotranspiracao => ("petmean", 100.0 / 12.0, 0.0),
+            Normal::Radiacao => ("rsdsmean", 1.0, 0.0),
+            Normal::Vento => ("sfcWindmean", 100.0, 0.0),
+        }
+    }
+
+    /// A conversão do arquivo mensal (valor / divisor + soma): a temperatura vem em kelvin × 10,
+    /// com o deslocamento fora do cabeçalho.
+    pub fn conversao_mensal(self) -> (f64, f64) {
+        match self {
+            Normal::Chuva => (10.0, 0.0),
+            Normal::Temperatura | Normal::TempMaxima | Normal::TempMinima => (10.0, -273.15),
+            Normal::Umidade | Normal::Evapotranspiracao | Normal::Vento => (100.0, 0.0),
+            Normal::Radiacao => (1.0, 0.0),
+        }
+    }
+
+    /// Os valores possíveis, na unidade.
+    pub fn faixa(self) -> (f64, f64) {
+        match self {
+            Normal::Chuva => (0.0, 20_000.0),
+            Normal::Temperatura | Normal::TempMaxima | Normal::TempMinima => (-80.0, 70.0),
+            Normal::Umidade => (0.0, 100.0),
+            Normal::Evapotranspiracao => (0.0, 5_000.0),
+            Normal::Radiacao => (0.0, 600.0),
+            Normal::Vento => (0.0, 60.0),
+        }
+    }
+
+    /// A rampa (as cores vão do menor ao maior valor da área).
+    pub fn rampa(self) -> (&'static str, &'static str) {
+        match self {
+            Normal::Chuva => ("BrasilData: chuva (normal)", "0 140 81 10\n1 216 179 101\n2 246 232 195\n3 199 234 229\n4 90 180 172\n5 1 102 94"),
+            Normal::Temperatura | Normal::TempMaxima | Normal::TempMinima => (
+                "BrasilData: temperatura (normal)",
+                "0 49 54 149\n1 69 117 180\n2 171 217 233\n3 255 255 191\n4 253 174 97\n5 244 109 67\n6 165 0 38",
+            ),
+            Normal::Umidade => ("BrasilData: umidade (normal)", "0 255 247 188\n1 199 233 180\n2 127 205 187\n3 44 127 184\n4 37 52 148"),
+            Normal::Evapotranspiracao => ("BrasilData: evapotranspiração (normal)", "0 255 255 212\n1 254 217 142\n2 254 153 41\n3 217 95 14\n4 153 52 4"),
+            Normal::Radiacao => ("BrasilData: radiação (normal)", "0 252 253 191\n1 254 176 120\n2 241 96 93\n3 183 55 121\n4 114 31 129"),
+            Normal::Vento => ("BrasilData: vento (normal)", "0 247 252 253\n1 191 211 230\n2 140 150 198\n3 136 86 167\n4 110 1 107"),
+        }
+    }
+}
+
+/// O arquivo mensal 1981–2010 de uma variável.
+pub fn arquivo_mensal(n: Normal, mes: u32) -> Arquivo {
+    let c = n.codigo();
+    Arquivo {
+        url: format!("{CLIMATOLOGIAS}/{c}/1981-2010/CHELSA_{c}_{mes:02}_1981-2010_V.2.1.tif"),
+        graus: CELULA_GRAUS,
+        piramides: VISOES,
+    }
+}
+
+/// O começo dos endereços das climatologias mensais.
+pub const CLIMATOLOGIAS: &str = "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/climatologies";
+
+/// O arquivo a ler para a normal de `n` no `mes` (ou no ano, o pronto) e a conversão dele.
+pub fn arquivo_da_normal(n: Normal, mes: Option<u32>) -> (Arquivo, (f64, f64)) {
+    match mes {
+        Some(m) => (arquivo_mensal(n, m), n.conversao_mensal()),
+        None => {
+            let (bio, d, s) = n.anual();
+            (Arquivo { url: format!("{BASE}/{bio}/1981-2010/CHELSA_{bio}_1981-2010_V.2.1.tif"), graus: CELULA_GRAUS, piramides: VISOES }, (d, s))
+        }
+    }
+}
+
+/// O fim do nome das camadas das normais.
+const FIM_NORMAL: &str = ", normal 1981–2010 (CHELSA)";
+
+/// A camada da normal.
+pub fn camada_da_normal(n: Normal, mes: Option<u32>) -> String {
+    let quando = match (mes, n) {
+        (Some(m), _) => format!(" em {}", MESES[m as usize - 1]),
+        (None, Normal::TempMaxima) => " do mês mais quente".into(),
+        (None, Normal::TempMinima) => " do mês mais frio".into(),
+        (None, _) if n.soma_no_ano() => " anual".into(),
+        (None, _) => ", média anual".into(),
+    };
+    format!("{PREFIXO}{}{quando}{FIM_NORMAL}", n.nome())
+}
+
+/// Se a camada é de uma normal (das do clima futuro, pelo nome).
+pub fn eh_normal(nome: &str) -> bool {
+    nome.starts_with(PREFIXO) && nome.ends_with(FIM_NORMAL)
+}
+
+/// O subtítulo e o título da barra de cores do layout de uma normal.
+pub fn receita_da_normal(nome: &str) -> Option<(String, String)> {
+    if !eh_normal(nome) {
+        return None;
+    }
+    let curto = nome.trim_start_matches(PREFIXO).trim_end_matches(" (CHELSA)");
+    let n = Normal::TODAS.into_iter().filter(|n| curto.starts_with(n.nome())).max_by_key(|n| n.nome().len())?;
+    let no_mes = MESES.iter().any(|m| curto.contains(&format!(" em {m},")));
+    Some((format!("{curto} (CHELSA v2.1, 1 km)"), format!("{} ({})", n.nome(), n.unidade(no_mes))))
 }
 
 #[cfg(test)]
@@ -417,6 +652,34 @@ mod tests {
         assert_eq!((a, b), (1180.0, 1650.0));
         assert_eq!(escala_da_area(5.0, 5.0, false, 1.0), (5.0, 6.0));
         assert_eq!(escala_da_area(0.0, 0.0, true, 1.0), (0.0, 1.0));
+    }
+
+    #[test]
+    fn normais() {
+        assert_eq!(ler_mes(None).unwrap(), None);
+        assert_eq!(ler_mes(Some("ano")).unwrap(), None);
+        assert_eq!(ler_mes(Some("3")).unwrap(), Some(3));
+        assert_eq!(ler_mes(Some("Março")).unwrap(), Some(3));
+        assert!(ler_mes(Some("13")).is_err());
+        assert_eq!(Normal::ler(Some("vento")).unwrap(), Normal::Vento);
+        assert_eq!(Normal::ler(None).unwrap(), Normal::Chuva);
+        let (a, conv) = arquivo_da_normal(Normal::Temperatura, Some(1));
+        assert_eq!(a.url, "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_01_1981-2010_V.2.1.tif");
+        assert_eq!(conv, (10.0, -273.15));
+        let (a, conv) = arquivo_da_normal(Normal::Chuva, None);
+        assert!(a.url.ends_with("/bioclim/bio12/1981-2010/CHELSA_bio12_1981-2010_V.2.1.tif"));
+        assert_eq!(conv, (1.0, 0.0));
+        assert!(arquivo_da_normal(Normal::TempMaxima, None).0.url.contains("/bio05/"));
+        assert_eq!(camada_da_normal(Normal::TempMaxima, None), "BrasilData: Temperatura máxima do mês mais quente, normal 1981–2010 (CHELSA)");
+        assert_eq!(camada_da_normal(Normal::Chuva, None), "BrasilData: Chuva anual, normal 1981–2010 (CHELSA)");
+        assert_eq!(camada_da_normal(Normal::Temperatura, Some(7)), "BrasilData: Temperatura média em julho, normal 1981–2010 (CHELSA)");
+        assert_eq!(camada_da_normal(Normal::Umidade, None), "BrasilData: Umidade relativa do ar, média anual, normal 1981–2010 (CHELSA)");
+        let nome = camada_da_normal(Normal::Chuva, Some(1));
+        assert!(eh_normal(&nome) && eh_do_chelsa(&nome));
+        assert_eq!(receita_da_normal(&nome).unwrap().1, "Chuva (mm/mês)");
+        assert_eq!(receita_da_normal(&camada_da_normal(Normal::Chuva, None)).unwrap().1, "Chuva (mm/ano)");
+        assert_eq!(receita_da_normal(&camada_da_normal(Normal::TempMinima, None)).unwrap().1, "Temperatura mínima (°C)");
+        assert!(receita(&nome).is_none());
     }
 
     #[test]

@@ -509,6 +509,9 @@ pub fn receita(nome: &str) -> Option<Receita> {
             nota: Some(if cor { NOTA_RADAR_10M_COR } else { NOTA_RADAR_10M }),
         });
     }
+    if let Some((subtitulo, barra)) = crate::chelsa::receita_da_normal(nome) {
+        return Some(Receita { subtitulo, barra: Some((barra, 7)), legenda: None, nota: Some(crate::chelsa::NOTA_NORMAL) });
+    }
     if let Some((subtitulo, barra)) = crate::chelsa::receita(nome) {
         return Some(Receita { subtitulo, barra: Some((barra, 7)), legenda: None, nota: Some(crate::chelsa::NOTA) });
     }

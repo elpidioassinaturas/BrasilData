@@ -119,6 +119,8 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "ndvi-copernicus"
     } else if crate::metano::da_camada(nome) {
         "metano-tropomi"
+    } else if crate::chelsa::eh_normal(nome) {
+        "normais-mapa"
     } else if crate::chelsa::eh_do_chelsa(nome) {
         "clima-futuro"
     } else if let Some(l) = crate::luzes::da_camada(nome) {

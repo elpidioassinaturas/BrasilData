@@ -1324,6 +1324,56 @@
       "params": "{\"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}"
     },
     {
+      "id": "normais-mapa",
+      "label": "Normais climatológicas em mapa (CHELSA)",
+      "help": "As normais climatológicas de 1981–2010 em mapa, a 1 km, do CHELSA v2.1 (WSL, licença CC0), o substituto do WorldClim: chuva, temperaturas média, máxima e mínima, umidade relativa, evapotranspiração potencial, radiação solar e vento, num mês ou no ano (a chuva e a evapotranspiração somadas; a máxima do mês mais quente e a mínima do mês mais frio; as outras, a média). É a reanálise do clima corrigida pelas estações e posta a 1 km pelo relevo: perto de uma estação, pode diferir da normal do INMET. Só a área, lida dos arquivos mundiais, posta na grade do projeto e recortada pelo contorno, com as cores do menor ao maior valor da área. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área). Período: normal de 1981–2010 (média de 30 anos). Resolução ou escala: 30″ (cerca de 1 km), posta na grade do projeto. Unidades: mm por mês ou por ano (chuva e evapotranspiração potencial), °C (temperaturas), % (umidade relativa), W/m² (radiação solar), m/s (vento). Licença: CC0 1.0 (domínio público), segundo o CHELSA; cite os autores. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/normais-mapa.md",
+      "icon": "brightness",
+      "params": "{\"variavel\"?: \"chuva\" (padrão) | \"temperatura\" | \"temp-max\" | \"temp-min\" | \"umidade\" | \"evapotranspiracao\" | \"radiacao\" | \"vento\", \"mes\"?: \"ano\" (padrão) | de 1 a 12, \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "variavel",
+          "label": "Variável",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Chuva (mm)",
+            "Temperatura média (°C)",
+            "Temperatura máxima (°C)",
+            "Temperatura mínima (°C)",
+            "Umidade relativa do ar (%)",
+            "Evapotranspiração potencial (mm)",
+            "Radiação solar (W/m²)",
+            "Velocidade do vento (m/s)"
+          ],
+          "default": "Chuva (mm)",
+          "help": "A variável da normal de 1981–2010."
+        },
+        {
+          "name": "mes",
+          "label": "Período",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Ano: total da chuva, extremos das temperaturas, média das outras",
+            "Janeiro",
+            "Fevereiro",
+            "Março",
+            "Abril",
+            "Maio",
+            "Junho",
+            "Julho",
+            "Agosto",
+            "Setembro",
+            "Outubro",
+            "Novembro",
+            "Dezembro"
+          ],
+          "default": "Ano: total da chuva, extremos das temperaturas, média das outras",
+          "help": "O ano ou um mês."
+        }
+      ]
+    },
+    {
       "id": "gdo-seca",
       "label": "Seca: umidade do solo, vegetação e SPI (Copernicus GDO)",
       "help": "Um mapa de seca do Global Drought Observatory do Copernicus (CEMS, Comissão Europeia; CC BY 4.0): a anomalia da umidade do solo (modelo LISFLOOD), a anomalia da vegetação (fAPAR do VIIRS) ou o SPI de 1, 3, 6 ou 12 meses do CHIRPS, de 10 em 10 dias (o SPI de 6 e 12 meses, por mês), numa data ou na mais recente. É o mapa do serviço do GDO, com a legenda dele: para ver, não para medir, e não é recortado pela área. O Low-Flow Index (vazão baixa nos rios) do GDO só cobre a Europa. Período: de 10 em 10 dias (o SPI de 6 e 12 meses, por mês): umidade do solo desde 1995, SPI desde 1991, vegetação desde 2012, até a data mais recente. Resolução ou escala: 3′ (cerca de 5 km) na umidade do solo, 0,05° no SPI do CHIRPS, cerca de 1 km no fAPAR; o mapa é a imagem do serviço. Unidades: sem unidade: anomalias e SPI em desvios-padrão, nas classes de cor do GDO. Licença: CC BY 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/gdo-seca.md",
@@ -3720,6 +3770,7 @@
             "menu": "Clima",
             "icon": "brightness",
             "items": [
+              "normais-mapa",
               "gdo-seca",
               "grace-seca",
               "sol-radiacao",
