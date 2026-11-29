@@ -635,10 +635,14 @@ impl Qualidade {
     }
 }
 
-/// As classes da qualidade que mais limita.
+/// As classes da qualidade que mais limita. A FAO chama a 2 de retenção de nutrientes (SQ2), mas,
+/// em janelas de 1° em MT, BA, RS, SP, RR, PE, AM e no Pantanal, ela sai em todos os pixels (70 mil
+/// com insumo alto, 92 mil com baixo) em que a menor nota é a da disponibilidade (SQ1), e o SQ2
+/// nunca é a menor sozinho: o nome aqui é o dos dados. As classes 3, 4, 5 e 7 batem com o SQ3, o
+/// SQ4, o SQ5 e o SQ7.
 pub const CLASSES_LIMITANTE: [(u8, &str, &str); 11] = [
     (1, "Sem limitação, ou leve", "#1a9850"),
-    (2, "Retenção de nutrientes", "#fdae61"),
+    (2, "Disponibilidade de nutrientes", "#fdae61"),
     (3, "Condições de enraizamento", "#8c510a"),
     (4, "Oxigênio (drenagem)", "#4575b4"),
     (5, "Sais e sódio", "#f46d43"),
