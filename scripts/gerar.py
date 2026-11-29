@@ -139,7 +139,7 @@ PERIODOS_CLIMA_GAEZ = ["2001 a 2020", "1981 a 2000"]
 QUALIDADES_GAEZ = ["A que mais limita", "Disponibilidade de nutrientes", "Retenção de nutrientes", "Condições de enraizamento", "Oxigênio para as raízes", "Sais e sódio", "Calcário e gesso", "Trabalhabilidade"]
 INSUMOS_GAEZ = ["Insumo alto (adubação, calagem e máquinas)", "Insumo baixo (sem adubação)"]
 # Os campos do período do WaPOR: sem ano, o último que a FAO tem.
-ANO_WAPOR = {"name": "ano", "label": "Ano (vazio: o último)", "kind": "number", "help": "De 2018 em diante. Vazio: o período mais recente que a FAO publicou (o mês sai com uns 2 meses de atraso; o decêndio, com umas 2 semanas)."}
+ANO_WAPOR = {"name": "ano", "label": "Ano (vazio: o último)", "kind": "number", "help": "De 2018 em diante. Vazio: o período mais recente que a FAO publicou (o mês sai uns dias depois de acabar; o decêndio, uns 3 dias depois de acabar)."}
 MES_WAPOR = {"name": "mes", "label": "Mês", "kind": "choice", "required": True, "choices": MESES, "default": MESES[0], "help": "O mês, no passo do mês e do decêndio, quando há ano."}
 DECENDIO_WAPOR = {"name": "decendio", "label": "Decêndio", "kind": "choice", "required": True, "choices": DECENDIOS, "default": DECENDIOS[0], "help": "O decêndio do mês, no passo do decêndio, quando há ano."}
 FIM_WAPOR = " Do WaPOR v3 da FAO (nível 1, 300 m; modelo ETLook sobre PROBA-V e Sentinel-3), desde 2018, sem login. Só a área, lida do arquivo mundial, na unidade (o plugin aplica o fator de escala do arquivo), posta na grade do projeto e recortada pelo contorno; numa área grande, lida da pirâmide do arquivo. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área)."
@@ -1721,7 +1721,7 @@ EM_MENUS = [
             "form": [
                 {"name": "cultura", "label": "Cultura", "kind": "choice", "required": True, "choices": CULTURAS_GAEZ, "default": CULTURAS_GAEZ[0], "help": "24 das 78 culturas do GAEZ v5: as que importam no Brasil."},
                 {"name": "medida", "label": "O que mostrar", "kind": "choice", "required": True, "choices": MEDIDAS_GAEZ, "default": MEDIDAS_GAEZ[0], "help": "A classe vem com o nome de cada uma; o rendimento é em kg de matéria seca por ha."},
-                {"name": "manejo", "label": "Manejo", "kind": "choice", "required": True, "choices": MANEJOS_GAEZ, "default": MANEJOS_GAEZ[0], "help": "Insumo alto: cultivares melhoradas, adubação, controle de pragas e máquinas. Insumo baixo: sem adubação, com trabalho manual."},
+                {"name": "manejo", "label": "Manejo", "kind": "choice", "required": True, "choices": MANEJOS_GAEZ, "default": MANEJOS_GAEZ[0], "help": "Insumo alto: cultivares melhoradas, adubação, controle de pragas e máquinas. Insumo baixo: sem adubação, com trabalho manual. A FAO não tem o insumo baixo nos cenários futuros nem para a braquiária e a macaúba, e não tem cenários futuros para a pastagem: o plugin recusa esses pedidos."},
                 {"name": "periodo", "label": "Período do clima", "kind": "choice", "required": True, "choices": PERIODOS_GAEZ, "default": PERIODOS_GAEZ[0], "help": "O passado a cerca de 1 km; o futuro só sai a cerca de 9 km."},
                 {"name": "cenario", "label": "Cenário (no futuro)", "kind": "choice", "required": True, "choices": CENARIOS_GAEZ, "default": CENARIOS_GAEZ[0], "help": "O cenário de emissões dos períodos futuros; no passado, não conta."},
             ],

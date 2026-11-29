@@ -16,8 +16,8 @@ A aptidão da terra para uma cultura e o rendimento atingível, do zoneamento ag
 | **Resolução ou escala** | 30″ (cerca de 1 km) no passado, posto na grade do projeto; 5′ (cerca de 9 km) no futuro, na resolução do dado quando a grade é mais fina. |
 | **Unidades** | classe (de 1 a 10), índice de 0 a 100 ou kg de matéria seca por ha. |
 | **Legenda** | Classes: 1 muito alta (índice acima de 85), 2 alta, 3 boa, 4 média, 5 moderada, 6 marginal, 7 muito marginal, 8 inapta, 9 fora da lavoura atual, 10 água, do verde-escuro ao bege. O índice tem escala fixa de 0 a 100; o rendimento, do mínimo ao máximo na área. |
-| **Cuidados de uso** | Um modelo global com o solo do HWSD (1 km): serve para comparar regiões e cenários, não para a fazenda nem como recomendação. A 9 km, o rendimento é o da melhor classe da célula. Para o zoneamento de risco climático oficial, o ZARC do MAPA. |
-| **Licença** | CC BY 4.0 (FAO) |
+| **Cuidados de uso** | Um modelo global com o solo do HWSD (1 km): serve para comparar regiões e cenários, não para a fazenda nem como recomendação. A 9 km, o rendimento é o da melhor classe da célula. Nos cenários futuros só há o insumo alto, e a pastagem não tem futuro; a braquiária e a macaúba só têm o insumo alto. Para o zoneamento de risco climático oficial, o ZARC do MAPA. |
+| **Licença** | CC BY-NC-SA 4.0 (FAO e IIASA): uso não comercial, com a mesma licença. |
 | **Citação** | FAO e IIASA (2025), Global Agro-Ecological Zones version 5 (GAEZ v5), Roma e Laxenburg, https://gaez.fao.org. |
 | **App desktop** | sim |
 | **App web** | sim (os arquivos da FAO liberam a leitura pelo navegador). |

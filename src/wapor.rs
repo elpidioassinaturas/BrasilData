@@ -33,7 +33,7 @@ pub const PRIMEIRO_ANO: i64 = 2018;
 /// A citação, como a FAO pede.
 pub const CITACAO: &str = "FAO (2024). WaPOR v3, nível 1 (300 m): FAO's portal to monitor Water Productivity through Open access of Remotely sensed derived data. Roma, FAO. https://data.apps.fao.org/wapor. Lido só na área, posto na grade do projeto e recortado pela área";
 
-pub const LICENCA: &str = "CC BY 4.0 (FAO)";
+pub const LICENCA: &str = "CC BY-NC-SA 3.0 IGO (FAO): uso não comercial, com a mesma licença";
 
 /// O passo do tempo de um produto.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

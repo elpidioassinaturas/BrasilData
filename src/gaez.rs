@@ -12,6 +12,7 @@
 
 use crate::PREFIXO;
 use crate::cog_global::Arquivo;
+use serde_json::{Value, json};
 
 /// Onde ficam os arquivos.
 const BUCKET: &str = "https://storage.googleapis.com/fao-gismgr-gaez-v5-data/DATA/GAEZ-V5/MAPSET";
@@ -26,7 +27,24 @@ const FIM: &str = " (GAEZ v5)";
 /// A citação, como a FAO pede.
 pub const CITACAO: &str = "FAO e IIASA (2025). Global Agro-Ecological Zones version 5 (GAEZ v5). Roma, FAO; Laxenburg, IIASA. https://gaez.fao.org. Lido só na área, posto na grade do projeto (ou, a 9 km, na resolução do dado) e recortado pela área";
 
-pub const LICENCA: &str = "CC BY 4.0 (FAO)";
+/// A licença do clima agrícola e das qualidades do solo (os temas "Agro-climatic Resources" e
+/// "Land and Water Resources" do catálogo da FAO).
+pub const LICENCA: &str = "CC BY 4.0 (FAO e IIASA)";
+
+/// A licença da aptidão e do rendimento atingível (o tema "Suitability and Attainable Yield"),
+/// que, no catálogo da FAO, não é a dos outros temas.
+pub const LICENCA_APTIDAO: &str = "CC BY-NC-SA 4.0 (FAO e IIASA): uso não comercial, com a mesma licença";
+
+/// A licença da camada que o comando `comando` traz.
+pub fn licenca(comando: &str) -> &'static str {
+    if comando == "gaez-aptidao" { LICENCA_APTIDAO } else { LICENCA }
+}
+
+/// Os níveis de pirâmide dos arquivos: a aptidão a 30″ tem 8, as qualidades do solo a 30″ têm 7 e
+/// os de 5′, 5 (lidos no cabeçalho dos COGs).
+const PIRAMIDES_APTIDAO: i32 = 8;
+const PIRAMIDES_SOLO: i32 = 7;
+const PIRAMIDES_GROSSO: i32 = 5;
 
 /// As culturas oferecidas: o valor do parâmetro, o código da FAO e o nome. Uma escolha das 78 do
 /// GAEZ v5: as que importam no Brasil.
@@ -311,6 +329,12 @@ impl Aptidao {
         arquivo(self.url(), self.fino())
     }
 
+    /// Por que a FAO não tem este pedido, se não tem ([`INDISPONIVEIS`]): o arquivo não existe.
+    pub fn indisponivel(&self) -> Option<String> {
+        let baixo = matches!(self.manejo, Manejo::SequeiroBaixo | Manejo::IrrigadoBaixo);
+        INDISPONIVEIS.iter().find(|(f, _)| f(self, baixo)).map(|(_, por_que)| por_que.replace("{cultura}", self.cultura.2))
+    }
+
     /// O nome da camada.
     pub fn camada(&self) -> String {
         let cenario = if self.periodo.passado() { String::new() } else { format!(", {}", self.cenario.nome()) };
@@ -322,9 +346,30 @@ impl Aptidao {
     }
 }
 
-/// O arquivo de 30″ ou de 5′.
+/// Uma combinação que a FAO não tem (a cultura e se o manejo é de insumo baixo) e a mensagem.
+type Indisponivel = (fn(&Aptidao, bool) -> bool, &'static str);
+
+/// As combinações que a FAO não tem (conferidas com um HEAD em cada uma das 1.920 de cultura,
+/// medida, manejo e período: só estas dão 404).
+const INDISPONIVEIS: [Indisponivel; 3] = [
+    (|a, _| a.cultura.1 == "PST" && !a.periodo.passado(), "o GAEZ v5 não tem cenários futuros para a pastagem: use 1981-2000 ou 2001-2020"),
+    (
+        |a, baixo| baixo && !a.periodo.passado(),
+        "nos cenários futuros, o GAEZ v5 só tem o insumo alto: use o manejo sequeiro-alto ou irrigado-alto",
+    ),
+    (
+        |a, baixo| baixo && matches!(a.cultura.1, "BCH" | "MCA"),
+        "o GAEZ v5 não tem o insumo baixo para a {cultura}: use o manejo sequeiro-alto ou irrigado-alto",
+    ),
+];
+
+/// O arquivo da aptidão a 30″ (`fino`) ou de um dado a 5′.
 pub fn arquivo(url: String, fino: bool) -> Arquivo {
-    if fino { Arquivo { url, graus: GRAUS_FINO, piramides: 7 } } else { Arquivo { url, graus: GRAUS_GROSSO, piramides: 5 } }
+    if fino {
+        Arquivo { url, graus: GRAUS_FINO, piramides: PIRAMIDES_APTIDAO }
+    } else {
+        Arquivo { url, graus: GRAUS_GROSSO, piramides: PIRAMIDES_GROSSO }
+    }
 }
 
 /// As classes de aptidão: o valor, o nome e a cor.
@@ -573,6 +618,10 @@ impl Qualidade {
         format!("{PREFIXO}{}, {insumo}{FIM}", self.nome())
     }
 
+    pub fn arquivo(self, alto: bool) -> Arquivo {
+        Arquivo { url: self.url(alto), graus: GRAUS_FINO, piramides: PIRAMIDES_SOLO }
+    }
+
     pub fn janela_nome(self, alto: bool, k: i32) -> String {
         format!("{PREFIXO}GAEZ (janela) {} {k}", self.url(alto).rsplit('/').next().unwrap_or_default())
     }
@@ -638,9 +687,52 @@ pub fn siglas(classes: &[(u8, &str, &str)]) -> String {
     classes.iter().map(|(v, n, _)| format!("{v} {}", n.split(':').next().unwrap_or(n))).collect::<Vec<_>>().join(", ")
 }
 
-/// O comando que traz uma camada do GAEZ.
+/// O nome da camada das classes de um raster do GAEZ (polígonos logo abaixo dele, com o nome de
+/// cada classe): o do raster sem o prefixo, que é o título das classes na legenda do layout.
+pub fn nome_das_classes(raster: &str) -> String {
+    raster.trim_start_matches(PREFIXO).to_string()
+}
+
+/// Os rasters de classes do GAEZ que têm a camada das classes no mapa: a legenda do layout mostra
+/// a camada das classes, com os nomes, e não os códigos do raster.
+pub fn rasters_com_classes(nomes: &[String]) -> Vec<String> {
+    nomes
+        .iter()
+        .filter(|n| !n.starts_with(PREFIXO) && comando_da_camada(n).is_some())
+        .map(|n| format!("{PREFIXO}{n}"))
+        .filter(|r| nomes.contains(r))
+        .collect()
+}
+
+/// A expressão do `edit.calculateField` que dá ao campo `classe` o nome da classe de `VALUE`.
+pub fn expressao_das_classes(classes: &[(u8, &str, &str)]) -> String {
+    let casos: String = classes.iter().map(|(v, nome, _)| format!(" WHEN VALUE = {v} THEN '{}'", nome.replace('\'', "''"))).collect();
+    format!("CASE{casos} ELSE '' END")
+}
+
+/// O estilo da camada das classes (polígonos, campo `classe`), no formato do `style.add`: a cor de
+/// cada classe, sem borda, na ordem da tabela.
+pub fn estilo_das_classes(nome: &str, classes: &[(u8, &str, &str)]) -> String {
+    let rgba = |h: &str| {
+        let c = |i: usize| u8::from_str_radix(&h[i..i + 2], 16).unwrap_or(0);
+        json!([c(1), c(3), c(5), 255])
+    };
+    let classes: Vec<Value> = classes
+        .iter()
+        .map(|(_, n, cor)| json!([n, {"fill": rgba(cor), "stroke": [0, 0, 0, 0], "stroke_width": 0.0, "size": 0.0, "marker": "Circle"}]))
+        .collect();
+    let nada = json!({"fill": [0, 0, 0, 0], "stroke": [0, 0, 0, 0], "stroke_width": 0.0, "size": 0.0, "marker": "Circle"});
+    json!([{"name": nome, "geometry": "Polygon",
+        "renderer": {"Unique": {"field": "classe", "classes": classes, "other": nada, "ramp": "Harbour"}},
+        "labels": {"enabled": false, "field": "classe", "size": 7.5, "color": [59, 50, 38, 255], "halo": true, "bold": false,
+            "min_scale": null, "max_scale": null, "closest": null, "farthest": null, "placement": "Center"},
+        "transparency": 0.0}])
+    .to_string()
+}
+
+/// O comando que traz uma camada do GAEZ (o raster, com o prefixo, ou a camada das classes).
 pub fn comando_da_camada(nome: &str) -> Option<&'static str> {
-    let n = nome.strip_prefix(PREFIXO)?.strip_suffix(FIM)?;
+    let n = nome.strip_prefix(PREFIXO).unwrap_or(nome).strip_suffix(FIM)?;
     if Medida::TODAS.iter().any(|m| n.starts_with(&format!("{} de ", m.nome()))) {
         Some("gaez-aptidao")
     } else if Indicador::TODOS.iter().any(|i| n.starts_with(&format!("{}, ", i.nome()))) {
@@ -728,5 +820,43 @@ mod tests {
         assert!(chave(&CLASSES_APTIDAO).starts_with("1 muito alta, 2 alta, 3 boa"));
         assert!(siglas(&CLASSES_KOPPEN).starts_with("1 Af, 2 Am, 3 As, 4 Aw, 5 BWh"));
         assert!(siglas(&CLASSES_KOPPEN).contains("12 Cwa, 13 Cwb"));
+    }
+
+    #[test]
+    fn o_que_a_fao_nao_tem() {
+        let pedir = |c: &str, manejo: Manejo, periodo: Periodo| Aptidao { cultura: cultura(c).unwrap(), manejo, periodo, ..soja() };
+        // O que existe.
+        assert_eq!(pedir("soja", Manejo::SequeiroBaixo, Periodo::P2001).indisponivel(), None);
+        assert_eq!(pedir("soja", Manejo::IrrigadoAlto, Periodo::F2081).indisponivel(), None);
+        assert_eq!(pedir("pastagem", Manejo::SequeiroBaixo, Periodo::P1981).indisponivel(), None);
+        assert_eq!(pedir("braquiaria", Manejo::SequeiroAlto, Periodo::F2041).indisponivel(), None);
+        // O que não existe.
+        assert!(pedir("soja", Manejo::SequeiroBaixo, Periodo::F2021).indisponivel().unwrap().contains("só tem o insumo alto"));
+        assert!(pedir("cafe", Manejo::IrrigadoBaixo, Periodo::F2061).indisponivel().is_some());
+        assert!(pedir("pastagem", Manejo::SequeiroAlto, Periodo::F2041).indisponivel().unwrap().contains("pastagem"));
+        assert_eq!(
+            pedir("macauba", Manejo::SequeiroBaixo, Periodo::P2001).indisponivel().unwrap(),
+            "o GAEZ v5 não tem o insumo baixo para a macaúba: use o manejo sequeiro-alto ou irrigado-alto"
+        );
+        assert!(pedir("braquiaria", Manejo::IrrigadoBaixo, Periodo::P1981).indisponivel().is_some());
+    }
+
+    #[test]
+    fn as_licencas_e_a_camada_das_classes() {
+        assert!(licenca("gaez-aptidao").starts_with("CC BY-NC-SA 4.0"));
+        assert_eq!(licenca("gaez-clima"), LICENCA);
+        let raster = Indicador::Koppen.camada(Periodo::P2001);
+        let classes = nome_das_classes(&raster);
+        assert_eq!(classes, "Clima de Köppen-Geiger, 2001–2020 (GAEZ v5)");
+        assert_eq!(comando_da_camada(&classes), Some("gaez-clima"));
+        assert_eq!(rasters_com_classes(&[raster.clone(), classes.clone(), "Outra".into()]), vec![raster.clone()]);
+        assert!(rasters_com_classes(&[classes]).is_empty());
+        let e = expressao_das_classes(&CLASSES_KOPPEN);
+        assert!(e.starts_with("CASE WHEN VALUE = 1 THEN 'Af: tropical úmido'") && e.ends_with(" ELSE '' END"));
+        let s: Value = serde_json::from_str(&estilo_das_classes("x", &CLASSES_APTIDAO)).unwrap();
+        assert_eq!(s[0]["renderer"]["Unique"]["classes"][0][0], "Muito alta (índice acima de 85)");
+        assert_eq!(s[0]["renderer"]["Unique"]["classes"][0][1]["fill"], json!([0, 97, 46, 255]));
+        assert_eq!(Qualidade::Limitante.arquivo(true).piramides, 7);
+        assert_eq!(soja().arquivo().piramides, 8);
     }
 }

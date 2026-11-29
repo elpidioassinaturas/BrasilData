@@ -17,7 +17,7 @@ Indicadores do clima para a agricultura, do GAEZ v5 (FAO e IIASA): a classe de K
 | **Unidades** | classe (Köppen, de 1 a 31), dias por ano, %, °C ou mm por ano. |
 | **Legenda** | Köppen em classes nas cores de Beck e outros (2018), com a chave dos códigos no aviso (12 Cwa, 13 Cwb, 4 Aw…). Os outros em escala contínua fixa: período de crescimento de 0 a 365 dias, P/PET de 0 a 150%, temperatura de 10 a 28 °C, chuva de 250 a 3.000 mm e geada de 0 a 30 dias. |
 | **Cuidados de uso** | Médias de 20 anos de uma reanálise de cerca de 9 km: o relevo das serras e os vales aparecem suavizados. Para o clima de uma estação, o INMET. |
-| **Licença** | CC BY 4.0 (FAO) |
+| **Licença** | CC BY 4.0 (FAO e IIASA) |
 | **Citação** | FAO e IIASA (2025), Global Agro-Ecological Zones version 5 (GAEZ v5), Roma e Laxenburg, https://gaez.fao.org. |
 | **App desktop** | sim |
 | **App web** | sim (os arquivos da FAO liberam a leitura pelo navegador). |
