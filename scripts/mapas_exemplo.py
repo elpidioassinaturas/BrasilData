@@ -62,7 +62,6 @@ NOMES = {
     "censo-setores": "BrasilData: Setores censitários 2022 (MG)",
     "cemaden-alertas": "BrasilData: Alertas vigentes (CEMADEN)",
     "osm-vias": "BrasilData: Ruas e estradas (OpenStreetMap, Overture)",
-    "fbds-hidrografia": "BrasilData: Rios de margem simples (FBDS)",
     "solo-pontos": "BrasilData: Argila a 10 cm (SoilData)",
     "geologia-sgb": "BrasilData: Geologia do SGB, 1:1.000.000",
     "mapbiomas-solo-pontos": "BrasilData: Carbono orgânico de 0 a 30 cm, pontos de treino (MapBiomas Solo)",
