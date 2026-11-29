@@ -20,6 +20,6 @@ A produção de biomassa total do ano (matéria seca acima e abaixo do solo), a 
 | **Licença** | CC BY-NC-SA 3.0 IGO (FAO): uso não comercial, com a mesma licença. |
 | **Citação** | FAO (2024), WaPOR v3: FAO's portal to monitor Water Productivity through Open access of Remotely sensed derived data, nível 1 (300 m), https://data.apps.fao.org/wapor. |
 | **App desktop** | sim |
-| **App web** | sim (os arquivos da FAO liberam a leitura pelo navegador). |
+| **App web** | não: o RustGIS ainda não lê a janela de um arquivo remoto no app web (os arquivos da FAO liberam a leitura pelo navegador). |
 
 [Todas as camadas](README.md)

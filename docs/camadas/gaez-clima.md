@@ -20,6 +20,6 @@ Indicadores do clima para a agricultura, do GAEZ v5 (FAO e IIASA): a classe de K
 | **Licença** | CC BY 4.0 (FAO e IIASA) |
 | **Citação** | FAO e IIASA (2025), Global Agro-Ecological Zones version 5 (GAEZ v5), Roma e Laxenburg, https://gaez.fao.org. |
 | **App desktop** | sim |
-| **App web** | sim (os arquivos da FAO liberam a leitura pelo navegador). |
+| **App web** | não: o RustGIS ainda não lê a janela de um arquivo remoto no app web (os arquivos da FAO liberam a leitura pelo navegador). |
 
 [Todas as camadas](README.md)

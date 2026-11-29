@@ -149,8 +149,8 @@ INSUMOS_GAEZ = ["Insumo alto (adubação, calagem e máquinas)", "Insumo baixo (
 ANO_WAPOR = {"name": "ano", "label": "Ano (vazio: o último)", "kind": "number", "help": "De 2018 em diante. Vazio: o período mais recente que a FAO publicou (o mês sai uns dias depois de acabar; o decêndio, uns 3 dias depois de acabar)."}
 MES_WAPOR = {"name": "mes", "label": "Mês", "kind": "choice", "required": True, "choices": MESES, "default": MESES[0], "help": "O mês, no passo do mês e do decêndio, quando há ano."}
 DECENDIO_WAPOR = {"name": "decendio", "label": "Decêndio", "kind": "choice", "required": True, "choices": DECENDIOS, "default": DECENDIOS[0], "help": "O decêndio do mês, no passo do decêndio, quando há ano."}
-FIM_WAPOR = " Do WaPOR v3 da FAO (nível 1, 300 m; modelo ETLook sobre PROBA-V e Sentinel-3), desde 2018, sem login. Só a área, lida do arquivo mundial, na unidade (o plugin aplica o fator de escala do arquivo), posta na grade do projeto e recortada pelo contorno; numa área grande, lida da pirâmide do arquivo. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área)."
-FIM_GAEZ = " Do GAEZ v5 (FAO e IIASA, 2025), sem login. Só a área, lida do arquivo mundial e recortada pelo contorno. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área)."
+FIM_WAPOR = " Do WaPOR v3 da FAO (nível 1, 300 m; modelo ETLook sobre PROBA-V e Sentinel-3), desde 2018, sem login. Só a área, lida do arquivo mundial, na unidade (o plugin aplica o fator de escala do arquivo), posta na grade do projeto e recortada pelo contorno; numa área grande, lida da pirâmide do arquivo. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área); só no app desktop e no rustgis-cli."
+FIM_GAEZ = " Do GAEZ v5 (FAO e IIASA, 2025), sem login. Só a área, lida do arquivo mundial e recortada pelo contorno. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área); só no app desktop e no rustgis-cli."
 VARIAVEIS_GEDTM = [
     "Elevação do terreno (m)",
     "Declividade (graus)",

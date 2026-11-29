@@ -20,6 +20,6 @@ A aptidão da terra para uma cultura e o rendimento atingível, do zoneamento ag
 | **Licença** | CC BY-NC-SA 4.0 (FAO e IIASA): uso não comercial, com a mesma licença. |
 | **Citação** | FAO e IIASA (2025), Global Agro-Ecological Zones version 5 (GAEZ v5), Roma e Laxenburg, https://gaez.fao.org. |
 | **App desktop** | sim |
-| **App web** | sim (os arquivos da FAO liberam a leitura pelo navegador). |
+| **App web** | não: o RustGIS ainda não lê a janela de um arquivo remoto no app web (os arquivos da FAO liberam a leitura pelo navegador). |
 
 [Todas as camadas](README.md)

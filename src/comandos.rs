@@ -9653,7 +9653,7 @@ struct LeituraGlobal<'a> {
 /// antes de mexer no mapa: depois disso, o RustGIS recusa a nova rodada.
 fn pedir_janela_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Result<i32, Value>, String> {
     let sem_janela = format!(
-        "{} precisa de um RustGIS que leia só a janela da área de um arquivo remoto (depois da 0.5.0): o arquivo é o mundo inteiro",
+        "{} precisa de um RustGIS que leia só a janela da área de um arquivo remoto (só no app desktop e no rustgis-cli, depois da 0.5.0): o arquivo é o mundo inteiro",
         l.dado
     );
     if !le_janela_remota()? {
@@ -9682,7 +9682,10 @@ fn pedir_janela_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Resu
             p["cellSize"] = json!(cog_global::celula_pedida(a.graus_do_nivel(k)));
         }
         let r = host::run("layer.addUrl", p).map_err(|e| {
-            if falha_passageira(&e) || e.contains("timeout") {
+            // O app web anuncia o `bbox`, mas ainda não lê a janela de um arquivo remoto.
+            if copdem::sem_janela(&e) {
+                sem_janela.clone()
+            } else if falha_passageira(&e) || e.contains("timeout") {
                 format!("{} não respondeu agora: tente de novo daqui a pouco ({e})", l.servidor)
             } else {
                 e
