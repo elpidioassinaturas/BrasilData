@@ -61,14 +61,11 @@ impl Camada {
         }
     }
 
-    /// O ano conferido: o pedido (de 5 em 5, de 1975 a 2030) ou o padrão; a altura só tem 2018.
+    /// O ano conferido: o pedido (de 5 em 5, de 1975 a 2030) ou o padrão. A altura só tem 2018, e o
+    /// ano pedido (a janela do comando sempre manda um) não conta para ela.
     pub fn conferir_ano(self, v: Option<f64>) -> Result<i64, String> {
         if self == Camada::Altura {
-            return match v {
-                None => Ok(ANO_DA_ALTURA),
-                Some(a) if a == ANO_DA_ALTURA as f64 => Ok(ANO_DA_ALTURA),
-                Some(_) => Err("a altura das construções do GHSL só tem 2018".into()),
-            };
+            return Ok(ANO_DA_ALTURA);
         }
         let Some(a) = v else { return Ok(ANO_PADRAO) };
         let ano = a as i64;
@@ -241,7 +238,8 @@ mod tests {
         assert!(Camada::Populacao.conferir_ano(Some(2018.0)).is_err());
         assert!(Camada::Populacao.conferir_ano(Some(2035.0)).is_err());
         assert_eq!(Camada::Altura.conferir_ano(None), Ok(2018));
-        assert!(Camada::Altura.conferir_ano(Some(2020.0)).is_err());
+        // A janela manda o ano padrão (2020): a altura fica com 2018.
+        assert_eq!(Camada::Altura.conferir_ano(Some(2020.0)), Ok(2018));
         assert_eq!(
             Camada::Urbanizacao.arquivo(2020).url,
             "https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-smod/r2023a/4326/30asec/2020/GHS_SMOD_E2020_GLOBE_R2023A_4326_30ss_V2_0.tif"

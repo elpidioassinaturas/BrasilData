@@ -67,12 +67,11 @@ impl Camada {
         self == Camada::Classe
     }
 
-    /// As faixas do `remap` que levam a 0 o sem dado (o 255); na classe, o 0 (outro uso) já é 0.
+    /// As faixas do `remap` da classe, que levam a 0 o que não é classe (o 255 e o resto), para a
+    /// conta apagar junto com o 0 (outro uso). As probabilidades não passam por ela: o 255 vem
+    /// declarado como sem dado no arquivo (conferido em 28/11/2026).
     pub fn marcas(self) -> serde_json::Value {
-        match self {
-            Camada::Classe => serde_json::json!([[4, 256, 0]]),
-            Camada::Cultivada | Camada::Natural => serde_json::json!([[101, 256, 0]]),
-        }
+        serde_json::json!([[4, 256, 0]])
     }
 
     /// Se o 0 sai: na classe (outro uso) sim; nas probabilidades o 0 é dado, e o sem dado já vem

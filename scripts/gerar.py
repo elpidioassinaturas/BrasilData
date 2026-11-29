@@ -83,12 +83,14 @@ ORIENTACOES = ["Automática: a que der o mapa maior", "Retrato (em pé)", "Paisa
 ESTILOS = ["Clássico", "Faixa", "Painel", "Editorial", "Modular", "Pôster"]
 # As escolhas do limite de nuvem das cenas do EMIT (as mesmas de src/dialogos.rs).
 NUVENS_EMIT = ["até 10%", "até 30%", "até 50%", "todas as cenas"]
-# As escolhas do ano do WorldCover (as mesmas de src/dialogos.rs).
+# As escolhas da água superficial, do GloFAS, do GHSL, das pastagens e da agroindústria (as mesmas de
+# src/dialogos.rs).
 CAMADAS_AGUA = ["Ocorrência (% dos meses com água, 1984–2020)", "Recorrência (% dos anos em que a água voltou)", "Meses com água em 2020", "Mudança da ocorrência (1984–1999 a 2000–2020)", "Transições (permanente, sazonal, nova, perdida...)"]
 RETORNOS_GLOFAS = ["10 anos", "20 anos", "50 anos", "75 anos", "100 anos", "200 anos", "500 anos"]
 CAMADAS_GHSL = ["População (habitantes por km²)", "Área construída (% da célula)", "Altura das construções (2018)", "Grau de urbanização (classes da ONU)"]
 CAMADAS_GPW = ["Classe dominante (cultivada, natural, arbustiva)", "Probabilidade de pastagem cultivada", "Probabilidade de pastagem natural ou seminatural"]
 TIPOS_AGRO = ["Silos e armazéns de grãos (CONAB)", "Frigoríficos e laticínios federais (SIF)", "Frigoríficos e laticínios estaduais e municipais (SISBI)", "Usinas de açúcar e etanol (ANP)"]
+# As escolhas do ano do WorldCover (as mesmas de src/dialogos.rs).
 ANOS_WORLDCOVER = ["2021 (o mais recente)", "2020 (algoritmo anterior)"]
 PALETAS = ["A do BrasilData: etapa e confiança", "A oficial da OPERA"]
 # As escolhas do tema Tempo e clima (iguais às de src/tempo.rs).
@@ -1175,7 +1177,7 @@ EM_MENUS = [
         {
             "id": "area-queimada",
             "label": "Área queimada (MODIS, 500 m)",
-            "help": "A área queimada mapeada pelo satélite MODIS (NASA, MCD64A1, coleção 6.1), a 500 m, desde novembro de 2000: num mês, onde queimou; no ano, o mês da última queima de cada célula, e a área queimada em km². Completa os focos de calor do INPE com a cicatriz. Só a área, lida dos tiles do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login.",
+            "help": "A área queimada mapeada pelo satélite MODIS (NASA, MCD64A1, coleção 6.1), a 500 m, desde 2001: num mês, onde queimou; no ano, o mês da última queima de cada célula, e a área queimada em km². Completa os focos de calor do INPE com a cicatriz. Só a área, lida dos tiles do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login.",
             "icon": "raster_layer",
             "params": "{\"ano\"?: 2001 a 2026 (padrão 2025), \"mes\"?: 1 a 12 (vazio: o ano todo), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
             "form": [

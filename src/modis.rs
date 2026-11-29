@@ -1,9 +1,9 @@
 //! Produtos do MODIS (Terra e Aqua, NASA) do Planetary Computer da Microsoft, a 500 m: a área
-//! queimada de cada mês (MCD64A1, desde novembro de 2000) e a evapotranspiração do ano (MOD16A3GF,
+//! queimada de cada mês (MCD64A1; no plugin, desde 2001) e a evapotranspiração do ano (MOD16A3GF,
 //! desde 2001).
 //!
 //! - **De onde:** as coleções `modis-64A1-061` e `modis-16A3GF-061` do STAC do Planetary Computer, um
-//!   COG por tile da grade senoidal do MODIS (h13v11 e h14v11 cobrem Minas Gerais) e por data,
+//!   COG por tile da grade senoidal do MODIS (Minas Gerais pede h13 e h14, em v10 e v11) e por data,
 //!   2400 × 2400 células de 463 m, três visões reduzidas, sem preditor; os arquivos ficam no
 //!   contêiner `modis-061-cogs`, lido com o token anônimo dele (o da coleção não serve: 403).
 //!   Sem login; com CORS (`*`). O `layer.addUrl` lê a janela pelo retângulo em graus, na projeção
@@ -138,6 +138,16 @@ pub fn arquivos(r: &Value, p: Produto) -> Vec<Arquivo> {
     v.sort_by(|a, b| (&a.data, &a.tile).cmp(&(&b.data, &b.tile)));
     v.dedup_by(|a, b| a.data == b.data && a.tile == b.tile);
     v
+}
+
+/// Dos `arquivos`, só os do ano `ano` (e do mês `mes`): a busca do STAC também devolve o item que
+/// termina às 00:00 do primeiro dia do período (o de dezembro do ano anterior).
+pub fn do_periodo(arquivos: Vec<Arquivo>, ano: i64, mes: Option<u32>) -> Vec<Arquivo> {
+    let prefixo = match mes {
+        Some(m) => format!("{ano}-{m:02}"),
+        None => format!("{ano}-"),
+    };
+    arquivos.into_iter().filter(|a| a.data.starts_with(&prefixo)).collect()
 }
 
 /// O período pedido: o ano inteiro, ou só o mês `mes`.
@@ -287,6 +297,17 @@ mod tests {
 
     #[test]
     fn periodos_meses_e_nomes() {
+        let filtrados = do_periodo(
+            vec![
+                Arquivo { href: String::new(), tile: "h13v11".into(), data: "2023-12".into() },
+                Arquivo { href: String::new(), tile: "h13v11".into(), data: "2024-01".into() },
+                Arquivo { href: String::new(), tile: "h13v11".into(), data: "2024-09".into() },
+            ],
+            2024,
+            None,
+        );
+        assert_eq!(filtrados.iter().map(|a| a.data.as_str()).collect::<Vec<_>>(), ["2024-01", "2024-09"]);
+        assert_eq!(do_periodo(filtrados, 2024, Some(9)).len(), 1);
         assert_eq!(periodo(2024, Some(2)), ("2024-02-01".into(), "2024-02-29".into()));
         assert_eq!(periodo(2023, None), ("2023-01-01".into(), "2023-12-31".into()));
         let m = dias_para_meses(2024);

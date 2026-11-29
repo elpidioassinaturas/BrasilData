@@ -224,7 +224,6 @@ pub const PERIODOS_METANO: [(&str, &str); 13] = [
 /// As escolhas do limite de nuvem das cenas do EMIT, em %.
 pub const NUVENS_EMIT: [(&str, &str); 4] = [("até 10%", "10"), ("até 30%", "30"), ("até 50%", "50"), ("todas as cenas", "100")];
 
-/// As escolhas do ano do WorldCover e o `ano` de cada uma.
 /// As escolhas da camada da água superficial do JRC e o `camada` de cada uma.
 pub const CAMADAS_AGUA: [(&str, &str); 5] = [
     ("Ocorrência (% dos meses com água, 1984–2020)", "ocorrencia"),
@@ -268,6 +267,7 @@ pub const TIPOS_AGRO: [(&str, &str); 4] = [
     ("Usinas de açúcar e etanol (ANP)", "usinas"),
 ];
 
+/// As escolhas do ano do WorldCover e o `ano` de cada uma.
 pub const ANOS_WORLDCOVER: [(&str, &str); 2] = [("2021 (o mais recente)", "2021"), ("2020 (algoritmo anterior)", "2020")];
 
 /// As escolhas do atributo dos pontos de solo e o `atributo` de cada uma.

@@ -82,6 +82,7 @@ const NOTA_NDVI_COPERNICUS: &str = "Células de cerca de 300 m, com um valor par
 const NOTA_BAM: &str = "Previsão de uma rodada do BAM, o modelo global do CPTEC/INPE, em células de cerca de 20 km interpoladas para a grade: mostra a variação regional, não a chuva de uma encosta nem de uma tempestade isolada.";
 
 const NOTA_MODIS: &str = "Do satélite MODIS (NASA), em células de cerca de 500 m: queimadas pequenas, sob a copa ou de menos de um dia de fumaça escapam. Para os focos de calor e as cicatrizes do Brasil, o INPE e o MapBiomas Fogo.";
+const NOTA_MODIS_ET: &str = "Modelo do MODIS (NASA, MOD16) com o clima de uma reanálise e a vegetação vista pelo satélite, em células de cerca de 500 m: cidades, água e solo exposto ficam sem valor (no centro de Viçosa, o mapa sai vazio).";
 const NOTA_GHSL: &str = "Modelo global do JRC (Comissão Europeia) com o Landsat, o Sentinel-2 e os censos: a população vem do censo de cada país distribuída pela área construída, em células de cerca de 90 m (a urbanização, de 1 km). 2025 e 2030 são projeções.";
 const NOTA_GPW: &str = "Mapa de um modelo de aprendizado de máquina sobre o Landsat, a 30 m: pastagem é a área com pelo menos 30% de vegetação baixa de gramíneas, até 50% de copa de árvores. Sem cor: outro uso.";
 const NOTA_AGUA: &str = "Do Landsat, de 1984 a 2020, em células de cerca de 30 m: só onde houve água em algum mês. Nuvens, sombras e rios estreitos (menos de 30 m) escapam.";
@@ -488,7 +489,8 @@ pub fn receita(nome: &str) -> Option<Receita> {
                 (format!("Evapotranspiração de {ano} (MODIS MOD16A3GF, 500 m)"), Some(("Evapotranspiração (mm por ano)".into(), 5)))
             }
         };
-        return Some(Receita { subtitulo, barra, legenda: None, nota: Some(NOTA_MODIS) });
+        let nota = if p == crate::modis::Produto::Evapotranspiracao { NOTA_MODIS_ET } else { NOTA_MODIS };
+        return Some(Receita { subtitulo, barra, legenda: None, nota: Some(nota) });
     }
     if let Some(rp) = crate::glofas::da_camada(nome) {
         return Some(Receita {
@@ -880,6 +882,10 @@ mod tests {
         assert_eq!(receita(&crate::luzes::camada(2024)).unwrap().barra, Some(("Luz (número relativo)".into(), 5)));
         let r = receita("BrasilData: NDVI de 11/10/2026 a 20/10/2026 (Copernicus 300 m)").unwrap();
         assert_eq!(r.subtitulo, "NDVI de 11/10/2026 a 20/10/2026 (Copernicus, Sentinel-3, 300 m)");
+        let et = crate::modis::camada(crate::modis::Produto::Evapotranspiracao, 2025, None);
+        assert_eq!(receita(&et).unwrap().nota, Some(NOTA_MODIS_ET));
+        let fogo = crate::modis::camada(crate::modis::Produto::AreaQueimada, 2024, None);
+        assert_eq!(receita(&fogo).unwrap().nota, Some(NOTA_MODIS));
         let r = receita("BrasilData: Seca (GRACE, NASA): água subterrânea, 23/11/2026").unwrap();
         assert_eq!((r.subtitulo.as_str(), r.barra), ("Percentil da água subterrânea, semana de 23/11/2026 (GRACE e GRACE-FO, NASA)", None));
         let r = receita(&crate::metano::camada(2023, Some(3))).unwrap();

@@ -60,7 +60,7 @@ mod tests {
         assert_eq!(v.len(), 1);
         assert_eq!((v[0].0, v[0].1), (-50, -20));
         assert_eq!(v[0].2, [-50.0, -30.0, -40.0, -20.0]);
-        // Minas Gerais toca quatro blocos de 10°: (-60, -10), (-50, -10), (-60, -20), (-50, -20).
+        // Minas Gerais toca seis blocos de 10°: três colunas (de -60, -50 e -40) e duas linhas.
         let mg = cantos([-51.05, -22.92, -39.85, -14.23], 10.0);
         let k: Vec<(i32, i32)> = mg.iter().map(|b| (b.0, b.1)).collect();
         assert_eq!(k, [(-60, -10), (-50, -10), (-40, -10), (-60, -20), (-50, -20), (-40, -20)]);

@@ -7562,13 +7562,17 @@ fn ghsl_na_area(req: &Request) -> Result<Value, String> {
         (media_na_area(&l.saida, camada.unidade()), String::new())
     };
     let projecao = if ano > 2020 && camada != ghsl::Camada::Altura { ", projeção" } else { "" };
+    if camada == ghsl::Camada::Altura && req.f64("ano").is_some_and(|a| a != ghsl::ANO_DA_ALTURA as f64) {
+        avisar("Altura das construções (GHSL): só há o mapa de 2018, que é o que vem; o ano pedido não conta para ela");
+    }
     let texto = format!(
         "{}{projecao}: {}{media}{chave}",
         l.saida.trim_start_matches(PREFIXO),
         texto_da_leitura(k, lido, if resampling == "mode" { "a classe mais frequente" } else { resampling }, &g)
     );
     avisar(&texto);
-    if let Some(a) = grade::aviso_de_reamostragem("o GHSL", l.arquivo.metros_do_nivel(0, lat), g.celula, "é a média") {
+    let mais_grossa = if camada.classes() { "é a classe mais frequente" } else { "é a média" };
+    if let Some(a) = grade::aviso_de_reamostragem("o GHSL", l.arquivo.metros_do_nivel(0, lat), g.celula, mais_grossa) {
         avisar(&a);
     }
     Ok(json!({
@@ -7649,9 +7653,9 @@ fn modis_na_area(req: &Request, p: modis::Produto) -> Result<Value, String> {
         Ok(r) => r,
         Err(pendente) => return Ok(pendente),
     };
-    let arquivos = modis::arquivos(&r[0], p);
+    let arquivos = modis::do_periodo(modis::arquivos(&r[0], p), ano, mes);
     if arquivos.is_empty() {
-        return Err(format!("o Planetary Computer não tem arquivos d{} de {inicio} a {fim} nesta área", dado.trim_start_matches('a')));
+        return Err(format!("o Planetary Computer não tem arquivos d{dado} de {inicio} a {fim} nesta área"));
     }
     if arquivos.len() > modis::MAX_ARQUIVOS {
         return Err(format!(

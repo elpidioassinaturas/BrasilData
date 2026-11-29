@@ -10,7 +10,7 @@ A área queimada mapeada pelo satélite MODIS (NASA, MCD64A1): num mês, onde qu
 |---|---|
 | **Onde na aba** | Vegetação e meio ambiente › Queimadas |
 | **Fonte** | NASA (Universidade de Maryland, sensores MODIS do Terra e do Aqua), pelo Planetary Computer da Microsoft. |
-| **Período** | um mês, ou um ano inteiro, de novembro de 2000 até uns dois meses atrás (coleção 6.1). |
+| **Período** | um mês, ou um ano inteiro, de 2001 até uns dois meses atrás (coleção 6.1). |
 | **Resolução ou escala** | 463 m (a grade senoidal do MODIS), posta na grade do projeto pela célula mais próxima. |
 | **Unidades** | mês da última queima (1 a 12); a área queimada em km² no aviso. |
 | **Legenda** | Doze cores, do amarelo (queimou em janeiro) ao vermelho e ao roxo (dezembro); sem cor, sem queima mapeada. |
