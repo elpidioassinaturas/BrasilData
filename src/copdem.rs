@@ -17,6 +17,11 @@
 //! - **Em faixas:** o `cube.reduce`, que junta as janelas, vai até 32 milhões de células. Uma área
 //!   maior vai em faixas de latitude ([`faixas`]), com sobra dos dois lados; cada uma vai para a
 //!   grade e é cortada na divisa antes de se juntar às outras.
+//! - **O HAND:** a altura acima da drenagem mais próxima da ASF ([`Modelo::Hand`]), calculada sobre o
+//!   GLO-30 de 2021, vem nos mesmos tiles de 1° (o mesmo nome, com `_HAND` no lugar de `_DEM`, as
+//!   mesmas 3600 × 3600 células no mesmo canto e três visões reduzidas), no balde aberto `glo-30-hand`
+//!   da AWS, sem token e com CORS (`*`). Os 1262 tiles da máscara [`EXISTEM`] são os mesmos que o
+//!   balde do HAND tem (conferido em 28/11/2026).
 
 use serde_json::{Value, json};
 
@@ -34,6 +39,37 @@ pub const MAX_INTEIROS: usize = 4;
 
 /// O começo do nome das camadas de passagem com as janelas.
 pub const JANELAS: &str = "BrasilData: Copernicus";
+
+/// Onde ficam os tiles do HAND.
+const SERVIDOR_HAND: &str = "https://glo-30-hand.s3.us-west-2.amazonaws.com/v1/2021";
+
+/// O nome da camada da altura acima da drenagem (HAND).
+pub const CAMADA_HAND: &str = "BrasilData: Altura acima da drenagem (HAND, ASF)";
+
+/// O começo do nome das camadas de passagem com as janelas do HAND.
+pub const JANELAS_HAND: &str = "BrasilData: HAND";
+
+/// O que se lê dos tiles: a elevação do Copernicus ou a altura acima da drenagem (HAND) da ASF.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Modelo {
+    Elevacao,
+    Hand,
+}
+
+impl Modelo {
+    /// O começo do nome das janelas.
+    pub fn janelas(self) -> &'static str {
+        match self {
+            Modelo::Elevacao => JANELAS,
+            Modelo::Hand => JANELAS_HAND,
+        }
+    }
+
+    /// Se os tiles se leem com o token anônimo do Planetary Computer.
+    pub fn com_token(self) -> bool {
+        self == Modelo::Elevacao
+    }
+}
 
 /// O lado da célula do arquivo inteiro, em graus.
 pub const LADO: f64 = 1.0 / 3600.0;
@@ -116,12 +152,26 @@ impl Tile {
 
     /// O endereço do arquivo, sem o token.
     pub fn url(&self) -> String {
-        format!("{SERVIDOR}/Copernicus_DSM_COG_10_{}_00_DEM.tif", self.rotulo().replace(' ', "_00_"))
+        self.url_de(Modelo::Elevacao)
+    }
+
+    /// O endereço do arquivo do modelo `m`, sem o token.
+    pub fn url_de(&self, m: Modelo) -> String {
+        let canto = self.rotulo().replace(' ', "_00_");
+        match m {
+            Modelo::Elevacao => format!("{SERVIDOR}/Copernicus_DSM_COG_10_{canto}_00_DEM.tif"),
+            Modelo::Hand => format!("{SERVIDOR_HAND}/Copernicus_DSM_COG_10_{canto}_00_HAND.tif"),
+        }
     }
 
     /// O nome da camada de passagem com a janela do tile, lida no nível `k`.
     pub fn nome_da_janela(&self, k: i32) -> String {
-        format!("{JANELAS} {} nível {k} (janela)", self.rotulo())
+        self.nome_da_janela_de(Modelo::Elevacao, k)
+    }
+
+    /// O nome da camada de passagem com a janela do tile do modelo `m`, lida no nível `k`.
+    pub fn nome_da_janela_de(&self, m: Modelo, k: i32) -> String {
+        format!("{} {} nível {k} (janela)", m.janelas(), self.rotulo())
     }
 
     /// O retângulo das células do tile, em graus.
@@ -262,6 +312,13 @@ mod testes {
             "https://elevationeuwest.blob.core.windows.net/copernicus-dem/COP30_hh/Copernicus_DSM_COG_10_S11_00_W037_00_DEM.tif"
         );
         assert_eq!(Tile { lat: 2, lon: -61 }.rotulo(), "N02 W061");
+        assert_eq!(
+            Tile { lat: -21, lon: -43 }.url_de(Modelo::Hand),
+            "https://glo-30-hand.s3.us-west-2.amazonaws.com/v1/2021/Copernicus_DSM_COG_10_S21_00_W043_00_HAND.tif"
+        );
+        assert_eq!(t.nome_da_janela_de(Modelo::Hand, 2), "BrasilData: HAND S11 W037 nível 2 (janela)");
+        assert_eq!(t.nome_da_janela(1), "BrasilData: Copernicus S11 W037 nível 1 (janela)");
+        assert!(Modelo::Elevacao.com_token() && !Modelo::Hand.com_token());
         assert!(t.existe());
         // O mar de Sergipe, Fernando de Noronha, Trindade e o meio do Atlântico.
         assert!(!Tile { lat: -12, lon: -37 }.existe());

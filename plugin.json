@@ -1010,6 +1010,37 @@
       "params": "{}"
     },
     {
+      "id": "ghsl",
+      "label": "Assentamentos humanos 1975–2030 (GHSL, JRC)",
+      "help": "O Global Human Settlement Layer da Comissão Europeia (JRC, R2023A): a população (habitantes por km²) e a área construída (% da célula) a 90 m, ou o grau de urbanização da ONU a 1 km (do centro urbano à área rural de muito baixa densidade), de 5 em 5 anos de 1975 a 2030 (2025 e 2030 são projeções); ou a altura média das construções em 2018. Serve para ver o crescimento das cidades no tempo, comparável entre países. Só a área, lida do arquivo do mundo, posta na grade do projeto e recortada pelo contorno; sem login. Licença CC BY 4.0. Período: de 5 em 5 anos, de 1975 a 2030 (2025 e 2030 são projeções); a altura, 2018. Resolução ou escala: 3″ (cerca de 90 m) na população, na área construída e na altura; 30″ (cerca de 1 km) no grau de urbanização; numa área grande, a pirâmide do arquivo. Unidades: habitantes por km² (população), % da célula (área construída), metros (altura) ou classes (grau de urbanização). Licença: CC BY 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ghsl.md",
+      "icon": "raster_layer",
+      "params": "{\"camada\"?: \"populacao\" (padrão) | \"construido\" | \"altura\" | \"urbanizacao\", \"ano\"?: 1975 a 2030, de 5 em 5 (padrão 2020; a altura só tem 2018), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "camada",
+          "label": "Camada",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "População (habitantes por km²)",
+            "Área construída (% da célula)",
+            "Altura das construções (2018)",
+            "Grau de urbanização (classes da ONU)"
+          ],
+          "default": "População (habitantes por km²)",
+          "help": "A população e a área construída a 90 m; o grau de urbanização em classes, a 1 km; a altura das construções só em 2018."
+        },
+        {
+          "name": "ano",
+          "label": "Ano",
+          "kind": "number",
+          "required": true,
+          "default": 2020,
+          "help": "De 1975 a 2030, de 5 em 5 (2025 e 2030 são projeções). A altura das construções só tem 2018."
+        }
+      ]
+    },
+    {
       "id": "censo-municipios",
       "label": "Censos por município (IBGE)",
       "help": "População, área e densidade de 2022 (Censo Demográfico) e estabelecimentos agropecuários e agricultura familiar de 2017 (Censo Agropecuário), do IBGE. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem. Período: 2022 (população) e 2017 (estabelecimentos). Resolução ou escala: município. Unidades: habitantes; km²; habitantes por km²; número de estabelecimentos; ha. Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/censo-municipios.md",
@@ -1029,6 +1060,29 @@
       "help": "O custeio do último ano completo, do SICOR: total, Pronaf, agrícola e pecuário (R$) e área (ha). O SICOR é lento: cerca de 10 s para cada 6 municípios. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem. Período: o último ano completo. Resolução ou escala: município. Unidades: R$; ha. Licença: ODbL (dados abertos do Banco Central). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/indicadores-credito.md",
       "icon": "field",
       "params": "{}"
+    },
+    {
+      "id": "agroindustria",
+      "label": "Silos, frigoríficos e usinas (WRI)",
+      "help": "Onde a produção agropecuária da área é armazenada, abatida e processada, do levantamento Soft Commodity Infrastructure do WRI: os silos e armazéns de grãos da CONAB (com a capacidade estática em t), os frigoríficos e laticínios de inspeção federal (SIF) ou estadual e municipal (SISBI) e as usinas de açúcar e etanol da ANP. Pontos recortados pela área, lidos no lugar do Source Cooperative; sem login. Licença CC BY 4.0. Período: a versão de 2026 do levantamento (os cadastros da CONAB, do Ministério da Agricultura, da Trase e da ANP). Resolução ou escala: um ponto por estabelecimento: a coordenada do cadastro (silos), geocodificada pelo endereço (frigoríficos) ou o centro do município (usinas). Unidades: sem unidade (pontos); a capacidade estática dos silos em toneladas. Licença: CC BY 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/agroindustria.md",
+      "icon": "point_layer",
+      "params": "{\"tipo\"?: \"silos\" (padrão) | \"frigorificos-sif\" | \"frigorificos-sisbi\" | \"usinas\"}",
+      "form": [
+        {
+          "name": "tipo",
+          "label": "Estabelecimentos",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Silos e armazéns de grãos (CONAB)",
+            "Frigoríficos e laticínios federais (SIF)",
+            "Frigoríficos e laticínios estaduais e municipais (SISBI)",
+            "Usinas de açúcar e etanol (ANP)"
+          ],
+          "default": "Silos e armazéns de grãos (CONAB)",
+          "help": "As usinas ficam no centro do município, sem a coordenada da usina."
+        }
+      ]
     },
     {
       "id": "censo-agro",
@@ -1117,6 +1171,36 @@
           "required": true,
           "default": 2019,
           "help": "O ano do mapa, de 2015 a 2019 (2015 é a base; 2016 a 2018, consolidados; 2019, quase em tempo real)."
+        }
+      ]
+    },
+    {
+      "id": "pastagens-gpw",
+      "label": "Pastagens 2000–2024 (Global Pasture Watch)",
+      "help": "As pastagens a 30 m, por ano de 2000 a 2024, do Global Pasture Watch (Land & Carbon Lab e OpenGeoHub): a classe dominante (pastagem cultivada, pastagem natural ou seminatural, vegetação arbustiva aberta) ou a probabilidade de cada tipo de pastagem, de um modelo de aprendizado de máquina sobre o Landsat. Completa o MapBiomas com a separação entre o pasto plantado e o nativo. Só a área, lida do arquivo do mundo, posta na grade do projeto e recortada pelo contorno; sem login. Licença CC BY 4.0. Período: um ano de 2000 a 2024 (versão 2). Resolução ou escala: 0,00025° (cerca de 30 m); numa área grande, a pirâmide do arquivo (60 m, 120 m...). Unidades: classes (classe dominante) ou probabilidade de 0 a 100 %. Licença: CC BY 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/pastagens-gpw.md",
+      "icon": "raster_layer",
+      "params": "{\"camada\"?: \"classe\" (padrão) | \"cultivada\" | \"natural\", \"ano\"?: 2000 a 2024 (padrão 2024), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "camada",
+          "label": "Camada",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Classe dominante (cultivada, natural, arbustiva)",
+            "Probabilidade de pastagem cultivada",
+            "Probabilidade de pastagem natural ou seminatural"
+          ],
+          "default": "Classe dominante (cultivada, natural, arbustiva)",
+          "help": "A classe mais provável em cada célula, ou a probabilidade (0 a 100) de um tipo de pastagem."
+        },
+        {
+          "name": "ano",
+          "label": "Ano",
+          "kind": "number",
+          "required": true,
+          "default": 2024,
+          "help": "De 2000 a 2024."
         }
       ]
     },
@@ -1820,6 +1904,29 @@
       ]
     },
     {
+      "id": "area-queimada",
+      "label": "Área queimada (MODIS, 500 m)",
+      "help": "A área queimada mapeada pelo satélite MODIS (NASA, MCD64A1, coleção 6.1), a 500 m, desde 2001: num mês, onde queimou; no ano, o mês da última queima de cada célula, e a área queimada em km². Completa os focos de calor do INPE com a cicatriz. Só a área, lida dos tiles do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login. Período: um mês, ou um ano inteiro, de 2001 até uns dois meses atrás (coleção 6.1). Resolução ou escala: 463 m (a grade senoidal do MODIS), posta na grade do projeto pela célula mais próxima. Unidades: mês da última queima (1 a 12); a área queimada em km² no aviso. Licença: dados da NASA (EOSDIS): uso livre, com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/area-queimada.md",
+      "icon": "raster_layer",
+      "params": "{\"ano\"?: 2001 a 2026 (padrão 2025), \"mes\"?: 1 a 12 (vazio: o ano todo), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "ano",
+          "label": "Ano",
+          "kind": "number",
+          "required": true,
+          "default": 2025,
+          "help": "De 2001 a 2026 (o mês mais recente sai uns dois meses depois)."
+        },
+        {
+          "name": "mes",
+          "label": "Mês (1 a 12; vazio: o ano todo)",
+          "kind": "number",
+          "help": "Vazio: o ano inteiro, com o mês da última queima de cada célula."
+        }
+      ]
+    },
+    {
       "id": "risco-fogo",
       "label": "Risco de fogo (INPE)",
       "help": "O perigo meteorológico de fogo, de 0 a 1, do modelo de Risco de Fogo do INPE (Programa Queimadas, versão 11: dias de secura pela chuva, umidade, temperatura, vegetação, relevo e latitude): a média de 2001 a 2025 de um mês, a 1 km. Só a área, lida do arquivo do mês, posta na grade do projeto e recortada pelo contorno, nas cores das cinco classes do INPE: mínimo (abaixo de 0,15), baixo (até 0,40), médio (até 0,70), alto (até 0,95) e crítico. O mês vem da janela do comando, ou do controle Risco de fogo: mês no painel Área de trabalho (setembro até você mudar). Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área). Período: climatologia de um mês: a média de 2001 a 2025. Resolução ou escala: 0,01° (cerca de 1 km). Unidades: índice de 0 a 1. Licença: licença não declarada nos arquivos; uso com a citação do INPE e do método. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/risco-fogo.md",
@@ -2497,6 +2604,23 @@
       ]
     },
     {
+      "id": "modis-evapotranspiracao",
+      "label": "Evapotranspiração do ano (MODIS, 500 m)",
+      "help": "A evapotranspiração real de um ano (a água que o solo e as plantas devolvem ao ar), em mm, do MODIS (NASA, MOD16A3GF, coleção 6.1, com as falhas preenchidas), a 500 m, de 2001 a 2025. Mais fina que a do NASA POWER (cerca de 55 km) e com série mais longa que a do JAXA. Só a área, lida dos tiles do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login. Cidades e água ficam sem dado. Período: um ano, de 2001 a 2025 (coleção 6.1). Resolução ou escala: 463 m (a grade senoidal do MODIS); numa grade mais fina, interpolada. Unidades: mm por ano (kg/m² por ano). Licença: dados da NASA (EOSDIS): uso livre, com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/modis-evapotranspiracao.md",
+      "icon": "raster_layer",
+      "params": "{\"ano\"?: 2001 a 2025 (padrão 2025), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "ano",
+          "label": "Ano",
+          "kind": "number",
+          "required": true,
+          "default": 2025,
+          "help": "De 2001 a 2025."
+        }
+      ]
+    },
+    {
       "id": "power-evapotranspiracao",
       "label": "Evapotranspiração (NASA POWER)",
       "help": "A evapotranspiração (a água que o solo e as plantas devolvem ao ar): a média, o valor de um mês ou ano, ou a anomalia (o quanto ele fugiu da média do mesmo mês ou ano). O aviso traz o total em mm. A do JAXA é mais fina (5,5 km), mas só desde 2025. Do NASA POWER (reanálise MERRA-2), só em terra: serve para o país, uma região ou um estado, e não para medir tendências. Sem login. Período: média de 2001 a 2025, ou um mês ou ano desde 1981 (o valor ou a anomalia). Resolução ou escala: 0,625° × 0,5° (cerca de 55 × 65 km), interpolada para a grade do projeto. Unidades: mm por dia. Licença: política de dados da NASA: uso livre e gratuito, com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/power-evapotranspiracao.md",
@@ -2550,6 +2674,56 @@
       ]
     },
     {
+      "id": "agua-superficial",
+      "label": "Água superficial 1984–2020 (JRC)",
+      "help": "Onde houve água em 37 anos de imagens do Landsat, a 30 m, do Global Surface Water do JRC (Comissão Europeia e Google): a ocorrência (% dos meses com água), a recorrência (% dos anos em que ela voltou), os meses com água em 2020, a mudança da ocorrência de 1984–1999 para 2000–2020 ou as transições (água permanente, sazonal, nova, perdida...). Mostra as várzeas, as lagoas temporárias e os reservatórios que encolheram. Só a área, lida dos blocos de 10° do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login. Período: de março de 1984 a dezembro de 2020 (versão 1.3). Resolução ou escala: 0,00025° (cerca de 30 m); numa área grande, a pirâmide do arquivo (60 m, 120 m...). Unidades: % dos meses com água (ocorrência), % dos anos (recorrência), meses (sazonalidade), pontos percentuais (mudança) ou classes (transições). Licença: programa Copernicus: uso livre e sem restrição, com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/agua-superficial.md",
+      "icon": "raster_layer",
+      "params": "{\"camada\"?: \"ocorrencia\" (padrão) | \"recorrencia\" | \"sazonalidade\" | \"mudanca\" | \"transicoes\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "camada",
+          "label": "Camada",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Ocorrência (% dos meses com água, 1984–2020)",
+            "Recorrência (% dos anos em que a água voltou)",
+            "Meses com água em 2020",
+            "Mudança da ocorrência (1984–1999 a 2000–2020)",
+            "Transições (permanente, sazonal, nova, perdida...)"
+          ],
+          "default": "Ocorrência (% dos meses com água, 1984–2020)",
+          "help": "A ocorrência diz quanto tempo houve água; a recorrência, se ela volta todo ano; a mudança e as transições, o que ganhou ou perdeu água entre os dois períodos."
+        }
+      ]
+    },
+    {
+      "id": "inundacao-glofas",
+      "label": "Inundação por tempo de retorno (GloFAS, JRC)",
+      "help": "A profundidade da água numa cheia de 10, 20, 50, 75, 100, 200 ou 500 anos de tempo de retorno, nos mapas globais de perigo de inundação do JRC (CEMS-GloFAS 2.1, modelos LISFLOOD e LISFLOOD-FP), a 90 m. Só nos rios de bacia maior que uns 500 km²: os córregos não entram, e fora da mancha da cheia fica sem dado. Só a área, lida dos blocos de 10° da cópia do Source Cooperative, posta na grade do projeto e recortada pelo contorno; sem login. Licença CC BY 4.0. Período: versão 2.1 (2024), com as vazões de referência do modelo LISFLOOD. Resolução ou escala: 1/1200° (cerca de 90 m); numa área grande, a pirâmide do arquivo (180 m, 360 m...). Unidades: metros de água. Licença: CC BY 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/inundacao-glofas.md",
+      "icon": "raster_layer",
+      "params": "{\"retorno\"?: 10 | 20 | 50 | 75 | 100 (padrão) | 200 | 500, \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "retorno",
+          "label": "Tempo de retorno",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "10 anos",
+            "20 anos",
+            "50 anos",
+            "75 anos",
+            "100 anos",
+            "200 anos",
+            "500 anos"
+          ],
+          "default": "100 anos",
+          "help": "A cheia de 100 anos tem 1% de chance de ser igualada ou passada em cada ano; a de 10 anos, 10%."
+        }
+      ]
+    },
+    {
       "id": "mapbiomas-irrigacao",
       "label": "Sistemas de irrigação (MapBiomas)",
       "help": "Os sistemas de irrigação mapeados pelo MapBiomas a 30 m com imagens Landsat: pivô central (roxo), outros sistemas, sobretudo no Semiárido (azul-claro), e inundação, o arroz irrigado (rosa). O ano, de 1985 a 2025, vem da janela do comando; num RustGIS sem janelas de plugin, do controle MapBiomas: ano, no painel Área de trabalho (2025 até você mudar). Um mapa para ver, do Brasil inteiro, que vale por algumas horas: o MapBiomas não publica um arquivo dele que se leia pela área. Para a área equipada em números, há a do GMIA v5 (FAO); para os pivôs como polígonos, os da ANA. Período: um ano de 1985 a 2025. Resolução ou escala: 30 m (Landsat). Unidades: classes (sem unidade). Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-irrigacao.md",
@@ -2577,6 +2751,13 @@
       "id": "elevacao",
       "label": "Elevação (Copernicus GLO-30)",
       "help": "Copernicus GLO-30 recortado pela área e posto na grade do projeto (Grade do projeto, no grupo Área). Só a área, lida de cada tile de 1° que ela toca (até 250 por clique: um estado), sem login. Sem grade, o primeiro clique cria a padrão da área. No app web, que ainda não lê só a área, tiles inteiros (até 4). Período: dados do TanDEM-X de 2011 a 2015. Resolução ou escala: 1″ (cerca de 30 m); numa grade mais grossa, a visão reduzida do arquivo (médias de 60, 120 ou 240 m). Unidades: metros, no geoide EGM2008. Licença: licença do Copernicus DEM: uso livre e gratuito, com esta citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/elevacao.md",
+      "icon": "relief",
+      "params": "{\"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30); com grade, só o da grade é aceito}"
+    },
+    {
+      "id": "hand",
+      "label": "Altura acima da drenagem (HAND, ASF)",
+      "help": "A altura acima da drenagem mais próxima (HAND) da ASF a 30 m: o desnível de cada célula até o fundo do canal para onde ela drena, calculado sobre o Copernicus GLO-30 de 2021. Valores baixos marcam as várzeas, as baixadas e os solos sujeitos a encharcar; serve ao mapeamento de solos, às áreas úmidas e às APPs de margem. Só a área, lida de cada tile de 1° que ela toca (até 250 por clique), posta na grade do projeto e recortada pelo contorno; sem login. No app web, que ainda não lê só a área, tiles inteiros (até 4). Período: o Copernicus GLO-30 de 2021 (dados do TanDEM-X de 2011 a 2015); calculado em 2022. Resolução ou escala: 1″ (cerca de 30 m); numa grade mais grossa, a visão reduzida do arquivo (60, 120 ou 240 m). Unidades: metros acima da drenagem. Licença: a do Copernicus DEM: uso livre e gratuito, com esta citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/hand.md",
       "icon": "relief",
       "params": "{\"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30); com grade, só o da grade é aceito}"
     },
@@ -3424,6 +3605,7 @@
               "area-rural",
               "favelas",
               "censo-setores",
+              "ghsl",
               "censo-municipios"
             ]
           },
@@ -3442,6 +3624,7 @@
             "icon": "unique",
             "items": [
               "indicadores-credito",
+              "agroindustria",
               "censo-agro",
               "censo-agroecologia",
               "mapbiomas-irrigacao",
@@ -3520,6 +3703,7 @@
             "items": [
               "geomorfologia",
               "elevacao",
+              "hand",
               "gem15",
               "anadem",
               "gedtm-relevo"
@@ -3585,6 +3769,7 @@
               "sol-radiacao",
               "vento-50m",
               "power-umidade",
+              "modis-evapotranspiracao",
               "power-evapotranspiracao",
               "risco-fogo"
             ]
@@ -3657,6 +3842,8 @@
               "mg-outorgas",
               "mg-uso-insignificante",
               "sgb-siagas",
+              "agua-superficial",
+              "inundacao-glofas",
               "mapbiomas-irrigacao",
               "irrigacao-gmia",
               "grace-seca"
@@ -3697,6 +3884,7 @@
             "items": [
               "mapbiomas-cobertura",
               "clms-cobertura",
+              "pastagens-gpw",
               "worldcover",
               "radar-vv",
               "radar-vh",
@@ -3738,6 +3926,7 @@
               "inpe-focos-7d",
               "inpe-focos-mes",
               "inpe-focos-periodo",
+              "area-queimada",
               "risco-fogo"
             ]
           },

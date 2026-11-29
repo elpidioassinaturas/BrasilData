@@ -661,7 +661,30 @@ Fora da tabela, com a citação no comando **Fontes**:
   de endereços do [Overture Maps](https://overturemaps.org) (dados abertos do IBGE, com citação);
 - **Radar NISAR:** NISAR Geocoded Polarimetric Covariance Product, versão 1, da NASA/JPL e da ISRO,
   pelo ASF DAAC (doi:10.5067/NIL2GCOV-V1). Banda L a 20 m, nas polarizações HH e HV, com a razão e
-  a composição colorida. Pede o login Earthdata, como o Sentinel-1.
+  a composição colorida. Pede o login Earthdata, como o Sentinel-1;
+- **Altura acima da drenagem (HAND):** Alaska Satellite Facility (2022), GLO-30 HAND, sobre o
+  Copernicus DEM GLO-30 de 2021, no balde aberto `glo-30-hand` da AWS (os mesmos tiles de 1° da
+  Elevação, sem login). Por script: `plugin:brasildata/hand={}`;
+- **Água superficial:** Pekel, J.-F. et al. (2016), Nature 540, 418–422 (doi:10.1038/nature20584),
+  EC JRC/Google Global Surface Water 1.3 (1984–2020, 30 m), pelo Planetary Computer, com o token
+  anônimo. Por script: `plugin:brasildata/agua-superficial={"camada": "transicoes"}`;
+- **Inundação por tempo de retorno:** JRC, Global river flood hazard maps 2.1 (CEMS-GloFAS, CC BY
+  4.0), da cópia em COG do Source Cooperative (`nlebovits/jrc-glofas`). Por script:
+  `plugin:brasildata/inundacao-glofas={"retorno": 100}`;
+- **Assentamentos humanos (GHSL):** JRC (2023), GHS-POP, GHS-BUILT-S, GHS-BUILT-H e GHS-SMOD R2023A
+  (CC BY 4.0), no balde aberto `jrc-ghsl` da AWS. Por script: `plugin:brasildata/ghsl={"camada":
+  "urbanizacao", "ano": 1990}`;
+- **Pastagens:** Parente, L. et al. (2024), Global Pasture Watch, versão 2 (CC BY 4.0,
+  doi:10.5281/zenodo.15646181), do S3 da OpenGeoHub. Por script:
+  `plugin:brasildata/pastagens-gpw={"camada": "cultivada", "ano": 2010}`;
+- **Área queimada e evapotranspiração (MODIS):** NASA, MCD64A1 v061 (Giglio et al. 2021,
+  doi:10.5067/MODIS/MCD64A1.061) e MOD16A3GF v061 (Running et al. 2021,
+  doi:10.5067/MODIS/MOD16A3GF.061), pelo Planetary Computer. Por script:
+  `plugin:brasildata/area-queimada={"ano": 2024, "mes": 9}` e
+  `plugin:brasildata/modis-evapotranspiracao={"ano": 2025}`;
+- **Silos, frigoríficos e usinas:** World Resources Institute, Soft Commodity Infrastructure
+  (Brazil), com os cadastros da CONAB, do MAPA (SIF e SISBI, pela Trase) e da ANP (CC BY 4.0), do
+  Source Cooperative. Por script: `plugin:brasildata/agroindustria={"tipo": "silos"}`.
 
 A ficha de cada camada raster, com o período, a resolução, a legenda, os cuidados e um mapa
 exemplo, está em [docs/camadas](docs/camadas/README.md).

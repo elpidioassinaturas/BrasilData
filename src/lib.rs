@@ -10,6 +10,7 @@
 //! ela toca, juntadas, postas na grade do projeto (`raster.project`, módulo [`grade`]: por padrão,
 //! o UTM SIRGAS 2000 do fuso da área, com células de 30 m) e recortadas pela área.
 
+pub mod agro;
 pub mod amostragem;
 pub mod anadem;
 pub mod aqueduct;
@@ -41,6 +42,7 @@ pub mod irrigacao;
 pub mod jaxa;
 // O que fala com o RustGIS só compila no wasm: fora dele (nos testes), as importações do
 // RustGIS ficariam sem resolver no linker do Windows.
+pub mod blocos;
 #[cfg(target_arch = "wasm32")]
 mod comandos;
 pub mod drenagem;
@@ -49,7 +51,11 @@ pub mod gdo;
 pub mod gedi;
 pub mod gedtm;
 pub mod gem15;
+pub mod ghsl;
+pub mod glofas;
+pub mod gpw;
 pub mod grace;
+pub mod gsw;
 pub mod hybras;
 pub mod layout;
 pub mod localidades;
@@ -58,6 +64,7 @@ pub mod malhas;
 pub mod mapbiomas;
 pub mod mbsolo;
 pub mod metano;
+pub mod modis;
 pub mod municipios;
 pub mod ndvi_cdse;
 pub mod nisar;
@@ -391,11 +398,16 @@ pub fn tile_inexistente(erro: &str) -> bool {
 /// Returns:
 ///     A mensagem a mostrar.
 pub fn tiles_que_nao_vieram(falhas: &[(String, String)], total: usize) -> String {
+    tiles_que_nao_vieram_de(falhas, total, "do Copernicus", "Elevação")
+}
+
+/// O mesmo de [`tiles_que_nao_vieram`], com os tiles `do_dado` ("do HAND") e o `botao` que se clica.
+pub fn tiles_que_nao_vieram_de(falhas: &[(String, String)], total: usize, do_dado: &str, botao: &str) -> String {
     // O RustGIS põe o endereço na frente, sem o token (".tif[query omitted]: io: …").
     let motivo = |e: &str| e.split_once(".tif").and_then(|(_, r)| r.split_once(": ")).map_or(e, |(_, m)| m).to_string();
     let quais: Vec<String> = falhas.iter().map(|(tile, e)| format!("{tile}: {}", motivo(e))).collect();
     format!(
-        "tiles do Copernicus que não vieram: {} de {total} ({}). A elevação sairia com um buraco: veja a conexão e clique em Elevação de novo",
+        "tiles {do_dado} que não vieram: {} de {total} ({}). A camada sairia com um buraco: veja a conexão e clique em {botao} de novo",
         falhas.len(),
         quais.join("; ")
     )
