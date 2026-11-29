@@ -76,6 +76,32 @@ pub const ESTILOS: [(&str, &str); 6] = [
 /// As escolhas das cores da situação do DIST-S1 e a `paleta` de cada uma.
 pub const PALETAS: [(&str, &str); 2] = [("A do BrasilData: etapa e confiança", "brasildata"), ("A oficial da OPERA", "oficial")];
 
+/// As polarizações do radar do Sentinel-1 da OPERA (o comando `radar`) e a `polarizacao` de cada uma.
+pub const POLARIZACOES_OPERA: [(&str, &str); 3] =
+    [("VV: rugosidade e umidade do solo", "VV"), ("VH: volume da vegetação", "VH"), ("Razão VH/VV: vegetação e solo exposto", "razao")];
+
+/// As polarizações do NISAR (o comando `nisar`) e a `polarizacao` de cada uma.
+pub const POLARIZACOES_NISAR: [(&str, &str); 3] =
+    [("HH: troncos, solo e construções", "HH"), ("HV: volume da vegetação", "HV"), ("Razão HV/HH: vegetação, solo e cidade", "razao")];
+
+/// As camadas do DIST-S1 (o comando `dist`) e a `camada` de cada uma.
+pub const CAMADAS_DIST: [(&str, &str); 4] = [
+    ("Situação: etapa e confiança do alerta", "situacao"),
+    ("Data: dias desde a primeira detecção", "data"),
+    ("Confiança do alerta", "confianca"),
+    ("Intensidade da perturbação", "intensidade"),
+];
+
+/// Os biomas do PRODES (o comando `prodes`) e o `bioma` de cada um.
+pub const BIOMAS_PRODES: [(&str, &str); 6] = [
+    ("Amazônia Legal", "amazonia"),
+    ("Cerrado", "cerrado"),
+    ("Caatinga", "caatinga"),
+    ("Mata Atlântica", "mata-atlantica"),
+    ("Pantanal", "pantanal"),
+    ("Pampa", "pampa"),
+];
+
 /// As polarizações do radar de 10 m.
 pub const POLARIZACOES: [(&str, &str); 2] = [("VV: solo, água e construções", "VV"), ("VH: volume da vegetação", "VH")];
 
@@ -532,7 +558,11 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("gdo-seca", "indicador", &INDICADORES_GDO),
     ("grace-seca", "indicador", &INDICADORES_GRACE),
     ("bam-previsao", "variavel", &VARIAVEIS_BAM),
-    ("dist-situacao", "paleta", &PALETAS),
+    ("radar", "polarizacao", &POLARIZACOES_OPERA),
+    ("nisar", "polarizacao", &POLARIZACOES_NISAR),
+    ("dist", "camada", &CAMADAS_DIST),
+    ("dist", "paleta", &PALETAS),
+    ("prodes", "bioma", &BIOMAS_PRODES),
     ("radar-10m", "polarizacao", &POLARIZACOES),
     ("radar-3-meses", "polarizacao", &MEDIDAS_DO_RADAR),
     ("radar-3-meses", "periodo", &PERIODOS_DO_RADAR),
@@ -774,7 +804,14 @@ mod tests {
         assert_eq!(norm("layout", json!({"perfil": "Folha A3", "estilo": "Pôster"})), json!({"perfil": "a3", "estilo": "poster"}));
         assert_eq!(norm("layout", json!({"perfil": "a2"})), json!({"perfil": "a2"}));
         assert_eq!(norm("layout", json!({"orientacao": "Paisagem (deitada)"})), json!({"orientacao": "paisagem"}));
-        assert_eq!(norm("dist-situacao", json!({"paleta": "A oficial da OPERA", "data": ""})), json!({"paleta": "oficial"}));
+        assert_eq!(norm("dist", json!({"paleta": "A oficial da OPERA", "data": ""})), json!({"paleta": "oficial"}));
+        assert_eq!(
+            norm("dist", json!({"camada": "Data: dias desde a primeira detecção", "paleta": PALETAS[0].0})),
+            json!({"camada": "data", "paleta": "brasildata"})
+        );
+        assert_eq!(norm("radar", json!({"polarizacao": "Razão VH/VV: vegetação e solo exposto"})), json!({"polarizacao": "razao"}));
+        assert_eq!(norm("nisar", json!({"polarizacao": "HV: volume da vegetação"})), json!({"polarizacao": "HV"}));
+        assert_eq!(norm("prodes", json!({"bioma": "Mata Atlântica"})), json!({"bioma": "mata-atlantica"}));
         assert_eq!(norm("grade", json!({"celula": 30, "crs": SISTEMAS[1].0})), json!({"celula": 30, "crs": "albers"}));
         assert_eq!(norm("grade", json!({"crs": SISTEMAS[0].0, "epsg": "31983"})), json!({"crs": "31983"}));
         assert_eq!(norm("grade", json!({"crs": SISTEMAS[0].0, "epsg": " "})), json!({"crs": "automatico"}));
@@ -787,7 +824,7 @@ mod tests {
         assert_eq!(norm("inpe-focos-periodo", json!({"de": "5", "ate": "10/11/2026"})), json!({"de": 5, "ate": "10/11/2026"}));
         // A escolha de outro comando fica como veio.
         assert_eq!(norm("gem15", json!({"modelo": MODELOS_GEM15[2].0})), json!({"modelo": "altura"}));
-        assert_eq!(norm("radar-vv", json!({"paleta": "A oficial da OPERA"})), json!({"paleta": "A oficial da OPERA"}));
+        assert_eq!(norm("radar", json!({"paleta": "A oficial da OPERA"})), json!({"paleta": "A oficial da OPERA"}));
     }
 
     #[test]

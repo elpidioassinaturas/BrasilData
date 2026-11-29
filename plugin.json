@@ -485,48 +485,6 @@
       "params": "{}"
     },
     {
-      "id": "prodes-cerrado",
-      "label": "PRODES Cerrado (INPE)",
-      "help": "Desmatamento anual (PRODES Cerrado): o desmatamento anual do bioma Cerrado mapeado pelo INPE (PRODES): os polígonos de vegetação nativa suprimida a cada ano. Fonte: INPE, PRODES Cerrado (TerraBrasilis). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Mapeia o corte raso da vegetação nativa, não a degradação nem a regeneração. Polígonos menores que a área mínima (1 ha no Cerrado e na Mata Atlântica, 6,25 ha na Amazônia) ficam de fora; nuvens escondem parte de alguns anos. Período: de 2000 até o último ano publicado (o ano PRODES vai de agosto a julho). Resolução ou escala: imagens Landsat e equivalentes, 30 m; área mínima de 1 a 6,25 ha. Unidades: área em km² (area_km). Licença: CC BY-SA 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/prodes-cerrado.md",
-      "icon": "polygon_layer",
-      "params": "{}"
-    },
-    {
-      "id": "prodes-caatinga",
-      "label": "PRODES Caatinga (INPE)",
-      "help": "Desmatamento anual (PRODES Caatinga): o desmatamento anual do bioma Caatinga mapeado pelo INPE (PRODES): os polígonos de vegetação nativa suprimida a cada ano. Fonte: INPE, PRODES Caatinga (TerraBrasilis). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Mapeia o corte raso da vegetação nativa, não a degradação nem a regeneração. Polígonos menores que a área mínima (1 ha no Cerrado e na Mata Atlântica, 6,25 ha na Amazônia) ficam de fora; nuvens escondem parte de alguns anos. Período: de 2000 até o último ano publicado (o ano PRODES vai de agosto a julho). Resolução ou escala: imagens Landsat e equivalentes, 30 m; área mínima de 1 a 6,25 ha. Unidades: área em km² (area_km). Licença: CC BY-SA 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/prodes-caatinga.md",
-      "icon": "polygon_layer",
-      "params": "{}"
-    },
-    {
-      "id": "prodes-amazonia",
-      "label": "PRODES Amazônia Legal (INPE)",
-      "help": "Desmatamento anual (PRODES Amazônia Legal): o desmatamento anual do bioma Amazônia (na Amazônia Legal) mapeado pelo INPE (PRODES): os polígonos de vegetação nativa suprimida a cada ano. Fonte: INPE, PRODES Amazônia Legal (TerraBrasilis). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Mapeia o corte raso da vegetação nativa, não a degradação nem a regeneração. Polígonos menores que a área mínima (1 ha no Cerrado e na Mata Atlântica, 6,25 ha na Amazônia) ficam de fora; nuvens escondem parte de alguns anos. Período: de 2008 até o último ano publicado (o ano PRODES vai de agosto a julho). Resolução ou escala: imagens Landsat e equivalentes, 30 m; área mínima de 1 a 6,25 ha. Unidades: área em km² (area_km). Licença: CC BY-SA 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/prodes-amazonia.md",
-      "icon": "polygon_layer",
-      "params": "{}"
-    },
-    {
-      "id": "prodes-mata-atlantica",
-      "label": "PRODES Mata Atlântica (INPE)",
-      "help": "Desmatamento anual (PRODES Mata Atlântica): o desmatamento anual do bioma Mata Atlântica mapeado pelo INPE (PRODES): os polígonos de vegetação nativa suprimida a cada ano. Fonte: INPE, PRODES Mata Atlântica (TerraBrasilis). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Mapeia o corte raso da vegetação nativa, não a degradação nem a regeneração. Polígonos menores que a área mínima (1 ha no Cerrado e na Mata Atlântica, 6,25 ha na Amazônia) ficam de fora; nuvens escondem parte de alguns anos. Período: de 2000 até o último ano publicado (o ano PRODES vai de agosto a julho). Resolução ou escala: imagens Landsat e equivalentes, 30 m; área mínima de 1 a 6,25 ha. Unidades: área em km² (area_km). Licença: CC BY-SA 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/prodes-mata-atlantica.md",
-      "icon": "polygon_layer",
-      "params": "{}"
-    },
-    {
-      "id": "prodes-pantanal",
-      "label": "PRODES Pantanal (INPE)",
-      "help": "Desmatamento anual (PRODES Pantanal): o desmatamento anual do bioma Pantanal mapeado pelo INPE (PRODES): os polígonos de vegetação nativa suprimida a cada ano. Fonte: INPE, PRODES Pantanal (TerraBrasilis). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Mapeia o corte raso da vegetação nativa, não a degradação nem a regeneração. Polígonos menores que a área mínima (1 ha no Cerrado e na Mata Atlântica, 6,25 ha na Amazônia) ficam de fora; nuvens escondem parte de alguns anos. Período: de 2000 até o último ano publicado (o ano PRODES vai de agosto a julho). Resolução ou escala: imagens Landsat e equivalentes, 30 m; área mínima de 1 a 6,25 ha. Unidades: área em km² (area_km). Licença: CC BY-SA 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/prodes-pantanal.md",
-      "icon": "polygon_layer",
-      "params": "{}"
-    },
-    {
-      "id": "prodes-pampa",
-      "label": "PRODES Pampa (INPE)",
-      "help": "Desmatamento anual (PRODES Pampa): o desmatamento anual do bioma Pampa mapeado pelo INPE (PRODES): os polígonos de vegetação nativa suprimida a cada ano. Fonte: INPE, PRODES Pampa (TerraBrasilis). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Mapeia o corte raso da vegetação nativa, não a degradação nem a regeneração. Polígonos menores que a área mínima (1 ha no Cerrado e na Mata Atlântica, 6,25 ha na Amazônia) ficam de fora; nuvens escondem parte de alguns anos. Período: de 2000 até o último ano publicado (o ano PRODES vai de agosto a julho). Resolução ou escala: imagens Landsat e equivalentes, 30 m; área mínima de 1 a 6,25 ha. Unidades: área em km² (area_km). Licença: CC BY-SA 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/prodes-pampa.md",
-      "icon": "polygon_layer",
-      "params": "{}"
-    },
-    {
       "id": "deter-cerrado",
       "label": "DETER Cerrado (INPE)",
       "help": "Alertas de desmatamento (DETER Cerrado): os alertas de desmatamento do DETER no Cerrado: avisos diários do INPE de vegetação suprimida. Fonte: INPE, DETER Cerrado (TerraBrasilis). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Alerta rápido para a fiscalização, não estatística: a área oficial é a do PRODES. Inclui degradação, cicatrizes de fogo e mineração, além do corte raso. Período: de 2018 até a véspera. Resolução ou escala: imagens de 20 a 64 m (CBERS, Amazonia-1); área mínima de 1 ha. Unidades: área em km². Licença: CC BY-SA 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/deter-cerrado.md",
@@ -1690,44 +1648,25 @@
       "login": "earthdata"
     },
     {
-      "id": "radar-vv",
-      "label": "Radar VV (Sentinel-1, OPERA)",
-      "help": "A polarização VV: responde mais à rugosidade e à umidade do solo. O radar do Sentinel-1 corrigido do relevo (OPERA RTC-S1, JPL, pelo ASF DAAC da NASA), 30 m, em dB e com o filtro de Lee contra o granulado: os recortes da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, juntados, recortados pela área e postos na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km. Período: a passagem mais recente, ou a do dia escolhido (desde 2016). Resolução ou escala: 30 m. Unidades: dB (decibéis). Licença: dados da NASA sem restrição de uso, com citação; dados Copernicus Sentinel de uso livre e gratuito. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/radar-vv.md",
+      "id": "radar",
+      "label": "Radar (Sentinel-1, OPERA)",
+      "help": "O radar do Sentinel-1 na polarização escolhida na janela do comando: VV responde mais à rugosidade e à umidade do solo; VH, ao volume da vegetação; a razão VH/VV separa vegetação de solo exposto (as camadas VV e VH da mesma passagem também ficam no mapa). O radar corrigido do relevo (OPERA RTC-S1, JPL, pelo ASF DAAC da NASA), 30 m, em dB e com o filtro de Lee contra o granulado: os recortes da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, juntados, recortados pela área e postos na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km. Antes eram os comandos radar-vv, radar-vh e radar-razao. Período: a passagem mais recente, ou a do dia escolhido (desde 2016). Resolução ou escala: 30 m. Unidades: dB (decibéis); na razão, VH − VV em dB. Licença: dados da NASA sem restrição de uso, com citação; dados Copernicus Sentinel de uso livre e gratuito. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/radar.md",
       "icon": "stretch",
-      "params": "{\"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "params": "{\"polarizacao\"?: \"VV\" (padrão) | \"VH\" | \"razao\" (a razão VH/VV, com as camadas VV e VH), \"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
       "form": [
         {
-          "name": "data",
-          "label": "Data da passagem",
-          "kind": "text",
-          "help": "A passagem do satélite desse dia, dd/mm/aaaa. Vazio: a mais recente que cobre a área."
-        }
-      ],
-      "login": "earthdata"
-    },
-    {
-      "id": "radar-vh",
-      "label": "Radar VH (Sentinel-1, OPERA)",
-      "help": "A polarização VH: responde mais ao volume da vegetação. O radar do Sentinel-1 corrigido do relevo (OPERA RTC-S1, JPL, pelo ASF DAAC da NASA), 30 m, em dB e com o filtro de Lee contra o granulado: os recortes da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, juntados, recortados pela área e postos na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km. Período: a passagem mais recente, ou a do dia escolhido. Resolução ou escala: 30 m. Unidades: dB. Licença: dados da NASA sem restrição de uso, com citação; dados Copernicus Sentinel de uso livre e gratuito. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/radar-vh.md",
-      "icon": "stretch",
-      "params": "{\"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
-      "form": [
-        {
-          "name": "data",
-          "label": "Data da passagem",
-          "kind": "text",
-          "help": "A passagem do satélite desse dia, dd/mm/aaaa. Vazio: a mais recente que cobre a área."
-        }
-      ],
-      "login": "earthdata"
-    },
-    {
-      "id": "radar-razao",
-      "label": "Razão VH/VV (Sentinel-1, OPERA)",
-      "help": "A razão VH/VV, que separa vegetação de solo exposto; as camadas VV e VH da mesma passagem também ficam no mapa. O radar do Sentinel-1 corrigido do relevo (OPERA RTC-S1, JPL, pelo ASF DAAC da NASA), 30 m, em dB e com o filtro de Lee contra o granulado: os recortes da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, juntados, recortados pela área e postos na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km. Período: a passagem mais recente, ou a do dia escolhido. Resolução ou escala: 30 m. Unidades: dB (VH − VV). Licença: dados da NASA sem restrição de uso, com citação; dados Copernicus Sentinel de uso livre e gratuito. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/radar-razao.md",
-      "icon": "rgb",
-      "params": "{\"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
-      "form": [
+          "name": "polarizacao",
+          "label": "Polarização",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "VV: rugosidade e umidade do solo",
+            "VH: volume da vegetação",
+            "Razão VH/VV: vegetação e solo exposto"
+          ],
+          "default": "VV: rugosidade e umidade do solo",
+          "help": "VV responde mais à rugosidade e à umidade do solo; VH, ao volume da vegetação; a razão VH/VV separa vegetação de solo exposto e traz também as camadas VV e VH."
+        },
         {
           "name": "data",
           "label": "Data da passagem",
@@ -1767,44 +1706,25 @@
       ]
     },
     {
-      "id": "nisar-hh",
-      "label": "Radar HH (NISAR, banda L)",
-      "help": "A polarização HH: responde mais aos troncos, ao solo e às construções. O radar de banda L do NISAR (NASA e ISRO), o GCOV corrigido do relevo, 20 m, em dB e com o filtro sigma de Lee contra o granulado: as cenas da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, tiradas do HDF5 e recortadas pelo retângulo da área pelo Harmony da NASA, juntadas, recortadas pela área e postas na grade do projeto. A banda L (24 cm) atravessa mais as copas que a banda C do Sentinel-1. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 110 km; cerca de 40 s por cena. Período: a passagem mais recente, ou a do dia escolhido. Resolução ou escala: 20 m. Unidades: dB. Licença: dados da NASA de uso livre e aberto, com citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/nisar-hh.md",
+      "id": "nisar",
+      "label": "Radar (NISAR, banda L)",
+      "help": "O radar de banda L do NISAR (NASA e ISRO) na polarização escolhida na janela do comando: HH responde mais aos troncos, ao solo e às construções; HV, ao volume da vegetação (galhos e copas); a razão HV/HH separa vegetação de solo exposto e de cidade (as camadas HH e HV da mesma passagem também ficam no mapa). O GCOV corrigido do relevo, 20 m, em dB e com o filtro sigma de Lee contra o granulado: as cenas da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, tiradas do HDF5 e recortadas pelo retângulo da área pelo Harmony da NASA, juntadas, recortadas pela área e postas na grade do projeto. A banda L (24 cm) atravessa mais as copas que a banda C do Sentinel-1. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 110 km; cerca de 40 s por cena. Antes eram os comandos nisar-hh, nisar-hv e nisar-razao. Período: a passagem mais recente, ou a do dia escolhido. Resolução ou escala: 20 m. Unidades: dB; na razão, HV − HH em dB. Licença: dados da NASA de uso livre e aberto, com citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/nisar.md",
       "icon": "stretch",
-      "params": "{\"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "params": "{\"polarizacao\"?: \"HH\" (padrão) | \"HV\" | \"razao\" (a razão HV/HH, com as camadas HH e HV), \"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
       "form": [
         {
-          "name": "data",
-          "label": "Data da passagem",
-          "kind": "text",
-          "help": "A passagem do satélite desse dia, dd/mm/aaaa. Vazio: a mais recente que cobre a área."
-        }
-      ],
-      "login": "earthdata"
-    },
-    {
-      "id": "nisar-hv",
-      "label": "Radar HV (NISAR, banda L)",
-      "help": "A polarização HV: responde mais ao volume da vegetação (galhos e copas). O radar de banda L do NISAR (NASA e ISRO), o GCOV corrigido do relevo, 20 m, em dB e com o filtro sigma de Lee contra o granulado: as cenas da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, tiradas do HDF5 e recortadas pelo retângulo da área pelo Harmony da NASA, juntadas, recortadas pela área e postas na grade do projeto. A banda L (24 cm) atravessa mais as copas que a banda C do Sentinel-1. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 110 km; cerca de 40 s por cena. Período: a passagem mais recente, ou a do dia escolhido. Resolução ou escala: 20 m. Unidades: dB. Licença: dados da NASA de uso livre e aberto, com citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/nisar-hv.md",
-      "icon": "stretch",
-      "params": "{\"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
-      "form": [
-        {
-          "name": "data",
-          "label": "Data da passagem",
-          "kind": "text",
-          "help": "A passagem do satélite desse dia, dd/mm/aaaa. Vazio: a mais recente que cobre a área."
-        }
-      ],
-      "login": "earthdata"
-    },
-    {
-      "id": "nisar-razao",
-      "label": "Razão HV/HH (NISAR, banda L)",
-      "help": "A razão HV/HH, que separa vegetação de solo exposto e de cidade; as camadas HH e HV da mesma passagem também ficam no mapa. O radar de banda L do NISAR (NASA e ISRO), o GCOV corrigido do relevo, 20 m, em dB e com o filtro sigma de Lee contra o granulado: as cenas da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, tiradas do HDF5 e recortadas pelo retângulo da área pelo Harmony da NASA, juntadas, recortadas pela área e postas na grade do projeto. A banda L (24 cm) atravessa mais as copas que a banda C do Sentinel-1. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 110 km; cerca de 40 s por cena. Período: a passagem mais recente, ou a do dia escolhido. Resolução ou escala: 20 m. Unidades: dB (HV − HH). Licença: dados da NASA de uso livre e aberto, com citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/nisar-razao.md",
-      "icon": "rgb",
-      "params": "{\"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
-      "form": [
+          "name": "polarizacao",
+          "label": "Polarização",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "HH: troncos, solo e construções",
+            "HV: volume da vegetação",
+            "Razão HV/HH: vegetação, solo e cidade"
+          ],
+          "default": "HH: troncos, solo e construções",
+          "help": "HH responde mais aos troncos, ao solo e às construções; HV, ao volume da vegetação; a razão HV/HH separa vegetação de solo exposto e de cidade e traz também as camadas HH e HV."
+        },
         {
           "name": "data",
           "label": "Data da passagem",
@@ -1955,12 +1875,26 @@
       "login": "earthdata"
     },
     {
-      "id": "dist-situacao",
-      "label": "Perturbação da vegetação: situação (OPERA DIST-S1)",
-      "help": "A situação do alerta: a cor diz a etapa (amarelo, primeira detecção; laranja, provisória; vermelho, confirmada; roxo, encerrada, quando a vegetação voltou ao normal) e, mais escura, a confiança alta; sem perturbação fica transparente. As manchas vêm também como polígonos, com borda fina e o nome da classe na legenda; o raster, na grade, fica escondido. Na janela do comando, as cores podem ser as da paleta oficial da OPERA. O alerta de perturbação da vegetação do radar do Sentinel-1 (OPERA DIST-S1, JPL, pelo ASF DAAC da NASA), 30 m: o produto mais recente de cada tile (ou o de até o dia escolhido na janela do comando) que cruza o polígono da área, que acumula os alertas desde o começo do monitoramento (04/01/2026), juntado, recortado pela área e posto na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km. Período: alertas acumulados desde 04/01/2026 até o produto mais recente (ou o dia escolhido). Resolução ou escala: 30 m. Unidades: classes (sem unidade). Licença: dados da NASA sem restrição de uso, com citação; dados Copernicus Sentinel de uso livre e gratuito. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/dist-situacao.md",
+      "id": "dist",
+      "label": "Perturbação da vegetação (OPERA DIST-S1)",
+      "help": "O alerta de perturbação da vegetação do radar do Sentinel-1 (OPERA DIST-S1, JPL, pelo ASF DAAC da NASA), 30 m, na camada escolhida na janela do comando. A situação: a cor diz a etapa (amarelo, primeira detecção; laranja, provisória; vermelho, confirmada; roxo, encerrada, quando a vegetação voltou ao normal) e, mais escura, a confiança alta; sem perturbação fica transparente; as manchas vêm também como polígonos, e as cores podem ser as da paleta oficial da OPERA. A data: quantos dias antes do produto mais recente a perturbação foi vista pela primeira vez. A confiança, que cresce a cada passagem que a confirma. A intensidade: o maior desvio do sinal em relação ao histórico do lugar. O produto mais recente de cada tile (ou o de até o dia escolhido) que cruza o polígono da área, que acumula os alertas desde o começo do monitoramento (04/01/2026), juntado, recortado pela área e posto na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km. Antes eram os comandos dist-situacao, dist-data, dist-confianca e dist-intensidade. Período: alertas acumulados desde 04/01/2026 até o produto mais recente (ou o dia escolhido). Resolução ou escala: 30 m. Unidades: na situação, classes (sem unidade); na data, dias; na confiança, um índice (sem unidade); na intensidade, o desvio do sinal (sem unidade). Licença: dados da NASA sem restrição de uso, com citação; dados Copernicus Sentinel de uso livre e gratuito. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/dist.md",
       "icon": "unique",
-      "params": "{\"data\"?: \"dd/mm/aaaa\", os produtos até esse dia (padrão: os mais recentes), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30), \"paleta\"?: \"brasildata\" (padrão: a cor diz a etapa e, mais escura, a confiança alta) | \"oficial\" (a da OPERA)}",
+      "params": "{\"camada\"?: \"situacao\" (padrão) | \"data\" | \"confianca\" | \"intensidade\", \"data\"?: \"dd/mm/aaaa\", os produtos até esse dia (padrão: os mais recentes), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30), \"paleta\"?: só na situação, \"brasildata\" (padrão: a cor diz a etapa e, mais escura, a confiança alta) | \"oficial\" (a da OPERA)}",
       "form": [
+        {
+          "name": "camada",
+          "label": "Camada",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Situação: etapa e confiança do alerta",
+            "Data: dias desde a primeira detecção",
+            "Confiança do alerta",
+            "Intensidade da perturbação"
+          ],
+          "default": "Situação: etapa e confiança do alerta",
+          "help": "A situação do alerta (a etapa e a confiança), a data da primeira detecção, a confiança ou a intensidade da perturbação."
+        },
         {
           "name": "data",
           "label": "Até a data",
@@ -1969,7 +1903,7 @@
         },
         {
           "name": "paleta",
-          "label": "Cores",
+          "label": "Cores (só na situação)",
           "kind": "choice",
           "required": true,
           "choices": [
@@ -1977,58 +1911,35 @@
             "A oficial da OPERA"
           ],
           "default": "A do BrasilData: etapa e confiança",
-          "help": "A do BrasilData: a cor diz a etapa do alerta e, mais escura, a confiança alta. A oficial: a paleta da OPERA."
+          "help": "Só na camada Situação. A do BrasilData: a cor diz a etapa do alerta e, mais escura, a confiança alta. A oficial: a paleta da OPERA."
         }
       ],
       "login": "earthdata"
     },
     {
-      "id": "dist-data",
-      "label": "Perturbação da vegetação: data (OPERA DIST-S1)",
-      "help": "Quantos dias antes do produto mais recente a perturbação foi vista pela primeira vez: as mais novas em vermelho-escuro. O alerta de perturbação da vegetação do radar do Sentinel-1 (OPERA DIST-S1, JPL, pelo ASF DAAC da NASA), 30 m: o produto mais recente de cada tile (ou o de até o dia escolhido na janela do comando) que cruza o polígono da área, que acumula os alertas desde o começo do monitoramento (04/01/2026), juntado, recortado pela área e posto na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km. Período: desde 04/01/2026. Resolução ou escala: 30 m. Unidades: dias. Licença: dados da NASA sem restrição de uso, com citação; dados Copernicus Sentinel de uso livre e gratuito. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/dist-data.md",
-      "icon": "history",
-      "params": "{\"data\"?: \"dd/mm/aaaa\", os produtos até esse dia (padrão: os mais recentes), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "id": "prodes",
+      "label": "Desmatamento anual (PRODES)",
+      "help": "O desmatamento anual do bioma escolhido na janela do comando mapeado pelo INPE (PRODES, TerraBrasilis): os polígonos de vegetação nativa suprimida a cada ano, pelo ano do desmatamento (de 2000, na Amazônia Legal de 2008, até o último ano publicado). Os biomas: Amazônia Legal, Cerrado, Caatinga, Mata Atlântica, Pantanal e Pampa; cada um é uma camada do INPE, e uma área fora do bioma escolhido não traz nada. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: mapeia o corte raso da vegetação nativa, não a degradação nem a regeneração; polígonos menores que a área mínima (1 ha no Cerrado e na Mata Atlântica, 6,25 ha na Amazônia) ficam de fora. Antes eram os comandos prodes-amazonia, prodes-cerrado, prodes-caatinga, prodes-mata-atlantica, prodes-pantanal e prodes-pampa. Período: de 2000 (na Amazônia Legal, de 2008) até o último ano publicado (o ano PRODES vai de agosto a julho). Resolução ou escala: imagens Landsat e equivalentes, 30 m; área mínima de 1 a 6,25 ha. Unidades: área em km² (area_km). Licença: CC BY-SA 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/prodes.md",
+      "icon": "polygon_layer",
+      "params": "{\"bioma\"?: \"amazonia\" (padrão: a Amazônia Legal) | \"cerrado\" | \"caatinga\" | \"mata-atlantica\" | \"pantanal\" | \"pampa\"}",
       "form": [
         {
-          "name": "data",
-          "label": "Até a data",
-          "kind": "text",
-          "help": "Os produtos até esse dia, dd/mm/aaaa: o alerta como estava então. Vazio: os mais recentes."
+          "name": "bioma",
+          "label": "Bioma",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Amazônia Legal",
+            "Cerrado",
+            "Caatinga",
+            "Mata Atlântica",
+            "Pantanal",
+            "Pampa"
+          ],
+          "default": "Amazônia Legal",
+          "help": "O bioma do PRODES: cada um é uma camada do INPE. Uma área fora do bioma não traz nada."
         }
-      ],
-      "login": "earthdata"
-    },
-    {
-      "id": "dist-confianca",
-      "label": "Perturbação da vegetação: confiança (OPERA DIST-S1)",
-      "help": "A confiança do alerta, que cresce a cada passagem que confirma a perturbação. O alerta de perturbação da vegetação do radar do Sentinel-1 (OPERA DIST-S1, JPL, pelo ASF DAAC da NASA), 30 m: o produto mais recente de cada tile (ou o de até o dia escolhido na janela do comando) que cruza o polígono da área, que acumula os alertas desde o começo do monitoramento (04/01/2026), juntado, recortado pela área e posto na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km. Período: desde 04/01/2026. Resolução ou escala: 30 m. Unidades: índice de confiança (sem unidade). Licença: dados da NASA sem restrição de uso, com citação; dados Copernicus Sentinel de uso livre e gratuito. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/dist-confianca.md",
-      "icon": "graduated",
-      "params": "{\"data\"?: \"dd/mm/aaaa\", os produtos até esse dia (padrão: os mais recentes), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
-      "form": [
-        {
-          "name": "data",
-          "label": "Até a data",
-          "kind": "text",
-          "help": "Os produtos até esse dia, dd/mm/aaaa: o alerta como estava então. Vazio: os mais recentes."
-        }
-      ],
-      "login": "earthdata"
-    },
-    {
-      "id": "dist-intensidade",
-      "label": "Perturbação da vegetação: intensidade (OPERA DIST-S1)",
-      "help": "A intensidade: o maior desvio do sinal do radar em relação ao histórico do lugar, desde a primeira detecção. O alerta de perturbação da vegetação do radar do Sentinel-1 (OPERA DIST-S1, JPL, pelo ASF DAAC da NASA), 30 m: o produto mais recente de cada tile (ou o de até o dia escolhido na janela do comando) que cruza o polígono da área, que acumula os alertas desde o começo do monitoramento (04/01/2026), juntado, recortado pela área e posto na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km. Período: desde 04/01/2026. Resolução ou escala: 30 m. Unidades: desvio do sinal (sem unidade). Licença: dados da NASA sem restrição de uso, com citação; dados Copernicus Sentinel de uso livre e gratuito. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/dist-intensidade.md",
-      "icon": "contrast",
-      "params": "{\"data\"?: \"dd/mm/aaaa\", os produtos até esse dia (padrão: os mais recentes), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
-      "form": [
-        {
-          "name": "data",
-          "label": "Até a data",
-          "kind": "text",
-          "help": "Os produtos até esse dia, dd/mm/aaaa: o alerta como estava então. Vazio: os mais recentes."
-        }
-      ],
-      "login": "earthdata"
+      ]
     },
     {
       "id": "inpe-focos-periodo",
@@ -5071,13 +4982,9 @@
               "clms-cobertura",
               "pastagens-gpw",
               "worldcover",
-              "radar-vv",
-              "radar-vh",
-              "radar-razao",
+              "radar",
               "emit-cenas",
-              "nisar-hh",
-              "nisar-hv",
-              "nisar-razao",
+              "nisar",
               "nisar-tempo",
               "radar-10m",
               "radar-10m-cor",
@@ -5090,19 +4997,11 @@
             "menu": "Desmatamento",
             "icon": "time_slider",
             "items": [
-              "prodes-cerrado",
-              "prodes-caatinga",
-              "prodes-amazonia",
-              "prodes-mata-atlantica",
-              "prodes-pantanal",
-              "prodes-pampa",
               "deter-cerrado",
               "deter-amazonia",
               "mg-supressao",
-              "dist-situacao",
-              "dist-data",
-              "dist-confianca",
-              "dist-intensidade",
+              "dist",
+              "prodes",
               "mapbiomas-perda",
               "mapbiomas-degradacao"
             ]

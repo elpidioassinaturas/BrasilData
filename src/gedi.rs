@@ -208,7 +208,7 @@ mod tests {
             assert_eq!(Variavel::do_comando(v.comando()), Some(v));
             assert!(eh_do_gedi(v.camada()));
         }
-        assert_eq!(Variavel::do_comando("radar-vv"), None);
+        assert_eq!(Variavel::do_comando("radar"), None);
         assert!(!eh_do_gedi("BrasilData: Elevação (Copernicus GLO-30)"));
         assert_eq!(Variavel::Altura.conta(), "(b1 / b1) * (b1 - 1) / 100");
         assert_eq!(Variavel::Biomassa.conta(), "(b1 / b1) * (b1 - 1)");

@@ -236,7 +236,10 @@ fn executar_comando(req: Request) -> Result<Value, String> {
     {
         return Ok(pendente);
     }
-    if let Some(t) = TEMAS.iter().find(|t| t.id == req.id) {
+    // O PRODES do bioma escolhido é um tema do catálogo, pelo mesmo caminho dos outros; um tema
+    // agrupado só vem pelo comando que o agrupa.
+    let id_do_tema = if req.id == "prodes" { prodes_do_bioma(&req)? } else { req.id.as_str() };
+    if let Some(t) = TEMAS.iter().find(|t| t.id == id_do_tema && crate::comando_do_tema(t.id) == req.id) {
         let r = tema(t)?;
         if t.id == aqueduct::TEMA && !estilo::esperando(&r) {
             aqueduct_em_portugues(t)?;
@@ -312,21 +315,14 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "era5-umidade" => era5_na_area(&req, era5::Variavel::Umidade),
         "clms-cobertura" => cobertura_clms(&req),
         "worldcover" => worldcover_na_area(&req),
-        "radar-vv" => radar(&req, Some(radar::Pol::Vv)),
-        "radar-vh" => radar(&req, Some(radar::Pol::Vh)),
-        "radar-razao" => radar(&req, None),
-        "nisar-hh" => radar_nisar(&req, Some(nisar::Pol::Hh)),
-        "nisar-hv" => radar_nisar(&req, Some(nisar::Pol::Hv)),
-        "nisar-razao" => radar_nisar(&req, None),
+        "radar" => radar(&req, polarizacao_do_radar(&req)?),
+        "nisar" => radar_nisar(&req, polarizacao_do_nisar(&req)?),
         "nisar-cor" => composicao_nisar(&req),
         "nisar-tempo" => nisar_no_tempo(&req),
         "radar-10m" => radar_10m_no_tempo(&req),
         "radar-10m-cor" => radar_10m_cor(&req),
         "radar-3-meses" => radar_3_meses(&req),
-        "dist-situacao" => perturbacao(&req, dist::Camada::Situacao),
-        "dist-data" => perturbacao(&req, dist::Camada::Data),
-        "dist-confianca" => perturbacao(&req, dist::Camada::Confianca),
-        "dist-intensidade" => perturbacao(&req, dist::Camada::Intensidade),
+        "dist" => perturbacao(&req, camada_do_dist(&req)?),
         "grade" => grade_do_projeto(&req),
         "fontes" => fontes(),
         "atualizacao" => atualizacao(),
@@ -368,8 +364,94 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         }
         "inpe-focos-periodo" => focos_no_periodo(&req),
         id if mapbiomas::eh_tema(id) => tema_mapbiomas(&req),
-        other => Err(format!("o BrasilData não tem o comando '{other}'")),
+        other => Err(match comando_que_mudou(other) {
+            Some(agora) => format!("o comando {other} agora é {agora}"),
+            None => format!("o BrasilData não tem o comando '{other}'"),
+        }),
     }
+}
+
+/// O comando e o parâmetro que fazem agora o que o comando `id` de antes da 0.1.84 fazia (o
+/// RustGIS aceita até 256 comandos por plugin, e as famílias viraram um comando com a escolha na
+/// janela): um script com o id antigo recebe o novo no erro.
+fn comando_que_mudou(id: &str) -> Option<&'static str> {
+    Some(match id {
+        "radar-vv" => "radar com polarizacao VV",
+        "radar-vh" => "radar com polarizacao VH",
+        "radar-razao" => "radar com polarizacao razao",
+        "nisar-hh" => "nisar com polarizacao HH",
+        "nisar-hv" => "nisar com polarizacao HV",
+        "nisar-razao" => "nisar com polarizacao razao",
+        "dist-situacao" => "dist com camada situacao",
+        "dist-data" => "dist com camada data",
+        "dist-confianca" => "dist com camada confianca",
+        "dist-intensidade" => "dist com camada intensidade",
+        "prodes-amazonia" => "prodes com bioma amazonia",
+        "prodes-cerrado" => "prodes com bioma cerrado",
+        "prodes-caatinga" => "prodes com bioma caatinga",
+        "prodes-mata-atlantica" => "prodes com bioma mata-atlantica",
+        "prodes-pantanal" => "prodes com bioma pantanal",
+        "prodes-pampa" => "prodes com bioma pampa",
+        _ => return None,
+    })
+}
+
+/// A polarização do comando `radar` (Sentinel-1, OPERA): VV (o padrão), VH ou a razão VH/VV
+/// (`None`).
+fn polarizacao_do_radar(req: &Request) -> Result<Option<radar::Pol>, String> {
+    let p = req.str("polarizacao").map(str::trim).unwrap_or_default();
+    match p.to_lowercase().as_str() {
+        "" | "vv" => Ok(Some(radar::Pol::Vv)),
+        "vh" => Ok(Some(radar::Pol::Vh)),
+        "razao" | "razão" | "vh/vv" | "razao vh/vv" | "razão vh/vv" => Ok(None),
+        _ => Err(format!("polarização '{p}': use VV, VH ou razao")),
+    }
+}
+
+/// A polarização do comando `nisar`: HH (o padrão), HV ou a razão HV/HH (`None`).
+fn polarizacao_do_nisar(req: &Request) -> Result<Option<nisar::Pol>, String> {
+    let p = req.str("polarizacao").map(str::trim).unwrap_or_default();
+    match p.to_lowercase().as_str() {
+        "" | "hh" => Ok(Some(nisar::Pol::Hh)),
+        "hv" => Ok(Some(nisar::Pol::Hv)),
+        "razao" | "razão" | "hv/hh" | "razao hv/hh" | "razão hv/hh" => Ok(None),
+        _ => Err(format!("polarização '{p}': use HH, HV ou razao")),
+    }
+}
+
+/// A camada do comando `dist`: a situação (o padrão), a data, a confiança ou a intensidade.
+fn camada_do_dist(req: &Request) -> Result<dist::Camada, String> {
+    let c = req.str("camada").map(str::trim).unwrap_or_default();
+    match c.to_lowercase().as_str() {
+        "" | "situacao" | "situação" => Ok(dist::Camada::Situacao),
+        "data" => Ok(dist::Camada::Data),
+        "confianca" | "confiança" => Ok(dist::Camada::Confianca),
+        "intensidade" => Ok(dist::Camada::Intensidade),
+        _ => Err(format!("camada '{c}': use situacao, data, confianca ou intensidade")),
+    }
+}
+
+/// Os biomas do comando `prodes` e o tema do catálogo de cada um.
+const BIOMAS_PRODES: [(&str, &str); 6] = [
+    ("amazonia", "prodes-amazonia"),
+    ("cerrado", "prodes-cerrado"),
+    ("caatinga", "prodes-caatinga"),
+    ("mata-atlantica", "prodes-mata-atlantica"),
+    ("pantanal", "prodes-pantanal"),
+    ("pampa", "prodes-pampa"),
+];
+
+/// O tema do PRODES do bioma do comando `prodes` (padrão: a Amazônia Legal).
+fn prodes_do_bioma(req: &Request) -> Result<&'static str, String> {
+    let b = req.str("bioma").map(str::trim).unwrap_or_default();
+    if b.is_empty() {
+        return Ok(BIOMAS_PRODES[0].1);
+    }
+    BIOMAS_PRODES
+        .iter()
+        .find(|(v, _)| *v == b)
+        .map(|(_, t)| *t)
+        .ok_or_else(|| format!("bioma '{b}': use amazonia, cerrado, caatinga, mata-atlantica, pantanal ou pampa"))
 }
 
 rustgis_plugin::export!(handle);
@@ -3477,7 +3559,7 @@ fn manchas_da_situacao(retangulo: &str, raster: &str, ate: Data, paleta: dist::P
 /// um dia.
 fn perturbacao(req: &Request, camada: dist::Camada) -> Result<Value, String> {
     let paleta = dist::Paleta::ler(req.str("paleta"))?;
-    if req.str("paleta").is_some() && camada != dist::Camada::Situacao {
+    if paleta == dist::Paleta::Oficial && camada != dist::Camada::Situacao {
         return Err(format!("a paleta vale só para a situação; a {} tem a escala dela", camada.curto()));
     }
     let PedidoAsf { c, celula, dia: ate } = area_do_asf(req, "o DIST-S1")?;
@@ -12647,5 +12729,32 @@ mod testes_janela {
         assert!(!janela_inteira([-42.62, -20.96, -42.25, -20.46], pedida));
         // O fuso 23S inteiro do GEDI L4D (de 48° a 42° O, do equador a 34° S).
         assert!(janela_inteira([-48.0, -34.0, -42.0, 0.0], pedida));
+    }
+}
+
+#[cfg(test)]
+mod testes_das_familias {
+    use super::{BIOMAS_PRODES, comando_que_mudou};
+    use crate::{TEMAS, comando_do_tema, dialogos};
+
+    /// Cada bioma do comando prodes é um tema do catálogo que só vem por ele, e a janela conhece
+    /// os mesmos biomas.
+    #[test]
+    fn os_biomas_do_prodes_sao_temas_agrupados() {
+        for (bioma, tema) in BIOMAS_PRODES {
+            assert!(TEMAS.iter().any(|t| t.id == tema), "{tema}");
+            assert_eq!(comando_do_tema(tema), "prodes", "{tema}");
+            assert!(dialogos::BIOMAS_PRODES.iter().any(|(_, v)| *v == bioma), "{bioma}");
+        }
+        assert_eq!(comando_do_tema("solos"), "solos");
+    }
+
+    /// Um script com um id de antes da 0.1.84 recebe o comando novo no erro.
+    #[test]
+    fn os_ids_antigos_dizem_o_comando_novo() {
+        assert_eq!(comando_que_mudou("radar-vh"), Some("radar com polarizacao VH"));
+        assert_eq!(comando_que_mudou("dist-data"), Some("dist com camada data"));
+        assert_eq!(comando_que_mudou("prodes-pampa"), Some("prodes com bioma pampa"));
+        assert_eq!(comando_que_mudou("radar-10m"), None);
     }
 }

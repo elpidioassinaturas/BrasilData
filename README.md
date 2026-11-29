@@ -199,7 +199,7 @@ também). Como chega:
 2. O RustGIS seleciona os que cruzam o polígono da área (`selectByLocation`), e não só o retângulo
    dela: na Zona da Mata mineira, 38 dos 49 recortes de uma passagem.
 3. Vale a passagem mais recente que cobre a área quase tão bem quanto a melhor; por script, a de um
-   dia: `plugin:brasildata/radar-razao={"data": "26/10/2026"}`.
+   dia: `plugin:brasildata/radar={"polarizacao": "razao", "data": "26/10/2026"}`.
 4. Cada recorte é projetado na grade do projeto, cortado ao retângulo da área e juntado aos outros;
    o mosaico é recortado pelo polígono da área.
 
@@ -217,7 +217,8 @@ recortes (cerca de 7 MB cada) chegam depois do clique: quando aparecerem no mapa
 A **Perturbação da vegetação (OPERA DIST-S1)**, em Desmatamento, traz os alertas de perturbação
 da vegetação que o JPL tira do mesmo radar: cada passagem do Sentinel-1 é comparada com o histórico
 do lugar, e onde o sinal muda além do normal (desmate, queimada, tempestade, colheita) nasce um
-alerta, que as passagens seguintes confirmam ou encerram. São quatro camadas:
+alerta, que as passagens seguintes confirmam ou encerram. São quatro camadas, escolhidas na janela
+do comando (por script, `"camada"`: `situacao`, o padrão, `data`, `confianca` ou `intensidade`):
 
 - **situação**: a cor diz a etapa e, mais escura, a confiança alta.
 
@@ -231,7 +232,7 @@ alerta, que as passagens seguintes confirmam ou encerram. São quatro camadas:
   As cores foram escolhidas para continuar distintas com daltonismo (a menor distância de cor entre
   duas classes, ΔE, é 25,6 na visão normal, 17,8 na deuteranopia, 21,5 na protanopia e 9,5 na
   tritanopia). A paleta oficial da OPERA, feita para fundo preto, vem por script:
-  `plugin:brasildata/dist-situacao={"paleta": "oficial"}` (nela, a primeira detecção fica
+  `plugin:brasildata/dist={"paleta": "oficial"}` (nela, a primeira detecção fica
   translúcida, e o 4 e o 7 quase se confundem na protanopia, ΔE 5,9). As manchas vêm também
   como polígonos (**Perturbação da vegetação, manchas**), com a cor da classe, uma borda fina da
   própria cor mais escura, que deixa as manchas claras legíveis sobre um mapa claro, e o nome da
@@ -249,7 +250,7 @@ alerta, que as passagens seguintes confirmam ou encerram. São quatro camadas:
 
 Cada produto cobre um tile MGRS (cerca de 110 × 110 km) e acumula os alertas desde o começo do
 monitoramento até a data dele: vale o mais recente de cada tile que cruza o polígono da área. Por
-script, os produtos até um dia: `plugin:brasildata/dist-situacao={"data": "15/02/2026"}`. Os tiles
+script, os produtos até um dia: `plugin:brasildata/dist={"data": "15/02/2026"}`. Os tiles
 vizinhos podem ser de dias diferentes; o nome da camada leva a data do mais recente, e o aviso diz o
 intervalo. Como a primeira detecção é a da última passagem de cada tile, os tiles aparecem às vezes
 como retângulos na camada da situação. **O ASF só tem produtos de 04/01 a 28/02/2026 por

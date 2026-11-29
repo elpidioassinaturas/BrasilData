@@ -98,7 +98,7 @@ pub mod worldcover;
 pub mod zee;
 pub mod zoom;
 
-pub use catalogo::{FICHAS, SOBRE, SOBRE_AVISO, TEMAS};
+pub use catalogo::{AGRUPADOS, FICHAS, SOBRE, SOBRE_AVISO, TEMAS};
 
 /// Uma parte do texto [`SOBRE`]: `tudo`, `autoria` (a versão, o autor, a licença e o repositório),
 /// `fontes` ou `contribuir`. As partes são os parágrafos que o `scripts/gerar.py` escreve.
@@ -203,6 +203,12 @@ pub struct Ficha {
 /// A ficha do comando `id`.
 pub fn ficha(id: &str) -> Option<&'static Ficha> {
     FICHAS.iter().find(|f| f.id == id)
+}
+
+/// O comando que traz o tema `id`: o dele, ou o que o agrupa com outros ([`AGRUPADOS`]: o
+/// PRODES de cada bioma vem do comando `prodes`).
+pub fn comando_do_tema(id: &str) -> &str {
+    AGRUPADOS.iter().find(|(t, _)| *t == id).map_or(id, |(_, c)| c)
 }
 
 /// O tema de uma camada do mapa, pelo nome.

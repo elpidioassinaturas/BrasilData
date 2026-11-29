@@ -10,7 +10,7 @@ use crate::{
 /// camada Indicadores por município tem uma por fonte, e a ficha é a da fonte.
 pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
     if let Some(t) = tema_da_camada(nome) {
-        return Some(t.id);
+        return Some(crate::comando_do_tema(t.id));
     }
     let n = nome.strip_prefix(PREFIXO)?;
     let por_fonte = [
@@ -48,25 +48,16 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
     } else if crate::radar_pc::eh_daqui(nome) {
         if n.starts_with("Composição") { "radar-10m-cor" } else { "radar-10m" }
     } else if nisar::eh_do_nisar(nome) {
-        if n.starts_with("Radar HH") {
-            "nisar-hh"
-        } else if n.starts_with("Radar HV") {
-            "nisar-hv"
-        } else if n.starts_with("Razão") {
-            "nisar-razao"
-        } else if n.starts_with("Composição temporal") {
+        // HH, HV e a razão vêm do comando nisar (a polarização na janela).
+        if n.starts_with("Composição temporal") {
             "nisar-tempo"
-        } else {
+        } else if n.starts_with("Composição") {
             "nisar-cor"
+        } else {
+            "nisar"
         }
     } else if radar::eh_do_radar(nome) {
-        if n.starts_with("Radar VV") {
-            "radar-vv"
-        } else if n.starts_with("Radar VH") {
-            "radar-vh"
-        } else {
-            "radar-razao"
-        }
+        "radar"
     } else if sol::eh_do_sol(nome) {
         "sol-radiacao"
     } else if crate::vento::eh_do_vento(nome) {
@@ -86,15 +77,7 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
     } else if gedi::eh_do_gedi(nome) {
         gedi::Variavel::TODAS.into_iter().find(|v| v.camada() == nome)?.comando()
     } else if dist::eh_do_dist(nome) {
-        if n.starts_with("Perturbação, dias") {
-            "dist-data"
-        } else if n.starts_with("Confiança") {
-            "dist-confianca"
-        } else if n.starts_with("Intensidade") {
-            "dist-intensidade"
-        } else {
-            "dist-situacao"
-        }
+        "dist"
     } else if nome == chm::CAMADA {
         "chm-altura"
     } else if nome == crate::chm_amazonia::CAMADA {
@@ -200,10 +183,12 @@ mod tests {
             ("BrasilData: Vazão nas estações (ANA)", "vazao-estacoes"),
             ("BrasilData: Chuva nas estações (CEMADEN)", "cemaden-chuva"),
             ("BrasilData: Alertas vigentes (CEMADEN)", "cemaden-alertas"),
-            ("BrasilData: Radar HV em dB (NISAR, 01/11/2026)", "nisar-hv"),
+            ("BrasilData: Radar HV em dB (NISAR, 01/11/2026)", "nisar"),
+            ("BrasilData: Razão HV/HH em dB (NISAR, 01/11/2026)", "nisar"),
             ("BrasilData: Composição HH, HV, HH − HV (NISAR, 01/11/2026)", "nisar-cor"),
             ("BrasilData: Composição temporal HH, HV, variação do HV (NISAR, 08/10/2026 a 13/11/2026)", "nisar-tempo"),
-            ("BrasilData: Razão VH/VV em dB (Sentinel-1, 26/10/2026)", "radar-razao"),
+            ("BrasilData: Razão VH/VV em dB (Sentinel-1, 26/10/2026)", "radar"),
+            ("BrasilData: Radar VV em dB (Sentinel-1, 26/10/2026)", "radar"),
             ("BrasilData: Vento a 50 m (NASA POWER)", "vento-50m"),
             ("BrasilData: Cenas do EMIT de 2024 com até 30% de nuvem (NASA)", "emit-cenas"),
             ("BrasilData: Vento a 50 m em março (NASA POWER)", "vento-50m"),
@@ -211,8 +196,11 @@ mod tests {
             ("BrasilData: Evapotranspiração, média do ano (NASA POWER)", "power-evapotranspiracao"),
             ("BrasilData: Radar VV 10 m, mediana de 10 passagens (Sentinel-1, 03/08/2026 a 19/11/2026)", "radar-10m"),
             ("BrasilData: Composição VV, VH, RVI 10 m, mediana de 10 passagens (Sentinel-1, 03/08/2026 a 19/11/2026)", "radar-10m-cor"),
-            ("BrasilData: Perturbação, dias antes de 28/02/2026 (OPERA DIST-S1)", "dist-data"),
-            ("BrasilData: Perturbação da vegetação (OPERA DIST-S1, até 28/02/2026)", "dist-situacao"),
+            ("BrasilData: Perturbação, dias antes de 28/02/2026 (OPERA DIST-S1)", "dist"),
+            ("BrasilData: Perturbação da vegetação (OPERA DIST-S1, até 28/02/2026)", "dist"),
+            // O PRODES de cada bioma vem do comando prodes, e a ficha é a dele.
+            ("BrasilData: Desmatamento anual (PRODES Cerrado)", "prodes"),
+            ("BrasilData: Desmatamento anual (PRODES Amazônia Legal)", "prodes"),
             ("BrasilData: Biomassa acima do solo (GEDI L4D)", "gedi-biomassa"),
             ("BrasilData: Uso e cobertura 2024 (MapBiomas, recortado)", "mapbiomas-cobertura"),
             ("BrasilData: Elevação (Copernicus GLO-30)", "elevacao"),
