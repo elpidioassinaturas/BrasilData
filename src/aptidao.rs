@@ -49,7 +49,8 @@ pub fn expressao() -> String {
     e
 }
 
-/// O estilo, no formato do `style.add`: cada grupo na cor oficial, com contorno cinza fino.
+/// O estilo, no formato do `style.add`: cada grupo na cor oficial, com contorno cinza fino, e o
+/// símbolo (`simb_apt`, como 1(b)C) no rótulo, que separa as classes dentro do grupo.
 pub fn estilo() -> String {
     let borda = json!([122, 127, 127, 255]);
     let classes: Vec<Value> = GRUPOS
@@ -60,7 +61,7 @@ pub fn estilo() -> String {
         "renderer": {"Unique": {"field": CAMPO, "classes": classes,
             "other": {"fill": [255, 255, 255, 255], "stroke": borda, "stroke_width": 0.3, "size": 0.0, "marker": "Circle"},
             "ramp": "Harbour"}},
-        "labels": {"enabled": false, "field": "simb_apt", "size": 7.0, "color": [40, 40, 40, 255], "halo": true, "bold": false,
+        "labels": {"enabled": true, "field": "simb_apt", "size": 7.0, "color": [40, 40, 40, 255], "halo": true, "bold": false,
             "min_scale": null, "max_scale": null, "closest": null, "farthest": null, "placement": "Center"},
         "transparency": 0.0}])
     .to_string()
@@ -81,5 +82,7 @@ mod tests {
         assert_eq!(classes.len(), GRUPOS.len());
         assert_eq!(classes[0][1]["fill"], json!([170, 255, 0, 255]));
         assert_eq!(v[0]["renderer"]["Unique"]["field"], CAMPO);
+        assert_eq!(v[0]["labels"]["enabled"], true);
+        assert_eq!(v[0]["labels"]["field"], "simb_apt");
     }
 }
