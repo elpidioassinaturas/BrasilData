@@ -5302,16 +5302,14 @@ fn propriedades_hidricas(req: &Request) -> Result<Value, String> {
     .map_err(|e| hybras::erro_do_rigeo(&e).unwrap_or(e))
 }
 
-/// Quantos valores distintos o campo `campo` tem na camada: um dissolve por ele, que sai logo
-/// depois (o plugin não lê os pontos). Nada quando o dissolve falha.
+/// Quantos textos distintos o campo `campo` tem na camada, pelas estatísticas da coluna do RustGIS
+/// (o plugin não lê os pontos). Nada quando elas falham ou param de contar.
 fn lugares_distintos(camada: &str, campo: &str) -> Option<u64> {
-    let r = host::run("gp.run", json!({"tool": "dissolve", "params": {"input": camada, "field": campo}})).ok()?;
-    let id = r.get("layer").or_else(|| r["layers"].get(0)).cloned()?;
-    let provisoria = format!("{camada} (lugares)");
-    host::run("layer.rename", json!({"layer": id, "name": provisoria})).ok()?;
-    let n = feicoes_da_camada(&provisoria).ok().flatten();
-    let _ = remover(&[&provisoria]);
-    n
+    let r = host::run("table.statistics", json!({"layer": camada, "field": campo})).ok()?;
+    if r["distinctCapped"].as_bool() == Some(true) {
+        return None;
+    }
+    r["distinct"].as_u64()
 }
 
 /// Mais UFs que isto no retângulo é área grande demais para a chuva do CEMADEN: cada UF é um

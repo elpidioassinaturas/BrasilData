@@ -57,13 +57,23 @@ pub fn erro_do_rigeo(erro: &str) -> Option<String> {
     }
     let e = erro.to_ascii_lowercase();
     let tem = |lista: &[&str]| lista.iter().any(|r| e.contains(r));
-    if tem(&["timeout", "timed out", "connect", "dns", "unreachable", "refused", "reset", "http 5"]) {
+    let status = status_http(&e);
+    if status.is_some_and(|s| s >= 500) || tem(&["timeout", "timed out", "connect", "dns", "unreachable", "refused", "reset"]) {
         Some("o RIGEO do SGB, onde está o HYBRAS, não respondeu; tente mais tarde".into())
-    } else if tem(&["http 4", "not a zip", "html"]) {
+    } else if status.is_some_and(|s| (400..500).contains(&s)) || tem(&["not a zip", "html"]) {
         Some(format!("o RIGEO do SGB não entregou o zip do HYBRAS (o endereço pode ter mudado; veja {URL}): {erro}"))
     } else {
         None
     }
+}
+
+/// O status HTTP de um erro do RustGIS, nas duas formas dele: "http status: 500" e "HTTP 500" (em
+/// minúsculas).
+fn status_http(e: &str) -> Option<u16> {
+    ["http status: ", "http "].iter().find_map(|marca| {
+        let resto = &e[e.find(marca)? + marca.len()..];
+        resto.get(..3).filter(|s| s.bytes().all(|b| b.is_ascii_digit())).and_then(|s| s.parse().ok())
+    })
 }
 
 /// A citação, como o SGB pede (o artigo é de acesso aberto).
@@ -458,8 +468,12 @@ mod testes {
         // O erro do rustgis-cli do main com o RIGEO fora do ar, em 28/11/2026.
         let e = "https://rigeo.sgb.gov.br/bitstream/doc/19021/11/hybras_v1_2020.zip: timeout: connect (a large file: add it with Home › Add › Add Data › From URL, which downloads in the background)";
         assert!(erro_do_rigeo(e).unwrap().contains("não respondeu"));
+        // O erro do rustgis-cli do main em 29/11/2026: o RIGEO dava 200 no HEAD e 500 no GET.
+        let e = "https://rigeo.sgb.gov.br/bitstream/doc/19021/11/hybras_v1_2020.zip: http status: 500";
+        assert!(erro_do_rigeo(e).unwrap().contains("não respondeu"));
         // O endereço e o status, como o RustGIS os junta (message_with_address).
         assert!(erro_do_rigeo(&format!("{URL}: HTTP 503")).unwrap().contains("não respondeu"));
+        assert!(erro_do_rigeo(&format!("{URL}: http status: 404")).unwrap().contains("o endereço pode ter mudado"));
         assert!(erro_do_rigeo(&format!("{URL}: HTTP 404")).unwrap().contains("o endereço pode ter mudado"));
         assert!(erro_do_rigeo(&format!("{URL}: not a zip archive (or a damaged one)")).unwrap().contains("não entregou"));
         assert_eq!(erro_do_rigeo("no layer 'x'"), None);
