@@ -11,6 +11,7 @@ use crate::aptidao;
 use crate::aqueduct;
 use crate::bam;
 use crate::bdc;
+use crate::car;
 use crate::cemaden;
 use crate::censo;
 use crate::chelsa;
@@ -1233,6 +1234,29 @@ fn ja_no_mapa(nome: &str, recorta: bool) -> Result<Option<Value>, String> {
     Ok(Some(json!({"layer": nome, "already": true})))
 }
 
+/// O CAR pela cópia nacional em GeoParquet ([`car`]), lida no lugar, uma vista de cada vez, sem
+/// os cancelados: o caminho do desktop, que o servidor do SICAR recusa. Não sai recortada pela
+/// área (o RustGIS ainda não lê um retângulo de um GeoParquet para uma camada comum).
+fn car_copia() -> Result<Value, String> {
+    // Já no mapa (o app desktop a abriu depois do primeiro clique): o filtro e as cores.
+    if nomes()?.iter().any(|n| n == car::CAMADA) {
+        let _ = host::run("layer.definitionQuery", json!({"layer": car::CAMADA, "where": car::FILTRO}));
+        estilo_padrao(car::CAMADA, car::ESTILO, &car::estilo());
+        avisar(car::AVISO);
+        return Ok(json!({"layer": car::CAMADA, "already": true, "report": car::AVISO}));
+    }
+    let r = host::run("layer.addUrl", json!({"url": car::URL, "name": car::CAMADA, "zoom": false}))?;
+    if r.get("request").is_some() || r.get("downloading").is_some() {
+        // O app desktop abre o arquivo fora do plugin: o filtro e o estilo vêm no próximo clique.
+        avisar(&format!("{}. Quando a camada aparecer, clique de novo para tirar os cancelados e pôr as cores", car::AVISO));
+        return Ok(json!({"downloading": car::CAMADA}));
+    }
+    let _ = host::run("layer.definitionQuery", json!({"layer": car::CAMADA, "where": car::FILTRO}));
+    estilo_padrao(car::CAMADA, car::ESTILO, &car::estilo());
+    avisar(car::AVISO);
+    Ok(json!({"layer": car::CAMADA, "source": "source.coop", "inPlace": true, "report": car::AVISO}))
+}
+
 /// Se o retângulo `dentro` cabe em `fora` (com folga de arredondamento).
 fn retangulo_cabe(dentro: [f64; 4], fora: [f64; 4]) -> bool {
     let f = 1e-6;
@@ -1493,7 +1517,11 @@ fn zee_do_estado() -> Result<Value, String> {
 /// baixa fora do plugin), junta-as (`gp.run merge`) e termina como os outros temas. No app web
 /// as páginas chegam depois; um segundo clique junta e recorta.
 fn tema_proprio(t: &Tema) -> Result<Value, String> {
-    let r = tema_proprio_de(t).map_err(crate::explicar)?;
+    let r = match tema_proprio_de(t) {
+        // O desktop não fala com o SICAR (TLS antigo): o CAR vem da cópia em GeoParquet.
+        Err(e) if t.id == car::TEMA && car::tls_antigo(&e) => return car_copia(),
+        r => r.map_err(crate::explicar)?,
+    };
     // A aptidão agrícola: o RustGIS calcula o grupo de cada polígono, pintado nas cores da Embrapa.
     if t.id == aptidao::ID
         && let Some(nome) = r["layer"].as_str()
@@ -2294,6 +2322,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
         } else if chelsa::eh_do_chelsa(&n) {
             let fonte = if chelsa::eh_normal(&n) { chelsa::CITACAO_NORMAL } else { chelsa::CITACAO };
             lista.push(json!({"layer": n, "source": fonte, "license": chelsa::LICENCA}));
+        } else if car::eh_a_copia(&n) {
+            lista.push(json!({"layer": n, "source": car::CITACAO, "license": car::LICENCA}));
         } else if n == ana::VAZAO {
             lista.push(json!({"layer": n, "source": ana::CITACAO, "license": ana::LICENCA}));
         } else if n == cemaden::CHUVA {
