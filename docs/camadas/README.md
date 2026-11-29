@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 213 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 214 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -76,6 +76,7 @@ A ficha de cada uma das 213 camadas que os botões da aba BrasilData trazem: o q
 | [Solos (BDiA 1:250.000)](solos.md) | Meio físico › Solos | O mapa de solos do Brasil: as unidades de mapeamento com a classe do Sistema Brasileiro de Classificação de Solos (SiBCS) até o 4º nível, a textura, o relevo e as inclusões. |
 | [Mapa de solos de Minas Gerais (UFV, Cetec, UFLA e Feam, 2010)](mg-solos.md) | Meio físico › Solos | O mapa de solos de Minas Gerais: as unidades de mapeamento com a classe de solo dominante, do levantamento da UFV, do Cetec, da UFLA e da Feam. |
 | [Aptidão agrícola das terras de MG (Embrapa, 1:500.000)](mg-aptidao.md) | Meio físico › Solos | A aptidão agrícola das terras de Minas Gerais: para que uso cada terra serve (lavoura, pastagem plantada, silvicultura, pastagem natural ou preservação), em três níveis de manejo. |
+| [Aptidão agrícola das terras (Embrapa, 2024)](aptidao-agricola.md) | Meio físico › Solos | A aptidão agrícola das terras do Brasil: para que uso cada terra serve (lavouras, pastagem plantada, silvicultura, pastagem natural ou preservação), em três níveis de manejo, no sistema de Ramalho Filho e Beek. |
 | [Capacidade de infiltração dos solos de MG (SGB/CPRM)](mg-infiltracao.md) | Meio físico › Solos | A capacidade de infiltração da água nos solos de Minas Gerais, do Mapa Hidrogeológico do Serviço Geológico do Brasil. |
 | [Capacidade de água disponível nos solos de MG (ANA e UFPR)](mg-agua-disponivel.md) | Meio físico › Solos | A capacidade de água disponível (CAD ou AWC) dos solos de Minas Gerais: quanta água o solo guarda para as plantas. |
 | [Vulnerabilidade do solo à erosão (ZEE-MG)](mg-zee-erosao.md) | Meio físico › Solos | A vulnerabilidade do solo à erosão do Zoneamento Ecológico-Econômico de Minas Gerais: o risco potencial de erosão combinado com a intensidade das chuvas e a exposição do solo. |

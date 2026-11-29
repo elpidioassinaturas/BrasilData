@@ -296,7 +296,7 @@ Algumas camadas só abrem num dos aplicativos, e a ajuda de cada botão diz quan
 ## Fontes
 
 <!-- fontes: início (gerado por scripts/gerar.py a partir do fontes.csv; não edite à mão) -->
-124 camadas de 22 fontes, na ordem do `fontes.csv`. *App web*: se o servidor permite pedidos do navegador (CORS); *Recorte*: se a camada é recortada pela área. A ficha de cada camada (o que é, período, escala, unidades, legenda, cuidados de uso) e um mapa exemplo estão em [docs/camadas](docs/camadas/README.md).
+125 camadas de 23 fontes, na ordem do `fontes.csv`. *App web*: se o servidor permite pedidos do navegador (CORS); *Recorte*: se a camada é recortada pela área. A ficha de cada camada (o que é, período, escala, unidades, legenda, cuidados de uso) e um mapa exemplo estão em [docs/camadas](docs/camadas/README.md).
 
 | Grupo | Camada | Fonte | Serviço | Licença | App web | Recorte |
 |---|---|---|---|---|---|---|
@@ -317,6 +317,7 @@ Algumas camadas só abrem num dos aplicativos, e a ajuda de cada botão diz quan
 | Meio físico › Solos | Solos (BDiA 1:250.000) | IBGE, Banco de Dados de Informações Ambientais (BDiA) | [WFS](https://geoservicos.ibge.gov.br/geoserver/wfs) `BDIA:pedo_area` | uso livre com citação da fonte | sim | sim |
 | Meio físico › Solos | Mapa de solos de Minas Gerais (UFV, Cetec, UFLA e Feam, 2010) | IDE-Sisema, Mapa de solos do Estado de Minas Gerais (UFV, Cetec, UFLA e Feam, 2010) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_1502_mg_mapa_solos_pol` | licença não declarada no serviço | sim | sim |
 | Meio físico › Solos | Aptidão agrícola das terras de MG (Embrapa, 1:500.000) | IDE-Sisema, Aptidão agrícola das terras de Minas Gerais (Embrapa, 1:500.000) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_1504_mg_solos_aptidao_agricola_pol` | uso irrestrito (licenceUnrestricted nos metadados da IDE-Sisema) | sim | sim |
+| Meio físico › Solos | Aptidão agrícola das terras (Embrapa, 2024) | Carvalho Filho, A. de; Lumbreras, J. F.; Coelho, M. R. e outros (Embrapa Solos e IBGE), Mapa de aptidão agrícola das terras do Brasil, escala 1:500.000 (2ª aproximação), 2024, pelo GeoInfo da Embrapa | [WFS](https://geoinfo.dados.embrapa.br/geoserver/ows) `geonode:aptidao_agr_bra` | CC BY-NC 4.0: uso não comercial, citando a Embrapa | sim | sim |
 | Meio físico › Solos | Capacidade de infiltração dos solos de MG (SGB/CPRM) | IDE-Sisema, Capacidade de infiltração dos solos, do Mapa Hidrogeológico de Minas Gerais (SGB/CPRM, 1:500.000) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_1504_mg_infil_solos_pol` | uso irrestrito (licenceUnrestricted nos metadados da IDE-Sisema) | sim | sim |
 | Meio físico › Solos | Capacidade de água disponível nos solos de MG (ANA e UFPR) | IDE-Sisema, Capacidade de água disponível nos solos (ANA e UFPR, Atlas Irrigação) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_1504_mg_capacidade_agua_solos_pol` | uso irrestrito (licenceUnrestricted nos metadados da IDE-Sisema) | sim | sim |
 | Meio físico › Solos | Vulnerabilidade do solo à erosão (ZEE-MG) | IDE-Sisema, Zoneamento Ecológico-Econômico de Minas Gerais (UFLA e Sisema, 2005 a 2008) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_2401_mg_vulnerabilidade_solos_erosao_pol` | licença não declarada no serviço | sim | sim |

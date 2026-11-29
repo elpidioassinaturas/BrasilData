@@ -13,6 +13,7 @@
 pub mod amostragem;
 pub mod ana;
 pub mod anadem;
+pub mod aptidao;
 pub mod aqueduct;
 pub mod bam;
 pub mod bdc;

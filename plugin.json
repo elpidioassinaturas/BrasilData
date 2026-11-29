@@ -247,6 +247,13 @@
       "params": "{}"
     },
     {
+      "id": "aptidao-agricola",
+      "label": "Aptidão agrícola das terras (Embrapa)",
+      "help": "Aptidão agrícola das terras (Embrapa, 2024): a aptidão agrícola das terras do Brasil: para que uso cada terra serve (lavouras, pastagem plantada, silvicultura, pastagem natural ou preservação), em três níveis de manejo, no sistema de Ramalho Filho e Beek. Fonte: Carvalho Filho, A. de; Lumbreras, J. F.; Coelho, M. R. e outros (Embrapa Solos e IBGE), Mapa de aptidão agrícola das terras do Brasil, escala 1:500.000 (2ª aproximação), 2024, pelo GeoInfo da Embrapa. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Classificação de pequena escala; não substitui a avaliação da terra na propriedade. As unidades de conservação de proteção integral, as terras indígenas e as áreas sem desmatamento não foram avaliadas. Os polígonos vêm recortados pela área. Período: mapa da Embrapa Solos com o IBGE, 2ª aproximação, publicado em 2024. Resolução ou escala: escala 1:500.000, a partir do mapa de solos do IBGE a 1:250.000. Unidades: área em km² (area_km2). Licença: CC BY-NC 4.0: uso não comercial, citando a Embrapa. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/aptidao-agricola.md",
+      "icon": "polygon_layer",
+      "params": "{}"
+    },
+    {
       "id": "mg-infiltracao",
       "label": "Infiltração dos solos de MG (Sisema)",
       "help": "Capacidade de infiltração dos solos de MG (SGB/CPRM): a capacidade de infiltração da água nos solos de Minas Gerais, do Mapa Hidrogeológico do Serviço Geológico do Brasil. Fonte: IDE-Sisema, Capacidade de infiltração dos solos, do Mapa Hidrogeológico de Minas Gerais (SGB/CPRM, 1:500.000). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Classes qualitativas, deduzidas do tipo de solo; não medem a taxa de infiltração no campo. Período: Mapa Hidrogeológico de Minas Gerais (SGB/CPRM). Resolução ou escala: escala 1:500.000 (1:100.000 no Quadrilátero Ferrífero). Unidades: sem unidade. Licença: uso irrestrito (licenceUnrestricted nos metadados da IDE-Sisema). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mg-infiltracao.md",
@@ -3585,6 +3592,7 @@
               "solos",
               "mg-solos",
               "mg-aptidao",
+              "aptidao-agricola",
               "mg-infiltracao",
               "mg-agua-disponivel",
               "mg-zee-erosao",

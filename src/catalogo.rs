@@ -293,6 +293,23 @@ pub const TEMAS: &[Tema] = &[
         ordem: "",
     },
     Tema {
+        id: "aptidao-agricola",
+        grupo: "Meio físico",
+        nome: "Aptidão agrícola das terras (Embrapa, 2024)",
+        servico: "https://geoinfo.dados.embrapa.br/geoserver/ows",
+        tipo: "wfs",
+        camada: "geonode:aptidao_agr_bra",
+        geometria: "poligono",
+        recorta: true,
+        fonte: "Carvalho Filho, A. de; Lumbreras, J. F.; Coelho, M. R. e outros (Embrapa Solos e IBGE), Mapa de aptidão agrícola das terras do Brasil, escala 1:500.000 (2ª aproximação), 2024, pelo GeoInfo da Embrapa",
+        licenca: "CC BY-NC 4.0: uso não comercial, citando a Embrapa",
+        filtro: "",
+        campos: "simb_apt,legenda_ap,nom_unidad,legenda,ambiente,clima_1,apt_comp1,lima_comp1,limb_comp1,limc_comp1,area_km2",
+        geom: "geometry",
+        pagina: 1000,
+        ordem: "ogc_fid",
+    },
+    Tema {
         id: "mg-infiltracao",
         grupo: "Meio físico",
         nome: "Capacidade de infiltração dos solos de MG (SGB/CPRM)",
@@ -2317,6 +2334,18 @@ pub const FICHAS: &[Ficha] = &[
         web: "sim",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mg-aptidao.md",
         texto: "Aptidão agrícola das terras de MG (Embrapa, 1:500.000)\nA aptidão agrícola das terras de Minas Gerais: para que uso cada terra serve (lavoura, pastagem plantada, silvicultura, pastagem natural ou preservação), em três níveis de manejo.\nFonte: IDE-Sisema.\nPeríodo: mapa da Embrapa (2ª aproximação), digitalizado pelo Sisema.\nResolução ou escala: escala 1:500.000.\nUnidades: área em ha (area_ha) e km² (area_km2).\nLegenda: Polígonos pelo símbolo do sistema de aptidão (simb_apt, como 3(a) ou 4p) e o texto da legenda; os solos e a aptidão de até quatro componentes. 1 a 3: lavouras; 4: pastagem plantada; 5: silvicultura ou pastagem natural; 6: preservação. Letras maiúsculas, aptidão boa; minúsculas, regular; entre parênteses, restrita.\nCuidados: Classificação de pequena escala; não substitui a avaliação da terra na propriedade. Áreas urbanas e corpos d'água ficam sem símbolo.\nLicença: uso irrestrito (licenceUnrestricted nos metadados da IDE-Sisema).\nCitação: IDE-Sisema, Aptidão agrícola das terras de Minas Gerais (Embrapa, 1:500.000).\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mg-aptidao.md",
+    },
+    Ficha {
+        id: "aptidao-agricola",
+        o_que_e: "A aptidão agrícola das terras do Brasil: para que uso cada terra serve (lavouras, pastagem plantada, silvicultura, pastagem natural ou preservação), em três níveis de manejo, no sistema de Ramalho Filho e Beek.",
+        periodo: "mapa da Embrapa Solos com o IBGE, 2ª aproximação, publicado em 2024",
+        resolucao: "escala 1:500.000, a partir do mapa de solos do IBGE a 1:250.000",
+        unidades: "área em km² (area_km2)",
+        legenda: "Polígonos pelo grupo (campo grupo), nas cores do estilo oficial da Embrapa: 1 a 3, lavouras com aptidão boa, regular ou restrita em ao menos um nível de manejo; 4, pastagem plantada; 5, silvicultura ou pastagem natural; 6, sem aptidão agrícola (preservação); e as áreas não avaliadas (terra indígena, unidade de conservação, área não desmatada, corpos d'água e área urbana). O símbolo (simb_apt, como 1(b)C ou 4p) e o texto da legenda (legenda_ap) dão o detalhe: maiúscula, aptidão boa; minúscula, regular; entre parênteses, restrita; A, B e C são os níveis de manejo, do primitivo ao desenvolvido. Também: a unidade de mapeamento, o ambiente, o clima e as limitações do primeiro componente.",
+        cuidados: "Classificação de pequena escala; não substitui a avaliação da terra na propriedade. As unidades de conservação de proteção integral, as terras indígenas e as áreas sem desmatamento não foram avaliadas. Os polígonos vêm recortados pela área.",
+        web: "sim",
+        pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/aptidao-agricola.md",
+        texto: "Aptidão agrícola das terras (Embrapa, 2024)\nA aptidão agrícola das terras do Brasil: para que uso cada terra serve (lavouras, pastagem plantada, silvicultura, pastagem natural ou preservação), em três níveis de manejo, no sistema de Ramalho Filho e Beek.\nFonte: Carvalho Filho.\nPeríodo: mapa da Embrapa Solos com o IBGE, 2ª aproximação, publicado em 2024.\nResolução ou escala: escala 1:500.000, a partir do mapa de solos do IBGE a 1:250.000.\nUnidades: área em km² (area_km2).\nLegenda: Polígonos pelo grupo (campo grupo), nas cores do estilo oficial da Embrapa: 1 a 3, lavouras com aptidão boa, regular ou restrita em ao menos um nível de manejo; 4, pastagem plantada; 5, silvicultura ou pastagem natural; 6, sem aptidão agrícola (preservação); e as áreas não avaliadas (terra indígena, unidade de conservação, área não desmatada, corpos d'água e área urbana). O símbolo (simb_apt, como 1(b)C ou 4p) e o texto da legenda (legenda_ap) dão o detalhe: maiúscula, aptidão boa; minúscula, regular; entre parênteses, restrita; A, B e C são os níveis de manejo, do primitivo ao desenvolvido. Também: a unidade de mapeamento, o ambiente, o clima e as limitações do primeiro componente.\nCuidados: Classificação de pequena escala; não substitui a avaliação da terra na propriedade. As unidades de conservação de proteção integral, as terras indígenas e as áreas sem desmatamento não foram avaliadas. Os polígonos vêm recortados pela área.\nLicença: CC BY-NC 4.0: uso não comercial, citando a Embrapa.\nCitação: Carvalho Filho, A. de; Lumbreras, J. F.; Coelho, M. R. e outros (Embrapa Solos e IBGE), Mapa de aptidão agrícola das terras do Brasil, escala 1:500.000 (2ª aproximação), 2024, pelo GeoInfo da Embrapa.\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/aptidao-agricola.md",
     },
     Ficha {
         id: "mg-infiltracao",
@@ -4674,7 +4703,7 @@ pub const FICHAS: &[Ficha] = &[
 
 /// O texto da seção Sobre (o do painel Área de trabalho): autoria, versão, licença, repositório,
 /// fontes e como contribuir.
-pub const SOBRE: &str = "BrasilData 0.1.83, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData\n\nFontes dos dados: IBGE, SGB (Serviço Geológico do Brasil), IDE-Sisema, INPE, ANA, ANP, ANEEL, INCRA, ANM, MMA, IAT, Kuzma, FUNAI, Serviço Florestal Brasileiro, IBAMA, DNIT, ANAC, ANTAQ, MapBiomas, SEMA-DF, SEMAC-SE e SEDAM-RO, pelos serviços de cada órgão; Copernicus DEM GLO-30 (DLR e Airbus, pelo Planetary Computer); Banco Central (Pix e crédito rural); TSE; Novo CAGED (IPEA Data); Ministério da Saúde (CNES, pelo geobr do Ipea); Open-Meteo (previsão do ECMWF, da NOAA e do DWD); CHIRPS v3 (Climate Hazards Center, UCSB) e Copernicus Land Monitoring Service (pelo Copernicus Data Space).\n\nComo contribuir: sentiu falta de algum dado? Abra uma issue em https://github.com/elpidioassinaturas/BrasilData/issues com o nome do dado, o órgão que o publica, o endereço do serviço (WFS, ArcGIS REST, API ou arquivo) e para que você o usaria. Para trazer a fonte você mesmo, acrescente uma linha ao fontes.csv, rode python scripts/gerar.py e abra um pull request. Correções, avisos de serviço fora do ar e relatos de uso também são bem-vindos.";
+pub const SOBRE: &str = "BrasilData 0.1.83, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData\n\nFontes dos dados: IBGE, SGB (Serviço Geológico do Brasil), IDE-Sisema, INPE, ANA, ANP, ANEEL, INCRA, ANM, MMA, IAT, Carvalho Filho, Kuzma, FUNAI, Serviço Florestal Brasileiro, IBAMA, DNIT, ANAC, ANTAQ, MapBiomas, SEMA-DF, SEMAC-SE e SEDAM-RO, pelos serviços de cada órgão; Copernicus DEM GLO-30 (DLR e Airbus, pelo Planetary Computer); Banco Central (Pix e crédito rural); TSE; Novo CAGED (IPEA Data); Ministério da Saúde (CNES, pelo geobr do Ipea); Open-Meteo (previsão do ECMWF, da NOAA e do DWD); CHIRPS v3 (Climate Hazards Center, UCSB) e Copernicus Land Monitoring Service (pelo Copernicus Data Space).\n\nComo contribuir: sentiu falta de algum dado? Abra uma issue em https://github.com/elpidioassinaturas/BrasilData/issues com o nome do dado, o órgão que o publica, o endereço do serviço (WFS, ArcGIS REST, API ou arquivo) e para que você o usaria. Para trazer a fonte você mesmo, acrescente uma linha ao fontes.csv, rode python scripts/gerar.py e abra um pull request. Correções, avisos de serviço fora do ar e relatos de uso também são bem-vindos.";
 
 /// O aviso do botão Sobre: o resumo do [`SOBRE`].
 pub const SOBRE_AVISO: &str = "BrasilData 0.1.83, do Professor Elpídio (LABGEO/UFV), sob a licença MIT: https://github.com/elpidioassinaturas/BrasilData. A autoria, as fontes dos dados e como contribuir estão nas abas Sobre, no fim do painel Área de trabalho.";

@@ -7,6 +7,7 @@ use rustgis_plugin::{Request, Value, geojson, host, json};
 use crate::amostragem::{self, Candidato, Sorteio};
 use crate::ana;
 use crate::anadem;
+use crate::aptidao;
 use crate::aqueduct;
 use crate::bam;
 use crate::bdc;
@@ -1490,6 +1491,15 @@ fn zee_do_estado() -> Result<Value, String> {
 /// as páginas chegam depois; um segundo clique junta e recorta.
 fn tema_proprio(t: &Tema) -> Result<Value, String> {
     let r = tema_proprio_de(t).map_err(crate::explicar)?;
+    // A aptidão agrícola: o RustGIS calcula o grupo de cada polígono, pintado nas cores da Embrapa.
+    if t.id == aptidao::ID
+        && let Some(nome) = r["layer"].as_str()
+        && r.get("already").is_none()
+    {
+        host::run("edit.addField", json!({"layer": nome, "name": aptidao::CAMPO, "type": "text"}))?;
+        host::run("edit.calculateField", json!({"layer": nome, "field": aptidao::CAMPO, "expression": aptidao::expressao()}))?;
+        estilo_padrao(nome, aptidao::ESTILO, &aptidao::estilo());
+    }
     // As camadas que o SGB pinta por classe vêm com as cores dele.
     if let (Some((estilo, texto)), Some(nome)) = (sgb::estilo_do_tema(t.id), r["layer"].as_str())
         && r.get("already").is_none()
