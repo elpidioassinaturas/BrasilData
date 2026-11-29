@@ -12,8 +12,8 @@ use crate::aqueduct;
 use crate::bam;
 use crate::bdc;
 use crate::cemaden;
-use crate::chelsa;
 use crate::censo;
+use crate::chelsa;
 use crate::chm;
 use crate::chm_amazonia;
 use crate::clms;
@@ -5687,8 +5687,10 @@ fn vazao_nas_estacoes() -> Result<Value, String> {
     }
     estilo_padrao(nome, ana::ESTILO, &ana::estilo());
     let recorte = if area { format!(" de {lidas} no retângulo, recortadas pela área") } else { " na vista".into() };
-    let quando = ultima.as_deref().map(|u| format!("; leitura mais recente em {} (horário de Brasília)", ana::hora_br(u))).unwrap_or_default();
-    let sem_ref = if referencias.is_empty() { "; o SNIRH não deu as estatísticas das estações, e a cor da situação ficou de fora" } else { "" };
+    let quando =
+        ultima.as_deref().map(|u| format!("; leitura mais recente em {} (horário de Brasília)", ana::hora_br(u))).unwrap_or_default();
+    let sem_ref =
+        if referencias.is_empty() { "; o SNIRH não deu as estatísticas das estações, e a cor da situação ficou de fora" } else { "" };
     let faltou = if sem_resposta > 0 {
         format!(
             ". {sem_resposta} {} de fora: o serviço da ANA não respondeu a tempo (o RustGIS espera até 60 s por clique). O que chegou fica guardado por uns minutos: clique de novo para completar",
@@ -5701,7 +5703,9 @@ fn vazao_nas_estacoes() -> Result<Value, String> {
         "{curto}: {ficaram} {}{recorte} (no retângulo, {com_vazao} com vazão e {so_nivel} só com o nível, de ontem e de hoje{quando}){sem_ref}{faltou}. A cor compara a vazão de agora com a série da estação: abaixo da Q95 é muito baixa; acima da Q10, alta. Dado bruto da telemetria, sem consistência. Fonte: ANA",
         if ficaram == 1 { "estação" } else { "estações" },
     ));
-    Ok(json!({"layer": nome, "read": lidas, "features": ficaram, "withFlow": com_vazao, "levelOnly": so_nivel, "noAnswer": sem_resposta, "latest": ultima}))
+    Ok(
+        json!({"layer": nome, "read": lidas, "features": ficaram, "withFlow": com_vazao, "levelOnly": so_nivel, "noAnswer": sem_resposta, "latest": ultima}),
+    )
 }
 
 /// Os códigos dos municípios (`feicoes`, com o `cod_ibge`) que têm ao menos
@@ -9625,7 +9629,13 @@ fn clima_futuro(req: &Request) -> Result<Value, String> {
     };
     // A escala vem dos valores da área: a fixa, que serve ao Brasil, deixava um estado da mesma
     // cor. A mudança que fica de um lado do zero (o aquecimento) vai numa rampa sequencial.
-    let passo = if v.temperatura() { 0.1 } else if v == chelsa::Variavel::Chuva { 10.0 } else { 1.0 };
+    let passo = if v.temperatura() {
+        0.1
+    } else if v == chelsa::Variavel::Chuva {
+        10.0
+    } else {
+        1.0
+    };
     let (rampa, escala) = match faixa_do_raster(&saida) {
         Some((a, b)) => {
             let r = if m == Medida::Mudanca { chelsa::rampa_da_mudanca(v, a, b) } else { rampa };
@@ -9640,7 +9650,11 @@ fn clima_futuro(req: &Request) -> Result<Value, String> {
         (Some(a), Some(b)) => {
             let d = b - a;
             let sinal = if d >= 0.0 { "+" } else { "−" };
-            let pct = if v.temperatura() || a.abs() < 1e-9 { String::new() } else { format!(", {sinal}{}%", formatar_decimal((d / a * 100.0).abs())) };
+            let pct = if v.temperatura() || a.abs() < 1e-9 {
+                String::new()
+            } else {
+                format!(", {sinal}{}%", formatar_decimal((d / a * 100.0).abs()))
+            };
             format!("; média na área: {} em 1981–2010 e {} em {} ({sinal}{}{pct})", num(a), num(b), p.texto(), num(d.abs()))
         }
         (Some(a), None) => format!("; média na área: {}", num(a)),

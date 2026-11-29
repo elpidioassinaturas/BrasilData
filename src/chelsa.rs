@@ -47,17 +47,23 @@ pub enum Variavel {
 }
 
 impl Variavel {
-    pub const TODAS: [Variavel; 6] =
-        [Variavel::Temperatura, Variavel::TempMaxima, Variavel::TempMinima, Variavel::Chuva, Variavel::ChuvaMesSeco, Variavel::Sazonalidade];
+    pub const TODAS: [Variavel; 6] = [
+        Variavel::Temperatura,
+        Variavel::TempMaxima,
+        Variavel::TempMinima,
+        Variavel::Chuva,
+        Variavel::ChuvaMesSeco,
+        Variavel::Sazonalidade,
+    ];
 
     /// O valor do parâmetro (padrão: a temperatura).
     pub fn ler(t: Option<&str>) -> Result<Variavel, String> {
         let Some(t) = t.map(str::trim).filter(|t| !t.is_empty()) else { return Ok(Variavel::Temperatura) };
         let t = t.to_lowercase();
-        Variavel::TODAS.into_iter().find(|v| v.valor() == t || v.codigo() == t || v.nome().to_lowercase() == t).ok_or(format!(
-            "a variável '{t}' não existe: use {}",
-            Variavel::TODAS.iter().map(|v| v.valor()).collect::<Vec<_>>().join(", ")
-        ))
+        Variavel::TODAS
+            .into_iter()
+            .find(|v| v.valor() == t || v.codigo() == t || v.nome().to_lowercase() == t)
+            .ok_or(format!("a variável '{t}' não existe: use {}", Variavel::TODAS.iter().map(|v| v.valor()).collect::<Vec<_>>().join(", ")))
     }
 
     pub fn valor(self) -> &'static str {
@@ -132,14 +138,22 @@ impl Variavel {
         const TEMP: &str = "0 49 54 149\n10 69 117 180\n16 171 217 233\n21 255 255 191\n25 253 174 97\n29 244 109 67\n35 165 0 38";
         const CHUVA: &str = "0 140 81 10\n500 216 179 101\n1000 246 232 195\n1500 199 234 229\n2200 90 180 172\n3000 1 102 94";
         match self {
-            Variavel::Temperatura | Variavel::TempMaxima | Variavel::TempMinima => (("BrasilData: temperatura (CHELSA)", TEMP), (0.0, 35.0)),
+            Variavel::Temperatura | Variavel::TempMaxima | Variavel::TempMinima => {
+                (("BrasilData: temperatura (CHELSA)", TEMP), (0.0, 35.0))
+            }
             Variavel::Chuva => (("BrasilData: chuva anual (CHELSA)", CHUVA), (300.0, 3000.0)),
             Variavel::ChuvaMesSeco => (
-                ("BrasilData: chuva do mês mais seco (CHELSA)", "0 140 81 10\n10 216 179 101\n30 246 232 195\n60 199 234 229\n100 90 180 172\n150 1 102 94"),
+                (
+                    "BrasilData: chuva do mês mais seco (CHELSA)",
+                    "0 140 81 10\n10 216 179 101\n30 246 232 195\n60 199 234 229\n100 90 180 172\n150 1 102 94",
+                ),
                 (0.0, 150.0),
             ),
             Variavel::Sazonalidade => (
-                ("BrasilData: sazonalidade da chuva (CHELSA)", "0 255 255 204\n30 199 233 180\n60 127 205 187\n90 65 182 196\n120 44 127 184\n150 37 52 148"),
+                (
+                    "BrasilData: sazonalidade da chuva (CHELSA)",
+                    "0 255 255 204\n30 199 233 180\n60 127 205 187\n90 65 182 196\n120 44 127 184\n150 37 52 148",
+                ),
                 (0.0, 150.0),
             ),
         }
@@ -149,19 +163,31 @@ impl Variavel {
     pub fn rampa_mudanca(self) -> ((&'static str, &'static str), (f64, f64)) {
         match self {
             Variavel::Temperatura | Variavel::TempMaxima | Variavel::TempMinima => (
-                ("BrasilData: mudança da temperatura (CHELSA)", "-6 33 102 172\n-2 146 197 222\n0 247 247 247\n2 244 165 130\n4 214 96 77\n6 103 0 31"),
+                (
+                    "BrasilData: mudança da temperatura (CHELSA)",
+                    "-6 33 102 172\n-2 146 197 222\n0 247 247 247\n2 244 165 130\n4 214 96 77\n6 103 0 31",
+                ),
                 (-6.0, 6.0),
             ),
             Variavel::Chuva => (
-                ("BrasilData: mudança da chuva anual (CHELSA)", "-600 140 81 10\n-200 223 194 125\n0 245 245 245\n200 128 205 193\n600 1 102 94"),
+                (
+                    "BrasilData: mudança da chuva anual (CHELSA)",
+                    "-600 140 81 10\n-200 223 194 125\n0 245 245 245\n200 128 205 193\n600 1 102 94",
+                ),
                 (-600.0, 600.0),
             ),
             Variavel::ChuvaMesSeco => (
-                ("BrasilData: mudança da chuva do mês mais seco (CHELSA)", "-40 140 81 10\n-10 223 194 125\n0 245 245 245\n10 128 205 193\n40 1 102 94"),
+                (
+                    "BrasilData: mudança da chuva do mês mais seco (CHELSA)",
+                    "-40 140 81 10\n-10 223 194 125\n0 245 245 245\n10 128 205 193\n40 1 102 94",
+                ),
                 (-40.0, 40.0),
             ),
             Variavel::Sazonalidade => (
-                ("BrasilData: mudança da sazonalidade da chuva (CHELSA)", "-30 1 102 94\n-10 128 205 193\n0 245 245 245\n10 223 194 125\n30 140 81 10"),
+                (
+                    "BrasilData: mudança da sazonalidade da chuva (CHELSA)",
+                    "-30 1 102 94\n-10 128 205 193\n0 245 245 245\n10 223 194 125\n30 140 81 10",
+                ),
                 (-30.0, 30.0),
             ),
         }
@@ -256,10 +282,11 @@ pub fn ler_modelo(t: Option<&str>) -> Result<Option<usize>, String> {
     if l.starts_with("media") || l.starts_with("média") {
         return Ok(None);
     }
-    MODELOS.iter().position(|(_, m)| *m == l || l.starts_with(m)).map(Some).ok_or(format!(
-        "o modelo '{t}' não existe: use media ou um de {}",
-        MODELOS.iter().map(|m| m.1).collect::<Vec<_>>().join(", ")
-    ))
+    MODELOS
+        .iter()
+        .position(|(_, m)| *m == l || l.starts_with(m))
+        .map(Some)
+        .ok_or(format!("o modelo '{t}' não existe: use media ou um de {}", MODELOS.iter().map(|m| m.1).collect::<Vec<_>>().join(", ")))
 }
 
 /// O que o mapa mostra.
@@ -310,9 +337,15 @@ pub fn rampa_da_mudanca(v: Variavel, min: f64, max: f64) -> (&'static str, &'sta
         (true, true, _) => ("BrasilData: aquecimento (CHELSA)", "0 255 255 204\n1 254 217 118\n2 253 141 60\n3 227 26 28\n4 128 0 38"),
         (true, false, _) => ("BrasilData: resfriamento (CHELSA)", "0 8 48 107\n1 33 113 181\n2 107 174 214\n3 198 219 239\n4 247 251 255"),
         (false, true, true) => ("BrasilData: mais sazonal (CHELSA)", "0 255 247 236\n1 253 212 158\n2 252 141 89\n3 215 48 31\n4 127 0 0"),
-        (false, false, true) => ("BrasilData: menos sazonal (CHELSA)", "0 8 64 129\n1 43 140 190\n2 123 204 196\n3 186 228 188\n4 247 252 240"),
-        (false, true, false) => ("BrasilData: mais chuva (CHELSA)", "0 247 252 240\n1 186 228 188\n2 123 204 196\n3 43 140 190\n4 8 64 129"),
-        (false, false, false) => ("BrasilData: menos chuva (CHELSA)", "0 140 81 10\n1 191 129 45\n2 223 194 125\n3 246 232 195\n4 245 245 245"),
+        (false, false, true) => {
+            ("BrasilData: menos sazonal (CHELSA)", "0 8 64 129\n1 43 140 190\n2 123 204 196\n3 186 228 188\n4 247 252 240")
+        }
+        (false, true, false) => {
+            ("BrasilData: mais chuva (CHELSA)", "0 247 252 240\n1 186 228 188\n2 123 204 196\n3 43 140 190\n4 8 64 129")
+        }
+        (false, false, false) => {
+            ("BrasilData: menos chuva (CHELSA)", "0 140 81 10\n1 191 129 45\n2 223 194 125\n3 246 232 195\n4 245 245 245")
+        }
     }
 }
 
@@ -326,11 +359,7 @@ pub fn arquivo_referencia(v: Variavel) -> Arquivo {
 pub fn arquivo_futuro(v: Variavel, modelo: usize, s: Cenario, p: Periodo) -> Arquivo {
     let (pasta, nome) = MODELOS[modelo];
     let (c, ss, pp) = (v.codigo(), s.codigo(), p.codigo());
-    Arquivo {
-        url: format!("{BASE}/{c}/{pp}/{pasta}/{ss}/CHELSA_{nome}_{ss}_{c}_{pp}_V.2.1.tif"),
-        graus: CELULA_GRAUS,
-        piramides: VISOES,
-    }
+    Arquivo { url: format!("{BASE}/{c}/{pp}/{pasta}/{ss}/CHELSA_{nome}_{ss}_{c}_{pp}_V.2.1.tif"), graus: CELULA_GRAUS, piramides: VISOES }
 }
 
 /// A camada de passagem com a janela de um arquivo (o endereço diz qual) no nível `k`.
@@ -383,7 +412,8 @@ pub fn receita(nome: &str) -> Option<(String, String)> {
     let curto = nome.trim_start_matches(PREFIXO).trim_end_matches(FIM);
     let l = curto.to_lowercase();
     let v = Variavel::TODAS.into_iter().find(|v| l.contains(&v.nome().to_lowercase()))?;
-    let titulo = if curto.starts_with("Mudança") { format!("Mudança ({})", v.unidade()) } else { format!("{} ({})", v.nome(), v.unidade()) };
+    let titulo =
+        if curto.starts_with("Mudança") { format!("Mudança ({})", v.unidade()) } else { format!("{} ({})", v.nome(), v.unidade()) };
     Some((format!("{curto} (CHELSA v2.1, 1 km)"), titulo))
 }
 
@@ -401,7 +431,8 @@ pub enum Normal {
 }
 
 /// Os meses, para os nomes.
-pub const MESES: [&str; 12] = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+pub const MESES: [&str; 12] =
+    ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
 /// O mês pedido (1 a 12), ou `None` para o ano: aceita o número ou o nome.
 pub fn ler_mes(t: Option<&str>) -> Result<Option<u32>, String> {
@@ -436,10 +467,10 @@ impl Normal {
     pub fn ler(t: Option<&str>) -> Result<Normal, String> {
         let Some(t) = t.map(str::trim).filter(|t| !t.is_empty()) else { return Ok(Normal::Chuva) };
         let l = t.to_lowercase();
-        Normal::TODAS.into_iter().find(|n| n.valor() == l || n.codigo() == l).ok_or(format!(
-            "a variável '{t}' não existe: use {}",
-            Normal::TODAS.iter().map(|n| n.valor()).collect::<Vec<_>>().join(", ")
-        ))
+        Normal::TODAS
+            .into_iter()
+            .find(|n| n.valor() == l || n.codigo() == l)
+            .ok_or(format!("a variável '{t}' não existe: use {}", Normal::TODAS.iter().map(|n| n.valor()).collect::<Vec<_>>().join(", ")))
     }
 
     pub fn valor(self) -> &'static str {
@@ -548,13 +579,17 @@ impl Normal {
     /// A rampa (as cores vão do menor ao maior valor da área).
     pub fn rampa(self) -> (&'static str, &'static str) {
         match self {
-            Normal::Chuva => ("BrasilData: chuva (normal)", "0 140 81 10\n1 216 179 101\n2 246 232 195\n3 199 234 229\n4 90 180 172\n5 1 102 94"),
+            Normal::Chuva => {
+                ("BrasilData: chuva (normal)", "0 140 81 10\n1 216 179 101\n2 246 232 195\n3 199 234 229\n4 90 180 172\n5 1 102 94")
+            }
             Normal::Temperatura | Normal::TempMaxima | Normal::TempMinima => (
                 "BrasilData: temperatura (normal)",
                 "0 49 54 149\n1 69 117 180\n2 171 217 233\n3 255 255 191\n4 253 174 97\n5 244 109 67\n6 165 0 38",
             ),
             Normal::Umidade => ("BrasilData: umidade (normal)", "0 255 247 188\n1 199 233 180\n2 127 205 187\n3 44 127 184\n4 37 52 148"),
-            Normal::Evapotranspiracao => ("BrasilData: evapotranspiração (normal)", "0 255 255 212\n1 254 217 142\n2 254 153 41\n3 217 95 14\n4 153 52 4"),
+            Normal::Evapotranspiracao => {
+                ("BrasilData: evapotranspiração (normal)", "0 255 255 212\n1 254 217 142\n2 254 153 41\n3 217 95 14\n4 153 52 4")
+            }
             Normal::Radiacao => ("BrasilData: radiação (normal)", "0 252 253 191\n1 254 176 120\n2 241 96 93\n3 183 55 121\n4 114 31 129"),
             Normal::Vento => ("BrasilData: vento (normal)", "0 247 252 253\n1 191 211 230\n2 140 150 198\n3 136 86 167\n4 110 1 107"),
         }
@@ -580,7 +615,10 @@ pub fn arquivo_da_normal(n: Normal, mes: Option<u32>) -> (Arquivo, (f64, f64)) {
         Some(m) => (arquivo_mensal(n, m), n.conversao_mensal()),
         None => {
             let (bio, d, s) = n.anual();
-            (Arquivo { url: format!("{BASE}/{bio}/1981-2010/CHELSA_{bio}_1981-2010_V.2.1.tif"), graus: CELULA_GRAUS, piramides: VISOES }, (d, s))
+            (
+                Arquivo { url: format!("{BASE}/{bio}/1981-2010/CHELSA_{bio}_1981-2010_V.2.1.tif"), graus: CELULA_GRAUS, piramides: VISOES },
+                (d, s),
+            )
         }
     }
 }
@@ -664,13 +702,19 @@ mod tests {
         assert_eq!(Normal::ler(Some("vento")).unwrap(), Normal::Vento);
         assert_eq!(Normal::ler(None).unwrap(), Normal::Chuva);
         let (a, conv) = arquivo_da_normal(Normal::Temperatura, Some(1));
-        assert_eq!(a.url, "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_01_1981-2010_V.2.1.tif");
+        assert_eq!(
+            a.url,
+            "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_01_1981-2010_V.2.1.tif"
+        );
         assert_eq!(conv, (10.0, -273.15));
         let (a, conv) = arquivo_da_normal(Normal::Chuva, None);
         assert!(a.url.ends_with("/bioclim/bio12/1981-2010/CHELSA_bio12_1981-2010_V.2.1.tif"));
         assert_eq!(conv, (1.0, 0.0));
         assert!(arquivo_da_normal(Normal::TempMaxima, None).0.url.contains("/bio05/"));
-        assert_eq!(camada_da_normal(Normal::TempMaxima, None), "BrasilData: Temperatura máxima do mês mais quente, normal 1981–2010 (CHELSA)");
+        assert_eq!(
+            camada_da_normal(Normal::TempMaxima, None),
+            "BrasilData: Temperatura máxima do mês mais quente, normal 1981–2010 (CHELSA)"
+        );
         assert_eq!(camada_da_normal(Normal::Chuva, None), "BrasilData: Chuva anual, normal 1981–2010 (CHELSA)");
         assert_eq!(camada_da_normal(Normal::Temperatura, Some(7)), "BrasilData: Temperatura média em julho, normal 1981–2010 (CHELSA)");
         assert_eq!(camada_da_normal(Normal::Umidade, None), "BrasilData: Umidade relativa do ar, média anual, normal 1981–2010 (CHELSA)");
@@ -704,13 +748,19 @@ mod tests {
             camada(Variavel::Temperatura, Medida::Mudanca, Cenario::Ssp370, Periodo::P2041, None),
             "BrasilData: Mudança da temperatura média anual de 1981–2010 a 2041–2070, SSP3-7.0, média de 5 modelos (CHELSA)"
         );
-        assert_eq!(camada(Variavel::Chuva, Medida::Referencia, Cenario::Ssp126, Periodo::P2011, Some(0)), "BrasilData: Chuva anual em 1981–2010 (CHELSA)");
+        assert_eq!(
+            camada(Variavel::Chuva, Medida::Referencia, Cenario::Ssp126, Periodo::P2011, Some(0)),
+            "BrasilData: Chuva anual em 1981–2010 (CHELSA)"
+        );
         assert!(eh_do_chelsa(&camada(Variavel::Chuva, Medida::Futuro, Cenario::Ssp585, Periodo::P2071, Some(4))));
         assert_eq!(Variavel::Temperatura.conversao(), (10.0, -273.15));
         let (sub, barra) = receita(&camada(Variavel::Chuva, Medida::Mudanca, Cenario::Ssp585, Periodo::P2071, None)).unwrap();
         assert_eq!(sub, "Mudança da chuva anual de 1981–2010 a 2071–2100, SSP5-8.5, média de 5 modelos (CHELSA v2.1, 1 km)");
         assert_eq!(barra, "Mudança (mm/ano)");
-        assert_eq!(receita(&camada(Variavel::TempMinima, Medida::Futuro, Cenario::Ssp126, Periodo::P2011, Some(1))).unwrap().1, "Temperatura mínima do mês mais frio (°C)");
+        assert_eq!(
+            receita(&camada(Variavel::TempMinima, Medida::Futuro, Cenario::Ssp126, Periodo::P2011, Some(1))).unwrap().1,
+            "Temperatura mínima do mês mais frio (°C)"
+        );
         assert!(receita("BrasilData: Chuva nas estações (CEMADEN)").is_none());
     }
 }

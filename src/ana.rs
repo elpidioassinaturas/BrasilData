@@ -174,7 +174,15 @@ pub fn referencias(resposta: &Value) -> HashMap<String, Referencia> {
         let ano = |k: &str| a[k].as_i64().or_else(|| a[k].as_f64().map(|v| v as i64));
         out.insert(
             format!("{cd:0>8}"),
-            Referencia { media, q95, q50, q10, cheia_10: n("QMXGEVTR10").filter(|v| *v > 0.0), ano_inicio: ano("ANOINI"), ano_fim: ano("ANOFIM") },
+            Referencia {
+                media,
+                q95,
+                q50,
+                q10,
+                cheia_10: n("QMXGEVTR10").filter(|v| *v > 0.0),
+                ano_inicio: ano("ANOINI"),
+                ano_fim: ano("ANOFIM"),
+            },
         );
     }
     out
@@ -240,7 +248,9 @@ pub fn leitura(resposta: &[u8]) -> Leitura {
         let bloco = &resposta[inicio..inicio + f];
         i = inicio + f + FIM.len();
         let Some(hora) = valor(bloco, b"<DataHora>", b"</DataHora>").and_then(|h| h.get(..16)).map(str::to_string) else { continue };
-        let num = |abre: &[u8], fecha: &[u8]| valor(bloco, abre, fecha).and_then(|s| s.parse::<f64>().ok()).filter(|v| v.is_finite() && *v >= 0.0);
+        let num = |abre: &[u8], fecha: &[u8]| {
+            valor(bloco, abre, fecha).and_then(|s| s.parse::<f64>().ok()).filter(|v| v.is_finite() && *v >= 0.0)
+        };
         let mais_nova = |atual: &Option<(f64, String)>| atual.as_ref().is_none_or(|(_, h)| hora > *h);
         if let Some(v) = num(b"<Vazao>", b"</Vazao>")
             && mais_nova(&out.vazao)
@@ -353,9 +363,15 @@ pub fn estilo() -> String {
         .iter()
         .map(|(nome, cor)| json!([nome, {"fill": rgba(cor, 255), "stroke": borda, "stroke_width": 0.6, "size": 8.0, "marker": "Circle"}]))
         .collect();
-    classes.push(json!([SEM_REFERENCIA, {"fill": [150, 150, 150, 255], "stroke": borda, "stroke_width": 0.6, "size": 7.0, "marker": "Circle"}]));
-    classes.push(json!([SO_NIVEL, {"fill": [0, 0, 0, 0], "stroke": [33, 113, 181, 255], "stroke_width": 1.4, "size": 7.0, "marker": "Circle"}]));
-    classes.push(json!([SEM_LEITURA, {"fill": [0, 0, 0, 0], "stroke": [140, 140, 140, 255], "stroke_width": 0.8, "size": 6.0, "marker": "Circle"}]));
+    classes.push(
+        json!([SEM_REFERENCIA, {"fill": [150, 150, 150, 255], "stroke": borda, "stroke_width": 0.6, "size": 7.0, "marker": "Circle"}]),
+    );
+    classes.push(
+        json!([SO_NIVEL, {"fill": [0, 0, 0, 0], "stroke": [33, 113, 181, 255], "stroke_width": 1.4, "size": 7.0, "marker": "Circle"}]),
+    );
+    classes.push(
+        json!([SEM_LEITURA, {"fill": [0, 0, 0, 0], "stroke": [140, 140, 140, 255], "stroke_width": 0.8, "size": 6.0, "marker": "Circle"}]),
+    );
     let outro = json!({"fill": [0, 0, 0, 0], "stroke": [140, 140, 140, 255], "stroke_width": 0.8, "size": 6.0, "marker": "Circle"});
     json!([{"name": ESTILO, "geometry": "Point",
         "renderer": {"Unique": {"field": CAMPO_SITUACAO, "classes": classes, "other": outro, "ramp": "Harbour"}},
@@ -410,7 +426,15 @@ mod tests {
 
     #[test]
     fn situacoes_e_pontos() {
-        let r = Referencia { media: 94.9, q95: 28.9, q50: 70.0, q10: 180.0, cheia_10: Some(867.3), ano_inicio: Some(1974), ano_fim: Some(2019) };
+        let r = Referencia {
+            media: 94.9,
+            q95: 28.9,
+            q50: 70.0,
+            q10: 180.0,
+            cheia_10: Some(867.3),
+            ano_inicio: Some(1974),
+            ano_fim: Some(2019),
+        };
         assert_eq!(situacao(900.0, &r), SITUACOES[0].0);
         assert_eq!(situacao(200.0, &r), SITUACOES[1].0);
         assert_eq!(situacao(87.1, &r), SITUACOES[2].0);

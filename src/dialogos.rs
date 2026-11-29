@@ -305,18 +305,11 @@ pub const VARIAVEIS_CHELSA: [(&str, &str); 6] = [
 ];
 
 /// Os cenários do clima futuro e o valor de cada um.
-pub const CENARIOS_CHELSA: [(&str, &str); 3] = [
-    ("SSP1-2.6: emissões baixas", "ssp126"),
-    ("SSP3-7.0: emissões altas", "ssp370"),
-    ("SSP5-8.5: emissões muito altas", "ssp585"),
-];
+pub const CENARIOS_CHELSA: [(&str, &str); 3] =
+    [("SSP1-2.6: emissões baixas", "ssp126"), ("SSP3-7.0: emissões altas", "ssp370"), ("SSP5-8.5: emissões muito altas", "ssp585")];
 
 /// Os períodos do clima futuro e o valor de cada um.
-pub const PERIODOS_CHELSA: [(&str, &str); 3] = [
-    ("2011–2040", "2011-2040"),
-    ("2041–2070", "2041-2070"),
-    ("2071–2100", "2071-2100"),
-];
+pub const PERIODOS_CHELSA: [(&str, &str); 3] = [("2011–2040", "2011-2040"), ("2041–2070", "2041-2070"), ("2071–2100", "2071-2100")];
 
 /// Os modelos do clima futuro (ou a média deles) e o valor de cada um.
 pub const MODELOS_CHELSA: [(&str, &str); 6] = [
@@ -329,11 +322,8 @@ pub const MODELOS_CHELSA: [(&str, &str); 6] = [
 ];
 
 /// O que o mapa do clima futuro mostra e o valor de cada um.
-pub const MEDIDAS_CHELSA: [(&str, &str); 3] = [
-    ("Mudança em relação a 1981–2010", "mudanca"),
-    ("Valor no futuro", "futuro"),
-    ("Valor em 1981–2010 (referência)", "referencia"),
-];
+pub const MEDIDAS_CHELSA: [(&str, &str); 3] =
+    [("Mudança em relação a 1981–2010", "mudanca"), ("Valor no futuro", "futuro"), ("Valor em 1981–2010 (referência)", "referencia")];
 
 /// As variáveis das normais em mapa (CHELSA) e o valor de cada uma.
 pub const VARIAVEIS_NORMAIS: [(&str, &str); 8] = [
