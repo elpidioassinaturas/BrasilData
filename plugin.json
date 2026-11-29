@@ -1559,6 +1559,56 @@
       ]
     },
     {
+      "id": "wapor-biomassa",
+      "label": "Produção de biomassa e produtividade da água (WaPOR, FAO)",
+      "help": "O quanto as plantas produzem, medido por satélite a 300 m: a produção de biomassa do ano (kg de matéria seca por ha), a produção primária líquida do mês (gramas de carbono por m²) ou a produtividade da água (kg de biomassa por m³ de água evapotranspirada). É a produção do ano, não o estoque: para a biomassa da floresta, há a da CTrees e a do GEDI. Do WaPOR v3 da FAO (nível 1, 300 m; modelo ETLook sobre PROBA-V e Sentinel-3), desde 2018, sem login. Só a área, lida do arquivo mundial, na unidade (o plugin aplica o fator de escala do arquivo), posta na grade do projeto e recortada pelo contorno; numa área grande, lida da pirâmide do arquivo. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área); só no app desktop e no rustgis-cli. Período: um ano de 2018 até o último completo; a produção primária líquida, um mês de 2018 até o mais recente. Resolução ou escala: 300 m (1/341°); numa área grande, a pirâmide do arquivo (600 m ou mais); posto na grade do projeto. Unidades: kg de matéria seca por ha (biomassa); gramas de carbono por m² no mês (produção primária); kg/m³ (produtividade da água). Licença: CC BY-NC-SA 3.0 IGO (FAO): uso não comercial, com a mesma licença. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/wapor-biomassa.md",
+      "icon": "proportional",
+      "params": "{\"medida\"?: \"biomassa\" (padrão) | \"npp\" | \"produtividade-agua\", \"ano\"?: de 2018 em diante (padrão: o último publicado), \"mes\"?: de 1 a 12 (na npp), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "medida",
+          "label": "Medida",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Produção de biomassa (kg/ha, por ano)",
+            "Produção primária líquida (gC/m², por mês)",
+            "Produtividade da água (kg/m³, por ano)"
+          ],
+          "default": "Produção de biomassa (kg/ha, por ano)",
+          "help": "A biomassa e a produtividade da água saem por ano; a produção primária líquida, por mês."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "De 2018 em diante. Vazio: o período mais recente que a FAO publicou (o mês sai uns dias depois de acabar; o decêndio, uns 3 dias depois de acabar)."
+        },
+        {
+          "name": "mes",
+          "label": "Mês",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "janeiro",
+            "fevereiro",
+            "março",
+            "abril",
+            "maio",
+            "junho",
+            "julho",
+            "agosto",
+            "setembro",
+            "outubro",
+            "novembro",
+            "dezembro"
+          ],
+          "default": "janeiro",
+          "help": "O mês, no passo do mês e do decêndio, quando há ano."
+        }
+      ]
+    },
+    {
       "id": "gedi-altura",
       "label": "Altura do dossel (GEDI)",
       "help": "A altura do dossel em metros: a altura relativa em que volta 98% da energia da onda do laser (rh98), perto do topo das copas. Do GEDI L4D (ORNL DAAC da NASA): os disparos do laser do GEDI de 2019 a 2023 imputados a cada pixel de 30 m com séries do Landsat. Só a área, lida dos arquivos dos fusos UTM que ela cruza, posta na grade do projeto e recortada pelo contorno. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área); áreas grandes vêm de uma pirâmide do arquivo, com células maiores. Período: disparos de 18/04/2019 a 16/03/2023. Resolução ou escala: 30 m. Unidades: metros. Licença: política de dados da NASA: uso livre e gratuito, com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/gedi-altura.md",
@@ -2674,6 +2724,170 @@
       ]
     },
     {
+      "id": "wapor-evapotranspiracao",
+      "label": "Evapotranspiração real a 300 m (WaPOR, FAO)",
+      "help": "A água que a terra devolve ao ar, medida por satélite a 300 m: a evapotranspiração real com a interceptação, ou uma das partes dela (a transpiração das plantas, a evaporação do solo, a interceptação pelas folhas), num ano (mm/ano), mês (mm/mês) ou decêndio (mm/dia, a média dos 10 dias). Serve para o consumo de água de lavouras, pastagens e irrigação. O NASA POWER é de 50 km, e o JAXA, de 5,5 km e só desde 2025. Do WaPOR v3 da FAO (nível 1, 300 m; modelo ETLook sobre PROBA-V e Sentinel-3), desde 2018, sem login. Só a área, lida do arquivo mundial, na unidade (o plugin aplica o fator de escala do arquivo), posta na grade do projeto e recortada pelo contorno; numa área grande, lida da pirâmide do arquivo. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área); só no app desktop e no rustgis-cli. Período: um ano, mês ou decêndio de 2018 até o mais recente publicado (o mês sai uns dias depois de acabar; o decêndio, uns 3 dias depois de acabar, cerca de 9 dias depois do começo dele). Resolução ou escala: 300 m (1/341°); numa área grande, a pirâmide do arquivo (600 m ou mais); posto na grade do projeto. Unidades: mm por ano, mm por mês ou mm por dia (a média do decêndio). Licença: CC BY-NC-SA 3.0 IGO (FAO): uso não comercial, com a mesma licença. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/wapor-evapotranspiracao.md",
+      "icon": "dra",
+      "params": "{\"medida\"?: \"aeti\" (padrão) | \"transpiracao\" | \"evaporacao\" | \"interceptacao\", \"passo\"?: \"ano\" (padrão) | \"mes\" | \"decendio\", \"ano\"?: de 2018 em diante (padrão: o último período publicado), \"mes\"?: de 1 a 12, \"decendio\"?: de 1 a 3, \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "medida",
+          "label": "Medida",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Evapotranspiração real (com a interceptação)",
+            "Transpiração das plantas",
+            "Evaporação do solo",
+            "Interceptação pelas folhas"
+          ],
+          "default": "Evapotranspiração real (com a interceptação)",
+          "help": "A evapotranspiração real é a soma da transpiração, da evaporação do solo e da interceptação."
+        },
+        {
+          "name": "passo",
+          "label": "Passo",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Ano",
+            "Mês",
+            "Decêndio (10 dias)"
+          ],
+          "default": "Ano",
+          "help": "O total do ano ou do mês, ou a média por dia do decêndio."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "De 2018 em diante. Vazio: o período mais recente que a FAO publicou (o mês sai uns dias depois de acabar; o decêndio, uns 3 dias depois de acabar)."
+        },
+        {
+          "name": "mes",
+          "label": "Mês",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "janeiro",
+            "fevereiro",
+            "março",
+            "abril",
+            "maio",
+            "junho",
+            "julho",
+            "agosto",
+            "setembro",
+            "outubro",
+            "novembro",
+            "dezembro"
+          ],
+          "default": "janeiro",
+          "help": "O mês, no passo do mês e do decêndio, quando há ano."
+        },
+        {
+          "name": "decendio",
+          "label": "Decêndio",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "1º (dias 1 a 10)",
+            "2º (dias 11 a 20)",
+            "3º (do dia 21 ao fim do mês)"
+          ],
+          "default": "1º (dias 1 a 10)",
+          "help": "O decêndio do mês, no passo do decêndio, quando há ano."
+        }
+      ]
+    },
+    {
+      "id": "wapor-umidade",
+      "label": "Umidade relativa do solo a 300 m (WaPOR, FAO)",
+      "help": "A umidade relativa da zona das raízes, de 0% (no ponto de murcha) a 100% (na capacidade de campo), num decêndio, estimada a 300 m pelo balanço de energia do WaPOR: onde a planta transpira menos do que poderia, o solo está mais seco. Do WaPOR v3 da FAO (nível 1, 300 m; modelo ETLook sobre PROBA-V e Sentinel-3), desde 2018, sem login. Só a área, lida do arquivo mundial, na unidade (o plugin aplica o fator de escala do arquivo), posta na grade do projeto e recortada pelo contorno; numa área grande, lida da pirâmide do arquivo. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área); só no app desktop e no rustgis-cli. Período: um decêndio de 2018 até o mais recente publicado (uns 3 dias depois de o decêndio acabar). Resolução ou escala: 300 m (1/341°); numa área grande, a pirâmide do arquivo (600 m ou mais); posto na grade do projeto. Unidades: % (de 0 a 100). Licença: CC BY-NC-SA 3.0 IGO (FAO): uso não comercial, com a mesma licença. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/wapor-umidade.md",
+      "icon": "classify",
+      "params": "{\"ano\"?: de 2018 em diante (padrão: o último decêndio publicado), \"mes\"?: de 1 a 12, \"decendio\"?: de 1 a 3, \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "De 2018 em diante. Vazio: o período mais recente que a FAO publicou (o mês sai uns dias depois de acabar; o decêndio, uns 3 dias depois de acabar)."
+        },
+        {
+          "name": "mes",
+          "label": "Mês",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "janeiro",
+            "fevereiro",
+            "março",
+            "abril",
+            "maio",
+            "junho",
+            "julho",
+            "agosto",
+            "setembro",
+            "outubro",
+            "novembro",
+            "dezembro"
+          ],
+          "default": "janeiro",
+          "help": "O mês, no passo do mês e do decêndio, quando há ano."
+        },
+        {
+          "name": "decendio",
+          "label": "Decêndio",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "1º (dias 1 a 10)",
+            "2º (dias 11 a 20)",
+            "3º (do dia 21 ao fim do mês)"
+          ],
+          "default": "1º (dias 1 a 10)",
+          "help": "O decêndio do mês, no passo do decêndio, quando há ano."
+        }
+      ]
+    },
+    {
+      "id": "gaez-clima",
+      "label": "Clima agrícola (GAEZ v5, FAO)",
+      "help": "Um indicador do clima para a agricultura, a 5′ (cerca de 9 km), na média de 1981–2000 ou de 2001–2020 (clima AgERA5): a classe de Köppen-Geiger, o período de crescimento (os dias do ano com água e temperatura para as plantas crescerem), a razão entre a chuva e a evapotranspiração potencial, a temperatura média, a chuva do ano ou os dias de geada. Numa grade mais fina que 9 km, fica na resolução do dado, fora da grade do projeto. Do GAEZ v5 (FAO e IIASA, 2025), sem login. Só a área, lida do arquivo mundial e recortada pelo contorno. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área); só no app desktop e no rustgis-cli. Período: média de 1981–2000 ou de 2001–2020 (clima AgERA5). Resolução ou escala: 5′ (cerca de 9 km), na resolução do dado; posto na grade do projeto só quando as células dela têm uns 6 km ou mais. Unidades: classe (Köppen, de 1 a 31), dias por ano, %, °C ou mm por ano. Licença: CC BY 4.0 (FAO e IIASA). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/gaez-clima.md",
+      "icon": "brightness",
+      "params": "{\"indicador\"?: \"koppen\" (padrão) | \"periodo-crescimento\" | \"p-pet\" | \"temperatura\" | \"chuva\" | \"dias-geada\", \"periodo\"?: \"2001-2020\" (padrão) | \"1981-2000\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "indicador",
+          "label": "Indicador",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Clima de Köppen-Geiger",
+            "Período de crescimento (dias)",
+            "Chuva / evapotranspiração potencial (P/PET, %)",
+            "Temperatura média anual (°C)",
+            "Chuva anual (mm)",
+            "Dias com mínima abaixo de 0 °C"
+          ],
+          "default": "Clima de Köppen-Geiger",
+          "help": "O Köppen vem em classes, com o nome de cada uma; os outros, em valores."
+        },
+        {
+          "name": "periodo",
+          "label": "Período",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "2001 a 2020",
+            "1981 a 2000"
+          ],
+          "default": "2001 a 2020",
+          "help": "A média de 20 anos do clima observado (AgERA5)."
+        }
+      ]
+    },
+    {
       "id": "agua-superficial",
       "label": "Água superficial 1984–2020 (JRC)",
       "help": "Onde houve água em 37 anos de imagens do Landsat, a 30 m, do Global Surface Water do JRC (Comissão Europeia e Google): a ocorrência (% dos meses com água), a recorrência (% dos anos em que ela voltou), os meses com água em 2020, a mudança da ocorrência de 1984–1999 para 2000–2020 ou as transições (água permanente, sazonal, nova, perdida...). Mostra as várzeas, as lagoas temporárias e os reservatórios que encolheram. Só a área, lida dos blocos de 10° do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login. Período: de março de 1984 a dezembro de 2020 (versão 1.3). Resolução ou escala: 0,00025° (cerca de 30 m); numa área grande, a pirâmide do arquivo (60 m, 120 m...). Unidades: % dos meses com água (ocorrência), % dos anos (recorrência), meses (sazonalidade), pontos percentuais (mudança) ou classes (transições). Licença: programa Copernicus: uso livre e sem restrição, com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/agua-superficial.md",
@@ -2956,6 +3170,145 @@
           ],
           "default": "Média",
           "help": "A média da previsão, ou a mediana e os quantis de 5 e 95% (o intervalo de 90%), ou a incerteza: a largura desse intervalo dividida pela mediana (acima de 1, a previsão vale pouco)."
+        }
+      ]
+    },
+    {
+      "id": "gaez-aptidao",
+      "label": "Aptidão e rendimento atingível por cultura (GAEZ v5, FAO)",
+      "help": "A aptidão da terra para uma cultura, do zoneamento agroecológico global da FAO e do IIASA: a classe (de muito alta a inapta), o índice de 0 a 100 ou o rendimento atingível (kg de matéria seca por ha), em toda a terra ou só na lavoura de hoje, com sequeiro ou irrigação e insumo alto ou baixo. Combina o clima, o solo e o relevo. A 30″ (cerca de 1 km) em 1981–2000 e 2001–2020; nos cenários futuros (média de 5 modelos CMIP6), a 5′ (cerca de 9 km). Um modelo global: para o zoneamento de risco, há o ZARC do MAPA. Do GAEZ v5 (FAO e IIASA, 2025), sem login. Só a área, lida do arquivo mundial e recortada pelo contorno. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área); só no app desktop e no rustgis-cli. Período: clima de 1981–2000 ou 2001–2020 (AgERA5); ou de 2021–2040 a 2081–2100, na média de 5 modelos CMIP6, nos cenários SSP1-2.6, SSP3-7.0 e SSP5-8.5. Resolução ou escala: 30″ (cerca de 1 km) no passado, posto na grade do projeto; 5′ (cerca de 9 km) no futuro, na resolução do dado quando a grade é mais fina. Unidades: classe (de 1 a 10), índice de 0 a 100 ou kg de matéria seca por ha. Licença: CC BY-NC-SA 4.0 (FAO e IIASA): uso não comercial, com a mesma licença. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/gaez-aptidao.md",
+      "icon": "graduated",
+      "params": "{\"cultura\"?: \"soja\" (padrão) | \"milho\" | \"cana\" | \"cafe\" | \"feijao\" | \"feijao-caupi\" | \"arroz-sequeiro\" | \"arroz-irrigado\" | \"mandioca\" | \"trigo\" | \"algodao\" | \"sorgo\" | \"amendoim\" | \"girassol\" | \"citros\" | \"banana\" | \"cacau\" | \"dende\" | \"macauba\" | \"seringueira\" | \"batata\" | \"tomate\" | \"braquiaria\" | \"pastagem\", \"medida\"?: \"classe\" (padrão) | \"indice\" | \"rendimento\" | \"rendimento-lavoura-atual\", \"manejo\"?: \"sequeiro-alto\" (padrão) | \"sequeiro-baixo\" | \"irrigado-alto\" | \"irrigado-baixo\", \"periodo\"?: \"2001-2020\" (padrão) | \"1981-2000\" | \"2021-2040\" | \"2041-2060\" | \"2061-2080\" | \"2081-2100\", \"cenario\"?: \"ssp370\" (padrão) | \"ssp126\" | \"ssp585\" (só no futuro), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "cultura",
+          "label": "Cultura",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Soja",
+            "Milho",
+            "Cana-de-açúcar",
+            "Café",
+            "Feijão",
+            "Feijão-caupi",
+            "Arroz de sequeiro",
+            "Arroz de várzea",
+            "Mandioca",
+            "Trigo",
+            "Algodão",
+            "Sorgo",
+            "Amendoim",
+            "Girassol",
+            "Citros",
+            "Banana",
+            "Cacau",
+            "Dendê",
+            "Macaúba",
+            "Seringueira",
+            "Batata",
+            "Tomate",
+            "Braquiária",
+            "Pastagem"
+          ],
+          "default": "Soja",
+          "help": "24 das 78 culturas do GAEZ v5: as que importam no Brasil."
+        },
+        {
+          "name": "medida",
+          "label": "O que mostrar",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Classe de aptidão",
+            "Índice de aptidão (0 a 100)",
+            "Rendimento atingível (kg/ha)",
+            "Rendimento atingível na lavoura atual (kg/ha)"
+          ],
+          "default": "Classe de aptidão",
+          "help": "A classe vem com o nome de cada uma; o rendimento é em kg de matéria seca por ha."
+        },
+        {
+          "name": "manejo",
+          "label": "Manejo",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Sequeiro, insumo alto",
+            "Sequeiro, insumo baixo",
+            "Irrigado, insumo alto",
+            "Irrigado, insumo baixo"
+          ],
+          "default": "Sequeiro, insumo alto",
+          "help": "Insumo alto: cultivares melhoradas, adubação, controle de pragas e máquinas. Insumo baixo: sem adubação, com trabalho manual. A FAO não tem o insumo baixo nos cenários futuros nem para a braquiária e a macaúba, e não tem cenários futuros para a pastagem: o plugin recusa esses pedidos."
+        },
+        {
+          "name": "periodo",
+          "label": "Período do clima",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "2001 a 2020 (1 km)",
+            "1981 a 2000 (1 km)",
+            "2021 a 2040 (futuro, 9 km)",
+            "2041 a 2060 (futuro, 9 km)",
+            "2061 a 2080 (futuro, 9 km)",
+            "2081 a 2100 (futuro, 9 km)"
+          ],
+          "default": "2001 a 2020 (1 km)",
+          "help": "O passado a cerca de 1 km; o futuro só sai a cerca de 9 km."
+        },
+        {
+          "name": "cenario",
+          "label": "Cenário (no futuro)",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "SSP3-7.0 (intermediário alto)",
+            "SSP1-2.6 (emissões baixas)",
+            "SSP5-8.5 (emissões muito altas)"
+          ],
+          "default": "SSP3-7.0 (intermediário alto)",
+          "help": "O cenário de emissões dos períodos futuros; no passado, não conta."
+        }
+      ]
+    },
+    {
+      "id": "gaez-qualidade-solo",
+      "label": "Qualidades do solo para a agricultura (GAEZ v5, FAO)",
+      "help": "As qualidades do solo para a agricultura do GAEZ v5, a 30″ (cerca de 1 km), do HWSD v2: a que mais limita a terra (em classes), ou a nota de 0 (a pior) a 1 (sem limitação) de uma das sete: disponibilidade e retenção de nutrientes, enraizamento, oxigênio para as raízes, sais e sódio, calcário e gesso e trabalhabilidade, com insumo alto ou baixo. A unidade de mapa de solo de 1 km mistura solos: serve para regiões, não para a fazenda. Do GAEZ v5 (FAO e IIASA, 2025), sem login. Só a área, lida do arquivo mundial e recortada pelo contorno. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área); só no app desktop e no rustgis-cli. Período: o solo do HWSD v2 (2023). Resolução ou escala: 30″ (cerca de 1 km), posto na grade do projeto. Unidades: classe (a que mais limita, de 1 a 11) ou nota de 0 a 1 em classes de 0,1 (de 1 a 10). Licença: CC BY 4.0 (FAO e IIASA). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/gaez-qualidade-solo.md",
+      "icon": "classify",
+      "params": "{\"qualidade\"?: \"limitante\" (padrão) | \"nutrientes\" | \"retencao\" | \"enraizamento\" | \"oxigenio\" | \"sais\" | \"cal-gesso\" | \"trabalhabilidade\", \"insumo\"?: \"alto\" (padrão) | \"baixo\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "qualidade",
+          "label": "Qualidade",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "A que mais limita",
+            "Disponibilidade de nutrientes",
+            "Retenção de nutrientes",
+            "Condições de enraizamento",
+            "Oxigênio para as raízes",
+            "Sais e sódio",
+            "Calcário e gesso",
+            "Trabalhabilidade"
+          ],
+          "default": "A que mais limita",
+          "help": "A que mais limita vem em classes; as outras, com a nota de 0 a 1."
+        },
+        {
+          "name": "insumo",
+          "label": "Insumo",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Insumo alto (adubação, calagem e máquinas)",
+            "Insumo baixo (sem adubação)"
+          ],
+          "default": "Insumo alto (adubação, calagem e máquinas)",
+          "help": "Com insumo alto, a adubação e a calagem tiram parte das limitações de nutrientes."
         }
       ]
     },
@@ -4191,7 +4544,8 @@
               "mapbiomas-pastagem",
               "mapbiomas-agricultura",
               "mapbiomas-irrigacao",
-              "irrigacao-gmia"
+              "irrigacao-gmia",
+              "gaez-aptidao"
             ]
           },
           {
@@ -4285,12 +4639,23 @@
               "mg-zee-risco-erosao",
               "olm-solo",
               "soilgrids-solo",
+              "gaez-qualidade-solo",
               "solo-pontos",
               "mapbiomas-solo-pontos",
               "solo-hybras",
               "mapbiomas-solo",
               "gdo-seca",
-              "emit-cenas"
+              "emit-cenas",
+              "wapor-umidade"
+            ]
+          },
+          {
+            "menu": "Aptidão agrícola",
+            "icon": "graduated",
+            "items": [
+              "gaez-aptidao",
+              "gaez-qualidade-solo",
+              "mg-aptidao"
             ]
           }
         ]
@@ -4336,6 +4701,9 @@
               "power-umidade",
               "modis-evapotranspiracao",
               "power-evapotranspiracao",
+              "wapor-evapotranspiracao",
+              "wapor-umidade",
+              "gaez-clima",
               "risco-fogo"
             ]
           },
@@ -4431,6 +4799,7 @@
               "chm-amazonia",
               "forty-tipologia",
               "ctrees-biomassa",
+              "wapor-biomassa",
               "gedi-altura",
               "gedi-biomassa",
               "gedi-cobertura",
