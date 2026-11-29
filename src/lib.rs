@@ -33,6 +33,7 @@ pub mod enderecos;
 pub mod era5;
 pub mod estilo;
 pub mod extensoes;
+pub mod fbds;
 pub mod fichas;
 pub mod forty;
 mod forty_grade;

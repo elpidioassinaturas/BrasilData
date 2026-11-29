@@ -67,7 +67,7 @@ use crate::versao;
 use crate::worldcover;
 use crate::zee;
 use crate::zoom;
-use crate::{agro, blocos, ghsl, glofas, gpw, gsw, modis};
+use crate::{agro, blocos, fbds, ghsl, glofas, gpw, gsw, modis};
 // A Chuva agora (PARDIG) fica em comandos/agora.rs.
 mod agora;
 use crate::{AREA, PREFIXO, TEMAS, Tema, falha_passageira, pedido_de_feicoes, tema_da_camada, tile_inexistente};
@@ -252,6 +252,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "ghsl" => ghsl_na_area(&req),
         "pastagens-gpw" => pastagens_gpw(&req),
         "agroindustria" => agroindustria(&req),
+        "fbds-hidrografia" => fbds_hidrografia(&req),
         "area-queimada" => modis_na_area(&req, modis::Produto::AreaQueimada),
         "modis-evapotranspiracao" => modis_na_area(&req, modis::Produto::Evapotranspiracao),
         "sol-radiacao" => sol_na_area(&req),
@@ -2353,6 +2354,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": ghsl::citacao(c, ano), "license": ghsl::LICENCA}));
         } else if let Some((c, ano)) = gpw::da_camada(&n) {
             lista.push(json!({"layer": n, "source": gpw::citacao(c, ano), "license": gpw::LICENCA}));
+        } else if fbds::da_camada(&n).is_some() {
+            lista.push(json!({"layer": n, "source": fbds::CITACAO, "license": fbds::LICENCA}));
         } else if let Some(t) = agro::da_camada(&n) {
             lista.push(json!({"layer": n, "source": agro::citacao(t), "license": agro::LICENCA}));
         } else if let Some((p, ano, mes)) = modis::da_camada(&n) {
@@ -7869,6 +7872,145 @@ fn agroindustria(req: &Request) -> Result<Value, String> {
     let texto = format!("{}: {quantos} na área, com {}", nome.trim_start_matches(PREFIXO), t.campos());
     avisar(&texto);
     Ok(json!({"layer": nome, "features": quantos, "report": texto}))
+}
+
+/// A hidrografia em alta resolução da FBDS ([`fbds`]) na área: para cada camada pedida, o shapefile
+/// de cada município da área (o RustGIS lê o `.shp` pelo endereço), juntos, recortados pelo
+/// contorno e pintados. Um município sem a camada (sem rio de margem dupla, por exemplo) fica de
+/// fora sem erro; um sem mapeamento (o Pampa), também, com aviso.
+fn fbds_hidrografia(req: &Request) -> Result<Value, String> {
+    let escolha = fbds::Escolha::ler(req.str("camada"))?;
+    let (c, na_area) = retangulo()?;
+    if !na_area {
+        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
+    }
+    let codigos = match municipios_das_malhas()? {
+        Some(v) => v,
+        None => match buscar_varios(&[censo::url_municipios(c)])? {
+            Ok(r) => censo::municipios(&r[0]).into_iter().map(|m| m.0).collect(),
+            Err(p) => return Ok(p),
+        },
+    };
+    let mut mapeados: Vec<(&str, &str, String)> = Vec::new();
+    let mut sem_mapa: Vec<String> = Vec::new();
+    for cd in &codigos {
+        let Some(m) = municipios::por_codigo(cd) else { continue };
+        match fbds::pasta(m.codigo, m.nome) {
+            Some(p) => mapeados.push((m.codigo, m.uf, p)),
+            None => sem_mapa.push(format!("{} ({})", m.nome, m.uf)),
+        }
+    }
+    if mapeados.len() > fbds::MAX_MUNICIPIOS {
+        return Err(format!(
+            "a área tem {} municípios mapeados pela FBDS, e o comando traz até {} de cada vez (cada camada de cada município é um download): escolha uma área menor, como uma microrregião",
+            mapeados.len(),
+            fbds::MAX_MUNICIPIOS
+        ));
+    }
+    let mut feitas: Vec<Value> = Vec::new();
+    let mut textos: Vec<String> = Vec::new();
+    let camadas = if mapeados.is_empty() {
+        textos.push("a FBDS não mapeou os municípios da área".into());
+        Vec::new()
+    } else {
+        escolha.camadas()
+    };
+    for camada in camadas {
+        let nome = camada.nome();
+        let curto = nome.trim_start_matches(PREFIXO).to_string();
+        if let Some(r) = ja_no_mapa(&nome, true)? {
+            feitas.push(r);
+            continue;
+        }
+        remover(&[&nome])?;
+        let mut partes: Vec<String> = Vec::new();
+        for (cd, uf, pasta) in &mapeados {
+            let parte = format!("{nome} ({cd}, sem recorte)");
+            remover(&[&parte])?;
+            let url = fbds::url(uf, pasta, cd, camada);
+            match host::run("layer.addUrl", json!({"url": url, "name": parte, "zoom": false})) {
+                Ok(r) if pendente(&r) => {
+                    return Err("a FBDS não libera os arquivos para o navegador (sem CORS): use o app desktop".into());
+                }
+                Ok(_) => partes.push(parte),
+                // O município não tem a camada (sem rio de margem dupla, sem massa d'água).
+                Err(e) if e.contains("404") || e.contains("Not Found") || e.contains("not found") => {}
+                Err(e) => {
+                    let p: Vec<&str> = partes.iter().map(String::as_str).collect();
+                    remover(&p)?;
+                    return Err(if falha_passageira(&e) || e.contains("timeout") {
+                        format!("o servidor da FBDS (geo.fbds.org.br) não respondeu agora: tente de novo daqui a pouco ({e})")
+                    } else {
+                        e
+                    });
+                }
+            }
+        }
+        if partes.is_empty() {
+            textos.push(format!("{curto}: nenhuma nos municípios da área"));
+            continue;
+        }
+        let bruto = format!("{nome} (sem recorte)");
+        juntar(&partes, &bruto)?;
+        // Sem "output": para um plugin, o RustGIS conta essa chave como um arquivo e pede a
+        // permissão `files`. A camada recortada é renomeada depois.
+        let r = host::run("gp.run", json!({"tool": "clip", "params": {"input": bruto, "clip": AREA}}));
+        remover(&[&bruto])?;
+        let recortada = r?.get("layer").cloned().ok_or("o clip não disse a camada que fez")?;
+        host::run("layer.rename", json!({"layer": recortada, "name": nome}))?;
+        let n = feicoes_da_camada(&nome)?.unwrap_or(0);
+        if n == 0 {
+            remover(&[&nome])?;
+            textos.push(format!("{curto}: nenhuma na área"));
+            continue;
+        }
+        pintar_fbds(camada, &nome);
+        textos.push(format!("{curto}: {}, com {}", feicoes(n), camada.campos()));
+        feitas.push(json!({"layer": nome, "features": n}));
+    }
+    if !sem_mapa.is_empty() {
+        textos.push(format!("sem mapeamento da FBDS: {}", sem_mapa.join(", ")));
+    }
+    let texto = format!("Hidrografia da FBDS (1:25.000): {}", textos.join("; "));
+    avisar(&texto);
+    Ok(json!({"layers": feitas, "unmapped": sem_mapa, "report": texto}))
+}
+
+/// O estilo de uma camada da FBDS: os rios em azul, a água em azul-claro com a borda azul, as
+/// nascentes em pontos azul-escuros, a APP em verde translúcido e o uso do solo na APP por classe.
+/// Uma falha deixa o estilo padrão: a camada já está no mapa.
+fn pintar_fbds(c: fbds::Camada, nome: &str) {
+    let rodar = |id: &str, p: Value| {
+        if let Err(e) = host::run(id, p) {
+            host::log(&format!("{nome}: {id}: {e}"));
+        }
+    };
+    match c {
+        fbds::Camada::RiosSimples => {
+            rodar("layer.color", json!({"layer": nome, "color": fbds::AZUL}));
+            rodar("layer.outline", json!({"layer": nome, "color": fbds::AZUL, "width": 0.6}));
+        }
+        fbds::Camada::RiosDuplos | fbds::Camada::Massas => {
+            rodar("layer.color", json!({"layer": nome, "color": fbds::AZUL_CLARO}));
+            rodar("layer.outline", json!({"layer": nome, "color": fbds::AZUL, "width": 0.3}));
+        }
+        fbds::Camada::Nascentes => {
+            rodar("layer.marker", json!({"layer": nome, "shape": "Circle", "size": 3.5}));
+            rodar("layer.color", json!({"layer": nome, "color": fbds::AZUL_ESCURO}));
+            rodar("layer.outline", json!({"layer": nome, "color": "#ffffff", "width": 0.3}));
+        }
+        fbds::Camada::App => {
+            rodar("layer.color", json!({"layer": nome, "color": fbds::VERDE_APP}));
+            rodar("layer.outline", json!({"layer": nome, "color": "#33a02c", "width": 0.2}));
+        }
+        fbds::Camada::AppUso => {
+            rodar("layer.symbology", json!({"layer": nome, "type": "unique", "field": "CLASSE_USO"}));
+            for (classe, cor) in fbds::CLASSES_USO {
+                // Uma classe que não está na área não tem símbolo, e o pedido falha: fica sem log.
+                let _ = host::run("layer.classStyle", json!({"layer": nome, "value": classe, "color": cor}));
+            }
+        }
+    }
 }
 
 /// Um raster em blocos de mesma grade ([`blocos`]), lido pela janela da área de cada bloco.
