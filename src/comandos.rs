@@ -7872,8 +7872,6 @@ struct LeituraEmBlocos<'a> {
     expressao: Option<&'a str>,
     /// Os valores que ficam, na unidade (o resto some do desenho).
     faixa: (f64, f64),
-    /// Se a camada é recortada pelo contorno da área (senão, fica no retângulo dela, na grade).
-    recorta: bool,
     /// Se é uma classe (a classe mais frequente numa grade mais grossa, a mais próxima senão).
     classes: bool,
     /// O dado, nas mensagens ("a água superficial do JRC").
@@ -7971,26 +7969,18 @@ fn ler_em_blocos(l: &LeituraEmBlocos, c: [f64; 4], g: &Grade) -> Result<Result<(
                 host::run("raster.function", json!({"layer": fonte, "function": "bandMath", "expression": x, "name": limpas[i]}))?;
                 fonte = limpas[i].clone();
             }
-            // Sem recorte e num bloco só, a camada é a da grade.
-            let destino = if !l.recorta && n == 1 { l.saida.clone() } else { na_grade[i].clone() };
             host::run(
                 "raster.project",
-                json!({"layer": fonte, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": resampling, "name": destino}),
+                json!({"layer": fonte, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": resampling, "name": na_grade[i]}),
             )?;
         }
-        if !l.recorta {
-            if n > 1 {
-                mosaicar(&na_grade, &l.saida)?;
-            }
+        let mosaico = if n == 1 {
+            na_grade[0].clone()
         } else {
-            let mosaico = if n == 1 {
-                na_grade[0].clone()
-            } else {
-                mosaicar(&na_grade, &junto)?;
-                junto.clone()
-            };
-            recortar(&mosaico, AREA, &l.saida)?;
-        }
+            mosaicar(&na_grade, &junto)?;
+            junto.clone()
+        };
+        recortar(&mosaico, AREA, &l.saida)?;
         host::run("raster.mask", json!({"layer": l.saida, "min": l.faixa.0, "max": l.faixa.1}))?;
         Ok(())
     })();
@@ -8030,7 +8020,6 @@ fn agua_superficial(req: &Request) -> Result<Value, String> {
         marcas: Some(camada.marcas()),
         expressao: Some(camada.expressao()),
         faixa: camada.faixa(),
-        recorta: true,
         classes: camada.classes(),
         dado: "a água superficial do JRC",
         servidor: "o Planetary Computer",
@@ -8087,10 +8076,6 @@ fn inundacao_glofas(req: &Request) -> Result<Value, String> {
         marcas: None,
         expressao: None,
         faixa: glofas::FAIXA,
-        // O recorte do RustGIS 0.8.0 (o `raster.process clip` e o `cube.reduce`) relê estes COGs
-        // (DEFLATE com o preditor de ponto flutuante) e devolve 1 em toda célula com dado: a camada
-        // fica no retângulo da área.
-        recorta: false,
         classes: false,
         dado: "a inundação do GloFAS",
         servidor: "o Source Cooperative (data.source.coop)",
@@ -8102,7 +8087,7 @@ fn inundacao_glofas(req: &Request) -> Result<Value, String> {
     cores_na_escala(&l.saida, glofas::RAMPA, "Blues", glofas::ESCALA)?;
     let media = media_na_area(&l.saida, "m");
     let texto = format!(
-        "{}: {} bloco(s), {}{media}, só na mancha da cheia (rios de bacia maior que uns 500 km²; fora dela, sem dado), no retângulo da área",
+        "{}: {} bloco(s), {}{media}, só na mancha da cheia (rios de bacia maior que uns 500 km²; fora dela, sem dado)",
         l.saida.trim_start_matches(PREFIXO),
         l.blocos.len(),
         texto_da_leitura(k, lido, resampling, &g)

@@ -669,8 +669,7 @@ Fora da tabela, com a citação no comando **Fontes**:
   EC JRC/Google Global Surface Water 1.3 (1984–2020, 30 m), pelo Planetary Computer, com o token
   anônimo. Por script: `plugin:brasildata/agua-superficial={"camada": "transicoes"}`;
 - **Inundação por tempo de retorno:** JRC, Global river flood hazard maps 2.1 (CEMS-GloFAS, CC BY
-  4.0), da cópia em COG do Source Cooperative (`nlebovits/jrc-glofas`). Fica no retângulo da área:
-  o recorte do RustGIS 0.8.0 devolve 1 nesses arquivos. Por script:
+  4.0), da cópia em COG do Source Cooperative (`nlebovits/jrc-glofas`). Por script:
   `plugin:brasildata/inundacao-glofas={"retorno": 100}`;
 - **Assentamentos humanos (GHSL):** JRC (2023), GHS-POP, GHS-BUILT-S, GHS-BUILT-H e GHS-SMOD R2023A
   (CC BY 4.0), no balde aberto `jrc-ghsl` da AWS. Por script: `plugin:brasildata/ghsl={"camada":
