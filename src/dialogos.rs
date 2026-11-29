@@ -133,6 +133,114 @@ pub const ESTATISTICAS_BDC: [(&str, &str); 4] =
 /// As escolhas do turno da temperatura do JAXA e o `turno` de cada uma.
 pub const TURNOS_JAXA: [(&str, &str); 2] = [("De dia (por volta das 10h30)", "dia"), ("À noite (por volta das 22h30)", "noite")];
 
+/// As escolhas da medida da evapotranspiração do WaPOR e a `medida` de cada uma.
+pub const MEDIDAS_WAPOR_ET: [(&str, &str); 4] = [
+    ("Evapotranspiração real (com a interceptação)", "aeti"),
+    ("Transpiração das plantas", "transpiracao"),
+    ("Evaporação do solo", "evaporacao"),
+    ("Interceptação pelas folhas", "interceptacao"),
+];
+
+/// As escolhas da medida da biomassa do WaPOR e a `medida` de cada uma.
+pub const MEDIDAS_WAPOR_BIOMASSA: [(&str, &str); 3] = [
+    ("Produção de biomassa (kg/ha, por ano)", "biomassa"),
+    ("Produção primária líquida (gC/m², por mês)", "npp"),
+    ("Produtividade da água (kg/m³, por ano)", "produtividade-agua"),
+];
+
+/// As escolhas do passo do tempo do WaPOR e o `passo` de cada uma.
+pub const PASSOS_WAPOR: [(&str, &str); 3] = [("Ano", "ano"), ("Mês", "mes"), ("Decêndio (10 dias)", "decendio")];
+
+/// As escolhas do decêndio e o `decendio` de cada uma (o número vem do [`normalizar`]).
+pub const DECENDIOS: [(&str, &str); 3] = [("1º (dias 1 a 10)", "1"), ("2º (dias 11 a 20)", "2"), ("3º (do dia 21 ao fim do mês)", "3")];
+
+/// As escolhas da cultura do GAEZ: o nome e a `cultura` de cada uma.
+pub const CULTURAS_GAEZ: [(&str, &str); 24] = [
+    ("Soja", "soja"),
+    ("Milho", "milho"),
+    ("Cana-de-açúcar", "cana"),
+    ("Café", "cafe"),
+    ("Feijão", "feijao"),
+    ("Feijão-caupi", "feijao-caupi"),
+    ("Arroz de sequeiro", "arroz-sequeiro"),
+    ("Arroz de várzea", "arroz-irrigado"),
+    ("Mandioca", "mandioca"),
+    ("Trigo", "trigo"),
+    ("Algodão", "algodao"),
+    ("Sorgo", "sorgo"),
+    ("Amendoim", "amendoim"),
+    ("Girassol", "girassol"),
+    ("Citros", "citros"),
+    ("Banana", "banana"),
+    ("Cacau", "cacau"),
+    ("Dendê", "dende"),
+    ("Macaúba", "macauba"),
+    ("Seringueira", "seringueira"),
+    ("Batata", "batata"),
+    ("Tomate", "tomate"),
+    ("Braquiária", "braquiaria"),
+    ("Pastagem", "pastagem"),
+];
+
+/// As escolhas da medida da aptidão do GAEZ e a `medida` de cada uma.
+pub const MEDIDAS_GAEZ: [(&str, &str); 4] = [
+    ("Classe de aptidão", "classe"),
+    ("Índice de aptidão (0 a 100)", "indice"),
+    ("Rendimento atingível (kg/ha)", "rendimento"),
+    ("Rendimento atingível na lavoura atual (kg/ha)", "rendimento-lavoura-atual"),
+];
+
+/// As escolhas do manejo do GAEZ e o `manejo` de cada uma.
+pub const MANEJOS_GAEZ: [(&str, &str); 4] = [
+    ("Sequeiro, insumo alto", "sequeiro-alto"),
+    ("Sequeiro, insumo baixo", "sequeiro-baixo"),
+    ("Irrigado, insumo alto", "irrigado-alto"),
+    ("Irrigado, insumo baixo", "irrigado-baixo"),
+];
+
+/// As escolhas do período do GAEZ e o `periodo` de cada uma.
+pub const PERIODOS_GAEZ: [(&str, &str); 6] = [
+    ("2001 a 2020 (1 km)", "2001-2020"),
+    ("1981 a 2000 (1 km)", "1981-2000"),
+    ("2021 a 2040 (futuro, 9 km)", "2021-2040"),
+    ("2041 a 2060 (futuro, 9 km)", "2041-2060"),
+    ("2061 a 2080 (futuro, 9 km)", "2061-2080"),
+    ("2081 a 2100 (futuro, 9 km)", "2081-2100"),
+];
+
+/// As escolhas do cenário do GAEZ e o `cenario` de cada uma.
+pub const CENARIOS_GAEZ: [(&str, &str); 3] =
+    [("SSP3-7.0 (intermediário alto)", "ssp370"), ("SSP1-2.6 (emissões baixas)", "ssp126"), ("SSP5-8.5 (emissões muito altas)", "ssp585")];
+
+/// As escolhas do indicador do clima agrícola do GAEZ e o `indicador` de cada uma.
+pub const INDICADORES_GAEZ: [(&str, &str); 6] = [
+    ("Clima de Köppen-Geiger", "koppen"),
+    ("Período de crescimento (dias)", "periodo-crescimento"),
+    ("Chuva / evapotranspiração potencial (P/PET, %)", "p-pet"),
+    ("Temperatura média anual (°C)", "temperatura"),
+    ("Chuva anual (mm)", "chuva"),
+    ("Dias com mínima abaixo de 0 °C", "dias-geada"),
+];
+
+/// As escolhas do período do clima agrícola do GAEZ e o `periodo` de cada uma.
+pub const PERIODOS_CLIMA_GAEZ: [(&str, &str); 2] = [("2001 a 2020", "2001-2020"), ("1981 a 2000", "1981-2000")];
+
+/// As escolhas da qualidade do solo do GAEZ e a `qualidade` de cada uma.
+pub const QUALIDADES_GAEZ: [(&str, &str); 8] = [
+    ("A que mais limita", "limitante"),
+    ("Disponibilidade de nutrientes", "nutrientes"),
+    ("Retenção de nutrientes", "retencao"),
+    ("Condições de enraizamento", "enraizamento"),
+    ("Oxigênio para as raízes", "oxigenio"),
+    ("Sais e sódio", "sais"),
+    ("Calcário e gesso", "cal-gesso"),
+    ("Trabalhabilidade", "trabalhabilidade"),
+];
+
+/// As escolhas do insumo da qualidade do solo do GAEZ e o `insumo` de cada uma.
+pub const INSUMOS_GAEZ: [(&str, &str); 2] =
+    [("Insumo alto (adubação, calagem e máquinas)", "alto"), ("Insumo baixo (sem adubação)", "baixo")];
+
 /// As escolhas da propriedade do solo do OpenLandMap e a `propriedade` de cada uma.
 pub const PROPRIEDADES_OLM: [(&str, &str); 7] = [
     ("Carbono orgânico (g/kg)", "carbono"),
@@ -237,6 +345,49 @@ pub const PERIODOS_METANO: [(&str, &str); 13] = [
 /// As escolhas do limite de nuvem das cenas do EMIT, em %.
 pub const NUVENS_EMIT: [(&str, &str); 4] = [("até 10%", "10"), ("até 30%", "30"), ("até 50%", "50"), ("todas as cenas", "100")];
 
+/// As escolhas da camada da água superficial do JRC e o `camada` de cada uma.
+pub const CAMADAS_AGUA: [(&str, &str); 5] = [
+    ("Ocorrência (% dos meses com água, 1984–2020)", "ocorrencia"),
+    ("Recorrência (% dos anos em que a água voltou)", "recorrencia"),
+    ("Meses com água em 2020", "sazonalidade"),
+    ("Mudança da ocorrência (1984–1999 a 2000–2020)", "mudanca"),
+    ("Transições (permanente, sazonal, nova, perdida...)", "transicoes"),
+];
+
+/// As escolhas do tempo de retorno da inundação do GloFAS e o `retorno` de cada uma.
+pub const RETORNOS_GLOFAS: [(&str, &str); 7] = [
+    ("10 anos", "10"),
+    ("20 anos", "20"),
+    ("50 anos", "50"),
+    ("75 anos", "75"),
+    ("100 anos", "100"),
+    ("200 anos", "200"),
+    ("500 anos", "500"),
+];
+
+/// As escolhas da camada do GHSL e o `camada` de cada uma.
+pub const CAMADAS_GHSL: [(&str, &str); 4] = [
+    ("População (habitantes por km²)", "populacao"),
+    ("Área construída (% da célula)", "construido"),
+    ("Altura das construções (2018)", "altura"),
+    ("Grau de urbanização (classes da ONU)", "urbanizacao"),
+];
+
+/// As escolhas da camada das pastagens do Global Pasture Watch e o `camada` de cada uma.
+pub const CAMADAS_GPW: [(&str, &str); 3] = [
+    ("Classe dominante (cultivada, natural, arbustiva)", "classe"),
+    ("Probabilidade de pastagem cultivada", "cultivada"),
+    ("Probabilidade de pastagem natural ou seminatural", "natural"),
+];
+
+/// As escolhas do tipo de estabelecimento da agroindústria e o `tipo` de cada um.
+pub const TIPOS_AGRO: [(&str, &str); 4] = [
+    ("Silos e armazéns de grãos (CONAB)", "silos"),
+    ("Frigoríficos e laticínios federais (SIF)", "frigorificos-sif"),
+    ("Frigoríficos e laticínios estaduais e municipais (SISBI)", "frigorificos-sisbi"),
+    ("Usinas de açúcar e etanol (ANP)", "usinas"),
+];
+
 /// As escolhas do ano do WorldCover e o `ano` de cada uma.
 pub const ANOS_WORLDCOVER: [(&str, &str); 2] = [("2021 (o mais recente)", "2021"), ("2020 (algoritmo anterior)", "2020")];
 
@@ -254,6 +405,16 @@ pub const ATRIBUTOS_SOLO: [(&str, &str); 8] = [
 
 /// As escolhas da profundidade dos pontos de solo, em cm.
 pub const PROFUNDIDADES_SOLO: [(&str, &str); 5] = [("5 cm", "5"), ("10 cm", "10"), ("30 cm", "30"), ("50 cm", "50"), ("100 cm", "100")];
+
+/// As escolhas da propriedade do HYBRAS e a `propriedade` de cada uma.
+pub const PROPRIEDADES_HYBRAS: [(&str, &str); 6] = [
+    ("Água disponível: retida a 33 kPa menos a 1.500 kPa (cm³/cm³)", "agua-disponivel"),
+    ("Capacidade de campo: retida a 33 kPa (cm³/cm³)", "capacidade-de-campo"),
+    ("Ponto de murcha: retida a 1.500 kPa (cm³/cm³)", "ponto-de-murcha"),
+    ("Condutividade hidráulica saturada (cm/dia)", "ksat"),
+    ("Densidade do solo (g/cm³)", "densidade"),
+    ("Porosidade (cm³/cm³)", "porosidade"),
+];
 
 /// As escolhas do dado dos pontos de treino do MapBiomas Solo e o `dado` de cada uma.
 pub const DADOS_MBSOLO: [(&str, &str); 5] = [
@@ -376,6 +537,20 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("radar-3-meses", "polarizacao", &MEDIDAS_DO_RADAR),
     ("radar-3-meses", "periodo", &PERIODOS_DO_RADAR),
     ("gem15", "modelo", &MODELOS_GEM15),
+    ("wapor-evapotranspiracao", "medida", &MEDIDAS_WAPOR_ET),
+    ("wapor-evapotranspiracao", "passo", &PASSOS_WAPOR),
+    ("wapor-evapotranspiracao", "decendio", &DECENDIOS),
+    ("wapor-biomassa", "medida", &MEDIDAS_WAPOR_BIOMASSA),
+    ("wapor-umidade", "decendio", &DECENDIOS),
+    ("gaez-aptidao", "cultura", &CULTURAS_GAEZ),
+    ("gaez-aptidao", "medida", &MEDIDAS_GAEZ),
+    ("gaez-aptidao", "manejo", &MANEJOS_GAEZ),
+    ("gaez-aptidao", "periodo", &PERIODOS_GAEZ),
+    ("gaez-aptidao", "cenario", &CENARIOS_GAEZ),
+    ("gaez-clima", "indicador", &INDICADORES_GAEZ),
+    ("gaez-clima", "periodo", &PERIODOS_CLIMA_GAEZ),
+    ("gaez-qualidade-solo", "qualidade", &QUALIDADES_GAEZ),
+    ("gaez-qualidade-solo", "insumo", &INSUMOS_GAEZ),
     ("olm-solo", "propriedade", &PROPRIEDADES_OLM),
     ("olm-solo", "profundidade", &PROFUNDIDADES_OLM),
     ("olm-solo", "periodo", &PERIODOS_OLM),
@@ -409,10 +584,17 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("metano-tropomi", "periodo", &PERIODOS_METANO),
     ("emit-cenas", "nuvem", &NUVENS_EMIT),
     ("worldcover", "ano", &ANOS_WORLDCOVER),
+    ("agua-superficial", "camada", &CAMADAS_AGUA),
+    ("ghsl", "camada", &CAMADAS_GHSL),
+    ("agroindustria", "tipo", &TIPOS_AGRO),
+    ("pastagens-gpw", "camada", &CAMADAS_GPW),
+    ("inundacao-glofas", "retorno", &RETORNOS_GLOFAS),
     ("solo-pontos", "atributo", &ATRIBUTOS_SOLO),
     ("solo-pontos", "profundidade", &PROFUNDIDADES_SOLO),
     ("mapbiomas-solo-pontos", "dado", &DADOS_MBSOLO),
     ("mapbiomas-solo-pontos", "profundidade", &PROFUNDIDADES_MBSOLO),
+    ("solo-hybras", "propriedade", &PROPRIEDADES_HYBRAS),
+    ("solo-hybras", "profundidade", &PROFUNDIDADES_SOLO),
     ("geologia-sgb", "escala", &ESCALAS_SGB),
     ("sgb-gama-magneto", "mapa", &MAPAS_SGB),
     ("cartas-exercito", "produto", &PRODUTOS_BDGEX),
@@ -445,6 +627,8 @@ pub fn normalizar(id: &str, params: &mut Value) {
             p.insert((*nome).to_string(), json!(v));
         }
     }
+    // Os temas do MapBiomas: o subtema e as opções dos filtros, pelos nomes da tabela.
+    crate::mapbiomas::normalizar(id, p);
     match id {
         // O mês pelo nome; a média do ano é a radiação sem mês.
         "risco-fogo" | "sol-radiacao" | "vento-50m" | "power-umidade" | "power-evapotranspiracao" => {
@@ -464,6 +648,15 @@ pub fn normalizar(id: &str, params: &mut Value) {
             let e = p.get(campo).and_then(Value::as_str).and_then(|t| t.trim().parse::<f64>().ok());
             if let Some(e) = e {
                 p.insert(campo.into(), json!(e));
+            }
+        }
+        // O mês do WaPOR pelo nome e o decêndio como número.
+        "wapor-evapotranspiracao" | "wapor-biomassa" | "wapor-umidade" => {
+            if let Some(n) = p.get("mes").and_then(Value::as_str).and_then(mes_pelo_nome) {
+                p.insert("mes".into(), json!(n));
+            }
+            if let Some(d) = p.get("decendio").and_then(Value::as_str).and_then(|t| t.trim().parse::<f64>().ok()) {
+                p.insert("decendio".into(), json!(d));
             }
         }
         // A nuvem e o ano das cenas do EMIT, como números; um que não é número vira −1, que o comando
@@ -563,6 +756,20 @@ mod tests {
         assert_eq!(
             norm("power-evapotranspiracao", json!({"medida": "Média de 2001 a 2025", "ano": 2025, "mes": MEDIA_DO_ANO})),
             json!({"medida": "media", "ano": 2025})
+        );
+        assert_eq!(
+            norm(
+                "wapor-evapotranspiracao",
+                json!({"medida": "Transpiração das plantas", "passo": "Decêndio (10 dias)", "mes": "novembro", "decendio": "2º (dias 11 a 20)", "ano": ""})
+            ),
+            json!({"medida": "transpiracao", "passo": "decendio", "mes": 11, "decendio": 2.0})
+        );
+        assert_eq!(
+            norm(
+                "gaez-aptidao",
+                json!({"cultura": "Café", "periodo": "2041 a 2060 (futuro, 9 km)", "cenario": "SSP5-8.5 (emissões muito altas)"})
+            ),
+            json!({"cultura": "cafe", "periodo": "2041-2060", "cenario": "ssp585"})
         );
         assert_eq!(norm("layout", json!({"perfil": "Folha A3", "estilo": "Pôster"})), json!({"perfil": "a3", "estilo": "poster"}));
         assert_eq!(norm("layout", json!({"perfil": "a2"})), json!({"perfil": "a2"}));

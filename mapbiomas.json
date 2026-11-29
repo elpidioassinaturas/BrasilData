@@ -1,0 +1,10778 @@
+[
+ {
+  "comando": "mapbiomas-cobertura",
+  "id": "cobertura",
+  "nome": "Uso e cobertura",
+  "chave": "coverage_coverage-30m-droufo",
+  "legenda": "coverage-bypu14",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    3,
+    "Formação Florestal",
+    "#1f8d49"
+   ],
+   [
+    6,
+    "Floresta Alagável",
+    "#007785"
+   ],
+   [
+    4,
+    "Formação Savânica",
+    "#7dc975"
+   ],
+   [
+    7,
+    "Savana Alagada (beta)",
+    "#228c70"
+   ],
+   [
+    5,
+    "Mangue",
+    "#04381d"
+   ],
+   [
+    49,
+    "Restinga Arbórea",
+    "#02d659"
+   ],
+   [
+    12,
+    "Formação Campestre",
+    "#d6bc74"
+   ],
+   [
+    77,
+    "Formação Herbáceo Arbustiva (beta)",
+    "#86b074"
+   ],
+   [
+    11,
+    "Campo Alagado e Área Pantanosa",
+    "#519799"
+   ],
+   [
+    84,
+    "Marisma (beta)",
+    "#81dbbf"
+   ],
+   [
+    50,
+    "Restinga Herbácea ou Arbustiva",
+    "#ffaa5f"
+   ],
+   [
+    32,
+    "Apicum",
+    "#fc8114"
+   ],
+   [
+    29,
+    "Afloramento Rochoso",
+    "#ad5100"
+   ],
+   [
+    15,
+    "Pastagem",
+    "#edde8e"
+   ],
+   [
+    39,
+    "Soja",
+    "#f5b3c8"
+   ],
+   [
+    20,
+    "Cana",
+    "#db7093"
+   ],
+   [
+    40,
+    "Arroz",
+    "#c71585"
+   ],
+   [
+    62,
+    "Algodão (beta)",
+    "#ff69b4"
+   ],
+   [
+    41,
+    "Outras Lavouras Temporárias",
+    "#f54ca9"
+   ],
+   [
+    46,
+    "Café",
+    "#d68fe2"
+   ],
+   [
+    47,
+    "Citrus",
+    "#9932cc"
+   ],
+   [
+    35,
+    "Dendê",
+    "#9065d0"
+   ],
+   [
+    48,
+    "Outras Lavouras Perenes",
+    "#e6ccff"
+   ],
+   [
+    9,
+    "Silvicultura",
+    "#7a5900"
+   ],
+   [
+    21,
+    "Mosaico de Usos",
+    "#ffefc3"
+   ],
+   [
+    23,
+    "Praia, Duna e Areal",
+    "#ffa07a"
+   ],
+   [
+    24,
+    "Área Urbanizada",
+    "#d4271e"
+   ],
+   [
+    30,
+    "Mineração",
+    "#9c0027"
+   ],
+   [
+    75,
+    "Usina Fotovoltaica",
+    "#757272"
+   ],
+   [
+    91,
+    "Parque eólico (beta)",
+    "#403d3e"
+   ],
+   [
+    25,
+    "Outras Áreas não Vegetadas",
+    "#db4d4f"
+   ],
+   [
+    33,
+    "Rio, Lago e Oceano",
+    "#2532e4"
+   ],
+   [
+    31,
+    "Aquicultura",
+    "#091077"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-irrigacao",
+  "id": "irrigacao",
+  "nome": "Sistemas de irrigação",
+  "chave": "agricultura-copia-r3u4y8_irrigation-systems-msxpu0",
+  "legenda": "irrigation-systems-s5s934",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Pivô central de Irrigação",
+    "#9724cc"
+   ],
+   [
+    3,
+    "Inundação",
+    "#ec368d"
+   ],
+   [
+    2,
+    "Outros sistemas de irrigação",
+    "#51e5ff"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-solo",
+  "id": "carbono",
+  "nome": "Estoque de carbono orgânico do solo, 0 a 30 cm",
+  "chave": "soil_soil_organic_carbon_stock",
+  "legenda": "soil_soil_organic_carbon_stock_mapbiomas_soil_organic_carbon_stock",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "30 m",
+  "unidade": "t/ha",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "entre 0 e 10 t/ha",
+    "#ffffe5"
+   ],
+   [
+    2,
+    "entre 10 e 20 t/ha",
+    "#fff7bc"
+   ],
+   [
+    3,
+    "entre 20 e 30 t/ha",
+    "#fee391"
+   ],
+   [
+    4,
+    "entre 30 e 40 t/ha",
+    "#fec44f"
+   ],
+   [
+    5,
+    "entre 40 e 50 t/ha",
+    "#fe9929"
+   ],
+   [
+    6,
+    "entre 50 e 60 t/ha",
+    "#ec7014"
+   ],
+   [
+    7,
+    "entre 60 e 70 t/ha",
+    "#cc4c02"
+   ],
+   [
+    8,
+    "entre 70 e 80 t/ha",
+    "#993404"
+   ],
+   [
+    9,
+    "mais de 80 t/ha",
+    "#662506"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-solo",
+  "id": "argila",
+  "nome": "Fração argila",
+  "chave": "soil_clay_fraction",
+  "legenda": "soil_clay_fraction_mapbiomas_clay",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "30 m",
+  "unidade": "%",
+  "filtro": {
+   "chave": "depth",
+   "param": "profundidade",
+   "rotulo": "Profundidade",
+   "opcoes": [
+    [
+     "000_010",
+     "0 a 10 cm"
+    ],
+    [
+     "010_020",
+     "10 a 20 cm"
+    ],
+    [
+     "020_030",
+     "20 a 30 cm"
+    ],
+    [
+     "030_040",
+     "30 a 40 cm"
+    ],
+    [
+     "040_050",
+     "40 a 50 cm"
+    ],
+    [
+     "050_060",
+     "50 a 60 cm"
+    ],
+    [
+     "060_070",
+     "60 a 70 cm"
+    ],
+    [
+     "070_080",
+     "70 a 80 cm"
+    ],
+    [
+     "080_090",
+     "80 a 90 cm"
+    ],
+    [
+     "090_100",
+     "90 a 100 cm"
+    ]
+   ],
+   "padrao": "000_010"
+  },
+  "classes": [
+   [
+    1,
+    "entre 0 e 10%",
+    "#debbbd"
+   ],
+   [
+    2,
+    "entre 10 e 20%",
+    "#aa8686"
+   ],
+   [
+    3,
+    "entre 20 e 30%",
+    "#956262"
+   ],
+   [
+    4,
+    "entre 30 e 40%",
+    "#9c5050"
+   ],
+   [
+    5,
+    "entre 40 e 50%",
+    "#8c3306"
+   ],
+   [
+    6,
+    "entre 50 e 60%",
+    "#932703"
+   ],
+   [
+    7,
+    "entre 60 e 70%",
+    "#7a1d03"
+   ],
+   [
+    8,
+    "entre 70 e 80%",
+    "#6c1902"
+   ],
+   [
+    9,
+    "entre 80 e 90%",
+    "#5c1402"
+   ],
+   [
+    10,
+    "entre 90 e 100%",
+    "#4e1101"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-solo",
+  "id": "areia",
+  "nome": "Fração areia",
+  "chave": "soil_sand_fraction",
+  "legenda": "soil_sand_fraction_mapbiomas_sand",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "30 m",
+  "unidade": "%",
+  "filtro": {
+   "chave": "depth",
+   "param": "profundidade",
+   "rotulo": "Profundidade",
+   "opcoes": [
+    [
+     "000_010",
+     "0 a 10 cm"
+    ],
+    [
+     "010_020",
+     "10 a 20 cm"
+    ],
+    [
+     "020_030",
+     "20 a 30 cm"
+    ],
+    [
+     "030_040",
+     "30 a 40 cm"
+    ],
+    [
+     "040_050",
+     "40 a 50 cm"
+    ],
+    [
+     "050_060",
+     "50 a 60 cm"
+    ],
+    [
+     "060_070",
+     "60 a 70 cm"
+    ],
+    [
+     "070_080",
+     "70 a 80 cm"
+    ],
+    [
+     "080_090",
+     "80 a 90 cm"
+    ],
+    [
+     "090_100",
+     "90 a 100 cm"
+    ]
+   ],
+   "padrao": "000_010"
+  },
+  "classes": [
+   [
+    1,
+    "entre 0 e 10%",
+    "#ffe5d8"
+   ],
+   [
+    2,
+    "entre 10 e 20%",
+    "#ffccb3"
+   ],
+   [
+    3,
+    "entre 20 e 30%",
+    "#f7a886"
+   ],
+   [
+    4,
+    "entre 30 e 40%",
+    "#ff9680"
+   ],
+   [
+    5,
+    "entre 40 e 50%",
+    "#e08370"
+   ],
+   [
+    6,
+    "entre 50 e 60%",
+    "#d67258"
+   ],
+   [
+    7,
+    "entre 60 e 70%",
+    "#b05841"
+   ],
+   [
+    8,
+    "entre 70 e 80%",
+    "#95413b"
+   ],
+   [
+    9,
+    "entre 80 e 90%",
+    "#6a2a12"
+   ],
+   [
+    10,
+    "entre 90 e 100%",
+    "#522010"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-solo",
+  "id": "silte",
+  "nome": "Fração silte",
+  "chave": "soil_silt_fraction",
+  "legenda": "soil_silt_fraction_mapbiomas_silt",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "30 m",
+  "unidade": "%",
+  "filtro": {
+   "chave": "depth",
+   "param": "profundidade",
+   "rotulo": "Profundidade",
+   "opcoes": [
+    [
+     "000_010",
+     "0 a 10 cm"
+    ],
+    [
+     "010_020",
+     "10 a 20 cm"
+    ],
+    [
+     "020_030",
+     "20 a 30 cm"
+    ],
+    [
+     "030_040",
+     "30 a 40 cm"
+    ],
+    [
+     "040_050",
+     "40 a 50 cm"
+    ],
+    [
+     "050_060",
+     "50 a 60 cm"
+    ],
+    [
+     "060_070",
+     "60 a 70 cm"
+    ],
+    [
+     "070_080",
+     "70 a 80 cm"
+    ],
+    [
+     "080_090",
+     "80 a 90 cm"
+    ],
+    [
+     "090_100",
+     "90 a 100 cm"
+    ]
+   ],
+   "padrao": "000_010"
+  },
+  "classes": [
+   [
+    1,
+    "entre 0 e 10%",
+    "#d1e9c9"
+   ],
+   [
+    2,
+    "entre 10 e 20%",
+    "#a9d0a1"
+   ],
+   [
+    3,
+    "entre 20 e 30%",
+    "#88c997"
+   ],
+   [
+    4,
+    "entre 30 e 40%",
+    "#7db78e"
+   ],
+   [
+    5,
+    "entre 40 e 50%",
+    "#6a8e74"
+   ],
+   [
+    6,
+    "entre 50 e 60%",
+    "#517a64"
+   ],
+   [
+    7,
+    "entre 60 e 70%",
+    "#406a55"
+   ],
+   [
+    8,
+    "entre 70 e 80%",
+    "#2e5a49"
+   ],
+   [
+    9,
+    "entre 80 e 90%",
+    "#1f4a3c"
+   ],
+   [
+    10,
+    "entre 90 e 100%",
+    "#123029"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-solo",
+  "id": "classe-textural",
+  "nome": "Classe textural",
+  "chave": "soil_textural_class",
+  "legenda": "soil_textural_class_mapbiomas_textural_class",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": {
+   "chave": "depth",
+   "param": "profundidade",
+   "rotulo": "Profundidade",
+   "opcoes": [
+    [
+     "000_010",
+     "0 a 10 cm"
+    ],
+    [
+     "000_020",
+     "0 a 20 cm"
+    ],
+    [
+     "000_030",
+     "0 a 30 cm"
+    ],
+    [
+     "020_040",
+     "20 a 40 cm"
+    ],
+    [
+     "030_060",
+     "30 a 60 cm"
+    ],
+    [
+     "060_100",
+     "60 a 100 cm"
+    ]
+   ],
+   "padrao": "000_010"
+  },
+  "classes": [
+   [
+    1,
+    "Fragmentos grossos",
+    "#707070"
+   ],
+   [
+    2,
+    "Muito argilosa",
+    "#a83800"
+   ],
+   [
+    3,
+    "Argilosa",
+    "#aa8686"
+   ],
+   [
+    4,
+    "Argila siltosa",
+    "#3481a7"
+   ],
+   [
+    5,
+    "Franco argilosa",
+    "#e9a9a9"
+   ],
+   [
+    6,
+    "Franco argilo siltosa",
+    "#80b1d3"
+   ],
+   [
+    7,
+    "Arenosa",
+    "#c994c7"
+   ],
+   [
+    8,
+    "Franco areno argilosa",
+    "#f4a582"
+   ],
+   [
+    9,
+    "Franca",
+    "#d7c5a5"
+   ],
+   [
+    10,
+    "Franco Arenosa",
+    "#f8d488"
+   ],
+   [
+    11,
+    "Areia Franca",
+    "#e4b074"
+   ],
+   [
+    12,
+    "Areia",
+    "#fffe73"
+   ],
+   [
+    13,
+    "Franco siltosa",
+    "#abba7c"
+   ],
+   [
+    14,
+    "Silte",
+    "#298289"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-solo",
+  "id": "grupo-textural",
+  "nome": "Grupo textural",
+  "chave": "soil_textural_group",
+  "legenda": "soil_textural_group_mapbiomas_textural_group",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": {
+   "chave": "depth",
+   "param": "profundidade",
+   "rotulo": "Profundidade",
+   "opcoes": [
+    [
+     "000_010",
+     "0 a 10 cm"
+    ],
+    [
+     "000_020",
+     "0 a 20 cm"
+    ],
+    [
+     "000_030",
+     "0 a 30 cm"
+    ],
+    [
+     "020_040",
+     "20 a 40 cm"
+    ],
+    [
+     "030_060",
+     "30 a 60 cm"
+    ],
+    [
+     "060_100",
+     "60 a 100 cm"
+    ]
+   ],
+   "padrao": "000_010"
+  },
+  "classes": [
+   [
+    1,
+    "Fragmentos grossos",
+    "#707070"
+   ],
+   [
+    2,
+    "Muito argilosa",
+    "#a83800"
+   ],
+   [
+    3,
+    "Argilosa",
+    "#aa8686"
+   ],
+   [
+    4,
+    "Siltosa",
+    "#b5d6ae"
+   ],
+   [
+    5,
+    "Arenosa",
+    "#fffe73"
+   ],
+   [
+    6,
+    "Média",
+    "#d7c5a5"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-solo",
+  "id": "subgrupo-textural",
+  "nome": "Subgrupo textural",
+  "chave": "soil_textural_subgroup",
+  "legenda": "soil_textural_subgroup_mapbiomas_textural_subgroup",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": {
+   "chave": "depth",
+   "param": "profundidade",
+   "rotulo": "Profundidade",
+   "opcoes": [
+    [
+     "000_010",
+     "0 a 10 cm"
+    ],
+    [
+     "000_020",
+     "0 a 20 cm"
+    ],
+    [
+     "000_030",
+     "0 a 30 cm"
+    ],
+    [
+     "020_040",
+     "20 a 40 cm"
+    ],
+    [
+     "030_060",
+     "30 a 60 cm"
+    ],
+    [
+     "060_100",
+     "60 a 100 cm"
+    ]
+   ],
+   "padrao": "000_010"
+  },
+  "classes": [
+   [
+    1,
+    "Fragmentos grossos",
+    "#707070"
+   ],
+   [
+    2,
+    "Muito argilosa",
+    "#a83800"
+   ],
+   [
+    3,
+    "Argilosa",
+    "#aa8686"
+   ],
+   [
+    4,
+    "Média argilosa",
+    "#f4a582"
+   ],
+   [
+    5,
+    "Siltosa",
+    "#298289"
+   ],
+   [
+    6,
+    "Média siltosa",
+    "#d7c5a5"
+   ],
+   [
+    7,
+    "Média arenosa",
+    "#f8d488"
+   ],
+   [
+    8,
+    "Arenosa média",
+    "#e4b074"
+   ],
+   [
+    9,
+    "Muito arenosa",
+    "#fffe73"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-solo",
+  "id": "pedregosidade",
+  "nome": "Profundidade da pedregosidade",
+  "chave": "soil_stoniness",
+  "legenda": "soil_stoniness_mapbiomas_depth_to_stoniness",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "30 m",
+  "unidade": "cm",
+  "filtro": {
+   "chave": "volume",
+   "param": "volume",
+   "rotulo": "Volume de fragmentos grossos",
+   "opcoes": [
+    [
+     "50",
+     "50% do volume"
+    ],
+    [
+     "90",
+     "90% do volume"
+    ]
+   ],
+   "padrao": "50"
+  },
+  "classes": [
+   [
+    1,
+    "O limiar de volume (50% ou 90%) de fragmentos grossos é atingido entre 0 e 10 cm.",
+    "#56008f"
+   ],
+   [
+    2,
+    "O limiar de volume (50% ou 90%) de fragmentos grossos é atingido entre 10 e 20 cm.",
+    "#7d00a3"
+   ],
+   [
+    3,
+    "O limiar de volume (50% ou 90%) de fragmentos grossos é atingido entre 20 e 30 cm",
+    "#c300a9"
+   ],
+   [
+    4,
+    "O limiar de volume (50% ou 90%) de fragmentos grossos é atingido entre 30 e 40 cm",
+    "#ff2f9a"
+   ],
+   [
+    5,
+    "O limiar de volume (50% ou 90%) de fragmentos grossos é atingido entre 40 e 50 cm",
+    "#ff4f78"
+   ],
+   [
+    6,
+    "O limiar de volume (50% ou 90%) de fragmentos grossos é atingido entre 50 e 60 cm",
+    "#ff6e63"
+   ],
+   [
+    7,
+    "O limiar de volume (50% ou 90%) de fragmentos grossos é atingido entre 60 e 70 cm",
+    "#ff9678"
+   ],
+   [
+    8,
+    "O limiar de volume (50% ou 90%) de fragmentos grossos é atingido entre 70 e 80 cm",
+    "#ffc5a1"
+   ],
+   [
+    9,
+    "O limiar de volume (50% ou 90%) de fragmentos grossos é atingido entre 80 e 90 cm",
+    "#ffdfc6"
+   ],
+   [
+    10,
+    "O limiar de volume (50% ou 90%) de fragmentos grossos é atingido entre 90 e 100 cm",
+    "#fff8eb"
+   ],
+   [
+    11,
+    "O limiar de volume (50% ou 90%) de fragmentos grossos não é atingido dentro da seção avaliada (valor censurado em 100 cm).",
+    "#fbf9f6"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-fogo",
+  "id": "anual",
+  "nome": "Área queimada no ano",
+  "chave": "fogo-copia-1h7mac_annual-t5v51p",
+  "legenda": "total-burned-2yo2gt",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Total queimado",
+    "#ff5340"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-fogo",
+  "id": "mes",
+  "nome": "Mês da queimada",
+  "chave": "fogo-copia-1h7mac_monthly-433exq",
+  "legenda": "monthly-spzgsa",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Janeiro",
+    "#cc00ff"
+   ],
+   [
+    2,
+    "Fevereiro",
+    "#6600ff"
+   ],
+   [
+    3,
+    "Março",
+    "#0000ff"
+   ],
+   [
+    4,
+    "Abril",
+    "#00ccff"
+   ],
+   [
+    5,
+    "Maio",
+    "#00ffcc"
+   ],
+   [
+    6,
+    "Junho",
+    "#ffff00"
+   ],
+   [
+    7,
+    "Julho",
+    "#ff9900"
+   ],
+   [
+    8,
+    "Agosto",
+    "#ff3300"
+   ],
+   [
+    9,
+    "Setembro",
+    "#cc0000"
+   ],
+   [
+    10,
+    "Outubro",
+    "#00cc00"
+   ],
+   [
+    11,
+    "Novembro",
+    "#009900"
+   ],
+   [
+    12,
+    "Dezembro",
+    "#66ff66"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-fogo",
+  "id": "cicatriz",
+  "nome": "Tamanho da cicatriz do fogo",
+  "chave": "fogo-copia-1h7mac_tamanho-da-cicatriz-hcf0gg",
+  "legenda": "tamanho-da-cicatriz-1a1t6mlj",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "ha",
+  "filtro": null,
+  "classes": [
+   [
+    51,
+    "menor que 10 ha",
+    "#d9b646"
+   ],
+   [
+    52,
+    "entre 10 e 250 ha",
+    "#e0a731"
+   ],
+   [
+    53,
+    "entre 250 e 500 ha",
+    "#e58b2f"
+   ],
+   [
+    54,
+    "entre 500 e 5.000 ha",
+    "#d46b27"
+   ],
+   [
+    55,
+    "entre 5.000 e 10.000 ha",
+    "#b94c26"
+   ],
+   [
+    56,
+    "entre 10.000 e 50.000 ha",
+    "#96352a"
+   ],
+   [
+    57,
+    "entre 50.000 e 100.000 ha",
+    "#6d2422"
+   ],
+   [
+    58,
+    "maior que 100.000 ha",
+    "#2b110c"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-fogo",
+  "id": "severidade",
+  "nome": "Severidade do fogo (beta)",
+  "chave": "fogo-copia-1h7mac_severidade-5nt5gg",
+  "legenda": "severidade-90j49b4j",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Muito baixa",
+    "#003f1b"
+   ],
+   [
+    2,
+    "Baixa",
+    "#8ee637"
+   ],
+   [
+    3,
+    "Moderada",
+    "#ffd426"
+   ],
+   [
+    4,
+    "Alta",
+    "#ed7513"
+   ],
+   [
+    5,
+    "Muito Alta",
+    "#db2024"
+   ],
+   [
+    6,
+    "Extrema",
+    "#99151d"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-fogo",
+  "id": "retorno",
+  "nome": "Anos desde o fogo anterior",
+  "chave": "fogo-copia-1h7mac_fire-return-interval-yyjkzl",
+  "legenda": "fire-return-interval-j3w3dn",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "anos",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "1 ano",
+    "#940000"
+   ],
+   [
+    2,
+    "2 anos",
+    "#b51f16"
+   ],
+   [
+    3,
+    "3 anos",
+    "#d63b24"
+   ],
+   [
+    4,
+    "4 anos",
+    "#f05a28"
+   ],
+   [
+    5,
+    "5 anos",
+    "#f47a20"
+   ],
+   [
+    6,
+    "6 anos",
+    "#f7951d"
+   ],
+   [
+    7,
+    "7 anos",
+    "#f7b21a"
+   ],
+   [
+    8,
+    "8 anos",
+    "#f4cc1e"
+   ],
+   [
+    9,
+    "9 anos",
+    "#e6df2a"
+   ],
+   [
+    10,
+    "10 anos",
+    "#e6df2a"
+   ],
+   [
+    11,
+    "11 anos",
+    "#aee044"
+   ],
+   [
+    12,
+    "12 anos",
+    "#8bd84f"
+   ],
+   [
+    13,
+    "13 anos",
+    "#65cd5b"
+   ],
+   [
+    14,
+    "14 anos",
+    "#42bf68"
+   ],
+   [
+    15,
+    "15 anos",
+    "#2fb47a"
+   ],
+   [
+    16,
+    "16 anos",
+    "#2aa98b"
+   ],
+   [
+    17,
+    "17 anos",
+    "#35a4a0"
+   ],
+   [
+    18,
+    "18 anos",
+    "#3aa0b8"
+   ],
+   [
+    19,
+    "19 anos",
+    "#3696ca"
+   ],
+   [
+    20,
+    "20 anos",
+    "#2f84c5"
+   ],
+   [
+    21,
+    "21 anos",
+    "#2d6db7"
+   ],
+   [
+    22,
+    "22 anos",
+    "#3159a8"
+   ],
+   [
+    23,
+    "23 anos",
+    "#3d4d9d"
+   ],
+   [
+    24,
+    "24 anos",
+    "#4b4597"
+   ],
+   [
+    25,
+    "25 anos",
+    "#5b3f93"
+   ],
+   [
+    26,
+    "26 anos",
+    "#6b3a91"
+   ],
+   [
+    27,
+    "27 anos",
+    "#7b3590"
+   ],
+   [
+    28,
+    "28 anos",
+    "#8b318f"
+   ],
+   [
+    29,
+    "29 anos",
+    "#9b2f8e"
+   ],
+   [
+    30,
+    "30 anos",
+    "#aa318d"
+   ],
+   [
+    31,
+    "31 anos",
+    "#b83b93"
+   ],
+   [
+    32,
+    "32 anos",
+    "#c5489c"
+   ],
+   [
+    33,
+    "33 anos",
+    "#d158a8"
+   ],
+   [
+    34,
+    "34 anos",
+    "#dc6ab5"
+   ],
+   [
+    35,
+    "35 anos",
+    "#e47bc0"
+   ],
+   [
+    36,
+    "36 anos",
+    "#ea8ccb"
+   ],
+   [
+    37,
+    "37 anos",
+    "#efa0d5"
+   ],
+   [
+    38,
+    "38 anos",
+    "#f3b5df"
+   ],
+   [
+    39,
+    "39 anos",
+    "#d9d9d9"
+   ],
+   [
+    40,
+    "40 anos",
+    "#8c8c8c"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-fogo",
+  "id": "acumulado",
+  "nome": "Área queimada acumulada",
+  "chave": "fogo-copia-1h7mac_cobertura-sem-fogo-c61lxt_accumulated-xuwcdm",
+  "legenda": "acumulado-rb3tqzn0",
+  "tipo": "intervalo",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Total queimado acumulado",
+    "#ff5340"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-fogo",
+  "id": "frequencia",
+  "nome": "Frequência do fogo",
+  "chave": "fogo-copia-1h7mac_fogo-se-cobertura-metyb0_frequency-ooijjt",
+  "legenda": "frequencia-2pq9voa0",
+  "tipo": "intervalo",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "vezes",
+  "filtro": null,
+  "classes": [
+   [
+    2,
+    "1 vez",
+    "#faf3cd"
+   ],
+   [
+    3,
+    "2 vezes",
+    "#faefb5"
+   ],
+   [
+    4,
+    "3 vezes",
+    "#faec9d"
+   ],
+   [
+    5,
+    "4 vezes",
+    "#f9e885"
+   ],
+   [
+    6,
+    "5 vezes",
+    "#f9e46d"
+   ],
+   [
+    7,
+    "6 vezes",
+    "#f9e155"
+   ],
+   [
+    8,
+    "7 vezes",
+    "#f7db42"
+   ],
+   [
+    9,
+    "8 vezes",
+    "#f2d03a"
+   ],
+   [
+    10,
+    "9 vezes",
+    "#edc632"
+   ],
+   [
+    11,
+    "10 vezes",
+    "#e7bb2b"
+   ],
+   [
+    12,
+    "11 vezes",
+    "#e2b023"
+   ],
+   [
+    13,
+    "12 vezes",
+    "#dca61b"
+   ],
+   [
+    14,
+    "13 vezes",
+    "#d79b17"
+   ],
+   [
+    15,
+    "14 vezes",
+    "#d08f16"
+   ],
+   [
+    16,
+    "15 vezes",
+    "#ca8415"
+   ],
+   [
+    17,
+    "16 vezes",
+    "#c47814"
+   ],
+   [
+    18,
+    "17 vezes",
+    "#be6d12"
+   ],
+   [
+    19,
+    "18 vezes",
+    "#b86211"
+   ],
+   [
+    20,
+    "19 vezes",
+    "#b15610"
+   ],
+   [
+    21,
+    "20 vezes",
+    "#ab4b0e"
+   ],
+   [
+    22,
+    "21 vezes",
+    "#a53f0d"
+   ],
+   [
+    23,
+    "22 vezes",
+    "#9e330b"
+   ],
+   [
+    24,
+    "23 vezes",
+    "#982809"
+   ],
+   [
+    25,
+    "24 vezes",
+    "#911d08"
+   ],
+   [
+    26,
+    "25 vezes",
+    "#881908"
+   ],
+   [
+    27,
+    "26 vezes",
+    "#7f1408"
+   ],
+   [
+    28,
+    "27 vezes",
+    "#771007"
+   ],
+   [
+    29,
+    "28 vezes",
+    "#6e0b07"
+   ],
+   [
+    30,
+    "29 vezes",
+    "#650707"
+   ],
+   [
+    31,
+    "30 vezes",
+    "#5d0407"
+   ],
+   [
+    32,
+    "31 vezes",
+    "#560507"
+   ],
+   [
+    33,
+    "32 vezes",
+    "#4f0507"
+   ],
+   [
+    34,
+    "33 vezes",
+    "#490508"
+   ],
+   [
+    35,
+    "34 vezes",
+    "#420608"
+   ],
+   [
+    36,
+    "35 vezes",
+    "#3b0608"
+   ],
+   [
+    37,
+    "36 vezes",
+    "#320507"
+   ],
+   [
+    38,
+    "37 vezes",
+    "#290506"
+   ],
+   [
+    39,
+    "38 vezes",
+    "#200405"
+   ],
+   [
+    40,
+    "39 vezes",
+    "#170303"
+   ],
+   [
+    41,
+    "40 vezes",
+    "#0d0202"
+   ],
+   [
+    42,
+    "41 vezes",
+    "#040101"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-fogo",
+  "id": "ultimo",
+  "nome": "Ano do último fogo",
+  "chave": "fogo-copia-1h7mac_last-year-mt7ox9",
+  "legenda": "last-year-kkmhm2",
+  "tipo": "intervalo",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    41,
+    "2025",
+    "#810000"
+   ],
+   [
+    40,
+    "2024",
+    "#850506"
+   ],
+   [
+    39,
+    "2023",
+    "#8a0b0c"
+   ],
+   [
+    38,
+    "2022",
+    "#8e1012"
+   ],
+   [
+    37,
+    "2021",
+    "#931618"
+   ],
+   [
+    36,
+    "2020",
+    "#971b1e"
+   ],
+   [
+    35,
+    "2019",
+    "#9b1c1c"
+   ],
+   [
+    34,
+    "2018",
+    "#9f1d1b"
+   ],
+   [
+    33,
+    "2017",
+    "#a21e19"
+   ],
+   [
+    32,
+    "2016",
+    "#a61f18"
+   ],
+   [
+    31,
+    "2015",
+    "#aa2016"
+   ],
+   [
+    30,
+    "2014",
+    "#af2b13"
+   ],
+   [
+    29,
+    "2013",
+    "#b4370f"
+   ],
+   [
+    28,
+    "2012",
+    "#ba420c"
+   ],
+   [
+    27,
+    "2011",
+    "#bf4e08"
+   ],
+   [
+    26,
+    "2010",
+    "#c45905"
+   ],
+   [
+    25,
+    "2009",
+    "#bd6d22"
+   ],
+   [
+    24,
+    "2008",
+    "#b68140"
+   ],
+   [
+    23,
+    "2007",
+    "#ae955d"
+   ],
+   [
+    22,
+    "2006",
+    "#a7a97b"
+   ],
+   [
+    21,
+    "2005",
+    "#a0bd98"
+   ],
+   [
+    20,
+    "2004",
+    "#88b799"
+   ],
+   [
+    19,
+    "2003",
+    "#6fb19a"
+   ],
+   [
+    18,
+    "2002",
+    "#57ac9c"
+   ],
+   [
+    17,
+    "2001",
+    "#3ea69d"
+   ],
+   [
+    16,
+    "2000",
+    "#26a09e"
+   ],
+   [
+    15,
+    "1999",
+    "#1e959a"
+   ],
+   [
+    14,
+    "1998",
+    "#178a97"
+   ],
+   [
+    13,
+    "1997",
+    "#0f7e93"
+   ],
+   [
+    12,
+    "1996",
+    "#087390"
+   ],
+   [
+    11,
+    "1995",
+    "#00688c"
+   ],
+   [
+    10,
+    "1994",
+    "#005e8a"
+   ],
+   [
+    9,
+    "1993",
+    "#005488"
+   ],
+   [
+    8,
+    "1992",
+    "#004b85"
+   ],
+   [
+    7,
+    "1991",
+    "#004183"
+   ],
+   [
+    6,
+    "1990",
+    "#003781"
+   ],
+   [
+    5,
+    "1989",
+    "#002c7f"
+   ],
+   [
+    4,
+    "1988",
+    "#00217e"
+   ],
+   [
+    3,
+    "1987",
+    "#01167c"
+   ],
+   [
+    2,
+    "1986",
+    "#010b7b"
+   ],
+   [
+    1,
+    "1985",
+    "#010079"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-fogo",
+  "id": "intervalo",
+  "nome": "Intervalo médio de retorno do fogo",
+  "chave": "fogo-copia-1h7mac_mean-7r2w4t",
+  "legenda": "media-de-retorno-do-fogo-28d2qazz",
+  "tipo": "intervalo",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "anos",
+  "filtro": null,
+  "classes": [
+   [
+    81,
+    "1 Ano",
+    "#940000"
+   ],
+   [
+    82,
+    "2 Anos",
+    "#b41e15"
+   ],
+   [
+    83,
+    "3 Anos",
+    "#d43a23"
+   ],
+   [
+    84,
+    "4 Anos",
+    "#ee5828"
+   ],
+   [
+    85,
+    "5 Anos",
+    "#f47721"
+   ],
+   [
+    86,
+    "6 Anos",
+    "#f7921d"
+   ],
+   [
+    87,
+    "7 Anos",
+    "#f7ae1a"
+   ],
+   [
+    88,
+    "8 Anos",
+    "#f5c71d"
+   ],
+   [
+    89,
+    "9 Anos",
+    "#e9db28"
+   ],
+   [
+    90,
+    "10 Anos",
+    "#d3e236"
+   ],
+   [
+    91,
+    "11 Anos",
+    "#b6e142"
+   ],
+   [
+    92,
+    "12 Anos",
+    "#95da4c"
+   ],
+   [
+    93,
+    "13 Anos",
+    "#70d057"
+   ],
+   [
+    94,
+    "14 Anos",
+    "#4dc464"
+   ],
+   [
+    95,
+    "15 Anos",
+    "#36b874"
+   ],
+   [
+    96,
+    "16 Anos",
+    "#2cad85"
+   ],
+   [
+    97,
+    "17 Anos",
+    "#31a698"
+   ],
+   [
+    98,
+    "18 Anos",
+    "#38a2ae"
+   ],
+   [
+    99,
+    "19 Anos",
+    "#389bc2"
+   ],
+   [
+    100,
+    "20 Anos",
+    "#328dc7"
+   ],
+   [
+    101,
+    "21 Anos",
+    "#2e79be"
+   ],
+   [
+    102,
+    "22 Anos",
+    "#2f64b0"
+   ],
+   [
+    103,
+    "23 Anos",
+    "#3654a3"
+   ],
+   [
+    104,
+    "24 Anos",
+    "#434a9a"
+   ],
+   [
+    105,
+    "25 Anos",
+    "#514395"
+   ],
+   [
+    106,
+    "26 Anos",
+    "#613d92"
+   ],
+   [
+    107,
+    "27 Anos",
+    "#713891"
+   ],
+   [
+    108,
+    "28 Anos",
+    "#803490"
+   ],
+   [
+    109,
+    "29 Anos",
+    "#90308f"
+   ],
+   [
+    110,
+    "30 Anos",
+    "#9f308e"
+   ],
+   [
+    111,
+    "31 Anos",
+    "#ae348f"
+   ],
+   [
+    112,
+    "32 Anos",
+    "#bb3e95"
+   ],
+   [
+    113,
+    "33 Anos",
+    "#c74b9e"
+   ],
+   [
+    114,
+    "34 Anos",
+    "#d35baa"
+   ],
+   [
+    115,
+    "35 Anos",
+    "#dd6db7"
+   ],
+   [
+    116,
+    "36 Anos",
+    "#e57dc1"
+   ],
+   [
+    117,
+    "37 Anos",
+    "#eb8ecc"
+   ],
+   [
+    118,
+    "38 Anos",
+    "#efa2d6"
+   ],
+   [
+    119,
+    "39 Anos",
+    "#f2b7df"
+   ],
+   [
+    120,
+    "40 Anos",
+    "#d7d7d7"
+   ],
+   [
+    41,
+    "41 Anos",
+    "#8c8c8c"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-perda",
+  "id": "anual",
+  "nome": "Perda de vegetação nativa no ano",
+  "chave": "desmatamento-copia-12xxov_annual-c5i7xj",
+  "legenda": "deforestation-omgdf4",
+  "tipo": "anual",
+  "anos": [
+   1987,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    4,
+    "Supressão de vegetação primária",
+    "#ea1c1c"
+   ],
+   [
+    6,
+    "Supressão de vegetação secundária",
+    "#fe9934"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-perda",
+  "id": "por-tipo",
+  "nome": "Perda de vegetação primária por tipo",
+  "chave": "desmatamento-copia-12xxov_primary-vegetation-loss-by-vegetation-type-a0gzr3",
+  "legenda": "perda-de-vegetacao-primaria-por-tipo-de-vegetacao-h27yxx",
+  "tipo": "anual",
+  "anos": [
+   1987,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    403,
+    "Formação Florestal",
+    "#1f8d49"
+   ],
+   [
+    406,
+    "Floresta Alagável",
+    "#007785"
+   ],
+   [
+    404,
+    "Formação Savânica",
+    "#7dc975"
+   ],
+   [
+    407,
+    "Savana Alagada (beta)",
+    "#228c70"
+   ],
+   [
+    405,
+    "Mangue",
+    "#04381d"
+   ],
+   [
+    449,
+    "Restinga Arbórea",
+    "#02d659"
+   ],
+   [
+    411,
+    "Campo Alagado e Área Pantanosa",
+    "#519799"
+   ],
+   [
+    477,
+    "Formação Herbácea Arbustiva",
+    "#86b074"
+   ],
+   [
+    412,
+    "Formação Campestre",
+    "#d6bc74"
+   ],
+   [
+    484,
+    "Marisma (beta)",
+    "#81dbbf"
+   ],
+   [
+    450,
+    "Restinga Herbácea ou Arbustiva",
+    "#ffaa5f"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-perda",
+  "id": "acumulada",
+  "nome": "Perda de vegetação nativa acumulada",
+  "chave": "desmatamento-copia-12xxov_annual-c5i7xj_accumulated-xir7yf",
+  "legenda": "desmatamento-copia-12xxov_annual-c5i7xj_accumulated-xir7yf",
+  "tipo": "intervalo",
+  "anos": [
+   1987,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Perda de Vegetação Nativa acumulado",
+    "#a90404"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-perda",
+  "id": "ultimo",
+  "nome": "Ano da última perda de vegetação nativa",
+  "chave": "desmatamento-copia-12xxov_annual-c5i7xj_last_year",
+  "legenda": "desmatamento-copia-12xxov_annual-c5i7xj_last_year",
+  "tipo": "intervalo",
+  "anos": [
+   1987,
+   2024
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    38,
+    "2024",
+    "#810000"
+   ],
+   [
+    37,
+    "2023",
+    "#860606"
+   ],
+   [
+    36,
+    "2022",
+    "#8b0c0d"
+   ],
+   [
+    35,
+    "2021",
+    "#8f1213"
+   ],
+   [
+    34,
+    "2020",
+    "#94171a"
+   ],
+   [
+    33,
+    "2019",
+    "#991b1d"
+   ],
+   [
+    32,
+    "2018",
+    "#9d1c1c"
+   ],
+   [
+    31,
+    "2017",
+    "#a11e1a"
+   ],
+   [
+    30,
+    "2016",
+    "#a51f18"
+   ],
+   [
+    29,
+    "2015",
+    "#a92016"
+   ],
+   [
+    28,
+    "2014",
+    "#ae2913"
+   ],
+   [
+    27,
+    "2013",
+    "#b43610"
+   ],
+   [
+    26,
+    "2012",
+    "#b9420c"
+   ],
+   [
+    25,
+    "2011",
+    "#bf4e08"
+   ],
+   [
+    24,
+    "2010",
+    "#c35c09"
+   ],
+   [
+    23,
+    "2009",
+    "#bb7129"
+   ],
+   [
+    22,
+    "2008",
+    "#b38749"
+   ],
+   [
+    21,
+    "2007",
+    "#ac9d68"
+   ],
+   [
+    20,
+    "2006",
+    "#a4b288"
+   ],
+   [
+    19,
+    "2005",
+    "#93ba99"
+   ],
+   [
+    18,
+    "2004",
+    "#78b49a"
+   ],
+   [
+    17,
+    "2003",
+    "#5ead9b"
+   ],
+   [
+    16,
+    "2002",
+    "#44a79d"
+   ],
+   [
+    15,
+    "2001",
+    "#29a19e"
+   ],
+   [
+    14,
+    "2000",
+    "#1f959b"
+   ],
+   [
+    13,
+    "1999",
+    "#178997"
+   ],
+   [
+    12,
+    "1998",
+    "#0e7d93"
+   ],
+   [
+    11,
+    "1997",
+    "#06718f"
+   ],
+   [
+    10,
+    "1996",
+    "#00658b"
+   ],
+   [
+    9,
+    "1995",
+    "#005b89"
+   ],
+   [
+    8,
+    "1994",
+    "#005087"
+   ],
+   [
+    7,
+    "1993",
+    "#004684"
+   ],
+   [
+    6,
+    "1992",
+    "#003b82"
+   ],
+   [
+    5,
+    "1991",
+    "#003080"
+   ],
+   [
+    4,
+    "1990",
+    "#00247e"
+   ],
+   [
+    3,
+    "1989",
+    "#01187c"
+   ],
+   [
+    2,
+    "1988",
+    "#010c7b"
+   ],
+   [
+    1,
+    "1987",
+    "#010079"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-perda",
+  "id": "frequencia",
+  "nome": "Frequência da perda de vegetação nativa",
+  "chave": "desmatamento-copia-12xxov_annual-c5i7xj_frequency-oab84y",
+  "legenda": "desmatamento-copia-12xxov_annual-c5i7xj_frequency-oab84y",
+  "tipo": "intervalo",
+  "anos": [
+   1987,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "vezes",
+  "filtro": null,
+  "classes": [
+   [
+    2,
+    "1 vez",
+    "#faf3cd"
+   ],
+   [
+    3,
+    "2 vezes",
+    "#f9de44"
+   ],
+   [
+    4,
+    "3 vezes",
+    "#b76011"
+   ],
+   [
+    5,
+    "4 vezes",
+    "#600407"
+   ],
+   [
+    6,
+    "5 vezes ou mais",
+    "#040101"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-secundaria",
+  "id": "consolidada",
+  "nome": "Vegetação secundária consolidada",
+  "chave": "secondary-vegetation-copy-t41ydh_consolidada-hy4k1a",
+  "legenda": "secondary-vegetation-wqxz3s",
+  "tipo": "anual",
+  "anos": [
+   1987,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    3,
+    "Consolidada",
+    "#54ba20"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-secundaria",
+  "id": "anual",
+  "nome": "Recuperação anual para vegetação secundária",
+  "chave": "secondary-vegetation-copy-t41ydh_annual-5plvd6",
+  "legenda": "vegetacao-secundaria-2a3042bf-fbb5-40f3-8e67-a9bd9712b87f",
+  "tipo": "anual",
+  "anos": [
+   1987,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    5,
+    "Recuperação anual para vegetação secundária",
+    "#b4f792"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-secundaria",
+  "id": "por-tipo",
+  "nome": "Recuperação para vegetação secundária por tipo",
+  "chave": "secondary-vegetation-copy-t41ydh_recuperacao-para-vegetacao-secundaria-por-tipo-de-vegetacao-gyklcs",
+  "legenda": "recuperacao-para-vegetacao-secundaria-por-tipo-de-vegetacao-eqa42x",
+  "tipo": "anual",
+  "anos": [
+   1987,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    303,
+    "Formação Florestal",
+    "#1f8d49"
+   ],
+   [
+    306,
+    "Floresta Alagável",
+    "#007785"
+   ],
+   [
+    304,
+    "Formação Savânica",
+    "#7dc975"
+   ],
+   [
+    307,
+    "Savana Alagada (beta)",
+    "#228c70"
+   ],
+   [
+    305,
+    "Mangue",
+    "#04381d"
+   ],
+   [
+    349,
+    "Restinga Arbórea",
+    "#02d659"
+   ],
+   [
+    311,
+    "Campo Alagado e Área Pantanosa",
+    "#519799"
+   ],
+   [
+    377,
+    "Formação Herbácea Arbustiva",
+    "#86b074"
+   ],
+   [
+    312,
+    "Formação Campestre",
+    "#d6bc74"
+   ],
+   [
+    384,
+    "Marisma (beta)",
+    "#81dbbf"
+   ],
+   [
+    350,
+    "Restinga Herbácea ou Arbustiva",
+    "#ffaa5f"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-secundaria",
+  "id": "idade",
+  "nome": "Idade da vegetação secundária",
+  "chave": "secondary-vegetation-copy-t41ydh_annual-lfh76u_age",
+  "legenda": "secondary-vegetation-copy-t41ydh_annual-lfh76u_age",
+  "tipo": "intervalo",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "anos",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "1 Ano",
+    "#f6fac7"
+   ],
+   [
+    2,
+    "2 Anos",
+    "#f5fab7"
+   ],
+   [
+    3,
+    "3 Anos",
+    "#f4f9a8"
+   ],
+   [
+    4,
+    "4 Anos",
+    "#f3f998"
+   ],
+   [
+    5,
+    "5 Anos",
+    "#f2f889"
+   ],
+   [
+    6,
+    "6 Anos",
+    "#f1f879"
+   ],
+   [
+    7,
+    "7 Anos",
+    "#f0f769"
+   ],
+   [
+    8,
+    "8 Anos",
+    "#eff75a"
+   ],
+   [
+    9,
+    "9 Anos",
+    "#eef64a"
+   ],
+   [
+    10,
+    "10 Anos",
+    "#e3f645"
+   ],
+   [
+    11,
+    "11 Anos",
+    "#d7f640"
+   ],
+   [
+    12,
+    "12 Anos",
+    "#ccf63b"
+   ],
+   [
+    13,
+    "13 Anos",
+    "#c1f636"
+   ],
+   [
+    14,
+    "14 Anos",
+    "#b5f631"
+   ],
+   [
+    15,
+    "15 Anos",
+    "#aaf62c"
+   ],
+   [
+    16,
+    "16 Anos",
+    "#9ef627"
+   ],
+   [
+    17,
+    "17 Anos",
+    "#93f622"
+   ],
+   [
+    18,
+    "18 Anos",
+    "#85f423"
+   ],
+   [
+    19,
+    "19 Anos",
+    "#77f225"
+   ],
+   [
+    20,
+    "20 Anos",
+    "#69f026"
+   ],
+   [
+    21,
+    "21 Anos",
+    "#5bef28"
+   ],
+   [
+    22,
+    "22 Anos",
+    "#4ced29"
+   ],
+   [
+    23,
+    "23 Anos",
+    "#3eeb2a"
+   ],
+   [
+    24,
+    "24 Anos",
+    "#30e92c"
+   ],
+   [
+    25,
+    "25 Anos",
+    "#22e72d"
+   ],
+   [
+    26,
+    "26 Anos",
+    "#22d829"
+   ],
+   [
+    27,
+    "27 Anos",
+    "#23c825"
+   ],
+   [
+    28,
+    "28 Anos",
+    "#23b921"
+   ],
+   [
+    29,
+    "29 Anos",
+    "#23a91d"
+   ],
+   [
+    30,
+    "30 Anos",
+    "#239a19"
+   ],
+   [
+    31,
+    "31 Anos",
+    "#248a15"
+   ],
+   [
+    32,
+    "32 Anos",
+    "#247b11"
+   ],
+   [
+    33,
+    "33 Anos",
+    "#246b0d"
+   ],
+   [
+    34,
+    "34 Anos",
+    "#205e0d"
+   ],
+   [
+    35,
+    "35 Anos",
+    "#1b520d"
+   ],
+   [
+    36,
+    "36 Anos",
+    "#17450d"
+   ],
+   [
+    37,
+    "37 Anos",
+    "#12380d"
+   ],
+   [
+    38,
+    "38 Anos",
+    "#0e2b0d"
+   ],
+   [
+    39,
+    "39 Anos",
+    "#091f0d"
+   ],
+   [
+    40,
+    "40 Anos",
+    "#05120d"
+   ],
+   [
+    41,
+    "41 Anos",
+    "#00050d"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-pastagem",
+  "id": "vigor",
+  "nome": "Vigor da pastagem",
+  "chave": "pastagem-copia-0dzt61_condicao-de-vigor-loj9p9",
+  "legenda": "vigor-condition-jjsj1p",
+  "tipo": "anual",
+  "anos": [
+   2000,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Baixo",
+    "#f06b6e"
+   ],
+   [
+    2,
+    "Médio",
+    "#f3b377"
+   ],
+   [
+    3,
+    "Alto",
+    "#62ae56"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-pastagem",
+  "id": "idade",
+  "nome": "Idade da pastagem",
+  "chave": "pastagem-copia-0dzt61_idade-da-pastagem-drixus",
+  "legenda": "age-ql3bt9",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "anos",
+  "filtro": null,
+  "classes": [
+   [
+    100,
+    "Pasto estabelecido antes de 1985",
+    "#2c0034"
+   ],
+   [
+    201,
+    "1 ano",
+    "#e9dc5c"
+   ],
+   [
+    202,
+    "2 anos",
+    "#e2d85f"
+   ],
+   [
+    203,
+    "3 anos",
+    "#dad462"
+   ],
+   [
+    204,
+    "4 anos",
+    "#d3d066"
+   ],
+   [
+    205,
+    "5 anos",
+    "#cbcc69"
+   ],
+   [
+    206,
+    "6 anos",
+    "#c3c76d"
+   ],
+   [
+    207,
+    "7 anos",
+    "#bec772"
+   ],
+   [
+    208,
+    "8 anos",
+    "#b9c778"
+   ],
+   [
+    209,
+    "9 anos",
+    "#b3c87d"
+   ],
+   [
+    210,
+    "10 anos",
+    "#aec883"
+   ],
+   [
+    211,
+    "11 anos",
+    "#a8c989"
+   ],
+   [
+    212,
+    "12 anos",
+    "#a4c78b"
+   ],
+   [
+    213,
+    "13 anos",
+    "#a0c58d"
+   ],
+   [
+    214,
+    "14 anos",
+    "#9cc38f"
+   ],
+   [
+    215,
+    "15 anos",
+    "#98c191"
+   ],
+   [
+    216,
+    "16 anos",
+    "#93bf94"
+   ],
+   [
+    217,
+    "17 anos",
+    "#8fbd96"
+   ],
+   [
+    218,
+    "18 anos",
+    "#8bbb98"
+   ],
+   [
+    219,
+    "19 anos",
+    "#87b99a"
+   ],
+   [
+    220,
+    "20 anos",
+    "#83b79c"
+   ],
+   [
+    221,
+    "21 anos",
+    "#7eb59f"
+   ],
+   [
+    222,
+    "22 anos",
+    "#7eb59f"
+   ],
+   [
+    223,
+    "23 anos",
+    "#7ab49f"
+   ],
+   [
+    224,
+    "24 anos",
+    "#75b2a0"
+   ],
+   [
+    225,
+    "25 anos",
+    "#6cafa1"
+   ],
+   [
+    226,
+    "26 anos",
+    "#67aea1"
+   ],
+   [
+    227,
+    "27 anos",
+    "#62aca2"
+   ],
+   [
+    228,
+    "28 anos",
+    "#5eaba2"
+   ],
+   [
+    229,
+    "29 anos",
+    "#59a9a3"
+   ],
+   [
+    230,
+    "30 anos",
+    "#54a8a3"
+   ],
+   [
+    231,
+    "31 anos",
+    "#4fa6a4"
+   ],
+   [
+    232,
+    "32 anos",
+    "#4c9498"
+   ],
+   [
+    233,
+    "33 anos",
+    "#48828c"
+   ],
+   [
+    234,
+    "34 anos",
+    "#446f7f"
+   ],
+   [
+    235,
+    "35 anos",
+    "#405d73"
+   ],
+   [
+    236,
+    "36 anos",
+    "#3c4a66"
+   ],
+   [
+    237,
+    "37 anos",
+    "#38385a"
+   ],
+   [
+    238,
+    "38 anos",
+    "#34254d"
+   ],
+   [
+    239,
+    "39 anos",
+    "#301341"
+   ],
+   [
+    240,
+    "40 anos",
+    "#281136"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-pastagem",
+  "id": "biomassa",
+  "nome": "Biomassa da pastagem",
+  "chave": "pastagem-copia-0dzt61_biomassa-fdbcei",
+  "legenda": "biomass-q41osv",
+  "tipo": "anual",
+  "anos": [
+   2000,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "t/ha/ano",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "0-8.2 ton/ha/ano",
+    "#f95737"
+   ],
+   [
+    2,
+    "8.2-12.3 ton/ha/ano",
+    "#edf899"
+   ],
+   [
+    3,
+    "12.3-16.4 ton/ha/ano",
+    "#f7d56e"
+   ],
+   [
+    4,
+    "16.4-20.5 ton/ha/ano",
+    "#8da82f"
+   ],
+   [
+    5,
+    "20.5+ ton/ha/ano",
+    "#093823"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-pastagem",
+  "id": "transicoes",
+  "nome": "Transições do vigor da pastagem",
+  "chave": "pastagem-copia-0dzt61_condicao-de-vigor-loj9p9_transitions-wc5og1",
+  "legenda": "pastagem-copia-0dzt61_condicao-de-vigor-loj9p9_transitions-wc5og1",
+  "tipo": "intervalo",
+  "anos": [
+   2000,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Estável de baixo vigor",
+    "#c38e13"
+   ],
+   [
+    2,
+    "Estável de médio vigor",
+    "#f4c871"
+   ],
+   [
+    3,
+    "Estável de alto vigor",
+    "#efe576"
+   ],
+   [
+    4,
+    "Aumentou de baixo para médio vigor",
+    "#93ebb0"
+   ],
+   [
+    5,
+    "Aumentou de médio para alto vigor",
+    "#62e84a"
+   ],
+   [
+    6,
+    "Aumentou de baixo para alto vigor",
+    "#32b913"
+   ],
+   [
+    7,
+    "Reduziu de médio para baixo vigor",
+    "#f7d4d4"
+   ],
+   [
+    8,
+    "Reduziu de alto para médio vigor",
+    "#e4572e"
+   ],
+   [
+    9,
+    "Reduziu de alto para baixo vigor",
+    "#d51c15"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-agricultura",
+  "id": "uso",
+  "nome": "Uso agrícola",
+  "chave": "agricultura-copia-r3u4y8_agricultural-use-k5y1bj",
+  "legenda": "agricultural-use-n3qxxt",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    39,
+    "Soja",
+    "#f5b3c8"
+   ],
+   [
+    20,
+    "Cana",
+    "#db7093"
+   ],
+   [
+    40,
+    "Arroz",
+    "#c71585"
+   ],
+   [
+    62,
+    "Algodão (beta)",
+    "#ff69b4"
+   ],
+   [
+    41,
+    "Outras Lavouras Temporárias",
+    "#f54ca9"
+   ],
+   [
+    46,
+    "Café",
+    "#d68fe2"
+   ],
+   [
+    47,
+    "Citrus",
+    "#9932cc"
+   ],
+   [
+    35,
+    "Dendê",
+    "#9065d0"
+   ],
+   [
+    48,
+    "Outras Lavouras Perenes",
+    "#e6ccff"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-agricultura",
+  "id": "segunda-safra",
+  "nome": "Segunda safra",
+  "chave": "agricultura-copia-r3u4y8_agricultural-use-second-crop-2hhwc0",
+  "legenda": "agricultural-use-second-crop-9k5sf6",
+  "tipo": "anual",
+  "anos": [
+   2000,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Milho de segunda safra",
+    "#9a572f"
+   ],
+   [
+    62,
+    "Algodão de segunda safra",
+    "#c3b146"
+   ],
+   [
+    41,
+    "Outras culturas de segunda safra/cobertura",
+    "#e57dc2"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-agricultura",
+  "id": "ciclos",
+  "nome": "Ciclos de cultivo no ano",
+  "chave": "agricultura-copia-r3u4y8_annual-number-of-crop-cycles-tnqziq",
+  "legenda": "annual-cropping-frequency-6ehgkc",
+  "tipo": "anual",
+  "anos": [
+   2017,
+   2025
+  ],
+  "resolucao": "10 m",
+  "unidade": "ciclos",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "1 ciclo",
+    "#cbeef3"
+   ],
+   [
+    2,
+    "2 ciclos",
+    "#f26a8d"
+   ],
+   [
+    3,
+    "3 ciclos",
+    "#880d1e"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-agricultura",
+  "id": "ciclos-media",
+  "nome": "Média de ciclos de cultivo por ano",
+  "chave": "agricultura-copia-r3u4y8_average-number-of-crop-cycles-209kuz",
+  "legenda": "mean-cropping-frequency-59byt5",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "10 m",
+  "unidade": "ciclos",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "0,5 - 1,0 ciclo",
+    "#c8f0f4"
+   ],
+   [
+    2,
+    "1,0 - 1,5 ciclos",
+    "#f5b3c8"
+   ],
+   [
+    3,
+    "1,5 - 2,0 ciclos",
+    "#f54ca9"
+   ],
+   [
+    4,
+    "2,0 - 2,5 ciclos",
+    "#9c0027"
+   ],
+   [
+    5,
+    "2,5 - 3,0 cycles",
+    "#6e000e"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-agua",
+  "id": "superficie",
+  "nome": "Superfície de água",
+  "chave": "water_water_surface",
+  "legenda": "water_water_surface_mapbiomas_water_surface",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Água",
+    "#2532e4"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-agua",
+  "id": "corpos",
+  "nome": "Tipos de corpos d'água",
+  "chave": "water_water_bodies",
+  "legenda": "water_water_bodies_mapbiomas_water_body_types",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Natural",
+    "#0000ff"
+   ],
+   [
+    4,
+    "Hidrelétrica",
+    "#e6528b"
+   ],
+   [
+    3,
+    "Reservatório",
+    "#00c4d9"
+   ],
+   [
+    6,
+    "Aquicultura",
+    "#091077"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-agua",
+  "id": "meses",
+  "nome": "Meses com superfície de água",
+  "chave": "water_monthly",
+  "legenda": "water_monthly_mapbiomas_water_surface_monthly",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Janeiro",
+    "#e6f2ff"
+   ],
+   [
+    2,
+    "Fevereiro",
+    "#cce5ff"
+   ],
+   [
+    3,
+    "Março",
+    "#b3d8ff"
+   ],
+   [
+    4,
+    "Abril",
+    "#99ccff"
+   ],
+   [
+    5,
+    "Maio",
+    "#80bfff"
+   ],
+   [
+    6,
+    "Junho",
+    "#66b2ff"
+   ],
+   [
+    7,
+    "Julho",
+    "#4da6ff"
+   ],
+   [
+    8,
+    "Agosto",
+    "#3399ff"
+   ],
+   [
+    9,
+    "Setembro",
+    "#1a8cff"
+   ],
+   [
+    10,
+    "Outubro",
+    "#007fff"
+   ],
+   [
+    11,
+    "Novembro",
+    "#0066cc"
+   ],
+   [
+    12,
+    "Dezembro",
+    "#004080"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-agua",
+  "id": "tendencia",
+  "nome": "Tendência da superfície de água",
+  "chave": "water_water_trend",
+  "legenda": "water_water_trend_mapbiomas_water_trend",
+  "tipo": "anual",
+  "anos": [
+   1989,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "≤ -0,66 - Forte decréscimo",
+    "#b2182b"
+   ],
+   [
+    2,
+    "-0,66 a -0,33 - Médio decréscimo",
+    "#ef8a62"
+   ],
+   [
+    3,
+    "-0,33 a 0 - Leve decréscimo",
+    "#fddbc7"
+   ],
+   [
+    4,
+    "0 a 0,33 - Leve acréscimo",
+    "#d1e5f0"
+   ],
+   [
+    5,
+    "0,33 a 0,66 - Médio acréscimo",
+    "#67a9cf"
+   ],
+   [
+    6,
+    "≥ 0,66 - Forte acréscimo",
+    "#2166ac"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-agua",
+  "id": "frequencia",
+  "nome": "Frequência da superfície de água",
+  "chave": "water_water_surface_frequency",
+  "legenda": "water_water_surface_frequency",
+  "tipo": "intervalo",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "vezes",
+  "filtro": null,
+  "classes": [
+   [
+    2,
+    "1 vez",
+    "#03ffff"
+   ],
+   [
+    3,
+    "2 vezes",
+    "#03f9fd"
+   ],
+   [
+    4,
+    "3 vezes",
+    "#03f2fa"
+   ],
+   [
+    5,
+    "4 vezes",
+    "#03ecf8"
+   ],
+   [
+    6,
+    "5 vezes",
+    "#03e6f6"
+   ],
+   [
+    7,
+    "6 vezes",
+    "#03dff4"
+   ],
+   [
+    8,
+    "7 vezes",
+    "#03d9f1"
+   ],
+   [
+    9,
+    "8 vezes",
+    "#02d2ef"
+   ],
+   [
+    10,
+    "9 vezes",
+    "#02cced"
+   ],
+   [
+    11,
+    "10 vezes",
+    "#02c6ea"
+   ],
+   [
+    12,
+    "11 vezes",
+    "#02bfe8"
+   ],
+   [
+    13,
+    "12 vezes",
+    "#02b9e6"
+   ],
+   [
+    14,
+    "13 vezes",
+    "#02b3e3"
+   ],
+   [
+    15,
+    "14 vezes",
+    "#02ace1"
+   ],
+   [
+    16,
+    "15 vezes",
+    "#02a6df"
+   ],
+   [
+    17,
+    "16 vezes",
+    "#029fdd"
+   ],
+   [
+    18,
+    "17 vezes",
+    "#0299da"
+   ],
+   [
+    19,
+    "18 vezes",
+    "#0293d8"
+   ],
+   [
+    20,
+    "19 vezes",
+    "#028cd6"
+   ],
+   [
+    21,
+    "20 vezes",
+    "#0286d3"
+   ],
+   [
+    22,
+    "21 vezes",
+    "#0280d1"
+   ],
+   [
+    23,
+    "22 vezes",
+    "#0179cf"
+   ],
+   [
+    24,
+    "23 vezes",
+    "#0173cc"
+   ],
+   [
+    25,
+    "24 vezes",
+    "#016cca"
+   ],
+   [
+    26,
+    "25 vezes",
+    "#0166c8"
+   ],
+   [
+    27,
+    "26 vezes",
+    "#0160c6"
+   ],
+   [
+    28,
+    "27 vezes",
+    "#0159c3"
+   ],
+   [
+    29,
+    "28 vezes",
+    "#0153c1"
+   ],
+   [
+    30,
+    "29 vezes",
+    "#014cbf"
+   ],
+   [
+    31,
+    "30 vezes",
+    "#0146bc"
+   ],
+   [
+    32,
+    "31 vezes",
+    "#0140ba"
+   ],
+   [
+    33,
+    "32 vezes",
+    "#0139b8"
+   ],
+   [
+    34,
+    "33 vezes",
+    "#0133b5"
+   ],
+   [
+    35,
+    "34 vezes",
+    "#012db3"
+   ],
+   [
+    36,
+    "35 vezes",
+    "#0026b1"
+   ],
+   [
+    37,
+    "36 vezes",
+    "#0020af"
+   ],
+   [
+    38,
+    "37 vezes",
+    "#001aac"
+   ],
+   [
+    39,
+    "38 vezes",
+    "#0013aa"
+   ],
+   [
+    40,
+    "39 vezes",
+    "#000da8"
+   ],
+   [
+    41,
+    "40 vezes",
+    "#0006a5"
+   ],
+   [
+    42,
+    "41 vezes ou mais",
+    "#0000a3"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-agua",
+  "id": "permanencia",
+  "nome": "Tempo de permanência da superfície de água",
+  "chave": "water_water_surface_age",
+  "legenda": "water_water_surface_age",
+  "tipo": "intervalo",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "anos",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "1 Ano",
+    "#ffff80"
+   ],
+   [
+    2,
+    "2 Anos",
+    "#f6fc74"
+   ],
+   [
+    3,
+    "3 Anos",
+    "#ebfa69"
+   ],
+   [
+    4,
+    "4 Anos",
+    "#def75e"
+   ],
+   [
+    5,
+    "5 Anos",
+    "#d2f556"
+   ],
+   [
+    6,
+    "6 Anos",
+    "#c3f24b"
+   ],
+   [
+    7,
+    "7 Anos",
+    "#b7f241"
+   ],
+   [
+    8,
+    "8 Anos",
+    "#a9f037"
+   ],
+   [
+    9,
+    "9 Anos",
+    "#9bed2f"
+   ],
+   [
+    10,
+    "10 Anos",
+    "#89eb28"
+   ],
+   [
+    11,
+    "11 Anos",
+    "#7ae820"
+   ],
+   [
+    12,
+    "12 Anos",
+    "#68e619"
+   ],
+   [
+    13,
+    "13 Anos",
+    "#54e312"
+   ],
+   [
+    14,
+    "14 Anos",
+    "#3de00b"
+   ],
+   [
+    15,
+    "15 Anos",
+    "#39de18"
+   ],
+   [
+    16,
+    "16 Anos",
+    "#3bd62d"
+   ],
+   [
+    17,
+    "17 Anos",
+    "#3dd13b"
+   ],
+   [
+    18,
+    "18 Anos",
+    "#3ec948"
+   ],
+   [
+    19,
+    "19 Anos",
+    "#3fc453"
+   ],
+   [
+    20,
+    "20 Anos",
+    "#3cbd5c"
+   ],
+   [
+    21,
+    "21 Anos",
+    "#3db868"
+   ],
+   [
+    22,
+    "22 Anos",
+    "#3bb371"
+   ],
+   [
+    23,
+    "23 Anos",
+    "#37ad7c"
+   ],
+   [
+    24,
+    "24 Anos",
+    "#34a885"
+   ],
+   [
+    25,
+    "25 Anos",
+    "#2fa190"
+   ],
+   [
+    26,
+    "26 Anos",
+    "#2a9c9a"
+   ],
+   [
+    27,
+    "27 Anos",
+    "#2196a3"
+   ],
+   [
+    28,
+    "28 Anos",
+    "#1a90ab"
+   ],
+   [
+    29,
+    "29 Anos",
+    "#1e84a6"
+   ],
+   [
+    30,
+    "30 Anos",
+    "#1f79a3"
+   ],
+   [
+    31,
+    "31 Anos",
+    "#216e9e"
+   ],
+   [
+    32,
+    "32 Anos",
+    "#22659c"
+   ],
+   [
+    33,
+    "33 Anos",
+    "#215896"
+   ],
+   [
+    34,
+    "34 Anos",
+    "#215194"
+   ],
+   [
+    35,
+    "35 Anos",
+    "#1f458f"
+   ],
+   [
+    36,
+    "36 Anos",
+    "#1f3e8c"
+   ],
+   [
+    37,
+    "37 Anos",
+    "#1c3487"
+   ],
+   [
+    38,
+    "38 Anos",
+    "#192b85"
+   ],
+   [
+    39,
+    "39 Anos",
+    "#162280"
+   ],
+   [
+    40,
+    "40 Anos",
+    "#11197d"
+   ],
+   [
+    41,
+    "41 Anos",
+    "#0d1178"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-agua",
+  "id": "desde",
+  "nome": "Anos desde a última superfície de água",
+  "chave": "water_water_surface_time_since_last_year",
+  "legenda": "water_water_surface_time_since_last_year",
+  "tipo": "intervalo",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "anos",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "0 Anos",
+    "#ffff80"
+   ],
+   [
+    2,
+    "1 Ano",
+    "#fffb7d"
+   ],
+   [
+    3,
+    "2 Anos",
+    "#fff678"
+   ],
+   [
+    4,
+    "3 Anos",
+    "#fff373"
+   ],
+   [
+    5,
+    "4 Anos",
+    "#ffee70"
+   ],
+   [
+    6,
+    "5 Anos",
+    "#fce96a"
+   ],
+   [
+    7,
+    "6 Anos",
+    "#fce365"
+   ],
+   [
+    8,
+    "7 Anos",
+    "#fce062"
+   ],
+   [
+    9,
+    "8 Anos",
+    "#fcdd5d"
+   ],
+   [
+    10,
+    "9 Anos",
+    "#fcd75b"
+   ],
+   [
+    11,
+    "10 Anos",
+    "#fad155"
+   ],
+   [
+    12,
+    "11 Anos",
+    "#facd52"
+   ],
+   [
+    13,
+    "12 Anos",
+    "#fac94d"
+   ],
+   [
+    14,
+    "13 Anos",
+    "#fac54b"
+   ],
+   [
+    15,
+    "14 Anos",
+    "#f7bf45"
+   ],
+   [
+    16,
+    "15 Anos",
+    "#f7be43"
+   ],
+   [
+    17,
+    "16 Anos",
+    "#f7ba3e"
+   ],
+   [
+    18,
+    "17 Anos",
+    "#f5b43b"
+   ],
+   [
+    19,
+    "18 Anos",
+    "#f5af36"
+   ],
+   [
+    20,
+    "19 Anos",
+    "#f2ac33"
+   ],
+   [
+    21,
+    "20 Anos",
+    "#f2a72e"
+   ],
+   [
+    22,
+    "21 Anos",
+    "#ed9f2b"
+   ],
+   [
+    23,
+    "22 Anos",
+    "#e69729"
+   ],
+   [
+    24,
+    "23 Anos",
+    "#de8e26"
+   ],
+   [
+    25,
+    "24 Anos",
+    "#d68522"
+   ],
+   [
+    26,
+    "25 Anos",
+    "#cf7a1f"
+   ],
+   [
+    27,
+    "26 Anos",
+    "#c9741e"
+   ],
+   [
+    28,
+    "27 Anos",
+    "#c26c1b"
+   ],
+   [
+    29,
+    "28 Anos",
+    "#ba6418"
+   ],
+   [
+    30,
+    "29 Anos",
+    "#b35915"
+   ],
+   [
+    31,
+    "30 Anos",
+    "#ad5313"
+   ],
+   [
+    32,
+    "31 Anos",
+    "#a64c11"
+   ],
+   [
+    33,
+    "32 Anos",
+    "#9e4410"
+   ],
+   [
+    34,
+    "33 Anos",
+    "#993c0e"
+   ],
+   [
+    35,
+    "34 Anos",
+    "#91360c"
+   ],
+   [
+    36,
+    "35 Anos",
+    "#8a2e0a"
+   ],
+   [
+    37,
+    "36 Anos",
+    "#852708"
+   ],
+   [
+    38,
+    "37 Anos",
+    "#7d2006"
+   ],
+   [
+    39,
+    "38 Anos",
+    "#781704"
+   ],
+   [
+    40,
+    "39 Anos",
+    "#700f02"
+   ],
+   [
+    41,
+    "40 Anos",
+    "#6b0601"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-degradacao",
+  "id": "fragmento",
+  "nome": "Tamanho do fragmento de vegetação nativa",
+  "chave": "degradacao-copia-4bspsc_patch-size-jxmwxp",
+  "legenda": "patch-size-092plh",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "30 m",
+  "unidade": "ha",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "menor ou igual a 5ha",
+    "#8b2a2e"
+   ],
+   [
+    2,
+    "menor ou igual a 10ha",
+    "#af4122"
+   ],
+   [
+    3,
+    "menor ou igual a 25ha",
+    "#d35e0e"
+   ],
+   [
+    4,
+    "menor ou igual a 50ha",
+    "#f0a900"
+   ],
+   [
+    5,
+    "menor ou igual a 100ha",
+    "#f9d800"
+   ],
+   [
+    6,
+    "menor ou igual a 250ha",
+    "#fff176"
+   ],
+   [
+    7,
+    "menor ou igual a 500ha",
+    "#b0d900"
+   ],
+   [
+    8,
+    "menor ou igual a 1000ha",
+    "#86d017"
+   ],
+   [
+    9,
+    "menor ou igual a 5000ha",
+    "#5dc734"
+   ],
+   [
+    10,
+    "menor ou igual a 10000ha",
+    "#39bc68"
+   ],
+   [
+    11,
+    "Todos os outros fragmentos",
+    "#efefef"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-degradacao",
+  "id": "morfologia",
+  "nome": "Morfologia dos fragmentos",
+  "chave": "degradacao-copia-4bspsc_patch-morphology-7f97cp",
+  "legenda": "morphology-p0xngu",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Interior",
+    "#1a9650"
+   ],
+   [
+    2,
+    "Borda",
+    "#99d3b4"
+   ],
+   [
+    3,
+    "Corredor",
+    "#44aab1"
+   ],
+   [
+    4,
+    "Ramificação",
+    "#ffc941"
+   ],
+   [
+    5,
+    "Puleiro",
+    "#ffadce"
+   ],
+   [
+    6,
+    "Perfuração",
+    "#a9dae6"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-degradacao",
+  "id": "isolamento",
+  "nome": "Isolamento dos fragmentos",
+  "chave": "degradacao-copia-4bspsc_isolation-vrn1jh",
+  "legenda": "isolation-4xu7bq",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": {
+   "chave": "size",
+   "param": "tamanho",
+   "rotulo": "Tamanho da área fonte",
+   "opcoes": [
+    [
+     "100",
+     "100 ha"
+    ],
+    [
+     "500",
+     "500 ha"
+    ],
+    [
+     "1000",
+     "1.000 ha"
+    ]
+   ],
+   "padrao": "100"
+  },
+  "classes": [
+   [
+    1,
+    "Fragmentos ≤ 100 ha — até 5 km da área fonte",
+    "#2ca02c"
+   ],
+   [
+    2,
+    "Fragmentos ≤ 50 ha — até 5 km da área fonte",
+    "#98df8a"
+   ],
+   [
+    3,
+    "Fragmentos ≤ 25 ha — até 5 km da área fonte",
+    "#c7e9c0"
+   ],
+   [
+    4,
+    "Fragmentos ≤ 100 ha — até 10 km da área fonte",
+    "#ff7f0e"
+   ],
+   [
+    5,
+    "Fragmentos ≤ 50 ha — até 10 km da área fonte",
+    "#ffbb78"
+   ],
+   [
+    6,
+    "Fragmentos ≤ 25 ha — até 10 km da área fonte",
+    "#ffe6cc"
+   ],
+   [
+    7,
+    "Fragmentos ≤ 100 ha — até 20 km da área fonte",
+    "#d62728"
+   ],
+   [
+    8,
+    "Fragmentos ≤ 50 ha — até 20 km da área fonte",
+    "#ff9896"
+   ],
+   [
+    9,
+    "Fragmentos ≤ 25 ha — até 20 km da área fonte",
+    "#fddede"
+   ],
+   [
+    10,
+    "Área fonte",
+    "#1f77b4"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-degradacao",
+  "id": "borda",
+  "nome": "Área de borda",
+  "chave": "degradacao-copia-4bspsc_edge-are-7skmi1",
+  "legenda": "edge-area-j2yyny",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "30 m",
+  "unidade": "m",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "menor ou igual a 30m",
+    "#bc4749"
+   ],
+   [
+    2,
+    "menor ou igual a 60m",
+    "#d68c8d"
+   ],
+   [
+    3,
+    "menor ou igual a 90m",
+    "#fff59d"
+   ],
+   [
+    4,
+    "menor ou igual a 120m",
+    "#dce0af"
+   ],
+   [
+    5,
+    "menor ou igual a 150m",
+    "#a7c957"
+   ],
+   [
+    6,
+    "menor ou igual a 300m",
+    "#6a994e"
+   ],
+   [
+    7,
+    "menor ou igual a 600m",
+    "#386641"
+   ],
+   [
+    8,
+    "menor ou igual a 1000m",
+    "#0d2207"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-degradacao",
+  "id": "dossel",
+  "nome": "Frequência do distúrbio de dossel",
+  "chave": "degradacao-copia-4bspsc_canopy-disturbance-frequency-e6d5pb",
+  "legenda": "canopy-disturbance-frequency-7lnb4z",
+  "tipo": "anual",
+  "anos": [
+   1988,
+   2024
+  ],
+  "resolucao": "30 m",
+  "unidade": "vezes",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "1 vez",
+    "#440154"
+   ],
+   [
+    2,
+    "2 vezes",
+    "#482172"
+   ],
+   [
+    3,
+    "3 vezes",
+    "#423d84"
+   ],
+   [
+    4,
+    "4 vezes",
+    "#38578c"
+   ],
+   [
+    5,
+    "5 vezes",
+    "#2d6f8e"
+   ],
+   [
+    6,
+    "6 vezes",
+    "#24858d"
+   ],
+   [
+    7,
+    "7 vezes",
+    "#1e9a89"
+   ],
+   [
+    8,
+    "8 vezes",
+    "#2ab07e"
+   ],
+   [
+    9,
+    "9 vezes",
+    "#51c468"
+   ],
+   [
+    10,
+    "10 vezes",
+    "#86d449"
+   ],
+   [
+    11,
+    "11 vezes",
+    "#c2df22"
+   ],
+   [
+    12,
+    "12 vezes",
+    "#fde724"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-degradacao",
+  "id": "fogo",
+  "nome": "Frequência do fogo na vegetação nativa",
+  "chave": "degradacao-copia-4bspsc_frequencia-do-fogo-j7cj63",
+  "legenda": "fogo-2gm98r",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "30 m",
+  "unidade": "vezes",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Sem Fogo",
+    "#ffffcc"
+   ],
+   [
+    2,
+    "1 vez",
+    "#e8d7aa"
+   ],
+   [
+    6,
+    "2 vezes",
+    "#d1af88"
+   ],
+   [
+    7,
+    "3 vezes",
+    "#ba8767"
+   ],
+   [
+    8,
+    "4 vezes",
+    "#a25f45"
+   ],
+   [
+    9,
+    "5 vezes",
+    "#8b3723"
+   ],
+   [
+    10,
+    "mais de 5 vezes",
+    "#520a00"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-degradacao",
+  "id": "desde-fogo",
+  "nome": "Tempo desde o último fogo",
+  "chave": "degradacao-copia-4bspsc_tempo-desde-o-ultimo-fogo-yvatz1",
+  "legenda": "fogo-4u4286z2",
+  "tipo": "anual",
+  "anos": [
+   1986,
+   2024
+  ],
+  "resolucao": "30 m",
+  "unidade": "anos",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Sem Fogo",
+    "#ffffff"
+   ],
+   [
+    2,
+    "1 ano",
+    "#a82421"
+   ],
+   [
+    3,
+    "2 anos",
+    "#b54842"
+   ],
+   [
+    4,
+    "3 anos",
+    "#c46d63"
+   ],
+   [
+    5,
+    "4 anos",
+    "#d29184"
+   ],
+   [
+    6,
+    "5 anos",
+    "#e0b5a5"
+   ],
+   [
+    7,
+    "6 anos",
+    "#eed9c6"
+   ],
+   [
+    8,
+    "mais de 6 anos",
+    "#fcfde7"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-degradacao",
+  "id": "corte",
+  "nome": "Corte seletivo",
+  "chave": "degradacao-copia-4bspsc_selective-logging-9b9911",
+  "legenda": "logging-9f163b",
+  "tipo": "anual",
+  "anos": [
+   1988,
+   2024
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Presença de exploração madeireira",
+    "#e66101"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-degradacao",
+  "id": "secundaria",
+  "nome": "Idade da vegetação secundária (degradação)",
+  "chave": "degradacao-copia-4bspsc_secondary-vegetation-mrr0x2",
+  "legenda": "age-sn6tgc",
+  "tipo": "intervalo",
+  "anos": [
+   1987,
+   2024
+  ],
+  "resolucao": "30 m",
+  "unidade": "anos",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "1 Ano",
+    "#f5f6f4"
+   ],
+   [
+    2,
+    "2 Anos",
+    "#f4f6dd"
+   ],
+   [
+    3,
+    "3 Anos",
+    "#f3f6c6"
+   ],
+   [
+    4,
+    "4 Anos",
+    "#f2f6af"
+   ],
+   [
+    5,
+    "5 Anos",
+    "#f1f698"
+   ],
+   [
+    6,
+    "6 Anos",
+    "#f0f681"
+   ],
+   [
+    7,
+    "7 Anos",
+    "#eff66a"
+   ],
+   [
+    8,
+    "8 Anos",
+    "#eef653"
+   ],
+   [
+    9,
+    "9 Anos",
+    "#e7f647"
+   ],
+   [
+    10,
+    "10 Anos",
+    "#daf641"
+   ],
+   [
+    11,
+    "11 Anos",
+    "#cef63c"
+   ],
+   [
+    12,
+    "12 Anos",
+    "#c2f637"
+   ],
+   [
+    13,
+    "13 Anos",
+    "#b5f631"
+   ],
+   [
+    14,
+    "14 Anos",
+    "#a9f62c"
+   ],
+   [
+    15,
+    "15 Anos",
+    "#9df626"
+   ],
+   [
+    16,
+    "16 Anos",
+    "#90f622"
+   ],
+   [
+    17,
+    "17 Anos",
+    "#81f424"
+   ],
+   [
+    18,
+    "18 Anos",
+    "#71f225"
+   ],
+   [
+    19,
+    "19 Anos",
+    "#62f027"
+   ],
+   [
+    20,
+    "20 Anos",
+    "#53ed28"
+   ],
+   [
+    21,
+    "21 Anos",
+    "#44eb2a"
+   ],
+   [
+    22,
+    "22 Anos",
+    "#34e92b"
+   ],
+   [
+    23,
+    "23 Anos",
+    "#25e72d"
+   ],
+   [
+    24,
+    "24 Anos",
+    "#22da2a"
+   ],
+   [
+    25,
+    "25 Anos",
+    "#22c925"
+   ],
+   [
+    26,
+    "26 Anos",
+    "#23b821"
+   ],
+   [
+    27,
+    "27 Anos",
+    "#23a71d"
+   ],
+   [
+    28,
+    "28 Anos",
+    "#239718"
+   ],
+   [
+    29,
+    "29 Anos",
+    "#248614"
+   ],
+   [
+    30,
+    "30 Anos",
+    "#247510"
+   ],
+   [
+    31,
+    "31 Anos",
+    "#22650d"
+   ],
+   [
+    32,
+    "32 Anos",
+    "#1d580d"
+   ],
+   [
+    33,
+    "33 Anos",
+    "#184a0d"
+   ],
+   [
+    34,
+    "34 Anos",
+    "#133c0d"
+   ],
+   [
+    35,
+    "35 Anos",
+    "#0f2e0d"
+   ],
+   [
+    36,
+    "36 Anos",
+    "#0a210d"
+   ],
+   [
+    37,
+    "37 Anos",
+    "#05130d"
+   ],
+   [
+    38,
+    "38 Anos",
+    "#00050d"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-urbano",
+  "id": "area",
+  "nome": "Área urbanizada",
+  "chave": "urbano-copia-5a0coe_urbanizacao-anual-04uj0g",
+  "legenda": "annual-urban-area-o4i5ar",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    24,
+    "Área Urbanizada",
+    "#d4271e"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-urbano",
+  "id": "vegetacao",
+  "nome": "Vegetação urbana",
+  "chave": "urbano-copia-5a0coe_vegetacao-urbana-s2sl02",
+  "legenda": "vegetacao-urbana-col-11-o2ni2l",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Vegetação intraurbana",
+    "#9bc0a1"
+   ],
+   [
+    2,
+    "Maciços vegetais urbanos e vegetação periurbana",
+    "#1f8c49"
+   ],
+   [
+    3,
+    "Área urbanizada não vegetada",
+    "#ff6766"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-urbano",
+  "id": "periodos",
+  "nome": "Períodos de urbanização",
+  "chave": "urbano-copia-5a0coe_periodos-de-urbanizacao-uizok1",
+  "legenda": "periods-of-urbanization-93d558",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Urbanizado até 1985",
+    "#d9d9d9"
+   ],
+   [
+    2,
+    "Urbanizado entre 1986 e 1990",
+    "#c0afc8"
+   ],
+   [
+    3,
+    "Urbanizado entre 1991 e 1995",
+    "#8da3e7"
+   ],
+   [
+    4,
+    "Urbanizado entre 1996 e 2000",
+    "#657fd0"
+   ],
+   [
+    5,
+    "Urbanizado entre 2001 e 2005",
+    "#4caf7d"
+   ],
+   [
+    6,
+    "Urbanizado entre 2006 e 2010",
+    "#83aa69"
+   ],
+   [
+    7,
+    "Urbanizado entre 2011 e 2015",
+    "#fdae61"
+   ],
+   [
+    8,
+    "Urbanizado entre 2016 e 2020",
+    "#f46d43"
+   ],
+   [
+    9,
+    "Urbanizado entre 2021 e 2025",
+    "#cc0000"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-urbano",
+  "id": "declividade",
+  "nome": "Declividade urbana",
+  "chave": "urbano-copia-5a0coe_declividade-urbana-99nfvk",
+  "legenda": "slope-ak4d5q",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "%",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Até 10%",
+    "#ffc6a8"
+   ],
+   [
+    2,
+    "Entre 10% e 20%",
+    "#ff7a34"
+   ],
+   [
+    3,
+    "Entre 20% e 30%",
+    "#e63b22"
+   ],
+   [
+    4,
+    "Acima de 30%",
+    "#8c1a14"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-urbano",
+  "id": "hand",
+  "nome": "Altura sobre a drenagem mais próxima (área urbana)",
+  "chave": "urbano-copia-5a0coe_altura-da-drenagem-mais-proxima-z80bdp",
+  "legenda": "height-above-nearest-drainage-rn99ye",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "m",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Até 3m",
+    "#9cc8f2"
+   ],
+   [
+    2,
+    "Entre 3 e 6m",
+    "#41ab5d"
+   ],
+   [
+    3,
+    "Acima de 6m",
+    "#d9b26f"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-urbano",
+  "id": "ilha-intensidade",
+  "nome": "Intensidade da ilha de calor (beta)",
+  "chave": "urbano-copia-5a0coe_heat-island-intensity-c6ebr6",
+  "legenda": "urban-heat-island-intensity-sa7xsl",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "30 m",
+  "unidade": "°C",
+  "filtro": {
+   "chave": "season",
+   "param": "estacao",
+   "rotulo": "Estação",
+   "opcoes": [
+    [
+     "summer",
+     "verão"
+    ],
+    [
+     "winter",
+     "inverno"
+    ]
+   ],
+   "padrao": "summer"
+  },
+  "classes": [
+   [
+    1,
+    "Abaixo de -7,5 °C",
+    "#08306b"
+   ],
+   [
+    2,
+    "Entre -7,5 °C e -5,0 °C",
+    "#2171b5"
+   ],
+   [
+    3,
+    "Entre -5,0 °C e -2,5 °C",
+    "#6baed6"
+   ],
+   [
+    4,
+    "Entre -2,5 °C e 0,0 °C",
+    "#c6dbef"
+   ],
+   [
+    5,
+    "Entre 0,0 °C e 2,5 °C",
+    "#f7f7f7"
+   ],
+   [
+    6,
+    "Entre 2,5 °C e 5,0 °C",
+    "#fee08b"
+   ],
+   [
+    7,
+    "Entre 5,0 °C e 7,5 °C",
+    "#fdb863"
+   ],
+   [
+    8,
+    "Entre 7,5 °C e 10,0 °C",
+    "#f46d43"
+   ],
+   [
+    9,
+    "Entre 10,0 °C e 12,5 °C",
+    "#d73027"
+   ],
+   [
+    10,
+    "Entre 12,5 °C e 15,0 °C",
+    "#a50026"
+   ],
+   [
+    11,
+    "Acima de 15,0 °C",
+    "#7f0000"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-urbano",
+  "id": "ilha-classe",
+  "nome": "Classificação da ilha de calor (beta)",
+  "chave": "urbano-copia-5a0coe_heat-island-classification-v3msg1",
+  "legenda": "urban-heat-island-classification-84432o",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": {
+   "chave": "season",
+   "param": "estacao",
+   "rotulo": "Estação",
+   "opcoes": [
+    [
+     "summer",
+     "verão"
+    ],
+    [
+     "winter",
+     "inverno"
+    ]
+   ],
+   "padrao": "summer"
+  },
+  "classes": [
+   [
+    1,
+    "Abaixo da temperatura média",
+    "#81d4fa"
+   ],
+   [
+    2,
+    "Próximo da temperatura média",
+    "#bdbdbd"
+   ],
+   [
+    3,
+    "Acima da temperatura média",
+    "#ef9a9a"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-urbano",
+  "id": "luz",
+  "nome": "Luz noturna (beta)",
+  "chave": "urbano-copia-5a0coe_night-light-new-legend-65oqpd",
+  "legenda": "luz-noturna-ygql9tbe",
+  "tipo": "anual",
+  "anos": [
+   2013,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Sinal de luz artificial abaixo do limite confiável de detecção",
+    "#000000"
+   ],
+   [
+    2,
+    "Sinal no limiar de detecção",
+    "#33003f"
+   ],
+   [
+    3,
+    "Emissão luminosa artificial residual",
+    "#9d3b7e"
+   ],
+   [
+    4,
+    "Emissão luminosa muito baixa",
+    "#b16a91"
+   ],
+   [
+    5,
+    "Emissão luminosa baixa",
+    "#c1e6c6"
+   ],
+   [
+    6,
+    "Emissão luminosa moderada",
+    "#9cdacc"
+   ],
+   [
+    7,
+    "Emissão luminosa moderadamente alta",
+    "#c1e6c6"
+   ],
+   [
+    8,
+    "Emissão luminosa alta",
+    "#eaf4b8"
+   ],
+   [
+    9,
+    "Emissão luminosa muito alta",
+    "#fdf808"
+   ],
+   [
+    10,
+    "Emissão luminosa intensa",
+    "#f5d700"
+   ],
+   [
+    11,
+    "Emissão luminosa  muito intensa",
+    "#e8b800"
+   ],
+   [
+    12,
+    "Emissão luminosa extrema",
+    "#bf7c00"
+   ],
+   [
+    13,
+    "Emissão luminosa extraordinária",
+    "#8f4000"
+   ],
+   [
+    14,
+    "Emissão luminosa Máxima",
+    "#5f0000"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-risco",
+  "id": "deslizamento",
+  "nome": "Áreas urbanizadas suscetíveis a deslizamentos",
+  "chave": "climate_risk_urban-areas-susceptible-to-landslides-lclcxg",
+  "legenda": "urban-mass-moviment-risk-yei8ew",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Médio",
+    "#f1f734"
+   ],
+   [
+    2,
+    "Alto",
+    "#fac32a"
+   ],
+   [
+    3,
+    "Muito Alto",
+    "#f73619"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-risco",
+  "id": "inundacao",
+  "nome": "Áreas urbanizadas suscetíveis a inundação, alagamento ou enxurrada",
+  "chave": "climate_risk_urban-areas-susceptible-to-flooding-inundation-or-flash-floods-j7pwxy",
+  "legenda": "urban-flood-risk-8h2cm7",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Médio",
+    "#2df3fa"
+   ],
+   [
+    2,
+    "Alto",
+    "#2d93fa"
+   ],
+   [
+    3,
+    "Muito Alto",
+    "#101dcc"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-risco",
+  "id": "seguranca-hidrica",
+  "nome": "Índice de Segurança Hídrica",
+  "chave": "climate_risk_water_security_index",
+  "legenda": "climate_risk_water_security_index_mapbiomas_water_security_level",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "Mínimo",
+    "#f13115"
+   ],
+   [
+    2,
+    "Baixo",
+    "#ffa64c"
+   ],
+   [
+    3,
+    "Médio",
+    "#ffff4b"
+   ],
+   [
+    4,
+    "Alto",
+    "#a5fd74"
+   ],
+   [
+    5,
+    "Máximo",
+    "#4db3f3"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "chuva",
+  "nome": "Precipitação anual",
+  "chave": "atmosphere_annual_precipitation",
+  "legenda": "atmosphere_annual_precipitation_mapbiomas_annual_precipitation",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "mm",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "entre 42 e 592 mm",
+    "#800000"
+   ],
+   [
+    2,
+    "entre 592 e 743 mm",
+    "#a40000"
+   ],
+   [
+    3,
+    "entre 743 e 873 mm",
+    "#c80000"
+   ],
+   [
+    4,
+    "entre 873 e 987 mm",
+    "#ed0400"
+   ],
+   [
+    5,
+    "entre 987 e 1085 mm",
+    "#ff2200"
+   ],
+   [
+    6,
+    "entre 1085 e 1170 mm",
+    "#ff3f00"
+   ],
+   [
+    7,
+    "entre 1170 e 1241 mm",
+    "#ff5d00"
+   ],
+   [
+    8,
+    "entre 1241 e 1302 mm",
+    "#ff7a00"
+   ],
+   [
+    9,
+    "entre 1302 e 1356 mm",
+    "#ff9800"
+   ],
+   [
+    10,
+    "entre 1356 e 1406 mm",
+    "#ffb600"
+   ],
+   [
+    11,
+    "entre 1406 e 1454 mm",
+    "#ffd300"
+   ],
+   [
+    12,
+    "entre 1454 e 1503 mm",
+    "#fbf100"
+   ],
+   [
+    13,
+    "entre 1503 e 1552 mm",
+    "#e1ff16"
+   ],
+   [
+    14,
+    "entre 1552 e 1601 mm",
+    "#c7ff30"
+   ],
+   [
+    15,
+    "entre 1601 e 1652 mm",
+    "#adff49"
+   ],
+   [
+    16,
+    "entre 1652 e 1704 mm",
+    "#94ff63"
+   ],
+   [
+    17,
+    "entre 1704 e 1758 mm",
+    "#7aff7d"
+   ],
+   [
+    18,
+    "entre 1758 e 1813 mm",
+    "#60ff97"
+   ],
+   [
+    19,
+    "entre 1813 e 1870 mm",
+    "#46ffb1"
+   ],
+   [
+    20,
+    "entre 1870 e 1928 mm",
+    "#2cffca"
+   ],
+   [
+    21,
+    "entre 1928 e 1987 mm",
+    "#13fce4"
+   ],
+   [
+    22,
+    "entre 1987 e 2049 mm",
+    "#00dcfe"
+   ],
+   [
+    23,
+    "entre 2049 e 2113 mm",
+    "#00bcff"
+   ],
+   [
+    24,
+    "entre 2113 e 2184 mm",
+    "#009cff"
+   ],
+   [
+    25,
+    "entre 2184 e 2264 mm",
+    "#007dff"
+   ],
+   [
+    26,
+    "entre 2264 e 2352 mm",
+    "#005dff"
+   ],
+   [
+    27,
+    "entre 2352 e 2448 mm",
+    "#003dff"
+   ],
+   [
+    28,
+    "entre 2448 e 2553 mm",
+    "#001dff"
+   ],
+   [
+    29,
+    "entre 2553 e 2675 mm",
+    "#0000ff"
+   ],
+   [
+    30,
+    "entre 2675 e 2831 mm",
+    "#0000e8"
+   ],
+   [
+    31,
+    "entre 2831 e 3081 mm",
+    "#0000c4"
+   ],
+   [
+    32,
+    "entre 3081 e 7807 mm",
+    "#00009f"
+   ],
+   [
+    33,
+    "entre 7807 e 9250 mm",
+    "#000080"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "chuva-mes",
+  "nome": "Precipitação mensal",
+  "chave": "atmosphere_monthly_precipitation",
+  "legenda": "atmosphere_monthly_precipitation_mapbiomas_monthly_precipitation",
+  "tipo": "mensal",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "mm",
+  "filtro": {
+   "chave": "month",
+   "param": "mes",
+   "rotulo": "Mês",
+   "opcoes": [
+    [
+     "1",
+     "Janeiro"
+    ],
+    [
+     "2",
+     "Fevereiro"
+    ],
+    [
+     "3",
+     "Março"
+    ],
+    [
+     "4",
+     "Abril"
+    ],
+    [
+     "5",
+     "Maio"
+    ],
+    [
+     "6",
+     "Junho"
+    ],
+    [
+     "7",
+     "Julho"
+    ],
+    [
+     "8",
+     "Agosto"
+    ],
+    [
+     "9",
+     "Setembro"
+    ],
+    [
+     "10",
+     "Outubro"
+    ],
+    [
+     "11",
+     "Novembro"
+    ],
+    [
+     "12",
+     "Dezembro"
+    ]
+   ],
+   "padrao": "1"
+  },
+  "classes": [
+   [
+    1,
+    "entre 0.0 e 0.7 mm",
+    "#800000"
+   ],
+   [
+    2,
+    "entre 0.7 e 2.2 mm",
+    "#a40000"
+   ],
+   [
+    3,
+    "entre 2.2 e 6.3 mm",
+    "#c80000"
+   ],
+   [
+    4,
+    "entre 6.3 e 12.0 mm",
+    "#ed0400"
+   ],
+   [
+    5,
+    "entre 12.0 e 18.0 mm",
+    "#ff2200"
+   ],
+   [
+    6,
+    "entre 18.0 e 26.0 mm",
+    "#ff3f00"
+   ],
+   [
+    7,
+    "entre 26.0 e 34.0 mm",
+    "#ff5d00"
+   ],
+   [
+    8,
+    "entre 34.0 e 42.0 mm",
+    "#ff7a00"
+   ],
+   [
+    9,
+    "entre 42.0 e 51.0 mm",
+    "#ff9800"
+   ],
+   [
+    10,
+    "entre 51.0 e 61.0 mm",
+    "#ffb600"
+   ],
+   [
+    11,
+    "entre 61.0 e 71.0 mm",
+    "#ffd300"
+   ],
+   [
+    12,
+    "entre 71.0 e 81.0 mm",
+    "#fbf100"
+   ],
+   [
+    13,
+    "entre 81.0 e 91.0 mm",
+    "#e1ff16"
+   ],
+   [
+    14,
+    "entre 91.0 e 102.0 mm",
+    "#c7ff30"
+   ],
+   [
+    15,
+    "entre 102.0 e 113.0 mm",
+    "#adff49"
+   ],
+   [
+    16,
+    "entre 113.0 e 124.0 mm",
+    "#94ff63"
+   ],
+   [
+    17,
+    "entre 124.0 e 135.0 mm",
+    "#7aff7d"
+   ],
+   [
+    18,
+    "entre 135.0 e 147.0 mm",
+    "#60ff97"
+   ],
+   [
+    19,
+    "entre 147.0 e 158.0 mm",
+    "#46ffb1"
+   ],
+   [
+    20,
+    "entre 158.0 e 171.0 mm",
+    "#2cffca"
+   ],
+   [
+    21,
+    "entre 171.0 e 184.0 mm",
+    "#13fce4"
+   ],
+   [
+    22,
+    "entre 184.0 e 197.0 mm",
+    "#00dcfe"
+   ],
+   [
+    23,
+    "entre 197.0 e 211.0 mm",
+    "#00bcff"
+   ],
+   [
+    24,
+    "entre 211.0 e 225.0 mm",
+    "#009cff"
+   ],
+   [
+    25,
+    "entre 225.0 e 241.0 mm",
+    "#007dff"
+   ],
+   [
+    26,
+    "entre 241.0 e 258.0 mm",
+    "#005dff"
+   ],
+   [
+    27,
+    "entre 258.0 e 276.0 mm",
+    "#003dff"
+   ],
+   [
+    28,
+    "entre 276.0 e 297.0 mm",
+    "#001dff"
+   ],
+   [
+    29,
+    "entre 297.0 e 322.0 mm",
+    "#0000ff"
+   ],
+   [
+    30,
+    "entre 322.0 e 355.0 mm",
+    "#0000e8"
+   ],
+   [
+    31,
+    "entre 355.0 e 405.0 mm",
+    "#0000c4"
+   ],
+   [
+    32,
+    "entre 405.0 e 1427.0 mm",
+    "#00009f"
+   ],
+   [
+    33,
+    "entre 1427.0 e 1700.0 mm",
+    "#000080"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "chuva-anomalia",
+  "nome": "Anomalia mensal de precipitação",
+  "chave": "atmosphere_monthly-precipitation-anomaly-0mq6ai",
+  "legenda": "atmosphere_monthly_precipitation_anomaly_mapbiomas_precipitation_anomaly",
+  "tipo": "mensal",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "mm",
+  "filtro": {
+   "chave": "month",
+   "param": "mes",
+   "rotulo": "Mês",
+   "opcoes": [
+    [
+     "1",
+     "Janeiro"
+    ],
+    [
+     "2",
+     "Fevereiro"
+    ],
+    [
+     "3",
+     "Março"
+    ],
+    [
+     "4",
+     "Abril"
+    ],
+    [
+     "5",
+     "Maio"
+    ],
+    [
+     "6",
+     "Junho"
+    ],
+    [
+     "7",
+     "Julho"
+    ],
+    [
+     "8",
+     "Agosto"
+    ],
+    [
+     "9",
+     "Setembro"
+    ],
+    [
+     "10",
+     "Outubro"
+    ],
+    [
+     "11",
+     "Novembro"
+    ],
+    [
+     "12",
+     "Dezembro"
+    ]
+   ],
+   "padrao": "1"
+  },
+  "classes": [
+   [
+    1,
+    "menor que -100 mm",
+    "#8b0000"
+   ],
+   [
+    2,
+    "entre -100 e -85 mm",
+    "#a10000"
+   ],
+   [
+    3,
+    "entre -85 e -70 mm",
+    "#b70000"
+   ],
+   [
+    4,
+    "entre -70 e -59 mm",
+    "#cd0000"
+   ],
+   [
+    5,
+    "entre -59 e -50 mm",
+    "#e20000"
+   ],
+   [
+    6,
+    "entre -50 e -42 mm",
+    "#f80000"
+   ],
+   [
+    7,
+    "entre -42 e -35 mm",
+    "#ff1500"
+   ],
+   [
+    8,
+    "entre -35 e -29 mm",
+    "#ff3400"
+   ],
+   [
+    9,
+    "entre -29 e -24 mm",
+    "#ff5300"
+   ],
+   [
+    10,
+    "entre -24 e -19 mm",
+    "#ff7300"
+   ],
+   [
+    11,
+    "entre -19 e -15 mm",
+    "#ff9200"
+   ],
+   [
+    12,
+    "entre -15 e -11 mm",
+    "#ffab12"
+   ],
+   [
+    13,
+    "entre -11 e -8 mm",
+    "#ffbc42"
+   ],
+   [
+    14,
+    "entre -8 e -5 mm",
+    "#ffcd72"
+   ],
+   [
+    15,
+    "entre -5 e -3 mm",
+    "#ffdea2"
+   ],
+   [
+    16,
+    "entre -3 e -1 mm",
+    "#ffefd2"
+   ],
+   [
+    17,
+    "entre -1 e 1 mm",
+    "#feffff"
+   ],
+   [
+    18,
+    "entre 1 e 4 mm",
+    "#eff7fa"
+   ],
+   [
+    19,
+    "entre 4 e 7 mm",
+    "#dff0f5"
+   ],
+   [
+    20,
+    "entre 7 e 11 mm",
+    "#d0e9f1"
+   ],
+   [
+    21,
+    "entre 11 e 15 mm",
+    "#c0e1ec"
+   ],
+   [
+    22,
+    "entre 15 e 20 mm",
+    "#b1dae7"
+   ],
+   [
+    23,
+    "entre 20 e 25 mm",
+    "#99ceea"
+   ],
+   [
+    24,
+    "entre 25 e 30 mm",
+    "#7ec0ee"
+   ],
+   [
+    25,
+    "entre 30 e 37 mm",
+    "#63b3f3"
+   ],
+   [
+    26,
+    "entre 37 e 44 mm",
+    "#48a5f8"
+   ],
+   [
+    27,
+    "entre 44 e 52 mm",
+    "#2d98fc"
+   ],
+   [
+    28,
+    "entre 52 e 62 mm",
+    "#1c84f5"
+   ],
+   [
+    29,
+    "entre 62 e 74 mm",
+    "#1669e0"
+   ],
+   [
+    30,
+    "entre 74 e 89 mm",
+    "#104eca"
+   ],
+   [
+    31,
+    "entre 89 e 111 mm",
+    "#0b33b4"
+   ],
+   [
+    32,
+    "entre 111 3 150 mm",
+    "#05189e"
+   ],
+   [
+    33,
+    "superior a 150 mm",
+    "#00008b"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "dias-sem-chuva",
+  "nome": "Dias sem chuva no ano",
+  "chave": "atmosphere_annual_number_of_days_without_rain",
+  "legenda": "atmosphere_annual_number_of_days_without_rain_mapbiomas_annual_number_of_days_without_rain",
+  "tipo": "anual",
+  "anos": [
+   1998,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "dias",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "menos de 10 dias",
+    "#4169e1"
+   ],
+   [
+    2,
+    "entre 11 e 20 dias",
+    "#4a76e4"
+   ],
+   [
+    3,
+    "entre 21 e 30 dias",
+    "#5382e7"
+   ],
+   [
+    4,
+    "entre 31 e 40 dias",
+    "#5b8fea"
+   ],
+   [
+    5,
+    "entre 41 e 50 dias",
+    "#649cee"
+   ],
+   [
+    6,
+    "entre 51 e 60 dias",
+    "#6da8f1"
+   ],
+   [
+    7,
+    "entre 61 e 70 dias",
+    "#76b5f4"
+   ],
+   [
+    8,
+    "entre 71 e 80 dias",
+    "#7ec2f7"
+   ],
+   [
+    9,
+    "entre 81 e 90 dias",
+    "#87cefa"
+   ],
+   [
+    10,
+    "entre 91 e 100 dias",
+    "#95d1ec"
+   ],
+   [
+    11,
+    "entre 101 e 110 dias",
+    "#a2d4de"
+   ],
+   [
+    12,
+    "entre 111 y 120 días",
+    "#afd7d0"
+   ],
+   [
+    13,
+    "entre 121 e 130 dias",
+    "#bcdac2"
+   ],
+   [
+    14,
+    "entre 131 e 140 dias",
+    "#c9ddb5"
+   ],
+   [
+    15,
+    "entre 141 e 150 dias",
+    "#d6e0a7"
+   ],
+   [
+    16,
+    "entre 151 e 160 dias",
+    "#e4e399"
+   ],
+   [
+    17,
+    "entre 161 e 170 dias",
+    "#f0e58b"
+   ],
+   [
+    18,
+    "entre 171 e 180 dias",
+    "#ebd982"
+   ],
+   [
+    19,
+    "entre 181 e 190 dias",
+    "#e7cd78"
+   ],
+   [
+    20,
+    "entre 191 e 200 dias",
+    "#e3c16e"
+   ],
+   [
+    21,
+    "entre 201 e 210 dias",
+    "#deb565"
+   ],
+   [
+    22,
+    "entre 211 e 220 dias",
+    "#daa85b"
+   ],
+   [
+    23,
+    "entre 221 e 230 dias",
+    "#d59c51"
+   ],
+   [
+    24,
+    "entre 231 e 240 dias",
+    "#d19048"
+   ],
+   [
+    25,
+    "entre 241 e 250 dias",
+    "#cc843e"
+   ],
+   [
+    26,
+    "entre 251 e 260 dias",
+    "#c47c39"
+   ],
+   [
+    27,
+    "entre 261 e 270 dias",
+    "#bc7433"
+   ],
+   [
+    28,
+    "entre 271 e 280 dias",
+    "#b36c2e"
+   ],
+   [
+    29,
+    "entre 281 e 290 dias",
+    "#ab6428"
+   ],
+   [
+    30,
+    "entre 291 e 300 dias",
+    "#a35c23"
+   ],
+   [
+    31,
+    "entre 301 e 310 dias",
+    "#9b541d"
+   ],
+   [
+    32,
+    "entre 311 e 320 dias",
+    "#924c18"
+   ],
+   [
+    33,
+    "maior que 321 dias",
+    "#8b4513"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "dias-sem-chuva-mes",
+  "nome": "Dias sem chuva no mês",
+  "chave": "atmosphere_monthly_number_of_days_without_rain",
+  "legenda": "atmosphere_monthly_number_of_days_without_rain_mapbiomas_monthly_number_of_days_without_rain",
+  "tipo": "mensal",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "dias",
+  "filtro": {
+   "chave": "month",
+   "param": "mes",
+   "rotulo": "Mês",
+   "opcoes": [
+    [
+     "1",
+     "Janeiro"
+    ],
+    [
+     "2",
+     "Fevereiro"
+    ],
+    [
+     "3",
+     "Março"
+    ],
+    [
+     "4",
+     "Abril"
+    ],
+    [
+     "5",
+     "Maio"
+    ],
+    [
+     "6",
+     "Junho"
+    ],
+    [
+     "7",
+     "Julho"
+    ],
+    [
+     "8",
+     "Agosto"
+    ],
+    [
+     "9",
+     "Setembro"
+    ],
+    [
+     "10",
+     "Outubro"
+    ],
+    [
+     "11",
+     "Novembro"
+    ],
+    [
+     "12",
+     "Dezembro"
+    ]
+   ],
+   "padrao": "1"
+  },
+  "classes": [
+   [
+    1,
+    "0 dias sem chuva",
+    "#4169e1"
+   ],
+   [
+    2,
+    "1 dia sem chuva",
+    "#4a76e4"
+   ],
+   [
+    3,
+    "2 dias sem chuva",
+    "#5382e7"
+   ],
+   [
+    4,
+    "3 dias sem chuva",
+    "#5b8fea"
+   ],
+   [
+    5,
+    "4 dias sem chuva",
+    "#649cee"
+   ],
+   [
+    6,
+    "5 dias sem chuva",
+    "#6da8f1"
+   ],
+   [
+    7,
+    "6 dias sem chuva",
+    "#76b5f4"
+   ],
+   [
+    8,
+    "7 dias sem chuva",
+    "#7ec2f7"
+   ],
+   [
+    9,
+    "8 dias sem chuva",
+    "#87cefa"
+   ],
+   [
+    10,
+    "9 dias sem chuva",
+    "#95d1ec"
+   ],
+   [
+    11,
+    "10 dias sem chuva",
+    "#a2d4de"
+   ],
+   [
+    12,
+    "11 dias sem chuva",
+    "#afd7d0"
+   ],
+   [
+    13,
+    "12 dias sem chuva",
+    "#bcdac2"
+   ],
+   [
+    14,
+    "13 dias sem chuva",
+    "#c9ddb5"
+   ],
+   [
+    15,
+    "14 dias sem chuva",
+    "#d6e0a7"
+   ],
+   [
+    16,
+    "15 dias sem chuva",
+    "#e4e399"
+   ],
+   [
+    17,
+    "16 dias sem chuva",
+    "#f0e58b"
+   ],
+   [
+    18,
+    "17 dias sem chuva",
+    "#ebd982"
+   ],
+   [
+    19,
+    "18 dias sem chuva",
+    "#e7cd78"
+   ],
+   [
+    20,
+    "19 dias sem chuva",
+    "#e3c16e"
+   ],
+   [
+    21,
+    "20 dias sem chuva",
+    "#deb565"
+   ],
+   [
+    22,
+    "21 dias sem chuva",
+    "#daa85b"
+   ],
+   [
+    23,
+    "22 dias sem chuva",
+    "#d59c51"
+   ],
+   [
+    24,
+    "23 dias sem chuva",
+    "#d19048"
+   ],
+   [
+    25,
+    "24 dias sem chuva",
+    "#cc843e"
+   ],
+   [
+    26,
+    "25 dias sem chuva",
+    "#c47c39"
+   ],
+   [
+    27,
+    "26 dias sem chuva",
+    "#bc7433"
+   ],
+   [
+    28,
+    "27 dias sem chuva",
+    "#b36c2e"
+   ],
+   [
+    29,
+    "28 dias sem chuva",
+    "#ab6428"
+   ],
+   [
+    30,
+    "29 dias sem chuva",
+    "#a35c23"
+   ],
+   [
+    31,
+    "30 dias sem chuva",
+    "#9b541d"
+   ],
+   [
+    32,
+    "31 dias sem chuva",
+    "#924c18"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "chuva-persistente",
+  "nome": "Dias com chuva persistente no ano",
+  "chave": "atmosphere_annual_number_of_days_with_persistent_rain",
+  "legenda": "atmosphere_annual_number_of_days_with_persistent_rain_mapbiomas_annual_number_of_days_with_persistent_rain",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "dias",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "menos de 2 dias",
+    "#f0f921"
+   ],
+   [
+    2,
+    "entre 3 e 5 dias",
+    "#f9dd25"
+   ],
+   [
+    3,
+    "entre 6 e 8 dias",
+    "#fdab33"
+   ],
+   [
+    4,
+    "entre 9 e 11 dias",
+    "#f48948"
+   ],
+   [
+    5,
+    "entre 12 e 14 dias",
+    "#df6263"
+   ],
+   [
+    6,
+    "entre 15 e 17 dias",
+    "#cb4679"
+   ],
+   [
+    7,
+    "entre 18 e 20 dias",
+    "#b22b8f"
+   ],
+   [
+    8,
+    "entre 21 e 23 dias",
+    "#9410a2"
+   ],
+   [
+    9,
+    "entre 24 e 26 dias",
+    "#7100a8"
+   ],
+   [
+    10,
+    "entre 27 e 29 dias",
+    "#4b03a1"
+   ],
+   [
+    11,
+    "maior que 30 dias",
+    "#0d0887"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "chuva-persistente-mes",
+  "nome": "Dias com chuva persistente no mês",
+  "chave": "atmosphere_monthly_number_of_days_with_persistent_rain",
+  "legenda": "atmosphere_monthly_number_of_days_with_persistent_rain_mapbiomas_monthly_number_of_days_with_persistent_rain",
+  "tipo": "mensal",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "dias",
+  "filtro": {
+   "chave": "month",
+   "param": "mes",
+   "rotulo": "Mês",
+   "opcoes": [
+    [
+     "1",
+     "Janeiro"
+    ],
+    [
+     "2",
+     "Fevereiro"
+    ],
+    [
+     "3",
+     "Março"
+    ],
+    [
+     "4",
+     "Abril"
+    ],
+    [
+     "5",
+     "Maio"
+    ],
+    [
+     "6",
+     "Junho"
+    ],
+    [
+     "7",
+     "Julho"
+    ],
+    [
+     "8",
+     "Agosto"
+    ],
+    [
+     "9",
+     "Setembro"
+    ],
+    [
+     "10",
+     "Outubro"
+    ],
+    [
+     "11",
+     "Novembro"
+    ],
+    [
+     "12",
+     "Dezembro"
+    ]
+   ],
+   "padrao": "1"
+  },
+  "classes": [
+   [
+    1,
+    "0 dias de chuva persistente",
+    "#f0f921"
+   ],
+   [
+    2,
+    "1 dia de chuva persistente",
+    "#f5eb27"
+   ],
+   [
+    3,
+    "2 dias de chuva persistente",
+    "#f9dd25"
+   ],
+   [
+    4,
+    "3 dias de chuva persistente",
+    "#fcd025"
+   ],
+   [
+    5,
+    "4 dias de chuva persistente",
+    "#fdc229"
+   ],
+   [
+    6,
+    "5 dias de chuva persistente",
+    "#fdb52e"
+   ],
+   [
+    7,
+    "6 dias de chuva persistente",
+    "#fca934"
+   ],
+   [
+    8,
+    "7 dias de chuva persistente",
+    "#fa9e3b"
+   ],
+   [
+    9,
+    "8 dias de chuva persistente",
+    "#f79143"
+   ],
+   [
+    10,
+    "9 dias de chuva persistente",
+    "#f3874a"
+   ],
+   [
+    11,
+    "10 dias de chuva persistente",
+    "#ef7c51"
+   ],
+   [
+    12,
+    "11 dias de chuva persistente",
+    "#e97257"
+   ],
+   [
+    13,
+    "12 dias de chuva persistente",
+    "#e3685f"
+   ],
+   [
+    14,
+    "13 dias de chuva persistente",
+    "#dd5e66"
+   ],
+   [
+    15,
+    "14 dias de chuva persistente",
+    "#d6556d"
+   ],
+   [
+    16,
+    "15 dias de chuva persistente",
+    "#cf4c74"
+   ],
+   [
+    17,
+    "16 dias de chuva persistente",
+    "#c7427c"
+   ],
+   [
+    18,
+    "17 dias de chuva persistente",
+    "#bf3984"
+   ],
+   [
+    19,
+    "18 dias de chuva persistente",
+    "#b6308b"
+   ],
+   [
+    20,
+    "19 dias de chuva persistente",
+    "#ad2793"
+   ],
+   [
+    21,
+    "20 dias de chuva persistente",
+    "#a21d9a"
+   ],
+   [
+    22,
+    "21 dias de chuva persistente",
+    "#9814a0"
+   ],
+   [
+    23,
+    "22 dias de chuva persistente",
+    "#8d0ba5"
+   ],
+   [
+    24,
+    "23 dias de chuva persistente",
+    "#8104a7"
+   ],
+   [
+    25,
+    "24 dias de chuva persistente",
+    "#7401a8"
+   ],
+   [
+    26,
+    "25 dias de chuva persistente",
+    "#6700a8"
+   ],
+   [
+    27,
+    "26 dias de chuva persistente",
+    "#5b01a5"
+   ],
+   [
+    28,
+    "27 dias de chuva persistente",
+    "#4e02a2"
+   ],
+   [
+    29,
+    "28 dias de chuva persistente",
+    "#3f049c"
+   ],
+   [
+    30,
+    "29 dias de chuva persistente",
+    "#310597"
+   ],
+   [
+    31,
+    "30 dias de chuva persistente",
+    "#220690"
+   ],
+   [
+    32,
+    "31 dias de chuva persistente",
+    "#0d0887"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "temperatura",
+  "nome": "Temperatura média anual do ar",
+  "chave": "atmosphere_annual_mean_air_temperature",
+  "legenda": "atmosphere_annual_mean_air_temperature_mapbiomas_annual_mean_air_temperature",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "°C",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "entre 12.0 e 18.2 °C",
+    "#313695"
+   ],
+   [
+    2,
+    "entre 18.2 e 19.5 °C",
+    "#374a9f"
+   ],
+   [
+    3,
+    "entre 19.5 e 20.7 °C",
+    "#3e5ea8"
+   ],
+   [
+    4,
+    "entre 20.7 e 21.7 °C",
+    "#4471b2"
+   ],
+   [
+    5,
+    "entre 21.7 e 22.5 °C",
+    "#5183bb"
+   ],
+   [
+    6,
+    "entre 22.5 e 23.0 °C",
+    "#6095c4"
+   ],
+   [
+    7,
+    "entre 23.0 e 23.5 °C",
+    "#6ea6ce"
+   ],
+   [
+    8,
+    "entre 23.5 e 23.9 °C",
+    "#7fb6d6"
+   ],
+   [
+    9,
+    "entre 23.9 e 24.2 °C",
+    "#90c3dd"
+   ],
+   [
+    10,
+    "entre 24.2 e 24.4 °C",
+    "#a1d1e5"
+   ],
+   [
+    11,
+    "entre 24.4 e 24.6 °C",
+    "#b2ddeb"
+   ],
+   [
+    12,
+    "entre 24.6 e 24.8 °C",
+    "#c3e5f0"
+   ],
+   [
+    13,
+    "entre 24.8 e 24.9 °C",
+    "#d4edf4"
+   ],
+   [
+    14,
+    "entre 24.9 e 25.0 °C",
+    "#e2f4f4"
+   ],
+   [
+    15,
+    "entre 25.0 e 25.1 °C",
+    "#ecf8e2"
+   ],
+   [
+    16,
+    "entre 25.1 e 25.2 °C",
+    "#f6fbd0"
+   ],
+   [
+    17,
+    "entre 25.2 e 25.3 °C",
+    "#fffebe"
+   ],
+   [
+    18,
+    "entre 25.3 e 25.4 °C",
+    "#fff5af"
+   ],
+   [
+    19,
+    "entre 25.4 e 25.5 °C",
+    "#feeba1"
+   ],
+   [
+    20,
+    "entre 25.5 e 25.6 °C",
+    "#fee192"
+   ],
+   [
+    21,
+    "entre 25.6 e 25.7 °C",
+    "#fed283"
+   ],
+   [
+    22,
+    "entre 25.7 e 25.8 °C",
+    "#fdc374"
+   ],
+   [
+    23,
+    "entre 25.8 e 25.9 °C",
+    "#fdb366"
+   ],
+   [
+    24,
+    "entre 25.9 e 26.0 °C",
+    "#fba05b"
+   ],
+   [
+    25,
+    "entre 26.0 e 26.1 °C",
+    "#f88c51"
+   ],
+   [
+    26,
+    "entre 26.1 e 26.2 °C",
+    "#f57748"
+   ],
+   [
+    27,
+    "entre 26.2 e 26.3 °C",
+    "#ef633f"
+   ],
+   [
+    28,
+    "entre 26.3 e 26.5 °C",
+    "#e65036"
+   ],
+   [
+    29,
+    "entre 26.5 e 26.6 °C",
+    "#dd3d2d"
+   ],
+   [
+    30,
+    "entre 26.6 e 26.8 °C",
+    "#d22b27"
+   ],
+   [
+    31,
+    "entre 26.8 e 27.1 °C",
+    "#c21c27"
+   ],
+   [
+    32,
+    "entre 27.1 e 27.5 °C",
+    "#b30d26"
+   ],
+   [
+    33,
+    "entre 27.5 e 31.0 °C",
+    "#a50026"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "temperatura-mes",
+  "nome": "Temperatura média mensal do ar",
+  "chave": "atmosphere_monthly_mean_air_temperature",
+  "legenda": "atmosphere_monthly_mean_air_temperature_mapbiomas_monthly_mean_air_temperature",
+  "tipo": "mensal",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "°C",
+  "filtro": {
+   "chave": "month",
+   "param": "mes",
+   "rotulo": "Mês",
+   "opcoes": [
+    [
+     "1",
+     "Janeiro"
+    ],
+    [
+     "2",
+     "Fevereiro"
+    ],
+    [
+     "3",
+     "Março"
+    ],
+    [
+     "4",
+     "Abril"
+    ],
+    [
+     "5",
+     "Maio"
+    ],
+    [
+     "6",
+     "Junho"
+    ],
+    [
+     "7",
+     "Julho"
+    ],
+    [
+     "8",
+     "Agosto"
+    ],
+    [
+     "9",
+     "Setembro"
+    ],
+    [
+     "10",
+     "Outubro"
+    ],
+    [
+     "11",
+     "Novembro"
+    ],
+    [
+     "12",
+     "Dezembro"
+    ]
+   ],
+   "padrao": "1"
+  },
+  "classes": [
+   [
+    1,
+    "entre 6.0 e 17.0 °C",
+    "#313695"
+   ],
+   [
+    2,
+    "entre 17.0 e 19.4 °C",
+    "#374a9f"
+   ],
+   [
+    3,
+    "entre 19.4 e 20.7 °C",
+    "#3e5ea8"
+   ],
+   [
+    4,
+    "entre 20.7 e 21.6 °C",
+    "#4471b2"
+   ],
+   [
+    5,
+    "entre 21.6 e 22.4 °C",
+    "#5183bb"
+   ],
+   [
+    6,
+    "entre 22.4 e 23.0 °C",
+    "#6095c4"
+   ],
+   [
+    7,
+    "entre 23.0 e 23.4 °C",
+    "#6ea6ce"
+   ],
+   [
+    8,
+    "entre 23.4 e 23.7 °C",
+    "#7fb6d6"
+   ],
+   [
+    9,
+    "entre 23.7 e 24.0 °C",
+    "#90c3dd"
+   ],
+   [
+    10,
+    "entre 24.0 e 24.2 °C",
+    "#a1d1e5"
+   ],
+   [
+    11,
+    "entre 24.2 e 24.4 °C",
+    "#b2ddeb"
+   ],
+   [
+    12,
+    "entre 24.4 e 24.5 °C",
+    "#c3e5f0"
+   ],
+   [
+    13,
+    "entre 24.5 e 24.7 °C",
+    "#d4edf4"
+   ],
+   [
+    14,
+    "entre 24.7 e 24.8 °C",
+    "#e2f4f4"
+   ],
+   [
+    15,
+    "entre 24.8 e 24.9 °C",
+    "#ecf8e2"
+   ],
+   [
+    16,
+    "entre 24.9 e 25.0 °C",
+    "#f6fbd0"
+   ],
+   [
+    17,
+    "entre 25.0 e 25.2 °C",
+    "#fffebe"
+   ],
+   [
+    18,
+    "entre 25.2 e 25.3 °C",
+    "#fff5af"
+   ],
+   [
+    19,
+    "entre 25.3 e 25.4 °C",
+    "#feeba1"
+   ],
+   [
+    20,
+    "entre 25.4 e 25.5 °C",
+    "#fee192"
+   ],
+   [
+    21,
+    "entre 25.5 e 25.6 °C",
+    "#fed283"
+   ],
+   [
+    22,
+    "entre 25.6 e 25.8 °C",
+    "#fdc374"
+   ],
+   [
+    23,
+    "entre 25.8 e 25.9 °C",
+    "#fdb366"
+   ],
+   [
+    24,
+    "entre 25.9 e 26.1 °C",
+    "#fba05b"
+   ],
+   [
+    25,
+    "entre 26.1 e 26.2 °C",
+    "#f88c51"
+   ],
+   [
+    26,
+    "entre 26.2 e 26.4 °C",
+    "#f57748"
+   ],
+   [
+    27,
+    "entre 26.4 e 26.7 °C",
+    "#ef633f"
+   ],
+   [
+    28,
+    "entre 26.7 e 26.9 °C",
+    "#e65036"
+   ],
+   [
+    29,
+    "entre 26.9 e 27.2 °C",
+    "#dd3d2d"
+   ],
+   [
+    30,
+    "entre 27.2 e 27.6 °C",
+    "#d22b27"
+   ],
+   [
+    31,
+    "entre 27.6 e 28.1 °C",
+    "#c21c27"
+   ],
+   [
+    32,
+    "entre 28.1 e 28.8 °C",
+    "#b30d26"
+   ],
+   [
+    33,
+    "entre 28.8 e 34.0 °C",
+    "#a50026"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "minima",
+  "nome": "Temperatura mínima anual do ar",
+  "chave": "atmosphere_annual_minimum_air_temperature",
+  "legenda": "atmosphere_annual_minimum_air_temperature_mapbiomas_annual_minimum_air_temperature",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "°C",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "entre 3.0 e 8.1 °C",
+    "#313695"
+   ],
+   [
+    2,
+    "entre 8.1 e 10.7 °C",
+    "#374a9f"
+   ],
+   [
+    3,
+    "entre 10.7 e 12.8 °C",
+    "#3e5ea8"
+   ],
+   [
+    4,
+    "entre 12.8 e 14.0 °C",
+    "#4471b2"
+   ],
+   [
+    5,
+    "entre 14.0 e 14.9 °C",
+    "#5183bb"
+   ],
+   [
+    6,
+    "entre 14.9 e 15.6 °C",
+    "#6095c4"
+   ],
+   [
+    7,
+    "entre 15.6 e 16.2 °C",
+    "#6ea6ce"
+   ],
+   [
+    8,
+    "entre 16.2 e 16.7 °C",
+    "#7fb6d6"
+   ],
+   [
+    9,
+    "entre 16.7 e 17.3 °C",
+    "#90c3dd"
+   ],
+   [
+    10,
+    "entre 17.3 e 17.8 °C",
+    "#a1d1e5"
+   ],
+   [
+    11,
+    "entre 17.8 e 18.3 °C",
+    "#b2ddeb"
+   ],
+   [
+    12,
+    "entre 18.3 e 18.7 °C",
+    "#c3e5f0"
+   ],
+   [
+    13,
+    "entre 18.7 e 19.1 °C",
+    "#d4edf4"
+   ],
+   [
+    14,
+    "entre 19.1 e 19.5 °C",
+    "#e2f4f4"
+   ],
+   [
+    15,
+    "entre 19.5 e 19.8 °C",
+    "#ecf8e2"
+   ],
+   [
+    16,
+    "entre 19.8 e 20.0 °C",
+    "#f6fbd0"
+   ],
+   [
+    17,
+    "entre 20.0 e 20.2 °C",
+    "#fffebe"
+   ],
+   [
+    18,
+    "entre 20.2 e 20.4 °C",
+    "#fff5af"
+   ],
+   [
+    19,
+    "entre 20.4 e 20.6 °C",
+    "#feeba1"
+   ],
+   [
+    20,
+    "entre 20.6 e 20.8 °C",
+    "#fee192"
+   ],
+   [
+    21,
+    "entre 20.8 e 20.9 °C",
+    "#fed283"
+   ],
+   [
+    22,
+    "entre 20.9 e 21.1 °C",
+    "#fdc374"
+   ],
+   [
+    23,
+    "entre 21.1 e 21.2 °C",
+    "#fdb366"
+   ],
+   [
+    24,
+    "entre 21.2 e 21.4 °C",
+    "#fba05b"
+   ],
+   [
+    25,
+    "entre 21.4 e 21.5 °C",
+    "#f88c51"
+   ],
+   [
+    26,
+    "entre 21.5 e 21.6 °C",
+    "#f57748"
+   ],
+   [
+    27,
+    "entre 21.6 e 21.8 °C",
+    "#ef633f"
+   ],
+   [
+    28,
+    "entre 21.8 e 21.9 °C",
+    "#e65036"
+   ],
+   [
+    29,
+    "entre 21.9 e 22.1 °C",
+    "#dd3d2d"
+   ],
+   [
+    30,
+    "entre 22.1 e 22.3 °C",
+    "#d22b27"
+   ],
+   [
+    31,
+    "entre 22.3 e 22.5 °C",
+    "#c21c27"
+   ],
+   [
+    32,
+    "entre 22.5 e 22.8 °C",
+    "#b30d26"
+   ],
+   [
+    33,
+    "entre 22.8 e 27.0 °C",
+    "#a50026"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "minima-mes",
+  "nome": "Temperatura mínima mensal do ar",
+  "chave": "atmosphere_monthly_minimum_air_temperature",
+  "legenda": "atmosphere_monthly_minimum_air_temperature_mapbiomas_monthly_minimum_air_temperature",
+  "tipo": "mensal",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "°C",
+  "filtro": {
+   "chave": "month",
+   "param": "mes",
+   "rotulo": "Mês",
+   "opcoes": [
+    [
+     "1",
+     "Janeiro"
+    ],
+    [
+     "2",
+     "Fevereiro"
+    ],
+    [
+     "3",
+     "Março"
+    ],
+    [
+     "4",
+     "Abril"
+    ],
+    [
+     "5",
+     "Maio"
+    ],
+    [
+     "6",
+     "Junho"
+    ],
+    [
+     "7",
+     "Julho"
+    ],
+    [
+     "8",
+     "Agosto"
+    ],
+    [
+     "9",
+     "Setembro"
+    ],
+    [
+     "10",
+     "Outubro"
+    ],
+    [
+     "11",
+     "Novembro"
+    ],
+    [
+     "12",
+     "Dezembro"
+    ]
+   ],
+   "padrao": "1"
+  },
+  "classes": [
+   [
+    1,
+    "entre -8.0 e 6.4 °C",
+    "#313695"
+   ],
+   [
+    2,
+    "entre 6.4 e 9.7 °C",
+    "#374a9f"
+   ],
+   [
+    3,
+    "entre 9.7 e 11.7 °C",
+    "#3e5ea8"
+   ],
+   [
+    4,
+    "entre 11.7 e 13.2 °C",
+    "#4471b2"
+   ],
+   [
+    5,
+    "entre 13.2 e 14.4 °C",
+    "#5183bb"
+   ],
+   [
+    6,
+    "entre 14.4 e 15.4 °C",
+    "#6095c4"
+   ],
+   [
+    7,
+    "entre 15.4 e 16.2 °C",
+    "#6ea6ce"
+   ],
+   [
+    8,
+    "entre 16.2 e 17.0 °C",
+    "#7fb6d6"
+   ],
+   [
+    9,
+    "entre 17.0 e 17.6 °C",
+    "#90c3dd"
+   ],
+   [
+    10,
+    "entre 17.6 e 18.1 °C",
+    "#a1d1e5"
+   ],
+   [
+    11,
+    "entre 18.1 e 18.6 °C",
+    "#b2ddeb"
+   ],
+   [
+    12,
+    "entre 18.6 e 19.1 °C",
+    "#c3e5f0"
+   ],
+   [
+    13,
+    "entre 19.1 e 19.5 °C",
+    "#d4edf4"
+   ],
+   [
+    14,
+    "entre 19.5 e 19.8 °C",
+    "#e2f4f4"
+   ],
+   [
+    15,
+    "entre 19.8 e 20.1 °C",
+    "#ecf8e2"
+   ],
+   [
+    16,
+    "entre 20.1 e 20.3 °C",
+    "#f6fbd0"
+   ],
+   [
+    17,
+    "entre 20.3 e 20.5 °C",
+    "#fffebe"
+   ],
+   [
+    18,
+    "entre 20.5 e 20.7 °C",
+    "#fff5af"
+   ],
+   [
+    19,
+    "entre 20.7 e 20.9 °C",
+    "#feeba1"
+   ],
+   [
+    20,
+    "entre 20.9 e 21.1 °C",
+    "#fee192"
+   ],
+   [
+    21,
+    "entre 21.1 e 21.2 °C",
+    "#fed283"
+   ],
+   [
+    22,
+    "entre 21.2 e 21.4 °C",
+    "#fdc374"
+   ],
+   [
+    23,
+    "entre 21.4 e 21.5 °C",
+    "#fdb366"
+   ],
+   [
+    24,
+    "entre 21.5 e 21.6 °C",
+    "#fba05b"
+   ],
+   [
+    25,
+    "entre 21.6 e 21.8 °C",
+    "#f88c51"
+   ],
+   [
+    26,
+    "entre 21.8 e 21.9 °C",
+    "#f57748"
+   ],
+   [
+    27,
+    "entre 21.9 e 22.0 °C",
+    "#ef633f"
+   ],
+   [
+    28,
+    "entre 22.0 e 22.2 °C",
+    "#e65036"
+   ],
+   [
+    29,
+    "entre 22.2 e 22.4 °C",
+    "#dd3d2d"
+   ],
+   [
+    30,
+    "entre 22.4 e 22.5 °C",
+    "#d22b27"
+   ],
+   [
+    31,
+    "entre 22.5 e 22.8 °C",
+    "#c21c27"
+   ],
+   [
+    32,
+    "entre 22.8 e 23.2 °C",
+    "#b30d26"
+   ],
+   [
+    33,
+    "entre 23.2 e 29.0 °C",
+    "#a50026"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "maxima",
+  "nome": "Temperatura máxima anual do ar",
+  "chave": "atmosphere_annual_maximum_air_temperature",
+  "legenda": "atmosphere_annual_maximum_air_temperature_mapbiomas_annual_maximum_air_temperature",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "°C",
+  "filtro": null,
+  "classes": [
+   [
+    40,
+    "entre 22.0 e 27.9 °C",
+    "#313695"
+   ],
+   [
+    1,
+    "entre 27.9 e 29.0 °C",
+    "#374a9f"
+   ],
+   [
+    2,
+    "entre 29.0 e 29.7 °C",
+    "#3e5ea8"
+   ],
+   [
+    3,
+    "entre 29.7 e 30.2 °C",
+    "#4471b2"
+   ],
+   [
+    4,
+    "entre 30.2 e 30.6 °C",
+    "#5183bb"
+   ],
+   [
+    5,
+    "entre 30.6 e 30.9 °C",
+    "#6095c4"
+   ],
+   [
+    6,
+    "entre 30.9 e 31.1 °C",
+    "#6ea6ce"
+   ],
+   [
+    7,
+    "entre 31.1 e 31.3 °C",
+    "#7fb6d6"
+   ],
+   [
+    8,
+    "entre 31.3 e 31.5 °C",
+    "#90c3dd"
+   ],
+   [
+    9,
+    "entre 31.5 e 31.6 °C",
+    "#a1d1e5"
+   ],
+   [
+    10,
+    "entre 31.6 e 31.7 °C",
+    "#b2ddeb"
+   ],
+   [
+    11,
+    "entre 31.7 e 31.8 °C",
+    "#c3e5f0"
+   ],
+   [
+    12,
+    "entre 31.8 e 31.9 °C",
+    "#d4edf4"
+   ],
+   [
+    13,
+    "entre 31.9 e 32.1 °C",
+    "#e2f4f4"
+   ],
+   [
+    14,
+    "entre 32.1 e 32.2 °C",
+    "#ecf8e2"
+   ],
+   [
+    15,
+    "entre 32.2 e 32.3 °C",
+    "#f6fbd0"
+   ],
+   [
+    16,
+    "entre 32.3 e 32.4 °C",
+    "#fffebe"
+   ],
+   [
+    17,
+    "entre 32.4 e 32.5 °C",
+    "#fff5af"
+   ],
+   [
+    18,
+    "entre 32.5 e 32.6 °C",
+    "#feeba1"
+   ],
+   [
+    19,
+    "entre 32.6 e 32.7 °C",
+    "#fee192"
+   ],
+   [
+    20,
+    "entre 32.7 e 32.8 °C",
+    "#fed283"
+   ],
+   [
+    21,
+    "entre 32.8 e 32.9 °C",
+    "#fdc374"
+   ],
+   [
+    22,
+    "entre 32.9 e 33.1 °C",
+    "#fdb366"
+   ],
+   [
+    23,
+    "entre 33.1 e 33.2 °C",
+    "#fba05b"
+   ],
+   [
+    24,
+    "entre 33.2 e 33.3 °C",
+    "#f88c51"
+   ],
+   [
+    25,
+    "entre 33.3 e 33.5 °C",
+    "#f57748"
+   ],
+   [
+    26,
+    "entre 33.5 e 33.6 °C",
+    "#ef633f"
+   ],
+   [
+    27,
+    "entre 33.6 e 33.8 °C",
+    "#e65036"
+   ],
+   [
+    28,
+    "entre 33.8 e 34.0 °C",
+    "#dd3d2d"
+   ],
+   [
+    29,
+    "entre 34.0 e 34.3 °C",
+    "#d22b27"
+   ],
+   [
+    30,
+    "entre 34.3 e 34.6 °C",
+    "#c21c27"
+   ],
+   [
+    31,
+    "entre 34.6 e 35.1 °C",
+    "#b30d26"
+   ],
+   [
+    32,
+    "entre 35.1 e 39.0 °C",
+    "#a50026"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "maxima-mes",
+  "nome": "Temperatura máxima mensal do ar",
+  "chave": "atmosphere_monthly_maximum_air_temperature",
+  "legenda": "atmosphere_monthly_maximum_air_temperature_mapbiomas_monthly_maximum_air_temperature",
+  "tipo": "mensal",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "°C",
+  "filtro": {
+   "chave": "month",
+   "param": "mes",
+   "rotulo": "Mês",
+   "opcoes": [
+    [
+     "1",
+     "Janeiro"
+    ],
+    [
+     "2",
+     "Fevereiro"
+    ],
+    [
+     "3",
+     "Março"
+    ],
+    [
+     "4",
+     "Abril"
+    ],
+    [
+     "5",
+     "Maio"
+    ],
+    [
+     "6",
+     "Junho"
+    ],
+    [
+     "7",
+     "Julho"
+    ],
+    [
+     "8",
+     "Agosto"
+    ],
+    [
+     "9",
+     "Setembro"
+    ],
+    [
+     "10",
+     "Outubro"
+    ],
+    [
+     "11",
+     "Novembro"
+    ],
+    [
+     "12",
+     "Dezembro"
+    ]
+   ],
+   "padrao": "1"
+  },
+  "classes": [
+   [
+    1,
+    "entre 15.0 e 26.7 °C",
+    "#313695"
+   ],
+   [
+    2,
+    "entre 26.7 e 28.2 °C",
+    "#374a9f"
+   ],
+   [
+    3,
+    "entre 28.2 e 29.0 °C",
+    "#3e5ea8"
+   ],
+   [
+    4,
+    "entre 29.0 e 29.5 °C",
+    "#4471b2"
+   ],
+   [
+    5,
+    "entre 29.5 e 29.9 °C",
+    "#5183bb"
+   ],
+   [
+    6,
+    "entre 29.9 e 30.2 °C",
+    "#6095c4"
+   ],
+   [
+    7,
+    "entre 30.2 e 30.4 °C",
+    "#6ea6ce"
+   ],
+   [
+    8,
+    "entre 30.4 e 30.6 °C",
+    "#7fb6d6"
+   ],
+   [
+    9,
+    "entre 30.6 e 30.8 °C",
+    "#90c3dd"
+   ],
+   [
+    10,
+    "entre 30.8 e 31.0 °C",
+    "#a1d1e5"
+   ],
+   [
+    11,
+    "entre 31.0 e 31.2 °C",
+    "#b2ddeb"
+   ],
+   [
+    12,
+    "entre 31.2 e 31.3 °C",
+    "#c3e5f0"
+   ],
+   [
+    13,
+    "entre 31.3 e 31.5 °C",
+    "#d4edf4"
+   ],
+   [
+    14,
+    "entre 31.5 e 31.6 °C",
+    "#e2f4f4"
+   ],
+   [
+    15,
+    "entre 31.6 e 31.8 °C",
+    "#ecf8e2"
+   ],
+   [
+    16,
+    "entre 31.8 e 31.9 °C",
+    "#f6fbd0"
+   ],
+   [
+    17,
+    "entre 31.9 e 32.1 °C",
+    "#fffebe"
+   ],
+   [
+    18,
+    "entre 32.1 e 32.2 °C",
+    "#fff5af"
+   ],
+   [
+    19,
+    "entre 32.2 e 32.4 °C",
+    "#feeba1"
+   ],
+   [
+    20,
+    "entre 32.4 e 32.6 °C",
+    "#fee192"
+   ],
+   [
+    21,
+    "entre 32.6 e 32.8 °C",
+    "#fed283"
+   ],
+   [
+    22,
+    "entre 32.8 e 33.0 °C",
+    "#fdc374"
+   ],
+   [
+    23,
+    "entre 33.0 e 33.3 °C",
+    "#fdb366"
+   ],
+   [
+    24,
+    "entre 33.3 e 33.5 °C",
+    "#fba05b"
+   ],
+   [
+    25,
+    "entre 33.5 e 33.9 °C",
+    "#f88c51"
+   ],
+   [
+    26,
+    "entre 33.9 e 34.2 °C",
+    "#f57748"
+   ],
+   [
+    27,
+    "entre 34.2 e 34.6 °C",
+    "#ef633f"
+   ],
+   [
+    28,
+    "entre 34.6 e 35.0 °C",
+    "#e65036"
+   ],
+   [
+    29,
+    "entre 35.0 e 35.4 °C",
+    "#dd3d2d"
+   ],
+   [
+    30,
+    "entre 35.4 e 35.9 °C",
+    "#d22b27"
+   ],
+   [
+    31,
+    "entre 35.9 e 36.5 °C",
+    "#c21c27"
+   ],
+   [
+    32,
+    "entre 36.5 e 37.3 °C",
+    "#b30d26"
+   ],
+   [
+    33,
+    "entre 37.3 e 49.0 °C",
+    "#a50026"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "superficie",
+  "nome": "Temperatura média anual da superfície",
+  "chave": "atmosphere_annual_mean_surface_temperature",
+  "legenda": "atmosphere_annual_mean_surface_temperature_mapbiomas_annual_land_surface_temperature",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "°C",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "entre 13.0 e 18.4 °C",
+    "#30123b"
+   ],
+   [
+    2,
+    "entre 18.4 e 19.8 °C",
+    "#392a73"
+   ],
+   [
+    3,
+    "entre 19.8 e 21.1 °C",
+    "#4040a2"
+   ],
+   [
+    4,
+    "entre 21.1 e 22.3 °C",
+    "#4456c7"
+   ],
+   [
+    5,
+    "entre 22.3 e 23.1 °C",
+    "#466be3"
+   ],
+   [
+    6,
+    "entre 23.1 e 23.7 °C",
+    "#4680f6"
+   ],
+   [
+    7,
+    "entre 23.7 e 24.1 °C",
+    "#4294ff"
+   ],
+   [
+    8,
+    "entre 24.1 e 24.4 °C",
+    "#37a8fa"
+   ],
+   [
+    9,
+    "entre 24.4 e 24.6 °C",
+    "#28bceb"
+   ],
+   [
+    10,
+    "entre 24.6 e 24.8 °C",
+    "#1ccdd8"
+   ],
+   [
+    11,
+    "entre 24.8 e 24.9 °C",
+    "#18ddc2"
+   ],
+   [
+    12,
+    "entre 24.9 e 25.0 °C",
+    "#1fe9af"
+   ],
+   [
+    13,
+    "entre 25.0 e 25.1 °C",
+    "#32f298"
+   ],
+   [
+    14,
+    "entre 25.1 e 25.2 °C",
+    "#4ef97d"
+   ],
+   [
+    15,
+    "entre 25.2 e 25.3 °C",
+    "#6dfe62"
+   ],
+   [
+    16,
+    "entre 25.3 e 25.4 °C",
+    "#8bff4b"
+   ],
+   [
+    17,
+    "entre 25.4 e 25.5 °C",
+    "#a4fc3c"
+   ],
+   [
+    18,
+    "entre 25.5 e 25.6 °C",
+    "#b9f635"
+   ],
+   [
+    19,
+    "entre 25.6 e 25.7 °C",
+    "#cdec34"
+   ],
+   [
+    20,
+    "entre 25.7 e 25.9 °C",
+    "#dfdf37"
+   ],
+   [
+    21,
+    "entre 25.9 e 26.0 °C",
+    "#eecf3a"
+   ],
+   [
+    22,
+    "entre 26.0 e 26.1 °C",
+    "#f8be39"
+   ],
+   [
+    23,
+    "entre 26.1 e 26.2 °C",
+    "#fdac34"
+   ],
+   [
+    24,
+    "entre 26.2 e 26.4 °C",
+    "#fe962b"
+   ],
+   [
+    25,
+    "entre 26.4 e 26.6 °C",
+    "#fb7e21"
+   ],
+   [
+    26,
+    "entre 26.6 e 26.8 °C",
+    "#f46617"
+   ],
+   [
+    27,
+    "entre 26.8 e 27.0 °C",
+    "#eb500e"
+   ],
+   [
+    28,
+    "entre 27.0 e 27.2 °C",
+    "#df3f08"
+   ],
+   [
+    29,
+    "entre 27.2 e 27.5 °C",
+    "#d02f05"
+   ],
+   [
+    30,
+    "entre 27.5 e 27.9 °C",
+    "#be2102"
+   ],
+   [
+    31,
+    "entre 27.9 e 28.4 °C",
+    "#a91601"
+   ],
+   [
+    32,
+    "entre 28.4 e 29.2 °C",
+    "#920b01"
+   ],
+   [
+    33,
+    "entre 29.2 e 34.0 °C",
+    "#7a0403"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "superficie-mes",
+  "nome": "Temperatura média mensal da superfície",
+  "chave": "atmosphere_monthly_mean_land_surface_temperature",
+  "legenda": "atmosphere_monthly_mean_land_surface_temperature_mapbiomas_monthly_land_surface_temperature",
+  "tipo": "mensal",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "°C",
+  "filtro": {
+   "chave": "month",
+   "param": "mes",
+   "rotulo": "Mês",
+   "opcoes": [
+    [
+     "1",
+     "Janeiro"
+    ],
+    [
+     "2",
+     "Fevereiro"
+    ],
+    [
+     "3",
+     "Março"
+    ],
+    [
+     "4",
+     "Abril"
+    ],
+    [
+     "5",
+     "Maio"
+    ],
+    [
+     "6",
+     "Junho"
+    ],
+    [
+     "7",
+     "Julho"
+    ],
+    [
+     "8",
+     "Agosto"
+    ],
+    [
+     "9",
+     "Setembro"
+    ],
+    [
+     "10",
+     "Outubro"
+    ],
+    [
+     "11",
+     "Novembro"
+    ],
+    [
+     "12",
+     "Dezembro"
+    ]
+   ],
+   "padrao": "1"
+  },
+  "classes": [
+   [
+    1,
+    "entre 17.0 e 19.6 °C",
+    "#392a73"
+   ],
+   [
+    2,
+    "entre 19.6 e 21.1 °C",
+    "#4040a2"
+   ],
+   [
+    3,
+    "entre 21.1 e 22.2 °C",
+    "#4456c7"
+   ],
+   [
+    4,
+    "entre 22.2 e 22.9 °C",
+    "#466be3"
+   ],
+   [
+    5,
+    "entre 22.9 e 23.5 °C",
+    "#4680f6"
+   ],
+   [
+    6,
+    "entre 23.5 e 23.8 °C",
+    "#4294ff"
+   ],
+   [
+    7,
+    "entre 23.8 e 24.1 °C",
+    "#37a8fa"
+   ],
+   [
+    8,
+    "entre 24.1 e 24.3 °C",
+    "#28bceb"
+   ],
+   [
+    9,
+    "entre 24.3 e 24.5 °C",
+    "#1ccdd8"
+   ],
+   [
+    10,
+    "entre 24.5 e 24.7 °C",
+    "#18ddc2"
+   ],
+   [
+    11,
+    "entre 24.7 e 24.8 °C",
+    "#1fe9af"
+   ],
+   [
+    12,
+    "entre 24.8 e 24.9 °C",
+    "#32f298"
+   ],
+   [
+    13,
+    "entre 24.9 e 25.1 °C",
+    "#4ef97d"
+   ],
+   [
+    14,
+    "entre 25.1 e 25.2 °C",
+    "#6dfe62"
+   ],
+   [
+    15,
+    "entre 25.2 e 25.3 °C",
+    "#8bff4b"
+   ],
+   [
+    16,
+    "entre 25.3 e 25.4 °C",
+    "#a4fc3c"
+   ],
+   [
+    17,
+    "entre 25.4 e 25.6 °C",
+    "#b9f635"
+   ],
+   [
+    18,
+    "entre 25.6 e 25.7 °C",
+    "#cdec34"
+   ],
+   [
+    19,
+    "entre 25.7 e 25.8 °C",
+    "#dfdf37"
+   ],
+   [
+    20,
+    "entre 25.8 e 26.0 °C",
+    "#eecf3a"
+   ],
+   [
+    21,
+    "entre 26.0 e 26.1 °C",
+    "#f8be39"
+   ],
+   [
+    22,
+    "entre 26.1 e 26.3 °C",
+    "#fdac34"
+   ],
+   [
+    23,
+    "entre 26.3 e 26.5 °C",
+    "#fe962b"
+   ],
+   [
+    24,
+    "entre 26.5 e 26.8 °C",
+    "#fb7e21"
+   ],
+   [
+    25,
+    "entre 26.8 e 27.0 °C",
+    "#f46617"
+   ],
+   [
+    26,
+    "entre 27.0 e 27.3 °C",
+    "#eb500e"
+   ],
+   [
+    27,
+    "entre 27.3 y 27.7 °C",
+    "#df3f08"
+   ],
+   [
+    28,
+    "entre 27.7 e 28.2 °C",
+    "#d02f05"
+   ],
+   [
+    29,
+    "entre 28.2 e 28.7 °C",
+    "#be2102"
+   ],
+   [
+    30,
+    "entre 28.7 e 29.5 °C",
+    "#a91601"
+   ],
+   [
+    31,
+    "entre 29.5 e 30.7 °C",
+    "#920b01"
+   ],
+   [
+    32,
+    "entre 30.7 e 39.0 °C",
+    "#7a0403"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "anomalia-mes",
+  "nome": "Anomalia mensal de temperatura",
+  "chave": "atmosphere_monthly_temperature_anomaly",
+  "legenda": "atmosphere_monthly_temperature_anomaly_mapbiomas_temperature_anomaly",
+  "tipo": "mensal",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "°C",
+  "filtro": {
+   "chave": "month",
+   "param": "mes",
+   "rotulo": "Mês",
+   "opcoes": [
+    [
+     "1",
+     "Janeiro"
+    ],
+    [
+     "2",
+     "Fevereiro"
+    ],
+    [
+     "3",
+     "Março"
+    ],
+    [
+     "4",
+     "Abril"
+    ],
+    [
+     "5",
+     "Maio"
+    ],
+    [
+     "6",
+     "Junho"
+    ],
+    [
+     "7",
+     "Julho"
+    ],
+    [
+     "8",
+     "Agosto"
+    ],
+    [
+     "9",
+     "Setembro"
+    ],
+    [
+     "10",
+     "Outubro"
+    ],
+    [
+     "11",
+     "Novembro"
+    ],
+    [
+     "12",
+     "Dezembro"
+    ]
+   ],
+   "padrao": "1"
+  },
+  "classes": [
+   [
+    1,
+    "entre -4.5 e -4.2 °C",
+    "#00004c"
+   ],
+   [
+    2,
+    "entre -4.2 e -4.0 °C",
+    "#000060"
+   ],
+   [
+    3,
+    "entre -4.0 e -3.7 °C",
+    "#000077"
+   ],
+   [
+    4,
+    "entre -3.7 e -3.4 °C",
+    "#00008d"
+   ],
+   [
+    5,
+    "entre -3.4 e -3.1 °C",
+    "#0000a3"
+   ],
+   [
+    6,
+    "entre -3.1 e -2.9 °C",
+    "#0000ba"
+   ],
+   [
+    7,
+    "entre -2.9 e -2.6 °C",
+    "#0000d0"
+   ],
+   [
+    8,
+    "entre -2.6 e -2.3 °C",
+    "#0000e6"
+   ],
+   [
+    9,
+    "entre -2.3 e -2.0 °C",
+    "#0000fd"
+   ],
+   [
+    10,
+    "entre -2.0 e -1.8 °C",
+    "#1d1dff"
+   ],
+   [
+    11,
+    "entre -1.8 e -1.5 °C",
+    "#3d3dff"
+   ],
+   [
+    12,
+    "entre -1.5 e -1.2 °C",
+    "#5d5dff"
+   ],
+   [
+    13,
+    "entre -1.2 e -1.0 °C",
+    "#7d7dff"
+   ],
+   [
+    14,
+    "entre -1.0 e -0.7 °C",
+    "#9d9dff"
+   ],
+   [
+    15,
+    "entre -0.7 e -0.4 °C",
+    "#bdbdff"
+   ],
+   [
+    16,
+    "entre -0.4 e -0.1 °C",
+    "#ddddff"
+   ],
+   [
+    17,
+    "entre -0.1 e 0.1 °C",
+    "#fdfdff"
+   ],
+   [
+    18,
+    "entre 0.1 e 0.5 °C",
+    "#ffe1e1"
+   ],
+   [
+    19,
+    "entre 0.5 e 0.8 °C",
+    "#ffc1c1"
+   ],
+   [
+    20,
+    "entre 0.8 e 1.1 °C",
+    "#ffa1a1"
+   ],
+   [
+    21,
+    "entre 1.1 e 1.5 °C",
+    "#ff8181"
+   ],
+   [
+    22,
+    "entre 1.5 e 1.8 °C",
+    "#ff6161"
+   ],
+   [
+    23,
+    "entre 1.8 e 2.1 °C",
+    "#ff4141"
+   ],
+   [
+    24,
+    "entre 2.1 e 2.5 °C",
+    "#ff2121"
+   ],
+   [
+    25,
+    "entre 2.5 e 2.8 °C",
+    "#ff0101"
+   ],
+   [
+    26,
+    "entre 2.8 e 3.2 °C",
+    "#f00000"
+   ],
+   [
+    27,
+    "entre 3.2 e 3.5 °C",
+    "#e00000"
+   ],
+   [
+    28,
+    "entre 3.5 e 3.8 °C",
+    "#d00000"
+   ],
+   [
+    29,
+    "entre 3.8 e 4.2 °C",
+    "#c00000"
+   ],
+   [
+    30,
+    "entre 4.2 e 4.5 °C",
+    "#b00000"
+   ],
+   [
+    31,
+    "entre 4.5 e 4.8 °C",
+    "#a00000"
+   ],
+   [
+    32,
+    "entre 4.8 e 5.2 °C",
+    "#900000"
+   ],
+   [
+    33,
+    "entre 5.2 e 5.5 °C",
+    "#800000"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "tendencia-media",
+  "nome": "Taxa de variação da temperatura média",
+  "chave": "atmosphere_mean_temperature_rate_of_change",
+  "legenda": "atmosphere_mean_temperature_rate_of_change_mapbiomas_temperature_rate_of_change",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "11 km",
+  "unidade": "°C/década",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "entre -0.4 y 0 °C/década",
+    "#7fb6d6"
+   ],
+   [
+    2,
+    "0 °C/década",
+    "#ffffff"
+   ],
+   [
+    3,
+    "entre 0 e 0.05 °C/década",
+    "#dddddd"
+   ],
+   [
+    4,
+    "entre 0.05 e  0.1 °C/década",
+    "#e8e898"
+   ],
+   [
+    5,
+    "entre 0.1 e 0.15 °C/década",
+    "#f2f252"
+   ],
+   [
+    6,
+    "entre 0.15 e 0.2 °C/década",
+    "#fdfd0d"
+   ],
+   [
+    7,
+    "entre 0.2 e 0.25 °C/década",
+    "#ffd100"
+   ],
+   [
+    8,
+    "entre 0.25 e 0.3 °C/década",
+    "#ff9a00"
+   ],
+   [
+    9,
+    "entre 0.3 e 0.35 °C/década",
+    "#ff6600"
+   ],
+   [
+    10,
+    "entre 0.35 e 0.4 °C/década",
+    "#ff3200"
+   ],
+   [
+    11,
+    "entre 0.4 e 0.45 °C/década",
+    "#fe0000"
+   ],
+   [
+    12,
+    "entre 0.45 e 0.5 °C/década",
+    "#de0000"
+   ],
+   [
+    13,
+    "entre 0.5 e 0.55 °C/década",
+    "#be0000"
+   ],
+   [
+    14,
+    "entre 0.55 e 0.6 °C/década",
+    "#9e0000"
+   ],
+   [
+    15,
+    "entre 0.6 e 0.65 °C/década",
+    "#7e0000"
+   ],
+   [
+    16,
+    "entre 0.65 e 0.7 °C/década",
+    "#5e0000"
+   ],
+   [
+    16,
+    "entre 0.7 e 0.75 °C/década",
+    "#3e0000"
+   ],
+   [
+    16,
+    "entre 0.75 e 0.9 °C/década",
+    "#1e0000"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "tendencia-minima",
+  "nome": "Taxa de variação da temperatura mínima",
+  "chave": "atmosphere_minimum_temperature_rate_of_change",
+  "legenda": "atmosphere_minimum_temperature_rate_of_change_mapbiomas_temperature_rate_of_change",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "11 km",
+  "unidade": "°C/década",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "entre -0.4 y 0 °C/década",
+    "#7fb6d6"
+   ],
+   [
+    2,
+    "0 °C/década",
+    "#ffffff"
+   ],
+   [
+    3,
+    "entre 0 e 0.05 °C/década",
+    "#dddddd"
+   ],
+   [
+    4,
+    "entre 0.05 e  0.1 °C/década",
+    "#e8e898"
+   ],
+   [
+    5,
+    "entre 0.1 e 0.15 °C/década",
+    "#f2f252"
+   ],
+   [
+    6,
+    "entre 0.15 e 0.2 °C/década",
+    "#fdfd0d"
+   ],
+   [
+    7,
+    "entre 0.2 e 0.25 °C/década",
+    "#ffd100"
+   ],
+   [
+    8,
+    "entre 0.25 e 0.3 °C/década",
+    "#ff9a00"
+   ],
+   [
+    9,
+    "entre 0.3 e 0.35 °C/década",
+    "#ff6600"
+   ],
+   [
+    10,
+    "entre 0.35 e 0.4 °C/década",
+    "#ff3200"
+   ],
+   [
+    11,
+    "entre 0.4 e 0.45 °C/década",
+    "#fe0000"
+   ],
+   [
+    12,
+    "entre 0.45 e 0.5 °C/década",
+    "#de0000"
+   ],
+   [
+    13,
+    "entre 0.5 e 0.55 °C/década",
+    "#be0000"
+   ],
+   [
+    14,
+    "entre 0.55 e 0.6 °C/década",
+    "#9e0000"
+   ],
+   [
+    15,
+    "entre 0.6 e 0.65 °C/década",
+    "#7e0000"
+   ],
+   [
+    16,
+    "entre 0.65 e 0.7 °C/década",
+    "#5e0000"
+   ],
+   [
+    16,
+    "entre 0.7 e 0.75 °C/década",
+    "#3e0000"
+   ],
+   [
+    16,
+    "entre 0.75 e 0.9 °C/década",
+    "#1e0000"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "tendencia-maxima",
+  "nome": "Taxa de variação da temperatura máxima",
+  "chave": "atmosphere_maximum_temperature_rate_of_change",
+  "legenda": "atmosphere_maximum_temperature_rate_of_change_mapbiomas_temperature_rate_of_change",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "11 km",
+  "unidade": "°C/década",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "entre -0.4 y 0 °C/década",
+    "#7fb6d6"
+   ],
+   [
+    2,
+    "0 °C/década",
+    "#ffffff"
+   ],
+   [
+    3,
+    "entre 0 e 0.05 °C/década",
+    "#dddddd"
+   ],
+   [
+    4,
+    "entre 0.05 e  0.1 °C/década",
+    "#e8e898"
+   ],
+   [
+    5,
+    "entre 0.1 e 0.15 °C/década",
+    "#f2f252"
+   ],
+   [
+    6,
+    "entre 0.15 e 0.2 °C/década",
+    "#fdfd0d"
+   ],
+   [
+    7,
+    "entre 0.2 e 0.25 °C/década",
+    "#ffd100"
+   ],
+   [
+    8,
+    "entre 0.25 e 0.3 °C/década",
+    "#ff9a00"
+   ],
+   [
+    9,
+    "entre 0.3 e 0.35 °C/década",
+    "#ff6600"
+   ],
+   [
+    10,
+    "entre 0.35 e 0.4 °C/década",
+    "#ff3200"
+   ],
+   [
+    11,
+    "entre 0.4 e 0.45 °C/década",
+    "#fe0000"
+   ],
+   [
+    12,
+    "entre 0.45 e 0.5 °C/década",
+    "#de0000"
+   ],
+   [
+    13,
+    "entre 0.5 e 0.55 °C/década",
+    "#be0000"
+   ],
+   [
+    14,
+    "entre 0.55 e 0.6 °C/década",
+    "#9e0000"
+   ],
+   [
+    15,
+    "entre 0.6 e 0.65 °C/década",
+    "#7e0000"
+   ],
+   [
+    16,
+    "entre 0.65 e 0.7 °C/década",
+    "#5e0000"
+   ],
+   [
+    16,
+    "entre 0.7 e 0.75 °C/década",
+    "#3e0000"
+   ],
+   [
+    16,
+    "entre 0.75 e 0.9 °C/década",
+    "#1e0000"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "vpd",
+  "nome": "Déficit de pressão de vapor anual",
+  "chave": "atmosphere_annual_vapor_pressure_deficit",
+  "legenda": "atmosphere_annual_vapor_pressure_deficit_mapbiomas_annual_vapor_pressure_deficit",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "kPa",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "entre 0.00 e 0.31 kPa",
+    "#3cb371"
+   ],
+   [
+    2,
+    "entre 0.31 e 0.33 kPa",
+    "#36bb80"
+   ],
+   [
+    3,
+    "entre 0.33 e 0.36 kPa",
+    "#2fc38f"
+   ],
+   [
+    4,
+    "entre 0.36 e 0.38 kPa",
+    "#29cb9e"
+   ],
+   [
+    5,
+    "entre 0.38 e 0.41 kPa",
+    "#23d3ac"
+   ],
+   [
+    6,
+    "entre 0.41 e 0.44 kPa",
+    "#1ddbbb"
+   ],
+   [
+    7,
+    "entre 0.44 e 0.47 kPa",
+    "#16e3ca"
+   ],
+   [
+    8,
+    "entre 0.47 e 0.50 kPa",
+    "#10ebd9"
+   ],
+   [
+    9,
+    "entre 0.50 e 0.53 kPa",
+    "#0af3e8"
+   ],
+   [
+    10,
+    "entre 0.53 e 0.56 kPa",
+    "#04fbf7"
+   ],
+   [
+    11,
+    "entre 0.56 e 0.59 kPa",
+    "#12fcee"
+   ],
+   [
+    12,
+    "entre 0.59 e 0.62 kPa",
+    "#3af6c6"
+   ],
+   [
+    13,
+    "entre 0.62 e 0.65 kPa",
+    "#62f09e"
+   ],
+   [
+    14,
+    "entre 0.65 e 0.68 kPa",
+    "#8ae976"
+   ],
+   [
+    15,
+    "entre 0.68 e 0.70 kPa",
+    "#b2e34e"
+   ],
+   [
+    16,
+    "entre 0.70 e 0.73 kPa",
+    "#dadd26"
+   ],
+   [
+    17,
+    "entre 0.73 e 0.76 kPa",
+    "#ffd600"
+   ],
+   [
+    18,
+    "entre 0.76 e 0.79 kPa",
+    "#ffbf00"
+   ],
+   [
+    19,
+    "entre 0.79 e 0.82 kPa",
+    "#ffa800"
+   ],
+   [
+    20,
+    "entre 0.82 e 0.86 kPa",
+    "#ff9100"
+   ],
+   [
+    21,
+    "entre 0.86 e 0.89 kPa",
+    "#ff7a00"
+   ],
+   [
+    22,
+    "entre 0.89 e 0.92 kPa",
+    "#ff6300"
+   ],
+   [
+    23,
+    "entre 0.92 e 0.96 kPa",
+    "#ff4c00"
+   ],
+   [
+    24,
+    "entre 0.96 e 1.00 kPa",
+    "#f94202"
+   ],
+   [
+    25,
+    "entre 1.00 e 1.04 kPa",
+    "#f13f06"
+   ],
+   [
+    26,
+    "entre 1.04 e 1.08 kPa",
+    "#e93b0a"
+   ],
+   [
+    27,
+    "entre 1.08 e 1.13 kPa",
+    "#e1380d"
+   ],
+   [
+    28,
+    "entre 1.13 e 1.19 kPa",
+    "#d93411"
+   ],
+   [
+    29,
+    "entre 1.19 e 1.25 kPa",
+    "#d13014"
+   ],
+   [
+    30,
+    "entre 1.25 e 1.33 kPa",
+    "#c92d18"
+   ],
+   [
+    31,
+    "entre 1.33 e 1.43 kPa",
+    "#c1291b"
+   ],
+   [
+    32,
+    "entre 1.43 e 1.58 kPa",
+    "#b9251f"
+   ],
+   [
+    33,
+    "entre 1.58 e 2.50 kPa",
+    "#b22222"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "vpd-mes",
+  "nome": "Déficit de pressão de vapor mensal",
+  "chave": "atmosphere_monthly_vapor_pressure_deficit",
+  "legenda": "atmosphere_monthly_vapor_pressure_deficit_mapbiomas_monthly_vapor_pressure_deficit",
+  "tipo": "mensal",
+  "anos": [
+   1985,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "kPa",
+  "filtro": {
+   "chave": "month",
+   "param": "mes",
+   "rotulo": "Mês",
+   "opcoes": [
+    [
+     "1",
+     "Janeiro"
+    ],
+    [
+     "2",
+     "Fevereiro"
+    ],
+    [
+     "3",
+     "Março"
+    ],
+    [
+     "4",
+     "Abril"
+    ],
+    [
+     "5",
+     "Maio"
+    ],
+    [
+     "6",
+     "Junho"
+    ],
+    [
+     "7",
+     "Julho"
+    ],
+    [
+     "8",
+     "Agosto"
+    ],
+    [
+     "9",
+     "Setembro"
+    ],
+    [
+     "10",
+     "Outubro"
+    ],
+    [
+     "11",
+     "Novembro"
+    ],
+    [
+     "12",
+     "Dezembro"
+    ]
+   ],
+   "padrao": "1"
+  },
+  "classes": [
+   [
+    1,
+    "entre 0.0 e 0.25 kPa",
+    "#3cb371"
+   ],
+   [
+    2,
+    "entre 0.25 e 0.27 kPa",
+    "#36bb80"
+   ],
+   [
+    3,
+    "entre 0.27 e 0.3 kPa",
+    "#2fc38f"
+   ],
+   [
+    4,
+    "entre 0.3 e 0.31 kPa",
+    "#29cb9e"
+   ],
+   [
+    5,
+    "entre 0.31 e 0.33 kPa",
+    "#23d3ac"
+   ],
+   [
+    6,
+    "entre 0.33 e 0.35 kPa",
+    "#1ddbbb"
+   ],
+   [
+    7,
+    "entre 0.35 e 0.36 kPa",
+    "#16e3ca"
+   ],
+   [
+    8,
+    "entre 0.36 e 0.38 kPa",
+    "#10ebd9"
+   ],
+   [
+    9,
+    "entre 0.38 e 0.4 kPa",
+    "#0af3e8"
+   ],
+   [
+    10,
+    "entre 0.4 e 0.43 kPa",
+    "#04fbf7"
+   ],
+   [
+    11,
+    "entre 0.43 e 0.45 kPa",
+    "#12fcee"
+   ],
+   [
+    12,
+    "entre 0.45 e 0.48 kPa",
+    "#3af6c6"
+   ],
+   [
+    13,
+    "entre 0.48 e 0.5 kPa",
+    "#62f09e"
+   ],
+   [
+    14,
+    "entre 0.5 e 0.53 kPa",
+    "#8ae976"
+   ],
+   [
+    15,
+    "entre 0.53 e 0.56 kPa",
+    "#b2e34e"
+   ],
+   [
+    16,
+    "entre 0.56 e 0.6 kPa",
+    "#dadd26"
+   ],
+   [
+    17,
+    "entre 0.6 e 0.63 kPa",
+    "#ffd600"
+   ],
+   [
+    18,
+    "entre 0.63 e 0.67 kPa",
+    "#ffbf00"
+   ],
+   [
+    19,
+    "entre 0.67 e 0.71 kPa",
+    "#ffa800"
+   ],
+   [
+    20,
+    "entre 0.71 e 0.76 kPa",
+    "#ff9100"
+   ],
+   [
+    21,
+    "entre 0.76 e 0.81 kPa",
+    "#ff7a00"
+   ],
+   [
+    22,
+    "entre 0.81 e 0.87 kPa",
+    "#ff6300"
+   ],
+   [
+    23,
+    "entre 0.87 e 0.93 kPa",
+    "#ff4c00"
+   ],
+   [
+    24,
+    "entre 0.93 e 1.0 kPa",
+    "#f94202"
+   ],
+   [
+    25,
+    "entre 1.0 e 1.08 kPa",
+    "#f13f06"
+   ],
+   [
+    26,
+    "entre 1.08 e 1.17 kPa",
+    "#e93b0a"
+   ],
+   [
+    27,
+    "entre 1.17 e 1.27 kPa",
+    "#e1380d"
+   ],
+   [
+    28,
+    "entre 1.27 e 1.38 kPa",
+    "#d93411"
+   ],
+   [
+    29,
+    "entre 1.38 e 1.51 kPa",
+    "#d13014"
+   ],
+   [
+    30,
+    "entre 1.51 e 1.67 kPa",
+    "#c92d18"
+   ],
+   [
+    31,
+    "entre 1.67 e 1.85 kPa",
+    "#c1291b"
+   ],
+   [
+    32,
+    "entre 1.85 e 2.13 kPa",
+    "#b9251f"
+   ],
+   [
+    33,
+    "entre 2.13 e 4.0 kPa",
+    "#b22222"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "mp10",
+  "nome": "Material particulado inalável anual (MP10)",
+  "chave": "atmosphere_annual-inhalable-particulate-matter-pm10-wqxeyo",
+  "legenda": "atmosphere_annual_inhalable_particulate_matter_pm10_mapbiomas_annual_inhalable_particulate_matter_pm10",
+  "tipo": "anual",
+  "anos": [
+   2003,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "µg/m³",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "entre 4.8 e 5.4 µg/m³",
+    "#ffffff"
+   ],
+   [
+    2,
+    "entre 5.4 e 6.0 µg/m³",
+    "#ffffdf"
+   ],
+   [
+    3,
+    "entre 6.0 e 6.8 µg/m³",
+    "#ffffc0"
+   ],
+   [
+    4,
+    "entre 6.8 e 7.6 µg/m³",
+    "#ffffa0"
+   ],
+   [
+    5,
+    "entre 7.6 e 8.5 µg/m³",
+    "#ffff81"
+   ],
+   [
+    6,
+    "entre 8.5 e 9.5 µg/m³",
+    "#ffff61"
+   ],
+   [
+    7,
+    "entre 9.5 e 11 µg/m³",
+    "#ffff42"
+   ],
+   [
+    8,
+    "entre 11 e 12 µg/m³",
+    "#ffff22"
+   ],
+   [
+    9,
+    "entre 12 e 13 µg/m³",
+    "#ffff03"
+   ],
+   [
+    10,
+    "entre 13 e 15 µg/m³",
+    "#ffec00"
+   ],
+   [
+    11,
+    "entre 15 e 17 µg/m³",
+    "#ffd700"
+   ],
+   [
+    12,
+    "entre 17 e 19 µg/m³",
+    "#ffc200"
+   ],
+   [
+    13,
+    "entre 19 e 21 µg/m³",
+    "#ffad00"
+   ],
+   [
+    14,
+    "entre 21 e 24 µg/m³",
+    "#ff9800"
+   ],
+   [
+    15,
+    "entre 24 e 26 µg/m³",
+    "#ff8300"
+   ],
+   [
+    16,
+    "entre 26 e 30 µg/m³",
+    "#ff6e00"
+   ],
+   [
+    17,
+    "entre 30 e 33 µg/m³",
+    "#ff5900"
+   ],
+   [
+    18,
+    "entre 33 e 37 µg/m³",
+    "#ff4400"
+   ],
+   [
+    19,
+    "entre 37 e 42 µg/m³",
+    "#ff2f00"
+   ],
+   [
+    20,
+    "entre 42 e 47 µg/m³",
+    "#ff1a00"
+   ],
+   [
+    21,
+    "entre 47 e 52 µg/m³",
+    "#ff0500"
+   ],
+   [
+    22,
+    "entre 52 e 59 µg/m³",
+    "#ef0000"
+   ],
+   [
+    23,
+    "entre 59 e 66 µg/m³",
+    "#da0000"
+   ],
+   [
+    24,
+    "entre 66 e 74 µg/m³",
+    "#c50000"
+   ],
+   [
+    25,
+    "entre 74 e 82 µg/m³",
+    "#b00000"
+   ],
+   [
+    26,
+    "entre 82 e 92 µg/m³",
+    "#9b0000"
+   ],
+   [
+    27,
+    "entre 92 e 104 µg/m³",
+    "#860000"
+   ],
+   [
+    28,
+    "entre 104 e 116 µg/m³",
+    "#710000"
+   ],
+   [
+    29,
+    "entre 116 e 130 µg/m³",
+    "#5c0000"
+   ],
+   [
+    30,
+    "entre 130 e 146 µg/m³",
+    "#470000"
+   ],
+   [
+    31,
+    "entre 146 e 163 µg/m³",
+    "#320000"
+   ],
+   [
+    32,
+    "entre 163 e 183 µg/m³",
+    "#1d0000"
+   ],
+   [
+    33,
+    "entre 183 e 205 µg/m³",
+    "#0b0000"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "mp10-mes",
+  "nome": "Material particulado inalável mensal (MP10)",
+  "chave": "atmosphere_monthly_inhalable_particulate_matter_pm10",
+  "legenda": "atmosphere_monthly_inhalable_particulate_matter_pm10_mapbiomas_monthly_inhalable_particulate_matter_pm10",
+  "tipo": "mensal",
+  "anos": [
+   2003,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "µg/m³",
+  "filtro": {
+   "chave": "month",
+   "param": "mes",
+   "rotulo": "Mês",
+   "opcoes": [
+    [
+     "1",
+     "Janeiro"
+    ],
+    [
+     "2",
+     "Fevereiro"
+    ],
+    [
+     "3",
+     "Março"
+    ],
+    [
+     "4",
+     "Abril"
+    ],
+    [
+     "5",
+     "Maio"
+    ],
+    [
+     "6",
+     "Junho"
+    ],
+    [
+     "7",
+     "Julho"
+    ],
+    [
+     "8",
+     "Agosto"
+    ],
+    [
+     "9",
+     "Setembro"
+    ],
+    [
+     "10",
+     "Outubro"
+    ],
+    [
+     "11",
+     "Novembro"
+    ],
+    [
+     "12",
+     "Dezembro"
+    ]
+   ],
+   "padrao": "1"
+  },
+  "classes": [
+   [
+    1,
+    "entre 1.0 e 1.2 µg/m³",
+    "#ffffff"
+   ],
+   [
+    2,
+    "entre 1.2 e 1.5 µg/m³",
+    "#ffffdf"
+   ],
+   [
+    3,
+    "entre 1.5 e 1.9 µg/m³",
+    "#ffffc0"
+   ],
+   [
+    4,
+    "entre 1.9 e 2.3 µg/m³",
+    "#ffffa0"
+   ],
+   [
+    5,
+    "entre 2.3 e 2.9 µg/m³",
+    "#ffff81"
+   ],
+   [
+    6,
+    "entre 2.9 e 3.6 µg/m³",
+    "#ffff61"
+   ],
+   [
+    7,
+    "entre 3.6 e 4.4 µg/m³",
+    "#ffff42"
+   ],
+   [
+    8,
+    "entre 4.4 e 5.5 µg/m³",
+    "#ffff22"
+   ],
+   [
+    9,
+    "entre 5.5 e 6.8 µg/m³",
+    "#ffff03"
+   ],
+   [
+    10,
+    "entre 6.8 e 8.3 µg/m³",
+    "#ffec00"
+   ],
+   [
+    11,
+    "entre 8.3 e 10.0 µg/m³",
+    "#ffd700"
+   ],
+   [
+    12,
+    "entre 10.0 e 13.0 µg/m³",
+    "#ffc200"
+   ],
+   [
+    13,
+    "entre 13.0 e 16.0 µg/m³",
+    "#ffad00"
+   ],
+   [
+    14,
+    "entre 16.0 e 20.0 µg/m³",
+    "#ff9800"
+   ],
+   [
+    15,
+    "entre 20.0 e 24.0 µg/m³",
+    "#ff8300"
+   ],
+   [
+    16,
+    "entre 24.0 e 30.0 µg/m³",
+    "#ff6e00"
+   ],
+   [
+    17,
+    "entre 30.0 e 37.0 µg/m³",
+    "#ff5900"
+   ],
+   [
+    18,
+    "entre 37.0 e 46.0 µg/m³",
+    "#ff4400"
+   ],
+   [
+    19,
+    "entre 46.0 e 56.0 µg/m³",
+    "#ff2f00"
+   ],
+   [
+    20,
+    "entre 56.0 e 70.0 µg/m³",
+    "#ff1a00"
+   ],
+   [
+    21,
+    "entre 70.0 e 86.0 µg/m³",
+    "#ff0500"
+   ],
+   [
+    22,
+    "entre 86.0 e 107.0 µg/m³",
+    "#ef0000"
+   ],
+   [
+    23,
+    "entre 107.0 e 132.0 µg/m³",
+    "#da0000"
+   ],
+   [
+    24,
+    "entre 132.0 e 163.0 µg/m³",
+    "#c50000"
+   ],
+   [
+    25,
+    "entre 163.0 e 201.0 µg/m³",
+    "#b00000"
+   ],
+   [
+    26,
+    "entre 201.0 e 249.0 µg/m³",
+    "#9b0000"
+   ],
+   [
+    27,
+    "entre 249.0 e 308.0 µg/m³",
+    "#860000"
+   ],
+   [
+    28,
+    "entre 308.0 e 381.0 µg/m³",
+    "#710000"
+   ],
+   [
+    29,
+    "entre 381.0 e 471.0 µg/m³",
+    "#5c0000"
+   ],
+   [
+    30,
+    "entre 471.0 e 582.0 µg/m³",
+    "#470000"
+   ],
+   [
+    31,
+    "entre 582.0 e 720.0 µg/m³",
+    "#320000"
+   ],
+   [
+    32,
+    "entre 720.0 e 890.0 µg/m³",
+    "#1d0000"
+   ],
+   [
+    33,
+    "entre 890.0 e 1100.0 µg/m³",
+    "#0b0000"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "mp25",
+  "nome": "Material particulado fino anual (MP2,5)",
+  "chave": "atmosphere_annual-fine-particulate-matter-pm2-5-3vti6d",
+  "legenda": "atmosphere_annual_fine_particulate_matter_pm2_5_mapbiomas_annual_fine_particulate_matter_pm25",
+  "tipo": "anual",
+  "anos": [
+   2003,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "µg/m³",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "entre 3.0 e 3.4 µg/m³",
+    "#ffffff"
+   ],
+   [
+    2,
+    "entre 3.4 e 3.8 µg/m³",
+    "#ffffdf"
+   ],
+   [
+    3,
+    "entre 3.8 e 4.3 µg/m³",
+    "#ffffc0"
+   ],
+   [
+    4,
+    "entre 4.3 e 4.8 µg/m³",
+    "#ffffa0"
+   ],
+   [
+    5,
+    "entre 4.8 e 5.4 µg/m³",
+    "#ffff81"
+   ],
+   [
+    6,
+    "entre 5.4 e 6.1 µg/m³",
+    "#ffff61"
+   ],
+   [
+    7,
+    "entre 6.1 e 6.9 µg/m³",
+    "#ffff42"
+   ],
+   [
+    8,
+    "entre 6.9 e 7.7 µg/m³",
+    "#ffff22"
+   ],
+   [
+    9,
+    "entre 7.7 e 8.7 µg/m³",
+    "#ffff03"
+   ],
+   [
+    10,
+    "entre 8.7 e 9.8 µg/m³",
+    "#ffec00"
+   ],
+   [
+    11,
+    "entre 9.8 e 11 µg/m³",
+    "#ffd700"
+   ],
+   [
+    12,
+    "entre 11 e 12 µg/m³",
+    "#ffc200"
+   ],
+   [
+    13,
+    "entre 12 e 14 µg/m³",
+    "#ffad00"
+   ],
+   [
+    14,
+    "entre 14 e 16 µg/m³",
+    "#ff9800"
+   ],
+   [
+    15,
+    "entre 16 e 18 µg/m³",
+    "#ff8300"
+   ],
+   [
+    16,
+    "entre 18 e 20 µg/m³",
+    "#ff6e00"
+   ],
+   [
+    17,
+    "entre 20 e 22 µg/m³",
+    "#ff5900"
+   ],
+   [
+    18,
+    "entre 22 e 25 µg/m³",
+    "#ff4400"
+   ],
+   [
+    19,
+    "entre 25 e 28 µg/m³",
+    "#ff2f00"
+   ],
+   [
+    20,
+    "entre 28 e 32 µg/m³",
+    "#ff1a00"
+   ],
+   [
+    21,
+    "entre 32 e 36 µg/m³",
+    "#ff0500"
+   ],
+   [
+    22,
+    "entre 36 e 41 µg/m³",
+    "#ef0000"
+   ],
+   [
+    23,
+    "entre 41 e 46 µg/m³",
+    "#da0000"
+   ],
+   [
+    24,
+    "entre 46 e 52 µg/m³",
+    "#c50000"
+   ],
+   [
+    25,
+    "entre 52 e 58 µg/m³",
+    "#b00000"
+   ],
+   [
+    26,
+    "entre 58 e 65 µg/m³",
+    "#9b0000"
+   ],
+   [
+    27,
+    "entre 65 e 74 µg/m³",
+    "#860000"
+   ],
+   [
+    28,
+    "entre 74 e 83 µg/m³",
+    "#710000"
+   ],
+   [
+    29,
+    "entre 83 e 93 µg/m³",
+    "#5c0000"
+   ],
+   [
+    30,
+    "entre 93 e 105 µg/m³",
+    "#470000"
+   ],
+   [
+    31,
+    "entre 105 e 118 µg/m³",
+    "#320000"
+   ],
+   [
+    32,
+    "entre 118 e 133 µg/m³",
+    "#1d0000"
+   ],
+   [
+    33,
+    "entre 133 e 150 µg/m³",
+    "#0b0000"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "mp25-mes",
+  "nome": "Material particulado fino mensal (MP2,5)",
+  "chave": "atmosphere_monthly_fine_particulate_matter_pm2_5",
+  "legenda": "atmosphere_monthly_fine_particulate_matter_pm2_5_mapbiomas_monthly_fine_particulate_matter_pm25",
+  "tipo": "mensal",
+  "anos": [
+   2003,
+   2024
+  ],
+  "resolucao": "11 km",
+  "unidade": "µg/m³",
+  "filtro": {
+   "chave": "month",
+   "param": "mes",
+   "rotulo": "Mês",
+   "opcoes": [
+    [
+     "1",
+     "Janeiro"
+    ],
+    [
+     "2",
+     "Fevereiro"
+    ],
+    [
+     "3",
+     "Março"
+    ],
+    [
+     "4",
+     "Abril"
+    ],
+    [
+     "5",
+     "Maio"
+    ],
+    [
+     "6",
+     "Junho"
+    ],
+    [
+     "7",
+     "Julho"
+    ],
+    [
+     "8",
+     "Agosto"
+    ],
+    [
+     "9",
+     "Setembro"
+    ],
+    [
+     "10",
+     "Outubro"
+    ],
+    [
+     "11",
+     "Novembro"
+    ],
+    [
+     "12",
+     "Dezembro"
+    ]
+   ],
+   "padrao": "1"
+  },
+  "classes": [
+   [
+    1,
+    "entre 1.0 e 1.2 mm",
+    "#ffffff"
+   ],
+   [
+    2,
+    "entre 1.2 e 1.5 mm",
+    "#ffffdf"
+   ],
+   [
+    3,
+    "entre 1.5 e 1.8 mm",
+    "#ffffc0"
+   ],
+   [
+    4,
+    "entre 1.8 e 2.2 mm",
+    "#ffffa0"
+   ],
+   [
+    5,
+    "entre 2.2 e 2.7 mm",
+    "#ffff81"
+   ],
+   [
+    6,
+    "entre 2.7 e 3.4 mm",
+    "#ffff61"
+   ],
+   [
+    7,
+    "entre 3.4 e 4.1 mm",
+    "#ffff42"
+   ],
+   [
+    8,
+    "entre 4.1 e 5.0 mm",
+    "#ffff22"
+   ],
+   [
+    9,
+    "entre 5.0 e 6.1 mm",
+    "#ffff03"
+   ],
+   [
+    10,
+    "entre 6.1 e 7.5 mm",
+    "#ffec00"
+   ],
+   [
+    11,
+    "entre 7.5 e 9.2 mm",
+    "#ffd700"
+   ],
+   [
+    12,
+    "entre 9.2 e 11.0 mm",
+    "#ffc200"
+   ],
+   [
+    13,
+    "entre 11.0 e 14.0 mm",
+    "#ffad00"
+   ],
+   [
+    14,
+    "entre 14.0 e 17.0 mm",
+    "#ff9800"
+   ],
+   [
+    15,
+    "entre 17.0 e 21.0 mm",
+    "#ff8300"
+   ],
+   [
+    16,
+    "entre 21.0 e 25.0 mm",
+    "#ff6e00"
+   ],
+   [
+    17,
+    "entre 25.0 e 31.0 mm",
+    "#ff5900"
+   ],
+   [
+    18,
+    "entre 31.0 e 38.0 mm",
+    "#ff4400"
+   ],
+   [
+    19,
+    "entre 38.0 e 46.0 mm",
+    "#ff2f00"
+   ],
+   [
+    20,
+    "entre 46.0 e 56.0 mm",
+    "#ff1a00"
+   ],
+   [
+    21,
+    "entre 56.0 e 69.0 mm",
+    "#ff0500"
+   ],
+   [
+    22,
+    "entre 69.0 e 84.0 mm",
+    "#ef0000"
+   ],
+   [
+    23,
+    "entre 84.0 e 103.0 mm",
+    "#da0000"
+   ],
+   [
+    24,
+    "entre 103.0 e 126.0 mm",
+    "#c50000"
+   ],
+   [
+    25,
+    "entre 126.0 e 154.0 mm",
+    "#b00000"
+   ],
+   [
+    26,
+    "entre 154.0 e 189.0 mm",
+    "#9b0000"
+   ],
+   [
+    27,
+    "entre 189.0 e 231.0 mm",
+    "#860000"
+   ],
+   [
+    28,
+    "entre 231.0 e 283.0 mm",
+    "#710000"
+   ],
+   [
+    29,
+    "entre 283.0 e 346.0 mm",
+    "#5c0000"
+   ],
+   [
+    30,
+    "entre 346.0 e 423.0 mm",
+    "#470000"
+   ],
+   [
+    31,
+    "entre 423.0 e 518.0 mm",
+    "#320000"
+   ],
+   [
+    32,
+    "entre 518.0 e 634.0 mm",
+    "#1d0000"
+   ],
+   [
+    33,
+    "entre 634.0 e 775.0 mm",
+    "#0b0000"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-costeira",
+  "id": "ambientes",
+  "nome": "Classes naturais costeiras",
+  "chave": "coral_reef_coastal-environments-cover-womlvx",
+  "legenda": "legenda-1-danhnkas",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    5,
+    "Mangue",
+    "#04381d"
+   ],
+   [
+    32,
+    "Apicum",
+    "#fc8114"
+   ],
+   [
+    84,
+    "Marisma (beta)",
+    "#81dbbf"
+   ],
+   [
+    49,
+    "Restinga Arbórea",
+    "#02d659"
+   ],
+   [
+    50,
+    "Restinga Herbácea ou Arbustiva",
+    "#ffaa5f"
+   ],
+   [
+    23,
+    "Praia, Duna e Areal",
+    "#ffa07a"
+   ],
+   [
+    33,
+    "Rio, Lago e Oceano",
+    "#2532e4"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-costeira",
+  "id": "recifes",
+  "nome": "Recifes costeiros",
+  "chave": "coral_reef_coastal_reefs",
+  "legenda": "coral_reef_coastal_reefs_mapbiomas_coastal_reefs",
+  "tipo": "constante",
+  "anos": null,
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    69,
+    "Recifes costeiros",
+    "#4dd0e1"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-fitofisionomia",
+  "id": "cobertura",
+  "nome": "Cobertura e uso por fitofisionomia (IBGE)",
+  "chave": "vegetacao_nativa_vegetation-type-by-phytophysiognomy-ibge-vtv3q8",
+  "legenda": "legenda-1-cherztjb",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    103,
+    "Formação Florestal",
+    "#1f8d49"
+   ],
+   [
+    106,
+    "Floresta Alagada",
+    "#007785"
+   ],
+   [
+    199,
+    "Outras Áreas Naturais",
+    "#bee8ba"
+   ],
+   [
+    121,
+    "Antrópica",
+    "#ffefc3"
+   ],
+   [
+    203,
+    "Formação Florestal",
+    "#1f8d49"
+   ],
+   [
+    204,
+    "Formação Savânica",
+    "#7dc975"
+   ],
+   [
+    250,
+    "Herbaceous Sandbank Vegetation",
+    "#ad5100"
+   ],
+   [
+    299,
+    "Outras Áreas Naturais",
+    "#bee8ba"
+   ],
+   [
+    221,
+    "Antrópica",
+    "#ffefc3"
+   ],
+   [
+    403,
+    "Formação Florestal",
+    "#1f8d49"
+   ],
+   [
+    412,
+    "Formação Campestre",
+    "#d6bc74"
+   ],
+   [
+    499,
+    "Outras Áreas Naturais",
+    "#bee8ba"
+   ],
+   [
+    421,
+    "Antrópica",
+    "#ffefc3"
+   ],
+   [
+    503,
+    "Formação Florestal",
+    "#1f8d49"
+   ],
+   [
+    599,
+    "Outras Áreas Naturais",
+    "#bee8ba"
+   ],
+   [
+    521,
+    "Antrópica",
+    "#ffefc3"
+   ],
+   [
+    603,
+    "Formação Florestal",
+    "#1f8d49"
+   ],
+   [
+    699,
+    "Outras Áreas Naturais",
+    "#bee8ba"
+   ],
+   [
+    621,
+    "Antrópica",
+    "#ffefc3"
+   ],
+   [
+    703,
+    "Formação Florestal",
+    "#1f8d49"
+   ],
+   [
+    799,
+    "Outras Áreas Naturais",
+    "#bee8ba"
+   ],
+   [
+    721,
+    "Antrópica",
+    "#ffefc3"
+   ],
+   [
+    803,
+    "Formação Florestal",
+    "#1f8d49"
+   ],
+   [
+    899,
+    "Outras Áreas Naturais",
+    "#bee8ba"
+   ],
+   [
+    821,
+    "Antrópica",
+    "#ffefc3"
+   ],
+   [
+    903,
+    "Formação Florestal",
+    "#1f8d49"
+   ],
+   [
+    999,
+    "Outras Áreas Naturais",
+    "#bee8ba"
+   ],
+   [
+    921,
+    "Antrópica",
+    "#ffefc3"
+   ],
+   [
+    1003,
+    "Formação Florestal",
+    "#1f8d49"
+   ],
+   [
+    1099,
+    "Outras Áreas Naturais",
+    "#bee8ba"
+   ],
+   [
+    1021,
+    "Antrópica",
+    "#ffefc3"
+   ],
+   [
+    1111,
+    "Campo Alagado e Área Pantanosa",
+    "#519799"
+   ],
+   [
+    1150,
+    "Herbaceous Sandbank Vegetation",
+    "#ad5100"
+   ],
+   [
+    1199,
+    "Outras Áreas Naturais",
+    "#bee8ba"
+   ],
+   [
+    1121,
+    "Antrópica",
+    "#ffefc3"
+   ],
+   [
+    1204,
+    "Formação Savânica",
+    "#7dc975"
+   ],
+   [
+    1212,
+    "Formação Campestre",
+    "#d6bc74"
+   ],
+   [
+    1229,
+    "Afloramento Rochoso",
+    "#ffaa5f"
+   ],
+   [
+    1299,
+    "Outras Áreas Naturais",
+    "#bee8ba"
+   ],
+   [
+    1221,
+    "Antrópica",
+    "#ffefc3"
+   ],
+   [
+    1303,
+    "Formação Florestal",
+    "#1f8d49"
+   ],
+   [
+    1304,
+    "Formação Savânica",
+    "#7dc975"
+   ],
+   [
+    1311,
+    "Campo Alagado e Área Pantanosa",
+    "#519799"
+   ],
+   [
+    1312,
+    "Formação Campestre",
+    "#d6bc74"
+   ],
+   [
+    1329,
+    "Afloramento Rochoso",
+    "#ffaa5f"
+   ],
+   [
+    1399,
+    "Outras Áreas Naturais",
+    "#bee8ba"
+   ],
+   [
+    1321,
+    "Antrópica",
+    "#ffefc3"
+   ],
+   [
+    1404,
+    "Formação Savânica",
+    "#7dc975"
+   ],
+   [
+    1412,
+    "Formação Campestre",
+    "#d6bc74"
+   ],
+   [
+    1499,
+    "Outras Áreas Naturais",
+    "#bee8ba"
+   ],
+   [
+    1421,
+    "Antrópica",
+    "#ffefc3"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-fitofisionomia",
+  "id": "fitofisionomia",
+  "nome": "Fitofisionomia da vegetação nativa",
+  "chave": "vegetacao_nativa_phytophysiognomy-by-vegetation-type-kpefr7",
+  "legenda": "legenda-1-vtudpzi5",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "30 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    103,
+    "F-Campinarana",
+    "#a8ebff"
+   ],
+   [
+    203,
+    "F-Contato",
+    "#e69900"
+   ],
+   [
+    403,
+    "F-Estepe",
+    "#e6ae99"
+   ],
+   [
+    503,
+    "F-Floresta Estacional Decidual",
+    "#cdcd89"
+   ],
+   [
+    603,
+    "F-Floresta Estacional Semidecidual",
+    "#e6e699"
+   ],
+   [
+    703,
+    "F-Floresta Estacional Sempre-Verde",
+    "#9ccd89"
+   ],
+   [
+    803,
+    "F-Floresta Ombrófila Aberta",
+    "#d6ffa8"
+   ],
+   [
+    903,
+    "F-Floresta Ombrófila Densa",
+    "#a6ff00"
+   ],
+   [
+    1003,
+    "F-Floresta Ombrófila Mista",
+    "#99e6c2"
+   ],
+   [
+    1103,
+    "F-Formação Pioneira",
+    "#a8d6ff"
+   ],
+   [
+    1303,
+    "F-Savana",
+    "#ffeba8"
+   ],
+   [
+    204,
+    "S-Contato",
+    "#e69900"
+   ],
+   [
+    704,
+    "S-Floresta Estacional Sempre-Verde",
+    "#9ccd89"
+   ],
+   [
+    1204,
+    "S-Refúgio Vegetacional",
+    "#ff0073"
+   ],
+   [
+    1304,
+    "S-Savana",
+    "#ffeba8"
+   ],
+   [
+    1404,
+    "S-Savana-Estépica",
+    "#f5f500"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-cobertura-10m",
+  "id": "cobertura",
+  "nome": "Cobertura e uso da terra",
+  "chave": "coverage_coverage_10m",
+  "legenda": "coverage-10m-u5dful",
+  "tipo": "anual",
+  "anos": [
+   2017,
+   2025
+  ],
+  "resolucao": "10 m",
+  "unidade": "",
+  "filtro": null,
+  "classes": [
+   [
+    3,
+    "Formação Florestal",
+    "#1f8d49"
+   ],
+   [
+    6,
+    "Floresta Alagável",
+    "#007785"
+   ],
+   [
+    4,
+    "Formação Savânica",
+    "#7dc975"
+   ],
+   [
+    7,
+    "Savana Alagada (beta)",
+    "#228c70"
+   ],
+   [
+    5,
+    "Mangue",
+    "#04381d"
+   ],
+   [
+    49,
+    "Restinga Arbórea",
+    "#02d659"
+   ],
+   [
+    12,
+    "Formação Campestre",
+    "#d6bc74"
+   ],
+   [
+    77,
+    "Formação Herbáceo Arbustiva (beta)",
+    "#86b074"
+   ],
+   [
+    11,
+    "Campo Alagado e Área Pantanosa",
+    "#519799"
+   ],
+   [
+    84,
+    "Marisma (beta)",
+    "#81dbbf"
+   ],
+   [
+    50,
+    "Restinga Herbácea",
+    "#ffaa5f"
+   ],
+   [
+    32,
+    "Apicum",
+    "#fc8114"
+   ],
+   [
+    29,
+    "Afloramento Rochoso",
+    "#ad5100"
+   ],
+   [
+    15,
+    "Pastagem",
+    "#edde8e"
+   ],
+   [
+    19,
+    "Lavoura Temporária",
+    "#c27ba0"
+   ],
+   [
+    36,
+    "Lavoura Perene",
+    "#d082de"
+   ],
+   [
+    9,
+    "Silvicultura",
+    "#7a5900"
+   ],
+   [
+    21,
+    "Mosaico de Usos",
+    "#ffefc3"
+   ],
+   [
+    23,
+    "Praia, Duna e Areal",
+    "#ffa07a"
+   ],
+   [
+    24,
+    "Área Urbanizada",
+    "#d4271e"
+   ],
+   [
+    30,
+    "Mineração",
+    "#9c0027"
+   ],
+   [
+    75,
+    "Usina Fotovoltaica",
+    "#757272"
+   ],
+   [
+    91,
+    "Parque eólico (beta)",
+    "#403d3e"
+   ],
+   [
+    25,
+    "Outras Áreas Não Vegetadas",
+    "#db4d4f"
+   ],
+   [
+    33,
+    "Rio, Lago e Oceano",
+    "#2532e4"
+   ],
+   [
+    31,
+    "Aquicultura",
+    "#091077"
+   ]
+  ]
+ }
+]

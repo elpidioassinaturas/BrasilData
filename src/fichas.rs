@@ -31,10 +31,10 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "inpe-focos-periodo"
     } else if crate::bam::da_camada(nome).is_some() {
         "bam-previsao"
+    } else if let Some(s) = mapbiomas::da_camada(nome) {
+        s.comando.as_str()
     } else if (n.starts_with("Uso e cobertura ") && n.contains("(MapBiomas")) || mapbiomas::eh_das_classes(nome) {
         "mapbiomas-cobertura"
-    } else if mapbiomas::eh_da_irrigacao(nome) {
-        "mapbiomas-irrigacao"
     } else if n.starts_with("Estabelecimentos de saúde") {
         "saude-estabelecimentos"
     } else if nome == crate::ana::VAZAO {
@@ -79,6 +79,10 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "risco-fogo"
     } else if nome == irrigacao::CAMADA {
         "irrigacao-gmia"
+    } else if let Some(m) = crate::wapor::da_camada(nome) {
+        m.comando()
+    } else if let Some(id) = crate::gaez::comando_da_camada(nome) {
+        id
     } else if gedi::eh_do_gedi(nome) {
         gedi::Variavel::TODAS.into_iter().find(|v| v.camada() == nome)?.comando()
     } else if dist::eh_do_dist(nome) {
@@ -146,6 +150,23 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "worldcover"
     } else if n.starts_with("Elevação (Copernicus") {
         "elevacao"
+    } else if nome == crate::copdem::CAMADA_HAND {
+        "hand"
+    } else if crate::gsw::Camada::da_camada(nome).is_some() {
+        "agua-superficial"
+    } else if crate::glofas::da_camada(nome).is_some() {
+        "inundacao-glofas"
+    } else if crate::ghsl::da_camada(nome).is_some() {
+        "ghsl"
+    } else if crate::gpw::da_camada(nome).is_some() {
+        "pastagens-gpw"
+    } else if crate::agro::da_camada(nome).is_some() {
+        "agroindustria"
+    } else if let Some((p, _, _)) = crate::modis::da_camada(nome) {
+        match p {
+            crate::modis::Produto::AreaQueimada => "area-queimada",
+            crate::modis::Produto::Evapotranspiracao => "modis-evapotranspiracao",
+        }
     } else if n.starts_with("Setores censitários") {
         "censo-setores"
     } else {
@@ -195,6 +216,14 @@ mod tests {
             ("BrasilData: Biomassa acima do solo (GEDI L4D)", "gedi-biomassa"),
             ("BrasilData: Uso e cobertura 2024 (MapBiomas, recortado)", "mapbiomas-cobertura"),
             ("BrasilData: Elevação (Copernicus GLO-30)", "elevacao"),
+            ("BrasilData: Altura acima da drenagem (HAND, ASF)", "hand"),
+            ("BrasilData: Água superficial: meses com água em 2020 (JRC)", "agua-superficial"),
+            ("BrasilData: Inundação de 500 anos: profundidade (GloFAS, JRC)", "inundacao-glofas"),
+            ("BrasilData: Grau de urbanização 1990 (GHSL)", "ghsl"),
+            ("BrasilData: Pastagens 2024 (Global Pasture Watch)", "pastagens-gpw"),
+            ("BrasilData: Silos e armazéns de grãos (CONAB), WRI", "agroindustria"),
+            ("BrasilData: Área queimada em 2024: mês da última queima (MODIS)", "area-queimada"),
+            ("BrasilData: Evapotranspiração de 2025 (MODIS, mm por ano)", "modis-evapotranspiracao"),
             (chm::CAMADA, "chm-altura"),
             (crate::chm_amazonia::CAMADA, "chm-amazonia"),
             ("BrasilData: Edificações e alturas (GlobalBuildingAtlas)", "gba-edificacoes"),

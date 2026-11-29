@@ -83,6 +83,13 @@ ORIENTACOES = ["Automática: a que der o mapa maior", "Retrato (em pé)", "Paisa
 ESTILOS = ["Clássico", "Faixa", "Painel", "Editorial", "Modular", "Pôster"]
 # As escolhas do limite de nuvem das cenas do EMIT (as mesmas de src/dialogos.rs).
 NUVENS_EMIT = ["até 10%", "até 30%", "até 50%", "todas as cenas"]
+# As escolhas da água superficial, do GloFAS, do GHSL, das pastagens e da agroindústria (as mesmas de
+# src/dialogos.rs).
+CAMADAS_AGUA = ["Ocorrência (% dos meses com água, 1984–2020)", "Recorrência (% dos anos em que a água voltou)", "Meses com água em 2020", "Mudança da ocorrência (1984–1999 a 2000–2020)", "Transições (permanente, sazonal, nova, perdida...)"]
+RETORNOS_GLOFAS = ["10 anos", "20 anos", "50 anos", "75 anos", "100 anos", "200 anos", "500 anos"]
+CAMADAS_GHSL = ["População (habitantes por km²)", "Área construída (% da célula)", "Altura das construções (2018)", "Grau de urbanização (classes da ONU)"]
+CAMADAS_GPW = ["Classe dominante (cultivada, natural, arbustiva)", "Probabilidade de pastagem cultivada", "Probabilidade de pastagem natural ou seminatural"]
+TIPOS_AGRO = ["Silos e armazéns de grãos (CONAB)", "Frigoríficos e laticínios federais (SIF)", "Frigoríficos e laticínios estaduais e municipais (SISBI)", "Usinas de açúcar e etanol (ANP)"]
 # As escolhas do ano do WorldCover (as mesmas de src/dialogos.rs).
 ANOS_WORLDCOVER = ["2021 (o mais recente)", "2020 (algoritmo anterior)"]
 PALETAS = ["A do BrasilData: etapa e confiança", "A oficial da OPERA"]
@@ -119,6 +126,7 @@ PROFUNDIDADES_SOILGRIDS = ["0 a 5 cm", "5 a 15 cm", "15 a 30 cm", "30 a 60 cm", 
 ESTATISTICAS_SOILGRIDS = ["Média", "Mediana", "Quantil de 5% (o valor baixo provável)", "Quantil de 95% (o valor alto provável)", "Incerteza (intervalo de 90% pela mediana)"]
 ATRIBUTOS_SOLO = ["Argila (g/kg)", "Areia (g/kg)", "Silte (g/kg)", "Carbono orgânico (g/kg)", "CTC (cmolc/kg)", "pH", "Densidade do solo (g/cm³)", "Classe do solo (ordem do SiBCS, um ponto por perfil)"]
 PROFUNDIDADES_SOLO = ["5 cm", "10 cm", "30 cm", "50 cm", "100 cm"]
+PROPRIEDADES_HYBRAS = ["Água disponível: retida a 33 kPa menos a 1.500 kPa (cm³/cm³)", "Capacidade de campo: retida a 33 kPa (cm³/cm³)", "Ponto de murcha: retida a 1.500 kPa (cm³/cm³)", "Condutividade hidráulica saturada (cm/dia)", "Densidade do solo (g/cm³)", "Porosidade (cm³/cm³)"]
 DADOS_MBSOLO = ["Carbono orgânico: estoque de 0 a 30 cm (t/ha)", "Argila (g/kg)", "Areia (g/kg)", "Silte (g/kg)", "Fração grossa: cascalho e calhaus (g/kg)"]
 PROFUNDIDADES_MBSOLO = ["5 cm", "10 cm", "30 cm", "50 cm", "90 cm"]
 ESCALAS_SGB = ["1:1.000.000 (Brasil)", "Mapa do estado", "1:250.000", "1:100.000", "1:50.000", "1:25.000"]
@@ -133,6 +141,26 @@ PRODUTOS_BDGEX = ["Carta topográfica", "Curvas de nível", "Carta-imagem", "Ima
 ESCALAS_BDGEX = ["Automática: na carta, a mais detalhada que houver", "1:25.000", "1:50.000", "1:100.000", "1:250.000 (quase o Brasil todo)"]
 MAPAS_SGB = ["Ternário de gamaespectrometria (K, eTh, eU)", "Amplitude do sinal analítico magnético"]
 PERIODOS_OLM = ["2020 a 2022", "2015 a 2020 (só carbono e pH)", "2010 a 2015 (só carbono e pH)", "2005 a 2010 (só carbono e pH)", "2000 a 2005 (só carbono e pH)"]
+# As escolhas do WaPOR e do GAEZ (as mesmas de src/dialogos.rs).
+MEDIDAS_WAPOR_ET = ["Evapotranspiração real (com a interceptação)", "Transpiração das plantas", "Evaporação do solo", "Interceptação pelas folhas"]
+MEDIDAS_WAPOR_BIOMASSA = ["Produção de biomassa (kg/ha, por ano)", "Produção primária líquida (gC/m², por mês)", "Produtividade da água (kg/m³, por ano)"]
+PASSOS_WAPOR = ["Ano", "Mês", "Decêndio (10 dias)"]
+DECENDIOS = ["1º (dias 1 a 10)", "2º (dias 11 a 20)", "3º (do dia 21 ao fim do mês)"]
+CULTURAS_GAEZ = ["Soja", "Milho", "Cana-de-açúcar", "Café", "Feijão", "Feijão-caupi", "Arroz de sequeiro", "Arroz de várzea", "Mandioca", "Trigo", "Algodão", "Sorgo", "Amendoim", "Girassol", "Citros", "Banana", "Cacau", "Dendê", "Macaúba", "Seringueira", "Batata", "Tomate", "Braquiária", "Pastagem"]
+MEDIDAS_GAEZ = ["Classe de aptidão", "Índice de aptidão (0 a 100)", "Rendimento atingível (kg/ha)", "Rendimento atingível na lavoura atual (kg/ha)"]
+MANEJOS_GAEZ = ["Sequeiro, insumo alto", "Sequeiro, insumo baixo", "Irrigado, insumo alto", "Irrigado, insumo baixo"]
+PERIODOS_GAEZ = ["2001 a 2020 (1 km)", "1981 a 2000 (1 km)", "2021 a 2040 (futuro, 9 km)", "2041 a 2060 (futuro, 9 km)", "2061 a 2080 (futuro, 9 km)", "2081 a 2100 (futuro, 9 km)"]
+CENARIOS_GAEZ = ["SSP3-7.0 (intermediário alto)", "SSP1-2.6 (emissões baixas)", "SSP5-8.5 (emissões muito altas)"]
+INDICADORES_GAEZ = ["Clima de Köppen-Geiger", "Período de crescimento (dias)", "Chuva / evapotranspiração potencial (P/PET, %)", "Temperatura média anual (°C)", "Chuva anual (mm)", "Dias com mínima abaixo de 0 °C"]
+PERIODOS_CLIMA_GAEZ = ["2001 a 2020", "1981 a 2000"]
+QUALIDADES_GAEZ = ["A que mais limita", "Disponibilidade de nutrientes", "Retenção de nutrientes", "Condições de enraizamento", "Oxigênio para as raízes", "Sais e sódio", "Calcário e gesso", "Trabalhabilidade"]
+INSUMOS_GAEZ = ["Insumo alto (adubação, calagem e máquinas)", "Insumo baixo (sem adubação)"]
+# Os campos do período do WaPOR: sem ano, o último que a FAO tem.
+ANO_WAPOR = {"name": "ano", "label": "Ano (vazio: o último)", "kind": "number", "help": "De 2018 em diante. Vazio: o período mais recente que a FAO publicou (o mês sai uns dias depois de acabar; o decêndio, uns 3 dias depois de acabar)."}
+MES_WAPOR = {"name": "mes", "label": "Mês", "kind": "choice", "required": True, "choices": MESES, "default": MESES[0], "help": "O mês, no passo do mês e do decêndio, quando há ano."}
+DECENDIO_WAPOR = {"name": "decendio", "label": "Decêndio", "kind": "choice", "required": True, "choices": DECENDIOS, "default": DECENDIOS[0], "help": "O decêndio do mês, no passo do decêndio, quando há ano."}
+FIM_WAPOR = " Do WaPOR v3 da FAO (nível 1, 300 m; modelo ETLook sobre PROBA-V e Sentinel-3), desde 2018, sem login. Só a área, lida do arquivo mundial, na unidade (o plugin aplica o fator de escala do arquivo), posta na grade do projeto e recortada pelo contorno; numa área grande, lida da pirâmide do arquivo. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área); só no app desktop e no rustgis-cli."
+FIM_GAEZ = " Do GAEZ v5 (FAO e IIASA, 2025), sem login. Só a área, lida do arquivo mundial e recortada pelo contorno. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área); só no app desktop e no rustgis-cli."
 VARIAVEIS_GEDTM = [
     "Elevação do terreno (m)",
     "Declividade (graus)",
@@ -531,6 +559,21 @@ EM_MENUS = [
         "Sociedade e economia",
         "População",
         {
+            "id": "ghsl",
+            "label": "Assentamentos humanos 1975–2030 (GHSL, JRC)",
+            "help": "O Global Human Settlement Layer da Comissão Europeia (JRC, R2023A): a população (habitantes por km²) e a área construída (% da célula) a 90 m, ou o grau de urbanização da ONU a 1 km (do centro urbano à área rural de muito baixa densidade), de 5 em 5 anos de 1975 a 2030 (2025 e 2030 são projeções); ou a altura média das construções em 2018. Serve para ver o crescimento das cidades no tempo, comparável entre países. Só a área, lida do arquivo do mundo, posta na grade do projeto e recortada pelo contorno; sem login. Licença CC BY 4.0.",
+            "icon": "raster_layer",
+            "params": "{\"camada\"?: \"populacao\" (padrão) | \"construido\" | \"altura\" | \"urbanizacao\", \"ano\"?: 1975 a 2030, de 5 em 5 (padrão 2020; a altura só tem 2018), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "camada", "label": "Camada", "kind": "choice", "required": True, "choices": CAMADAS_GHSL, "default": CAMADAS_GHSL[0], "help": "A população e a área construída a 90 m; o grau de urbanização em classes, a 1 km; a altura das construções só em 2018."},
+                {"name": "ano", "label": "Ano", "kind": "number", "required": True, "default": 2020, "help": "De 1975 a 2030, de 5 em 5 (2025 e 2030 são projeções). A altura das construções só tem 2018."},
+            ],
+        },
+    ),
+    (
+        "Sociedade e economia",
+        "População",
+        {
             "id": "censo-municipios",
             "label": "Censos por município (IBGE)",
             "help": "População, área e densidade de 2022 (Censo Demográfico) e estabelecimentos agropecuários e agricultura familiar de 2017 (Censo Agropecuário), do IBGE. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem.",
@@ -558,6 +601,20 @@ EM_MENUS = [
             "help": "O custeio do último ano completo, do SICOR: total, Pronaf, agrícola e pecuário (R$) e área (ha). O SICOR é lento: cerca de 10 s para cada 6 municípios. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem.",
             "icon": "field",
             "params": "{}",
+        },
+    ),
+    (
+        "Sociedade e economia",
+        "Agricultura",
+        {
+            "id": "agroindustria",
+            "label": "Silos, frigoríficos e usinas (WRI)",
+            "help": "Onde a produção agropecuária da área é armazenada, abatida e processada, do levantamento Soft Commodity Infrastructure do WRI: os silos e armazéns de grãos da CONAB (com a capacidade estática em t), os frigoríficos e laticínios de inspeção federal (SIF) ou estadual e municipal (SISBI) e as usinas de açúcar e etanol da ANP. Pontos recortados pela área, lidos no lugar do Source Cooperative; sem login. Licença CC BY 4.0.",
+            "icon": "point_layer",
+            "params": "{\"tipo\"?: \"silos\" (padrão) | \"frigorificos-sif\" | \"frigorificos-sisbi\" | \"usinas\"}",
+            "form": [
+                {"name": "tipo", "label": "Estabelecimentos", "kind": "choice", "required": True, "choices": TIPOS_AGRO, "default": TIPOS_AGRO[0], "help": "As usinas ficam no centro do município, sem a coordenada da usina."},
+            ],
         },
     ),
     (
@@ -663,6 +720,21 @@ EM_MENUS = [
             "params": "{\"ano\"?: de 2015 a 2019 (padrão 2019)}",
             "form": [
                 {"name": "ano", "label": "Ano", "kind": "number", "required": True, "default": 2019, "help": "O ano do mapa, de 2015 a 2019 (2015 é a base; 2016 a 2018, consolidados; 2019, quase em tempo real)."},
+            ],
+        },
+    ),
+    (
+        "Vegetação e meio ambiente",
+        "Uso e cobertura",
+        {
+            "id": "pastagens-gpw",
+            "label": "Pastagens 2000–2024 (Global Pasture Watch)",
+            "help": "As pastagens a 30 m, por ano de 2000 a 2024, do Global Pasture Watch (Land & Carbon Lab e OpenGeoHub): a classe dominante (pastagem cultivada, pastagem natural ou seminatural, vegetação arbustiva aberta) ou a probabilidade de cada tipo de pastagem, de um modelo de aprendizado de máquina sobre o Landsat. Completa o MapBiomas com a separação entre o pasto plantado e o nativo. Só a área, lida do arquivo do mundo, posta na grade do projeto e recortada pelo contorno; sem login. Licença CC BY 4.0.",
+            "icon": "raster_layer",
+            "params": "{\"camada\"?: \"classe\" (padrão) | \"cultivada\" | \"natural\", \"ano\"?: 2000 a 2024 (padrão 2024), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "camada", "label": "Camada", "kind": "choice", "required": True, "choices": CAMADAS_GPW, "default": CAMADAS_GPW[0], "help": "A classe mais provável em cada célula, ou a probabilidade (0 a 100) de um tipo de pastagem."},
+                {"name": "ano", "label": "Ano", "kind": "number", "required": True, "default": 2024, "help": "De 2000 a 2024."},
             ],
         },
     ),
@@ -881,6 +953,22 @@ EM_MENUS = [
             "form": [
                 {"name": "ano", "label": "Ano", "kind": "number", "required": True, "default": 2025, "help": "O ano do mapa, de 2000 a 2025."},
                 {"name": "camada", "label": "O que trazer", "kind": "choice", "required": True, "choices": CAMADAS_CTREES, "default": CAMADAS_CTREES[0], "help": "A biomassa estimada, ou a incerteza dela (o erro-padrão): onde a incerteza é alta, a diferença entre dois anos pode ser só ruído."},
+            ],
+        },
+    ),
+    (
+        "Vegetação e meio ambiente",
+        "Vegetação",
+        {
+            "id": "wapor-biomassa",
+            "label": "Produção de biomassa e produtividade da água (WaPOR, FAO)",
+            "help": "O quanto as plantas produzem, medido por satélite a 300 m: a produção de biomassa do ano (kg de matéria seca por ha), a produção primária líquida do mês (gramas de carbono por m²) ou a produtividade da água (kg de biomassa por m³ de água evapotranspirada). É a produção do ano, não o estoque: para a biomassa da floresta, há a da CTrees e a do GEDI." + FIM_WAPOR,
+            "icon": "proportional",
+            "params": "{\"medida\"?: \"biomassa\" (padrão) | \"npp\" | \"produtividade-agua\", \"ano\"?: de 2018 em diante (padrão: o último publicado), \"mes\"?: de 1 a 12 (na npp), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "medida", "label": "Medida", "kind": "choice", "required": True, "choices": MEDIDAS_WAPOR_BIOMASSA, "default": MEDIDAS_WAPOR_BIOMASSA[0], "help": "A biomassa e a produtividade da água saem por ano; a produção primária líquida, por mês."},
+                ANO_WAPOR,
+                MES_WAPOR,
             ],
         },
     ),
@@ -1158,6 +1246,21 @@ EM_MENUS = [
             "form": [
                 {"name": "de", "label": "De", "kind": "text", "help": "O primeiro dia, dd/mm/aaaa, do mês corrente: o serviço só guarda o mês corrente. Vazio: o dia 1."},
                 {"name": "ate", "label": "Até", "kind": "text", "help": "O último dia, dd/mm/aaaa, do mês corrente. Vazio: o último dia com focos."},
+            ],
+        },
+    ),
+    (
+        "Vegetação e meio ambiente",
+        "Queimadas",
+        {
+            "id": "area-queimada",
+            "label": "Área queimada (MODIS, 500 m)",
+            "help": "A área queimada mapeada pelo satélite MODIS (NASA, MCD64A1, coleção 6.1), a 500 m, desde 2001: num mês, onde queimou; no ano, o mês da última queima de cada célula, e a área queimada em km². Completa os focos de calor do INPE com a cicatriz. Só a área, lida dos tiles do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login.",
+            "icon": "raster_layer",
+            "params": "{\"ano\"?: 2001 a 2026 (padrão 2025), \"mes\"?: 1 a 12 (vazio: o ano todo), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "ano", "label": "Ano", "kind": "number", "required": True, "default": 2025, "help": "De 2001 a 2026 (o mês mais recente sai uns dois meses depois)."},
+                {"name": "mes", "label": "Mês (1 a 12; vazio: o ano todo)", "kind": "number", "help": "Vazio: o ano inteiro, com o mês da última queima de cada célula."},
             ],
         },
     ),
@@ -1571,12 +1674,99 @@ EM_MENUS = [
         "Tempo e clima",
         "Clima",
         {
+            "id": "modis-evapotranspiracao",
+            "label": "Evapotranspiração do ano (MODIS, 500 m)",
+            "help": "A evapotranspiração real de um ano (a água que o solo e as plantas devolvem ao ar), em mm, do MODIS (NASA, MOD16A3GF, coleção 6.1, com as falhas preenchidas), a 500 m, de 2001 a 2025. Mais fina que a do NASA POWER (cerca de 55 km) e com série mais longa que a do JAXA. Só a área, lida dos tiles do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login. Cidades e água ficam sem dado.",
+            "icon": "raster_layer",
+            "params": "{\"ano\"?: 2001 a 2025 (padrão 2025), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "ano", "label": "Ano", "kind": "number", "required": True, "default": 2025, "help": "De 2001 a 2025."},
+            ],
+        },
+    ),
+    (
+        "Tempo e clima",
+        "Clima",
+        {
             "id": "power-evapotranspiracao",
             "label": "Evapotranspiração (NASA POWER)",
             "help": "A evapotranspiração (a água que o solo e as plantas devolvem ao ar): a média, o valor de um mês ou ano, ou a anomalia (o quanto ele fugiu da média do mesmo mês ou ano). O aviso traz o total em mm. A do JAXA é mais fina (5,5 km), mas só desde 2025." + FIM_POWER,
             "icon": "dra",
             "params": PARAMS_POWER,
             "form": CAMPOS_POWER,
+        },
+    ),
+    (
+        "Tempo e clima",
+        "Clima",
+        {
+            "id": "wapor-evapotranspiracao",
+            "label": "Evapotranspiração real a 300 m (WaPOR, FAO)",
+            "help": "A água que a terra devolve ao ar, medida por satélite a 300 m: a evapotranspiração real com a interceptação, ou uma das partes dela (a transpiração das plantas, a evaporação do solo, a interceptação pelas folhas), num ano (mm/ano), mês (mm/mês) ou decêndio (mm/dia, a média dos 10 dias). Serve para o consumo de água de lavouras, pastagens e irrigação. O NASA POWER é de 50 km, e o JAXA, de 5,5 km e só desde 2025." + FIM_WAPOR,
+            "icon": "dra",
+            "params": "{\"medida\"?: \"aeti\" (padrão) | \"transpiracao\" | \"evaporacao\" | \"interceptacao\", \"passo\"?: \"ano\" (padrão) | \"mes\" | \"decendio\", \"ano\"?: de 2018 em diante (padrão: o último período publicado), \"mes\"?: de 1 a 12, \"decendio\"?: de 1 a 3, \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "medida", "label": "Medida", "kind": "choice", "required": True, "choices": MEDIDAS_WAPOR_ET, "default": MEDIDAS_WAPOR_ET[0], "help": "A evapotranspiração real é a soma da transpiração, da evaporação do solo e da interceptação."},
+                {"name": "passo", "label": "Passo", "kind": "choice", "required": True, "choices": PASSOS_WAPOR, "default": PASSOS_WAPOR[0], "help": "O total do ano ou do mês, ou a média por dia do decêndio."},
+                ANO_WAPOR,
+                MES_WAPOR,
+                DECENDIO_WAPOR,
+            ],
+        },
+    ),
+    (
+        "Tempo e clima",
+        "Clima",
+        {
+            "id": "wapor-umidade",
+            "label": "Umidade relativa do solo a 300 m (WaPOR, FAO)",
+            "help": "A umidade relativa da zona das raízes, de 0% (no ponto de murcha) a 100% (na capacidade de campo), num decêndio, estimada a 300 m pelo balanço de energia do WaPOR: onde a planta transpira menos do que poderia, o solo está mais seco." + FIM_WAPOR,
+            "icon": "classify",
+            "params": "{\"ano\"?: de 2018 em diante (padrão: o último decêndio publicado), \"mes\"?: de 1 a 12, \"decendio\"?: de 1 a 3, \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [ANO_WAPOR, MES_WAPOR, DECENDIO_WAPOR],
+        },
+    ),
+    (
+        "Tempo e clima",
+        "Clima",
+        {
+            "id": "gaez-clima",
+            "label": "Clima agrícola (GAEZ v5, FAO)",
+            "help": "Um indicador do clima para a agricultura, a 5′ (cerca de 9 km), na média de 1981–2000 ou de 2001–2020 (clima AgERA5): a classe de Köppen-Geiger, o período de crescimento (os dias do ano com água e temperatura para as plantas crescerem), a razão entre a chuva e a evapotranspiração potencial, a temperatura média, a chuva do ano ou os dias de geada. Numa grade mais fina que 9 km, fica na resolução do dado, fora da grade do projeto." + FIM_GAEZ,
+            "icon": "brightness",
+            "params": "{\"indicador\"?: \"koppen\" (padrão) | \"periodo-crescimento\" | \"p-pet\" | \"temperatura\" | \"chuva\" | \"dias-geada\", \"periodo\"?: \"2001-2020\" (padrão) | \"1981-2000\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "indicador", "label": "Indicador", "kind": "choice", "required": True, "choices": INDICADORES_GAEZ, "default": INDICADORES_GAEZ[0], "help": "O Köppen vem em classes, com o nome de cada uma; os outros, em valores."},
+                {"name": "periodo", "label": "Período", "kind": "choice", "required": True, "choices": PERIODOS_CLIMA_GAEZ, "default": PERIODOS_CLIMA_GAEZ[0], "help": "A média de 20 anos do clima observado (AgERA5)."},
+            ],
+        },
+    ),
+    (
+        "Água",
+        "Recursos hídricos",
+        {
+            "id": "agua-superficial",
+            "label": "Água superficial 1984–2020 (JRC)",
+            "help": "Onde houve água em 37 anos de imagens do Landsat, a 30 m, do Global Surface Water do JRC (Comissão Europeia e Google): a ocorrência (% dos meses com água), a recorrência (% dos anos em que ela voltou), os meses com água em 2020, a mudança da ocorrência de 1984–1999 para 2000–2020 ou as transições (água permanente, sazonal, nova, perdida...). Mostra as várzeas, as lagoas temporárias e os reservatórios que encolheram. Só a área, lida dos blocos de 10° do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login.",
+            "icon": "raster_layer",
+            "params": "{\"camada\"?: \"ocorrencia\" (padrão) | \"recorrencia\" | \"sazonalidade\" | \"mudanca\" | \"transicoes\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "camada", "label": "Camada", "kind": "choice", "required": True, "choices": CAMADAS_AGUA, "default": CAMADAS_AGUA[0], "help": "A ocorrência diz quanto tempo houve água; a recorrência, se ela volta todo ano; a mudança e as transições, o que ganhou ou perdeu água entre os dois períodos."},
+            ],
+        },
+    ),
+    (
+        "Água",
+        "Recursos hídricos",
+        {
+            "id": "inundacao-glofas",
+            "label": "Inundação por tempo de retorno (GloFAS, JRC)",
+            "help": "A profundidade da água numa cheia de 10, 20, 50, 75, 100, 200 ou 500 anos de tempo de retorno, nos mapas globais de perigo de inundação do JRC (CEMS-GloFAS 2.1, modelos LISFLOOD e LISFLOOD-FP), a 90 m. Só nos rios de bacia maior que uns 500 km²: os córregos não entram, e fora da mancha da cheia fica sem dado. Só a área, lida dos blocos de 10° da cópia do Source Cooperative, posta na grade do projeto e recortada pelo contorno; sem login. Licença CC BY 4.0.",
+            "icon": "raster_layer",
+            "params": "{\"retorno\"?: 10 | 20 | 50 | 75 | 100 (padrão) | 200 | 500, \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "retorno", "label": "Tempo de retorno", "kind": "choice", "required": True, "choices": RETORNOS_GLOFAS, "default": RETORNOS_GLOFAS[4], "help": "A cheia de 100 anos tem 1% de chance de ser igualada ou passada em cada ano; a de 10 anos, 10%."},
+            ],
         },
     ),
     (
@@ -1622,6 +1812,17 @@ EM_MENUS = [
             "id": "elevacao",
             "label": "Elevação (Copernicus GLO-30)",
             "help": "Copernicus GLO-30 recortado pela área e posto na grade do projeto (Grade do projeto, no grupo Área). Só a área, lida de cada tile de 1° que ela toca (até 250 por clique: um estado), sem login. Sem grade, o primeiro clique cria a padrão da área. No app web, que ainda não lê só a área, tiles inteiros (até 4).",
+            "icon": "relief",
+            "params": "{\"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30); com grade, só o da grade é aceito}",
+        },
+    ),
+    (
+        "Meio físico",
+        "Relevo",
+        {
+            "id": "hand",
+            "label": "Altura acima da drenagem (HAND, ASF)",
+            "help": "A altura acima da drenagem mais próxima (HAND) da ASF a 30 m: o desnível de cada célula até o fundo do canal para onde ela drena, calculado sobre o Copernicus GLO-30 de 2021. Valores baixos marcam as várzeas, as baixadas e os solos sujeitos a encharcar; serve ao mapeamento de solos, às áreas úmidas e às APPs de margem. Só a área, lida de cada tile de 1° que ela toca (até 250 por clique), posta na grade do projeto e recortada pelo contorno; sem login. No app web, que ainda não lê só a área, tiles inteiros (até 4).",
             "icon": "relief",
             "params": "{\"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30); com grade, só o da grade é aceito}",
         },
@@ -1700,6 +1901,39 @@ EM_MENUS = [
     ),
     (
         "Meio físico",
+        "Aptidão agrícola",
+        {
+            "id": "gaez-aptidao",
+            "label": "Aptidão e rendimento atingível por cultura (GAEZ v5, FAO)",
+            "help": "A aptidão da terra para uma cultura, do zoneamento agroecológico global da FAO e do IIASA: a classe (de muito alta a inapta), o índice de 0 a 100 ou o rendimento atingível (kg de matéria seca por ha), em toda a terra ou só na lavoura de hoje, com sequeiro ou irrigação e insumo alto ou baixo. Combina o clima, o solo e o relevo. A 30″ (cerca de 1 km) em 1981–2000 e 2001–2020; nos cenários futuros (média de 5 modelos CMIP6), a 5′ (cerca de 9 km). Um modelo global: para o zoneamento de risco, há o ZARC do MAPA." + FIM_GAEZ,
+            "icon": "graduated",
+            "params": "{\"cultura\"?: \"soja\" (padrão) | \"milho\" | \"cana\" | \"cafe\" | \"feijao\" | \"feijao-caupi\" | \"arroz-sequeiro\" | \"arroz-irrigado\" | \"mandioca\" | \"trigo\" | \"algodao\" | \"sorgo\" | \"amendoim\" | \"girassol\" | \"citros\" | \"banana\" | \"cacau\" | \"dende\" | \"macauba\" | \"seringueira\" | \"batata\" | \"tomate\" | \"braquiaria\" | \"pastagem\", \"medida\"?: \"classe\" (padrão) | \"indice\" | \"rendimento\" | \"rendimento-lavoura-atual\", \"manejo\"?: \"sequeiro-alto\" (padrão) | \"sequeiro-baixo\" | \"irrigado-alto\" | \"irrigado-baixo\", \"periodo\"?: \"2001-2020\" (padrão) | \"1981-2000\" | \"2021-2040\" | \"2041-2060\" | \"2061-2080\" | \"2081-2100\", \"cenario\"?: \"ssp370\" (padrão) | \"ssp126\" | \"ssp585\" (só no futuro), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "cultura", "label": "Cultura", "kind": "choice", "required": True, "choices": CULTURAS_GAEZ, "default": CULTURAS_GAEZ[0], "help": "24 das 78 culturas do GAEZ v5: as que importam no Brasil."},
+                {"name": "medida", "label": "O que mostrar", "kind": "choice", "required": True, "choices": MEDIDAS_GAEZ, "default": MEDIDAS_GAEZ[0], "help": "A classe vem com o nome de cada uma; o rendimento é em kg de matéria seca por ha."},
+                {"name": "manejo", "label": "Manejo", "kind": "choice", "required": True, "choices": MANEJOS_GAEZ, "default": MANEJOS_GAEZ[0], "help": "Insumo alto: cultivares melhoradas, adubação, controle de pragas e máquinas. Insumo baixo: sem adubação, com trabalho manual. A FAO não tem o insumo baixo nos cenários futuros nem para a braquiária e a macaúba, e não tem cenários futuros para a pastagem: o plugin recusa esses pedidos."},
+                {"name": "periodo", "label": "Período do clima", "kind": "choice", "required": True, "choices": PERIODOS_GAEZ, "default": PERIODOS_GAEZ[0], "help": "O passado a cerca de 1 km; o futuro só sai a cerca de 9 km."},
+                {"name": "cenario", "label": "Cenário (no futuro)", "kind": "choice", "required": True, "choices": CENARIOS_GAEZ, "default": CENARIOS_GAEZ[0], "help": "O cenário de emissões dos períodos futuros; no passado, não conta."},
+            ],
+        },
+    ),
+    (
+        "Meio físico",
+        "Solos",
+        {
+            "id": "gaez-qualidade-solo",
+            "label": "Qualidades do solo para a agricultura (GAEZ v5, FAO)",
+            "help": "As qualidades do solo para a agricultura do GAEZ v5, a 30″ (cerca de 1 km), do HWSD v2: a que mais limita a terra (em classes), ou a nota de 0 (a pior) a 1 (sem limitação) de uma das sete: disponibilidade e retenção de nutrientes, enraizamento, oxigênio para as raízes, sais e sódio, calcário e gesso e trabalhabilidade, com insumo alto ou baixo. A unidade de mapa de solo de 1 km mistura solos: serve para regiões, não para a fazenda." + FIM_GAEZ,
+            "icon": "classify",
+            "params": "{\"qualidade\"?: \"limitante\" (padrão) | \"nutrientes\" | \"retencao\" | \"enraizamento\" | \"oxigenio\" | \"sais\" | \"cal-gesso\" | \"trabalhabilidade\", \"insumo\"?: \"alto\" (padrão) | \"baixo\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "qualidade", "label": "Qualidade", "kind": "choice", "required": True, "choices": QUALIDADES_GAEZ, "default": QUALIDADES_GAEZ[0], "help": "A que mais limita vem em classes; as outras, com a nota de 0 a 1."},
+                {"name": "insumo", "label": "Insumo", "kind": "choice", "required": True, "choices": INSUMOS_GAEZ, "default": INSUMOS_GAEZ[0], "help": "Com insumo alto, a adubação e a calagem tiram parte das limitações de nutrientes."},
+            ],
+        },
+    ),
+    (
+        "Meio físico",
         "Solos",
         {
             "id": "solo-pontos",
@@ -1725,6 +1959,21 @@ EM_MENUS = [
             "form": [
                 {"name": "dado", "label": "Dado", "kind": "choice", "required": True, "choices": DADOS_MBSOLO, "default": DADOS_MBSOLO[0], "help": "O estoque de carbono de 0 a 30 cm de cada coleta (um ponto por coleta, com o ano), ou um dado da textura de uma camada."},
                 {"name": "profundidade", "label": "Profundidade", "kind": "choice", "required": True, "choices": PROFUNDIDADES_MBSOLO, "default": PROFUNDIDADES_MBSOLO[1], "help": "Só na textura: a camada do perfil que contém essa profundidade, a partir da superfície."},
+            ],
+        },
+    ),
+    (
+        "Meio físico",
+        "Solos",
+        {
+            "id": "solo-hybras",
+            "label": "Propriedades hídricas do solo (HYBRAS)",
+            "help": "Os horizontes de solo do HYBRAS, a base hidrofísica dos solos do Brasil (Ottoni et al., 2018; SGB): 1.075 horizontes de 445 perfis, com a água retida a 33 e a 1.500 kPa, a água disponível, a condutividade saturada, a densidade, a porosidade e os parâmetros de van Genuchten. Fica o horizonte que contém a profundidade escolhida. Medidas de laboratório, poucas e desiguais: a maioria no RS, em SP e no RJ. Os pontos se empilham: muitos perfis de um estudo dividem a coordenada do estudo (campo lugar), e 262 horizontes estão no centro do município ou do estado (campo coord_origem). A licença não é declarada: use com a citação. Precisa de um RustGIS depois da 0.8.0, que lê a planilha dentro do zip do RIGEO.",
+            "icon": "point_layer",
+            "params": "{\"propriedade\"?: \"agua-disponivel\" (padrão) | \"capacidade-de-campo\" | \"ponto-de-murcha\" | \"ksat\" | \"densidade\" | \"porosidade\", \"profundidade\"?: 5, 10 (padrão), 30, 50 ou 100 cm (o horizonte que contém essa profundidade)}",
+            "form": [
+                {"name": "propriedade", "label": "Propriedade", "kind": "choice", "required": True, "choices": PROPRIEDADES_HYBRAS, "default": PROPRIEDADES_HYBRAS[0], "help": "O que colore os pontos. Todas as propriedades e os parâmetros de van Genuchten ficam nos campos de cada ponto."},
+                {"name": "profundidade", "label": "Profundidade", "kind": "choice", "required": True, "choices": PROFUNDIDADES_SOLO, "default": PROFUNDIDADES_SOLO[1], "help": "O horizonte do perfil que contém essa profundidade, a partir da superfície."},
             ],
         },
     ),
@@ -1794,6 +2043,77 @@ EM_MENUS = [
         },
     ),
 ]
+
+# Os temas do MapBiomas pela API da plataforma (src/mapbiomas.rs): um comando por tema, com o
+# subtema escolhido na janela, o ano quando há série, o início do período nos subtemas de período e
+# os filtros (a profundidade do solo, o mês, a estação...). A tabela dos subtemas (mapbiomas.json) é
+# feita pelo scripts/mapbiomas_tabela.py. (tópico, subtópico, id, rótulo, o que é)
+TEMAS_MAPBIOMAS = [
+    ("Meio físico", "Solos", "mapbiomas-solo", "Solo (MapBiomas)", "Os mapas do MapBiomas Solo (Coleção 3, beta), feitos com as amostras do SoilData e imagens de satélite: o estoque de carbono orgânico de 0 a 30 cm, ano a ano; a argila, a areia e o silte, de 10 em 10 cm até 1 m; as classes, os grupos e os subgrupos texturais; e a profundidade em que os fragmentos grossos passam de 50% ou 90% do volume (pedregosidade). A profundidade vale para a granulometria (0 a 10 cm até 90 a 100 cm) e para as texturas (0 a 10, 0 a 20, 0 a 30, 20 a 40, 30 a 60 e 60 a 100 cm)."),
+    ("Vegetação e meio ambiente", "Queimadas", "mapbiomas-fogo", "Fogo (MapBiomas)", "As cicatrizes de fogo do MapBiomas Fogo, mapeadas em imagens Landsat: a área queimada no ano, o mês da queimada, o tamanho da cicatriz, a severidade (beta) e os anos desde o fogo anterior; e, num período, a área queimada acumulada, a frequência, o ano do último fogo e o intervalo médio de retorno."),
+    ("Vegetação e meio ambiente", "Desmatamento", "mapbiomas-perda", "Perda de vegetação nativa (MapBiomas)", "A supressão da vegetação nativa mapeada pelo MapBiomas a partir da série de uso e cobertura: a perda no ano (primária ou secundária), a perda de vegetação primária por tipo de vegetação e, num período, a perda acumulada, o ano da última perda e a frequência."),
+    ("Vegetação e meio ambiente", "Vegetação", "mapbiomas-secundaria", "Vegetação secundária (MapBiomas)", "A vegetação que voltou onde houve uso antrópico, pelo MapBiomas: a vegetação secundária consolidada, a recuperação no ano, a recuperação por tipo de vegetação e, num período, a idade da vegetação secundária."),
+    ("Sociedade e economia", "Agricultura", "mapbiomas-pastagem", "Pastagem (MapBiomas)", "As pastagens do MapBiomas: o vigor (baixo, médio e alto), a idade, a biomassa e, num período, as transições do vigor."),
+    ("Sociedade e economia", "Agricultura", "mapbiomas-agricultura", "Agricultura (MapBiomas)", "A agricultura do MapBiomas: as lavouras do uso agrícola (soja, cana, arroz, algodão, café, citros...), a segunda safra (milho, algodão e outras), os ciclos de cultivo no ano e a média de ciclos por ano (a 10 m, com o Sentinel-2). Os sistemas de irrigação têm o comando deles."),
+    ("Água", "Recursos hídricos", "mapbiomas-agua", "Água (MapBiomas)", "A superfície de água do MapBiomas Água, mapeada em imagens Landsat: a água no ano, os tipos de corpos d'água (naturais, hidrelétricas, reservatórios, aquicultura), os meses com água, a tendência e, num período, a frequência, o tempo de permanência e os anos desde a última ocorrência."),
+    ("Vegetação e meio ambiente", "Desmatamento", "mapbiomas-degradacao", "Degradação (MapBiomas)", "Os vetores de degradação da vegetação nativa do MapBiomas: o tamanho, a morfologia e o isolamento dos fragmentos, a área de borda, a frequência do distúrbio de dossel, a frequência do fogo e o tempo desde o último, o corte seletivo e a idade da vegetação secundária."),
+    ("Infraestrutura", "Edificações", "mapbiomas-urbano", "Urbano (MapBiomas)", "As áreas urbanizadas do MapBiomas: a área urbanizada no ano, a vegetação urbana, os períodos de urbanização, a declividade e a altura sobre a drenagem mais próxima na área urbana, a ilha de calor (intensidade e classes, no verão ou no inverno, beta) e a luz noturna (beta)."),
+    ("Tempo e clima", "Desastres", "mapbiomas-risco", "Risco climático (MapBiomas)", "O risco climático do MapBiomas: as áreas urbanizadas suscetíveis a deslizamentos e a inundação, alagamento ou enxurrada (médio, alto e muito alto) e o Índice de Segurança Hídrica."),
+    ("Tempo e clima", "Atmosfera", "mapbiomas-atmosfera", "Atmosfera (MapBiomas)", "O clima do MapBiomas Atmosfera, em células de cerca de 11 km: a precipitação, os dias sem chuva e com chuva persistente, as temperaturas do ar (mínima, média e máxima) e da superfície, as anomalias, as taxas de variação da temperatura por década, o déficit de pressão de vapor e o material particulado (MP10 e MP2,5), no ano ou num mês."),
+    ("Vegetação e meio ambiente", "Vegetação", "mapbiomas-costeira", "Zona costeira (MapBiomas)", "A zona costeira do MapBiomas: as classes naturais costeiras (mangue, apicum, marisma, restinga, praia e duna...) e os recifes costeiros."),
+    ("Vegetação e meio ambiente", "Vegetação", "mapbiomas-fitofisionomia", "Fitofisionomia (MapBiomas)", "O módulo de fitofisionomia do MapBiomas: o uso e a cobertura dentro de cada fitofisionomia do mapa de vegetação do IBGE e a fitofisionomia da vegetação nativa de cada classe."),
+    ("Vegetação e meio ambiente", "Uso e cobertura", "mapbiomas-cobertura-10m", "Uso e cobertura 10 m (MapBiomas)", "O uso e a cobertura da terra do MapBiomas a 10 m (Coleção 4 beta, 2017 em diante), feito com o Sentinel-2 e o Satellite Embedding (AlphaEarth Foundations, Google): mostra o que a de 30 m não vê, como as matas ciliares nas APPs dos rios."),
+]
+FIM_MAPBIOMAS = " Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web."
+
+
+def tabela_mapbiomas() -> list[dict]:
+    """Os subtemas do MapBiomas (mapbiomas.json)."""
+    return json.loads((ROOT / "mapbiomas.json").read_text(encoding="utf-8"))
+
+
+def periodo_do_subtema(s: dict) -> str:
+    """Os anos de um subtema, para a janela ("1985 a 2024", "mapa único")."""
+    if not s["anos"]:
+        return "mapa único"
+    a, b = s["anos"]
+    return f"período de {a} a {b}" if s["tipo"] == "intervalo" else f"{a} a {b}"
+
+
+def comando_mapbiomas(cid: str, rotulo: str, o_que_e: str) -> dict:
+    """O comando de um tema do MapBiomas, com a janela feita da tabela."""
+    subs = [s for s in tabela_mapbiomas() if s["comando"] == cid]
+    if not subs:
+        sys.exit(f"mapbiomas.json: {cid} não tem subtemas")
+    lista = "; ".join(f"{s['nome']} ({periodo_do_subtema(s)})" for s in subs)
+    form = [{"name": "subtema", "label": "Subtema", "kind": "choice", "required": True, "choices": [s["nome"] for s in subs], "default": subs[0]["nome"], "help": f"O mapa: {lista}."}]
+    params = ["\"subtema\"?: " + " | ".join(f"\"{s['id']}\"" + (" (padrão)" if i == 0 else "") for i, s in enumerate(subs))]
+    datados = [s for s in subs if s["anos"]]
+    if datados:
+        anos = [y for s in datados for y in s["anos"]]
+        form.append({"name": "ano", "label": "Ano (vazio: o último)", "kind": "number", "help": f"O ano do mapa, ou o fim do período, de {min(anos)} a {max(anos)} conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."})
+        params.append(f"\"ano\"?: de {min(anos)} a {max(anos)}, conforme o subtema (padrão: o último dele)")
+    if any(s["tipo"] == "intervalo" for s in subs):
+        form.append({"name": "desde", "label": "Desde (períodos; vazio: o primeiro ano)", "kind": "number", "help": "O início do período, nos subtemas de período (a frequência, o acumulado, o último ano...). Vazio: o primeiro ano da série."})
+        params.append("\"desde\"?: o início do período, nos subtemas de período (padrão: o primeiro ano)")
+    filtros: dict[str, dict] = {}
+    for s in subs:
+        f = s["filtro"]
+        if not f:
+            continue
+        g = filtros.setdefault(f["param"], {"rotulo": f["rotulo"], "opcoes": [], "padrao": next(r for v, r in f["opcoes"] if v == f["padrao"]), "de": []})
+        g["de"].append(s["nome"])
+        for v, r in f["opcoes"]:
+            if (v, r) not in g["opcoes"]:
+                g["opcoes"].append((v, r))
+    for param, g in filtros.items():
+        rotulos = [r for _, r in g["opcoes"]]
+        form.append({"name": param, "label": g["rotulo"], "kind": "choice", "required": True, "choices": rotulos, "default": g["padrao"], "help": f"Vale para {', '.join(g['de'])}; nos outros subtemas, não conta."})
+        params.append(f"\"{param}\"?: " + " | ".join(f"\"{v}\"" for v, _ in g["opcoes"]) + f" (padrão \"{next(v for v, r in g['opcoes'] if r == g['padrao'])}\")")
+    return {"id": cid, "label": rotulo, "help": o_que_e + FIM_MAPBIOMAS, "icon": "web_map", "params": "{" + ", ".join(params) + "}", "form": form}
+
+
+EM_MENUS += [(topico, menu, comando_mapbiomas(cid, rotulo, texto)) for topico, menu, cid, rotulo, texto in TEMAS_MAPBIOMAS]
 # Os comandos das abas Sobre, só nos botões do fim do painel (fora da aba do RustGIS).
 SOBRE_ABAS = [
     {
@@ -1924,6 +2244,7 @@ FOLHAS_PROPRIAS = {
     "sgb-cartas-anomalia",
     "solo-pontos",
     "mapbiomas-solo-pontos",
+    "solo-hybras",
     "sgb-suscet-corrida",
     "sgb-afloramentos",
     "sgb-geocronologia",
@@ -2051,7 +2372,7 @@ TOPICOS = {
     "Área": ["Amostragem"],
     "Território": ["Limites", "Cartografia", "Recortes especiais", "Zoneamento ecológico-econômico", "Cadastro fundiário", "Terras indígenas"],
     "Sociedade e economia": ["População", "Economia", "Agricultura", "Eleições", "Saúde"],
-    "Meio físico": ["Geologia e recursos minerais", "Geofísica", "Riscos geológicos", "Relevo", "Solos"],
+    "Meio físico": ["Geologia e recursos minerais", "Geofísica", "Riscos geológicos", "Relevo", "Solos", "Aptidão agrícola"],
     "Tempo e clima": ["Previsão", "Chuva observada", "Desastres", "Clima", "Clima passado (ERA5)", "Clima futuro", "Satélites do JAXA", "Atmosfera"],
     "Água": ["Hidrografia", "Vazão e nível", "Bacias", "Recursos hídricos"],
     "Vegetação e meio ambiente": ["Vegetação", "Cubo de dados do INPE", "Uso e cobertura", "Desmatamento", "Queimadas", "Áreas protegidas", "Fiscalização"],
@@ -2063,7 +2384,7 @@ GRUPOS = list(TOPICOS)
 # irrigação do GMIA fica na Água e também na Agricultura, ao lado do Censo Agropecuário. Os mapas de
 # seca do GDO ficam no Clima e também nos Solos (a umidade do solo), e as cenas do EMIT também. Os do GRACE
 # ficam no Clima e também na Água (a água subterrânea).
-TAMBEM = [("Sociedade e economia", "Agricultura", "mapbiomas-irrigacao"), ("Sociedade e economia", "Agricultura", "irrigacao-gmia"), ("Tempo e clima", "Clima", "risco-fogo"), ("Meio físico", "Solos", "gdo-seca"), ("Meio físico", "Solos", "emit-cenas"), ("Água", "Recursos hídricos", "grace-seca")]
+TAMBEM = [("Sociedade e economia", "Agricultura", "mapbiomas-irrigacao"), ("Sociedade e economia", "Agricultura", "irrigacao-gmia"), ("Tempo e clima", "Clima", "risco-fogo"), ("Meio físico", "Solos", "gdo-seca"), ("Meio físico", "Solos", "emit-cenas"), ("Água", "Recursos hídricos", "grace-seca"), ("Meio físico", "Solos", "wapor-umidade"), ("Meio físico", "Aptidão agrícola", "gaez-qualidade-solo"), ("Meio físico", "Aptidão agrícola", "mg-aptidao"), ("Sociedade e economia", "Agricultura", "gaez-aptidao")]
 
 # O ícone de um subtópico, quando um dos ícones do RustGIS diz mais que a geometria da primeira
 # camada (o plugin só pode usar os ícones do RustGIS, pelo nome).
@@ -2080,6 +2401,7 @@ MENU_ICONES = {
     "Geologia e recursos minerais": "bands",
     "Relevo": "relief",
     "Solos": "classify",
+    "Aptidão agrícola": "graduated",
     "Saúde": "point_layer",
     "Previsão": "time_next",
     "Chuva observada": "history",

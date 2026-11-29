@@ -35,7 +35,6 @@ const NOTA_POWER: &str = "Células de 0,625° × 0,5° (cerca de 55 × 65 km) da
 const NOTA_IRRIGACAO: &str =
     "Porcentagem de cada célula de 5′ (cerca de 9 km) equipada para irrigação por volta de 2005; a área de fato irrigada pode ser menor.";
 const NOTA_AQUEDUCT: &str = "Por sub-bacia (HydroBASINS, nível 6) e unidade administrativa: a retirada anual de água para todos os usos dividida pela oferta renovável de superfície e subterrânea.";
-const NOTA_IRRIGACAO_MAPBIOMAS: &str = "Cores da legenda oficial do MapBiomas: roxo, pivô central; azul-claro, outros sistemas de irrigação; rosa, inundação (arroz irrigado). Mapa do Brasil inteiro, não recortado pela área.";
 const NOTA_COBERTURA_MAPBIOMAS: &str =
     "Cores da legenda oficial do MapBiomas (brasil.mapbiomas.org). Mapa do Brasil inteiro, não recortado pela área.";
 const NOTA_RISCO_FOGO: &str = "Perigo meteorológico de fogo do modelo do INPE (versão 11), não a ocorrência de fogo. Classes do INPE: mínimo, abaixo de 0,15; baixo, de 0,15 a 0,40; médio, de 0,40 a 0,70; alto, de 0,70 a 0,95; crítico, acima de 0,95.";
@@ -83,6 +82,13 @@ const NOTA_LUZES: &str = "Número relativo, sem unidade. A série usa o satélit
 const NOTA_NDVI_COPERNICUS: &str = "Células de cerca de 300 m, com um valor para cada 10 dias. Sem cor: água ou sem dado.";
 const NOTA_BAM: &str = "Previsão de uma rodada do BAM, o modelo global do CPTEC/INPE, em células de cerca de 20 km interpoladas para a grade: mostra a variação regional, não a chuva de uma encosta nem de uma tempestade isolada.";
 
+const NOTA_MODIS: &str = "Do satélite MODIS (NASA), em células de cerca de 500 m: queimadas pequenas, sob a copa ou de menos de um dia de fumaça escapam. Para os focos de calor e as cicatrizes do Brasil, o INPE e o MapBiomas Fogo.";
+const NOTA_MODIS_ET: &str = "Modelo do MODIS (NASA, MOD16) com o clima de uma reanálise e a vegetação vista pelo satélite, em células de cerca de 500 m: cidades, água e solo exposto ficam sem valor (no centro de Viçosa, o mapa sai vazio).";
+const NOTA_GHSL: &str = "Modelo global do JRC (Comissão Europeia) com o Landsat, o Sentinel-2 e os censos: a população vem do censo de cada país distribuída pela área construída, em células de cerca de 90 m (a urbanização, de 1 km). 2025 e 2030 são projeções.";
+const NOTA_GPW: &str = "Mapa de um modelo de aprendizado de máquina sobre o Landsat, a 30 m: pastagem é a área com pelo menos 30% de vegetação baixa de gramíneas, até 50% de copa de árvores. Sem cor: outro uso.";
+const NOTA_AGUA: &str = "Do Landsat, de 1984 a 2020, em células de cerca de 30 m: só onde houve água em algum mês. Nuvens, sombras e rios estreitos (menos de 30 m) escapam.";
+const NOTA_GLOFAS: &str = "Modelo global (LISFLOOD e LISFLOOD-FP) dos rios de bacia maior que uns 500 km², em células de cerca de 90 m: não vê os córregos nem as obras de proteção. Fora da mancha, sem dado.";
+const NOTA_HAND: &str = "Desnível de cada célula até o fundo do canal mais próximo para onde ela drena, na rede tirada do Copernicus GLO-30 (de superfície: na mata, conta a altura das copas). Valores baixos marcam várzeas e baixadas sujeitas a encharcar.";
 const NOTA_GRACE: &str = "Percentil (0 seco, 100 úmido) da semana na distribuição de 1948 a 2012 do mesmo lugar e da mesma época: 5 é mais seco que em 95% do tempo. Não é a quantidade de água. Células de 0,25° (cerca de 28 km) de um modelo da NASA que assimila os satélites GRACE e GRACE-FO.";
 
 const NOTA_METANO: &str = "Metano na coluna de ar, não a emissão de cada lugar: o valor cai com a altitude (há menos ar acima) e varia com a estação. Grade de 0,1° (cerca de 11 km) calculada pelo BrasilData dos pixels de boa qualidade do satélite.";
@@ -437,6 +443,80 @@ pub fn receita(nome: &str) -> Option<Receita> {
             nota: Some(NOTA_GEM15),
         });
     }
+    if let Some(c) = crate::gsw::Camada::da_camada(nome) {
+        let barra = match c {
+            crate::gsw::Camada::Ocorrencia => Some(("Meses com água (%)".into(), 5)),
+            crate::gsw::Camada::Recorrencia => Some(("Anos em que a água voltou (%)".into(), 5)),
+            crate::gsw::Camada::Sazonalidade => Some(("Meses com água".into(), 5)),
+            crate::gsw::Camada::Mudanca => Some(("Mudança (pontos percentuais)".into(), 5)),
+            crate::gsw::Camada::Transicoes => None,
+        };
+        let titulo = c.titulo();
+        return Some(Receita {
+            subtitulo: format!("{}{} (JRC Global Surface Water, Landsat)", titulo[..1].to_uppercase(), &titulo[1..]),
+            barra,
+            legenda: None,
+            nota: Some(NOTA_AGUA),
+        });
+    }
+    if let Some((c, ano)) = crate::ghsl::da_camada(nome) {
+        use crate::ghsl::Camada;
+        let projecao = if ano > 2020 && c != Camada::Altura { ", projeção" } else { "" };
+        let (titulo, barra) = match c {
+            Camada::Populacao => ("População", Some(("Habitantes por km²".into(), 5))),
+            Camada::Construido => ("Área construída", Some(("Área construída (% da célula)".into(), 5))),
+            Camada::Altura => ("Altura média das construções", Some(("Altura (m)".into(), 5))),
+            Camada::Urbanizacao => ("Grau de urbanização", None),
+        };
+        return Some(Receita {
+            subtitulo: format!("{titulo} em {ano}{projecao} (GHSL R2023A, Comissão Europeia, JRC)"),
+            barra,
+            legenda: None,
+            nota: Some(NOTA_GHSL),
+        });
+    }
+    if let Some((c, ano)) = crate::gpw::da_camada(nome) {
+        let (titulo, barra) = match c {
+            crate::gpw::Camada::Classe => ("Pastagens", None),
+            crate::gpw::Camada::Cultivada => ("Probabilidade de pastagem cultivada", Some(("Probabilidade (%)".into(), 5))),
+            crate::gpw::Camada::Natural => ("Probabilidade de pastagem natural ou seminatural", Some(("Probabilidade (%)".into(), 5))),
+        };
+        return Some(Receita {
+            subtitulo: format!("{titulo} em {ano} (Global Pasture Watch, 30 m)"),
+            barra,
+            legenda: None,
+            nota: Some(NOTA_GPW),
+        });
+    }
+    if let Some((p, ano, mes)) = crate::modis::da_camada(nome) {
+        let (subtitulo, barra) = match (p, mes) {
+            (crate::modis::Produto::AreaQueimada, Some(m)) => (format!("Área queimada em {m:02}/{ano} (MODIS MCD64A1, 500 m)"), None),
+            (crate::modis::Produto::AreaQueimada, None) => {
+                (format!("Área queimada em {ano}, pelo mês da última queima (MODIS MCD64A1, 500 m)"), None)
+            }
+            (crate::modis::Produto::Evapotranspiracao, _) => {
+                (format!("Evapotranspiração de {ano} (MODIS MOD16A3GF, 500 m)"), Some(("Evapotranspiração (mm por ano)".into(), 5)))
+            }
+        };
+        let nota = if p == crate::modis::Produto::Evapotranspiracao { NOTA_MODIS_ET } else { NOTA_MODIS };
+        return Some(Receita { subtitulo, barra, legenda: None, nota: Some(nota) });
+    }
+    if let Some(rp) = crate::glofas::da_camada(nome) {
+        return Some(Receita {
+            subtitulo: format!("Profundidade da inundação dos rios numa cheia de {rp} anos (GloFAS, JRC)"),
+            barra: Some(("Profundidade (m)".into(), 5)),
+            legenda: None,
+            nota: Some(NOTA_GLOFAS),
+        });
+    }
+    if n == "Altura acima da drenagem (HAND, ASF)" {
+        return Some(Receita {
+            subtitulo: "Altura acima da drenagem mais próxima (HAND, ASF, sobre o Copernicus GLO-30)".into(),
+            barra: Some(("Altura acima da drenagem (m)".into(), 5)),
+            legenda: None,
+            nota: Some(NOTA_HAND),
+        });
+    }
     if n == "Elevação (Copernicus GLO-30)" {
         return Some(Receita {
             subtitulo: "Elevação do terreno (Copernicus DEM GLO-30)".into(),
@@ -586,13 +666,13 @@ pub fn receita(nome: &str) -> Option<Receita> {
     }
     // Os mapas do MapBiomas para ver (mosaicos do Brasil inteiro, sem legenda no RustGIS): as cores
     // vão na nota.
-    if crate::mapbiomas::eh_da_irrigacao(nome) {
-        let ano = n.trim_start_matches("Sistemas de irrigação ").split(' ').next().unwrap_or("");
+    if let Some(s) = crate::mapbiomas::da_camada(nome) {
+        let sem_fonte = n.trim_end_matches(" (MapBiomas)");
         return Some(Receita {
-            subtitulo: format!("Sistemas de irrigação em {ano} (MapBiomas, 30 m)"),
+            subtitulo: format!("{sem_fonte} (MapBiomas, {})", s.resolucao),
             barra: None,
             legenda: None,
-            nota: Some(NOTA_IRRIGACAO_MAPBIOMAS),
+            nota: Some(s.nota.as_str()),
         });
     }
     if let Some(resto) = n.strip_prefix("Uso e cobertura ")
@@ -838,6 +918,10 @@ mod tests {
         assert_eq!(receita(&crate::luzes::camada(2024)).unwrap().barra, Some(("Luz (número relativo)".into(), 5)));
         let r = receita("BrasilData: NDVI de 11/10/2026 a 20/10/2026 (Copernicus 300 m)").unwrap();
         assert_eq!(r.subtitulo, "NDVI de 11/10/2026 a 20/10/2026 (Copernicus, Sentinel-3, 300 m)");
+        let et = crate::modis::camada(crate::modis::Produto::Evapotranspiracao, 2025, None);
+        assert_eq!(receita(&et).unwrap().nota, Some(NOTA_MODIS_ET));
+        let fogo = crate::modis::camada(crate::modis::Produto::AreaQueimada, 2024, None);
+        assert_eq!(receita(&fogo).unwrap().nota, Some(NOTA_MODIS));
         let r = receita("BrasilData: Seca (GRACE, NASA): água subterrânea, 23/11/2026").unwrap();
         assert_eq!((r.subtitulo.as_str(), r.barra), ("Percentil da água subterrânea, semana de 23/11/2026 (GRACE e GRACE-FO, NASA)", None));
         let r = receita(&crate::metano::camada(2023, Some(3))).unwrap();
@@ -878,9 +962,14 @@ mod tests {
         let aqueduct = crate::TEMAS.iter().find(|t| t.id == crate::aqueduct::TEMA).unwrap().camada_no_mapa();
         let r = receita(&aqueduct).unwrap();
         assert_eq!((r.barra, r.legenda), (None, Some("Estresse hídrico")));
-        let r = receita(&crate::mapbiomas::camada_da_irrigacao(2024)).unwrap();
-        assert_eq!(r.subtitulo, "Sistemas de irrigação em 2024 (MapBiomas, 30 m)");
-        assert!(r.nota.unwrap().contains("pivô central"));
+        let r = receita("BrasilData: Sistemas de irrigação 2024 (MapBiomas)").unwrap();
+        assert_eq!(r.subtitulo, "Sistemas de irrigação 2024 (MapBiomas, 30 m)");
+        assert!(r.nota.unwrap().contains("Pivô central"));
+        let r = receita("BrasilData: Fração argila, 0 a 10 cm (MapBiomas)").unwrap();
+        assert_eq!(r.subtitulo, "Fração argila, 0 a 10 cm (MapBiomas, 30 m)");
+        assert!(r.nota.unwrap().ends_with("Mapa do Brasil inteiro, não recortado pela área."));
+        let r = receita("BrasilData: Precipitação anual 2024 (MapBiomas)").unwrap();
+        assert_eq!(r.subtitulo, "Precipitação anual 2024 (MapBiomas, 11 km)");
         assert!(receita("BrasilData: Uso e cobertura 2025 (MapBiomas)").unwrap().subtitulo.ends_with("(MapBiomas, Coleção 11)"));
         let r = receita(&crate::risco_fogo::camada(9)).unwrap();
         assert_eq!(r.subtitulo, "Risco de fogo em setembro: média de 2001 a 2025 (INPE, Programa Queimadas)");
