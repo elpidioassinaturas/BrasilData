@@ -168,6 +168,20 @@ const SEM_RECORTE: &[&str] = &[
     // Os mapas do MapBiomas são do Brasil inteiro: a área não muda nada neles.
     "mapbiomas-cobertura",
     "mapbiomas-irrigacao",
+    "mapbiomas-solo",
+    "mapbiomas-fogo",
+    "mapbiomas-perda",
+    "mapbiomas-secundaria",
+    "mapbiomas-pastagem",
+    "mapbiomas-agricultura",
+    "mapbiomas-agua",
+    "mapbiomas-degradacao",
+    "mapbiomas-urbano",
+    "mapbiomas-risco",
+    "mapbiomas-atmosfera",
+    "mapbiomas-costeira",
+    "mapbiomas-fitofisionomia",
+    "mapbiomas-cobertura-10m",
 ];
 
 /// Roda o comando e, se ele traz uma camada de dados, põe a ficha dela no painel.
@@ -336,7 +350,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
             cobertura_mapbiomas(ano_do_mapbiomas(&req), req.params.get("recorte").and_then(Value::as_bool) != Some(false))
         }
         "inpe-focos-periodo" => focos_no_periodo(&req),
-        "mapbiomas-irrigacao" => irrigacao_mapbiomas(ano_do_mapbiomas(&req)),
+        id if mapbiomas::eh_tema(id) => tema_mapbiomas(&req),
         other => Err(format!("o BrasilData não tem o comando '{other}'")),
     }
 }
@@ -2249,8 +2263,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             || mapbiomas::eh_das_classes(&n)
         {
             lista.push(json!({"layer": n, "source": mapbiomas::CITACAO_RECORTE, "license": mapbiomas::LICENCA_RECORTE}));
-        } else if mapbiomas::eh_da_irrigacao(&n) {
-            lista.push(json!({"layer": n, "source": mapbiomas::CITACAO_IRRIGACAO, "license": mapbiomas::LICENCA}));
+        } else if let Some(s) = mapbiomas::da_camada(&n) {
+            lista.push(json!({"layer": n, "source": s.citacao, "license": mapbiomas::LICENCA}));
         } else if n == camada_de_saude() {
             lista.push(json!({"layer": n, "source": saude::CITACAO, "license": saude::LICENCA}));
         } else if soildata::eh_daqui(&n) {
@@ -5598,31 +5612,29 @@ fn cobertura_mapbiomas(ano: i64, recortar: bool) -> Result<Value, String> {
     Ok(json!({"tiles": nome, "year": ano, "notClipped": por_que}))
 }
 
-/// Os sistemas de irrigação do MapBiomas em `ano`: um mapa para ver, do Brasil inteiro (o
-/// MapBiomas não publica um arquivo deles que se leia pela janela da área).
-fn irrigacao_mapbiomas(ano: i64) -> Result<Value, String> {
-    if !(mapbiomas::PRIMEIRO_ANO..=mapbiomas::ULTIMO_ANO).contains(&ano) {
-        return Err(format!("ano é de {} a {}", mapbiomas::PRIMEIRO_ANO, mapbiomas::ULTIMO_ANO));
-    }
-    let r = host::call("host.fetch", json!({"url": mapbiomas::url_da_irrigacao(ano)}))?;
+/// Um tema do MapBiomas (o solo, o fogo, a água, a atmosfera...): o subtema escolhido, no ano,
+/// no período ou com o filtro pedido, como mapa para ver, do Brasil inteiro, com as cores da
+/// legenda oficial. A API da plataforma dá os mosaicos já pintados; o MapBiomas não publica um
+/// arquivo destes subtemas que se leia pela janela da área.
+fn tema_mapbiomas(req: &Request) -> Result<Value, String> {
+    let ano_do_painel = req.panel.get(mapbiomas::CONTROLE).and_then(Value::as_i64);
+    let p = mapbiomas::pedido(&req.id, &req.params, ano_do_painel)?;
+    let r = host::call("host.fetch", json!({"url": p.url()}))?;
     if r.get("pending").and_then(Value::as_bool) == Some(true) {
+        // No app web, o RustGIS roda o comando de novo quando a resposta chegar.
         return Ok(r);
     }
-    let url =
-        r.get("json").and_then(mapbiomas::mosaicos).ok_or_else(|| format!("a API do MapBiomas não deu o mapa de irrigação de {ano}"))?;
-    let nome = mapbiomas::camada_da_irrigacao(ano);
+    let nome = p.camada();
+    let url = r.get("json").and_then(mapbiomas::mosaicos).ok_or_else(|| format!("a API do MapBiomas não deu o mapa de {nome}"))?;
     // O endereço do Earth Engine vence em algumas horas: um novo clique troca o mapa.
     if mosaicos_no_mapa()?.contains(&nome) {
         host::run("map.removeTiles", json!({"name": nome}))?;
     }
-    host::run(
-        "map.addTiles",
-        json!({"url": url, "kind": "raster", "name": nome, "attribution": "MapBiomas, sistemas de irrigação (CC BY 4.0)", "maxZoom": 14}),
-    )?;
+    host::run("map.addTiles", json!({"url": url, "kind": "raster", "name": nome, "attribution": "MapBiomas (CC BY 4.0)", "maxZoom": 14}))?;
     avisar(&format!(
-        "{nome}: mapa para ver, com as cores da legenda oficial (roxo, pivô central; azul-claro, outros sistemas; rosa, inundação, o arroz irrigado); não é recortado pela área. Vale por algumas horas"
+        "{nome}: mapa para ver, do Brasil inteiro, com as cores da legenda oficial (brasil.mapbiomas.org); não é recortado pela área. Vale por algumas horas"
     ));
-    Ok(json!({"tiles": nome, "year": ano}))
+    Ok(json!({"tiles": nome, "subtheme": p.subtema.chave, "years": p.anos}))
 }
 
 /// A variável `v` do GEDI L4D na área, na grade do projeto: as janelas da área nos arquivos dos

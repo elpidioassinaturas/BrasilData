@@ -35,7 +35,6 @@ const NOTA_POWER: &str = "Células de 0,625° × 0,5° (cerca de 55 × 65 km) da
 const NOTA_IRRIGACAO: &str =
     "Porcentagem de cada célula de 5′ (cerca de 9 km) equipada para irrigação por volta de 2005; a área de fato irrigada pode ser menor.";
 const NOTA_AQUEDUCT: &str = "Por sub-bacia (HydroBASINS, nível 6) e unidade administrativa: a retirada anual de água para todos os usos dividida pela oferta renovável de superfície e subterrânea.";
-const NOTA_IRRIGACAO_MAPBIOMAS: &str = "Cores da legenda oficial do MapBiomas: roxo, pivô central; azul-claro, outros sistemas de irrigação; rosa, inundação (arroz irrigado). Mapa do Brasil inteiro, não recortado pela área.";
 const NOTA_COBERTURA_MAPBIOMAS: &str =
     "Cores da legenda oficial do MapBiomas (brasil.mapbiomas.org). Mapa do Brasil inteiro, não recortado pela área.";
 const NOTA_RISCO_FOGO: &str = "Perigo meteorológico de fogo do modelo do INPE (versão 11), não a ocorrência de fogo. Classes do INPE: mínimo, abaixo de 0,15; baixo, de 0,15 a 0,40; médio, de 0,40 a 0,70; alto, de 0,70 a 0,95; crítico, acima de 0,95.";
@@ -636,13 +635,13 @@ pub fn receita(nome: &str) -> Option<Receita> {
     }
     // Os mapas do MapBiomas para ver (mosaicos do Brasil inteiro, sem legenda no RustGIS): as cores
     // vão na nota.
-    if crate::mapbiomas::eh_da_irrigacao(nome) {
-        let ano = n.trim_start_matches("Sistemas de irrigação ").split(' ').next().unwrap_or("");
+    if let Some(s) = crate::mapbiomas::da_camada(nome) {
+        let sem_fonte = n.trim_end_matches(" (MapBiomas)");
         return Some(Receita {
-            subtitulo: format!("Sistemas de irrigação em {ano} (MapBiomas, 30 m)"),
+            subtitulo: format!("{sem_fonte} (MapBiomas, {})", s.resolucao),
             barra: None,
             legenda: None,
-            nota: Some(NOTA_IRRIGACAO_MAPBIOMAS),
+            nota: Some(s.nota.as_str()),
         });
     }
     if let Some(resto) = n.strip_prefix("Uso e cobertura ")
@@ -926,9 +925,14 @@ mod tests {
         let aqueduct = crate::TEMAS.iter().find(|t| t.id == crate::aqueduct::TEMA).unwrap().camada_no_mapa();
         let r = receita(&aqueduct).unwrap();
         assert_eq!((r.barra, r.legenda), (None, Some("Estresse hídrico")));
-        let r = receita(&crate::mapbiomas::camada_da_irrigacao(2024)).unwrap();
-        assert_eq!(r.subtitulo, "Sistemas de irrigação em 2024 (MapBiomas, 30 m)");
-        assert!(r.nota.unwrap().contains("pivô central"));
+        let r = receita("BrasilData: Sistemas de irrigação 2024 (MapBiomas)").unwrap();
+        assert_eq!(r.subtitulo, "Sistemas de irrigação 2024 (MapBiomas, 30 m)");
+        assert!(r.nota.unwrap().contains("Pivô central"));
+        let r = receita("BrasilData: Fração argila, 0 a 10 cm (MapBiomas)").unwrap();
+        assert_eq!(r.subtitulo, "Fração argila, 0 a 10 cm (MapBiomas, 30 m)");
+        assert!(r.nota.unwrap().ends_with("Mapa do Brasil inteiro, não recortado pela área."));
+        let r = receita("BrasilData: Precipitação anual 2024 (MapBiomas)").unwrap();
+        assert_eq!(r.subtitulo, "Precipitação anual 2024 (MapBiomas, 11 km)");
         assert!(receita("BrasilData: Uso e cobertura 2025 (MapBiomas)").unwrap().subtitulo.ends_with("(MapBiomas, Coleção 11)"));
         let r = receita(&crate::risco_fogo::camada(9)).unwrap();
         assert_eq!(r.subtitulo, "Risco de fogo em setembro: média de 2001 a 2025 (INPE, Programa Queimadas)");
