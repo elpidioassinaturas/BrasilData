@@ -5,12 +5,16 @@ use std::collections::HashMap;
 use rustgis_plugin::{Request, Value, geojson, host, json};
 
 use crate::amostragem::{self, Candidato, Sorteio};
+use crate::ana;
 use crate::anadem;
+use crate::aptidao;
 use crate::aqueduct;
 use crate::bam;
 use crate::bdc;
+use crate::car;
 use crate::cemaden;
 use crate::censo;
+use crate::chelsa;
 use crate::chm;
 use crate::chm_amazonia;
 use crate::clms;
@@ -232,7 +236,10 @@ fn executar_comando(req: Request) -> Result<Value, String> {
     {
         return Ok(pendente);
     }
-    if let Some(t) = TEMAS.iter().find(|t| t.id == req.id) {
+    // O PRODES do bioma escolhido é um tema do catálogo, pelo mesmo caminho dos outros; um tema
+    // agrupado só vem pelo comando que o agrupa.
+    let id_do_tema = if req.id == "prodes" { prodes_do_bioma(&req)? } else { req.id.as_str() };
+    if let Some(t) = TEMAS.iter().find(|t| t.id == id_do_tema && crate::comando_do_tema(t.id) == req.id) {
         let r = tema(t)?;
         if t.id == aqueduct::TEMA && !estilo::esperando(&r) {
             aqueduct_em_portugues(t)?;
@@ -293,6 +300,8 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "ndvi-copernicus" => ndvi_copernicus(&req),
         "luzes-noturnas" => luzes_na_area(&req),
         "luzes-mudanca" => mudanca_das_luzes(&req),
+        "clima-futuro" => clima_futuro(&req),
+        "normais-mapa" => normais_mapa(&req),
         "bdc-indice" => bdc_indice(&req),
         "bdc-sem-nuvens" => bdc_sem_nuvens(&req),
         "cenas-sem-nuvens" => cenas_sem_nuvens(&req),
@@ -306,20 +315,14 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "era5-umidade" => era5_na_area(&req, era5::Variavel::Umidade),
         "clms-cobertura" => cobertura_clms(&req),
         "worldcover" => worldcover_na_area(&req),
-        "radar-vv" => radar(&req, Some(radar::Pol::Vv)),
-        "radar-vh" => radar(&req, Some(radar::Pol::Vh)),
-        "radar-razao" => radar(&req, None),
-        "nisar-hh" => radar_nisar(&req, Some(nisar::Pol::Hh)),
-        "nisar-hv" => radar_nisar(&req, Some(nisar::Pol::Hv)),
-        "nisar-razao" => radar_nisar(&req, None),
+        "radar" => radar(&req, polarizacao_do_radar(&req)?),
+        "nisar" => radar_nisar(&req, polarizacao_do_nisar(&req)?),
         "nisar-cor" => composicao_nisar(&req),
         "nisar-tempo" => nisar_no_tempo(&req),
         "radar-10m" => radar_10m_no_tempo(&req),
         "radar-10m-cor" => radar_10m_cor(&req),
-        "dist-situacao" => perturbacao(&req, dist::Camada::Situacao),
-        "dist-data" => perturbacao(&req, dist::Camada::Data),
-        "dist-confianca" => perturbacao(&req, dist::Camada::Confianca),
-        "dist-intensidade" => perturbacao(&req, dist::Camada::Intensidade),
+        "radar-3-meses" => radar_3_meses(&req),
+        "dist" => perturbacao(&req, camada_do_dist(&req)?),
         "grade" => grade_do_projeto(&req),
         "fontes" => fontes(),
         "atualizacao" => atualizacao(),
@@ -348,6 +351,8 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "sgb-aerolevantamentos" => aerolevantamentos_sgb(),
         "sgb-sismos" => sismos_sgb(),
         "sgb-gama-magneto" => mapa_geofisico_sgb(&req),
+        "cartas-exercito" => cartas_do_exercito(&req),
+        "vazao-estacoes" => vazao_nas_estacoes(),
         "cemaden-chuva" => chuva_cemaden(),
         "cemaden-alertas" => alertas_cemaden(),
         id if gedi::Variavel::do_comando(id).is_some() => {
@@ -359,8 +364,94 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         }
         "inpe-focos-periodo" => focos_no_periodo(&req),
         id if mapbiomas::eh_tema(id) => tema_mapbiomas(&req),
-        other => Err(format!("o BrasilData não tem o comando '{other}'")),
+        other => Err(match comando_que_mudou(other) {
+            Some(agora) => format!("o comando {other} agora é {agora}"),
+            None => format!("o BrasilData não tem o comando '{other}'"),
+        }),
     }
+}
+
+/// O comando e o parâmetro que fazem agora o que o comando `id` de antes da 0.1.84 fazia (o
+/// RustGIS aceita até 256 comandos por plugin, e as famílias viraram um comando com a escolha na
+/// janela): um script com o id antigo recebe o novo no erro.
+fn comando_que_mudou(id: &str) -> Option<&'static str> {
+    Some(match id {
+        "radar-vv" => "radar com polarizacao VV",
+        "radar-vh" => "radar com polarizacao VH",
+        "radar-razao" => "radar com polarizacao razao",
+        "nisar-hh" => "nisar com polarizacao HH",
+        "nisar-hv" => "nisar com polarizacao HV",
+        "nisar-razao" => "nisar com polarizacao razao",
+        "dist-situacao" => "dist com camada situacao",
+        "dist-data" => "dist com camada data",
+        "dist-confianca" => "dist com camada confianca",
+        "dist-intensidade" => "dist com camada intensidade",
+        "prodes-amazonia" => "prodes com bioma amazonia",
+        "prodes-cerrado" => "prodes com bioma cerrado",
+        "prodes-caatinga" => "prodes com bioma caatinga",
+        "prodes-mata-atlantica" => "prodes com bioma mata-atlantica",
+        "prodes-pantanal" => "prodes com bioma pantanal",
+        "prodes-pampa" => "prodes com bioma pampa",
+        _ => return None,
+    })
+}
+
+/// A polarização do comando `radar` (Sentinel-1, OPERA): VV (o padrão), VH ou a razão VH/VV
+/// (`None`).
+fn polarizacao_do_radar(req: &Request) -> Result<Option<radar::Pol>, String> {
+    let p = req.str("polarizacao").map(str::trim).unwrap_or_default();
+    match p.to_lowercase().as_str() {
+        "" | "vv" => Ok(Some(radar::Pol::Vv)),
+        "vh" => Ok(Some(radar::Pol::Vh)),
+        "razao" | "razão" | "vh/vv" | "razao vh/vv" | "razão vh/vv" => Ok(None),
+        _ => Err(format!("polarização '{p}': use VV, VH ou razao")),
+    }
+}
+
+/// A polarização do comando `nisar`: HH (o padrão), HV ou a razão HV/HH (`None`).
+fn polarizacao_do_nisar(req: &Request) -> Result<Option<nisar::Pol>, String> {
+    let p = req.str("polarizacao").map(str::trim).unwrap_or_default();
+    match p.to_lowercase().as_str() {
+        "" | "hh" => Ok(Some(nisar::Pol::Hh)),
+        "hv" => Ok(Some(nisar::Pol::Hv)),
+        "razao" | "razão" | "hv/hh" | "razao hv/hh" | "razão hv/hh" => Ok(None),
+        _ => Err(format!("polarização '{p}': use HH, HV ou razao")),
+    }
+}
+
+/// A camada do comando `dist`: a situação (o padrão), a data, a confiança ou a intensidade.
+fn camada_do_dist(req: &Request) -> Result<dist::Camada, String> {
+    let c = req.str("camada").map(str::trim).unwrap_or_default();
+    match c.to_lowercase().as_str() {
+        "" | "situacao" | "situação" => Ok(dist::Camada::Situacao),
+        "data" => Ok(dist::Camada::Data),
+        "confianca" | "confiança" => Ok(dist::Camada::Confianca),
+        "intensidade" => Ok(dist::Camada::Intensidade),
+        _ => Err(format!("camada '{c}': use situacao, data, confianca ou intensidade")),
+    }
+}
+
+/// Os biomas do comando `prodes` e o tema do catálogo de cada um.
+const BIOMAS_PRODES: [(&str, &str); 6] = [
+    ("amazonia", "prodes-amazonia"),
+    ("cerrado", "prodes-cerrado"),
+    ("caatinga", "prodes-caatinga"),
+    ("mata-atlantica", "prodes-mata-atlantica"),
+    ("pantanal", "prodes-pantanal"),
+    ("pampa", "prodes-pampa"),
+];
+
+/// O tema do PRODES do bioma do comando `prodes` (padrão: a Amazônia Legal).
+fn prodes_do_bioma(req: &Request) -> Result<&'static str, String> {
+    let b = req.str("bioma").map(str::trim).unwrap_or_default();
+    if b.is_empty() {
+        return Ok(BIOMAS_PRODES[0].1);
+    }
+    BIOMAS_PRODES
+        .iter()
+        .find(|(v, _)| *v == b)
+        .map(|(_, t)| *t)
+        .ok_or_else(|| format!("bioma '{b}': use amazonia, cerrado, caatinga, mata-atlantica, pantanal ou pampa"))
 }
 
 rustgis_plugin::export!(handle);
@@ -1256,6 +1347,29 @@ fn ja_no_mapa(nome: &str, recorta: bool) -> Result<Option<Value>, String> {
     Ok(Some(json!({"layer": nome, "already": true})))
 }
 
+/// O CAR pela cópia nacional em GeoParquet ([`car`]), lida no lugar, uma vista de cada vez, sem
+/// os cancelados: o caminho do desktop, que o servidor do SICAR recusa. Não sai recortada pela
+/// área (o RustGIS ainda não lê um retângulo de um GeoParquet para uma camada comum).
+fn car_copia() -> Result<Value, String> {
+    // Já no mapa (o app desktop a abriu depois do primeiro clique): o filtro e as cores.
+    if nomes()?.iter().any(|n| n == car::CAMADA) {
+        let _ = host::run("layer.definitionQuery", json!({"layer": car::CAMADA, "where": car::FILTRO}));
+        estilo_padrao(car::CAMADA, car::ESTILO, &car::estilo());
+        avisar(car::AVISO);
+        return Ok(json!({"layer": car::CAMADA, "already": true, "report": car::AVISO}));
+    }
+    let r = host::run("layer.addUrl", json!({"url": car::URL, "name": car::CAMADA, "zoom": false}))?;
+    if r.get("request").is_some() || r.get("downloading").is_some() {
+        // O app desktop abre o arquivo fora do plugin: o filtro e o estilo vêm no próximo clique.
+        avisar(&format!("{}. Quando a camada aparecer, clique de novo para tirar os cancelados e pôr as cores", car::AVISO));
+        return Ok(json!({"downloading": car::CAMADA}));
+    }
+    let _ = host::run("layer.definitionQuery", json!({"layer": car::CAMADA, "where": car::FILTRO}));
+    estilo_padrao(car::CAMADA, car::ESTILO, &car::estilo());
+    avisar(car::AVISO);
+    Ok(json!({"layer": car::CAMADA, "source": "source.coop", "inPlace": true, "report": car::AVISO}))
+}
+
 /// Se o retângulo `dentro` cabe em `fora` (com folga de arredondamento).
 fn retangulo_cabe(dentro: [f64; 4], fora: [f64; 4]) -> bool {
     let f = 1e-6;
@@ -1516,7 +1630,20 @@ fn zee_do_estado() -> Result<Value, String> {
 /// baixa fora do plugin), junta-as (`gp.run merge`) e termina como os outros temas. No app web
 /// as páginas chegam depois; um segundo clique junta e recorta.
 fn tema_proprio(t: &Tema) -> Result<Value, String> {
-    let r = tema_proprio_de(t).map_err(crate::explicar)?;
+    let r = match tema_proprio_de(t) {
+        // O desktop não fala com o SICAR (TLS antigo): o CAR vem da cópia em GeoParquet.
+        Err(e) if t.id == car::TEMA && car::tls_antigo(&e) => return car_copia(),
+        r => r.map_err(crate::explicar)?,
+    };
+    // A aptidão agrícola: o RustGIS calcula o grupo de cada polígono, pintado nas cores da Embrapa.
+    if t.id == aptidao::ID
+        && let Some(nome) = r["layer"].as_str()
+        && r.get("already").is_none()
+    {
+        host::run("edit.addField", json!({"layer": nome, "name": aptidao::CAMPO, "type": "text"}))?;
+        host::run("edit.calculateField", json!({"layer": nome, "field": aptidao::CAMPO, "expression": aptidao::expressao()}))?;
+        estilo_padrao(nome, aptidao::ESTILO, &aptidao::estilo());
+    }
     // As camadas que o SGB pinta por classe vêm com as cores dele.
     if let (Some((estilo, texto)), Some(nome)) = (sgb::estilo_do_tema(t.id), r["layer"].as_str())
         && r.get("already").is_none()
@@ -1533,6 +1660,20 @@ fn tema_proprio(t: &Tema) -> Result<Value, String> {
         if transportes::estilo_do_tema(t.id).is_some() {
             let _ = host::run("labels.placement", json!({"layer": nome, "position": "aboveRight", "otherPositions": true}));
         }
+    }
+    // Sem área, a camada baixada chega com o nome final e o estilo de sempre, e o `handle` a guardou
+    // no começo deste clique (o que roda de novo quando o download chega) como se o estilo fosse
+    // do usuário: devolvê-lo no fim apagaria as cores do tema.
+    let com_cores = t.id == aptidao::ID
+        || sgb::estilo_do_tema(t.id).is_some()
+        || zee::estilo_do_tema(t.id).is_some()
+        || transportes::estilo_do_tema(t.id).is_some();
+    if com_cores
+        && r["clipped"] == json!(false)
+        && r.get("already").is_none()
+        && let Some(nome) = r["layer"].as_str()
+    {
+        let _ = host::run("style.remove", json!({"name": estilo::guardado(nome)}));
     }
     if let (Some(campo), Some(nome)) = (zoom::campo(t), r["layer"].as_str()) {
         por_zoom(campo, nome, &r)?;
@@ -2078,7 +2219,7 @@ fn tema_proprio_de(t: &Tema) -> Result<Value, String> {
         return Err("nenhuma UF do IBGE no retângulo".into());
     }
     let contagens: Vec<String> = camadas.iter().map(|k| crate::pedido_de_contagem(t, k, c)).collect();
-    let respostas = match buscar(&contagens)? {
+    let respostas = match buscar(&contagens).map_err(|e| crate::sem_resposta(t.servico, &e))? {
         Ok(r) => r,
         Err(p) => return Ok(p),
     };
@@ -2293,6 +2434,13 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": mbsolo::CITACAO_CARBONO, "license": mbsolo::LICENCA_CARBONO}));
         } else if mbsolo::eh_daqui(&n) {
             lista.push(json!({"layer": n, "source": mbsolo::CITACAO_TEXTURA, "license": mbsolo::LICENCA_TEXTURA}));
+        } else if chelsa::eh_do_chelsa(&n) {
+            let fonte = if chelsa::eh_normal(&n) { chelsa::CITACAO_NORMAL } else { chelsa::CITACAO };
+            lista.push(json!({"layer": n, "source": fonte, "license": chelsa::LICENCA}));
+        } else if car::eh_a_copia(&n) {
+            lista.push(json!({"layer": n, "source": car::CITACAO, "license": car::LICENCA}));
+        } else if n == ana::VAZAO {
+            lista.push(json!({"layer": n, "source": ana::CITACAO, "license": ana::LICENCA}));
         } else if n == cemaden::CHUVA {
             lista.push(json!({"layer": n, "source": cemaden::CITACAO, "license": cemaden::LICENCA}));
         } else if n == cemaden::ALERTAS {
@@ -2355,6 +2503,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": enderecos::CITACAO, "license": enderecos::LICENCA}));
         } else if rodovias::eh_do_osm(&n) {
             lista.push(json!({"layer": n, "source": rodovias::CITACAO_OSM, "license": rodovias::LICENCA_OSM}));
+        } else if crate::bdgex::eh_do_bdgex(&n) {
+            lista.push(json!({"layer": n, "source": crate::bdgex::CITACAO, "license": crate::bdgex::LICENCA}));
         } else if gdo::eh_do_gdo(&n) {
             lista.push(json!({"layer": n, "source": gdo::CITACAO, "license": gdo::LICENCA}));
         } else if n == forty::CAMADA {
@@ -3409,7 +3559,7 @@ fn manchas_da_situacao(retangulo: &str, raster: &str, ate: Data, paleta: dist::P
 /// um dia.
 fn perturbacao(req: &Request, camada: dist::Camada) -> Result<Value, String> {
     let paleta = dist::Paleta::ler(req.str("paleta"))?;
-    if req.str("paleta").is_some() && camada != dist::Camada::Situacao {
+    if paleta == dist::Paleta::Oficial && camada != dist::Camada::Situacao {
         return Err(format!("a paleta vale só para a situação; a {} tem a escala dela", camada.curto()));
     }
     let PedidoAsf { c, celula, dia: ate } = area_do_asf(req, "o DIST-S1")?;
@@ -3962,8 +4112,8 @@ fn com_aviso_de_posicao(mut r: Value) -> Value {
     r
 }
 
-/// A composição colorida do radar de 10 m: a mediana do VV no vermelho, a do VH no verde e VV − VH
-/// (a razão VV/VH, em dB) no azul. Faz antes as camadas VV e VH ([`radar_10m`]), que ficam no
+/// A composição colorida do radar de 10 m: a mediana do VV no vermelho, a do VH no verde e o
+/// índice de vegetação do radar (RVI = 4·VH / (VV + VH)) no azul. Faz antes as camadas VV e VH ([`radar_10m`]), que ficam no
 /// mapa; as de um clique anterior com as mesmas passagens servem.
 fn radar_10m_cor(req: &Request) -> Result<Value, String> {
     let vv = radar_10m(req, radar::Pol::Vv, true)?;
@@ -3982,8 +4132,8 @@ fn radar_10m_cor(req: &Request) -> Result<Value, String> {
     let azul = format!("{nome} azul");
     remover(&[&nome, &azul])?;
     let feito = (|| -> Result<(), String> {
-        // VV − VH: a razão VV/VH em dB.
-        calculadora(&format!("\"{camada_vv}\" - \"{camada_vh}\""), &azul)?;
+        // O índice de vegetação do radar: 4·VH / (VV + VH), na potência linear.
+        calculadora(&radar_pc::expressao_do_rvi(&camada_vv, &camada_vh), &azul)?;
         ferramenta("geolibre:composite_bands", json!({"inputs": [camada_vv, camada_vh, azul]}), &nome)?;
         host::run("raster.symbology", json!({"layer": nome, "type": "rgb"}))?;
         let [r, g, b] = radar_pc::ESCALAS_DA_COMPOSICAO;
@@ -3996,11 +4146,12 @@ fn radar_10m_cor(req: &Request) -> Result<Value, String> {
     let [r, g, b] = radar_pc::ESCALAS_DA_COMPOSICAO;
     let faixa = |e: (f64, f64)| format!("{} a {} dB", decimal(e.0, 0), decimal(e.1, 1).trim_end_matches(",0"));
     let texto = format!(
-        "{}: vermelho, a mediana do VV ({}); verde, a do VH ({}); azul, VV − VH, a razão VV/VH ({}). Cidade e construções em rosa e magenta, mata e cerrado em amarelo e verde, lavoura e solo exposto em lilás, roxo e azul, água preta; as camadas VV e VH também ficam no mapa",
+        "{}: vermelho, a mediana do VV ({}); verde, a do VH ({}); azul, o índice de vegetação do radar, RVI = 4·VH/(VV+VH) ({} a {}). Mata em verde e amarelo-claros, lavoura baixa e solo exposto em laranja e marrom, vegetação nova em azul e lilás, cidade e construções em amarelo vivo, água em azul forte (nela, o RVI é só ruído); as camadas VV e VH também ficam no mapa",
         nome.trim_start_matches(PREFIXO),
         faixa(r),
         faixa(g),
-        faixa(b)
+        decimal(b.0, 1),
+        decimal(b.1, 1)
     );
     avisar(&texto);
     let mut saida = vv;
@@ -4009,12 +4160,193 @@ fn radar_10m_cor(req: &Request) -> Result<Value, String> {
     Ok(com_aviso_de_posicao(saida))
 }
 
-/// O radar do Sentinel-1 em 10 m do Planetary Computer ([`radar_pc`]): a mediana das passagens
-/// mais recentes da mesma órbita, na polarização `pol`, em dB, na grade do projeto, em Viridis. A
-/// janela da área de cada cena é lida por faixas; na janela do RustGIS, o comando roda de novo
-/// quando elas chegam. Com `reaproveitar`, a camada já no mapa com as mesmas passagens serve.
-fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value, String> {
-    let n = req.f64("passagens").map_or(radar_pc::PASSAGENS, |x| x.round().max(0.0) as usize).clamp(2, radar_pc::MAX_PASSAGENS);
+/// O radar em 3 meses ([`radar_pc::nome_dos_3_meses`]): a mediana de cada mês de uma polarização
+/// (as camadas do Radar 10 m, que ficam no mapa), ou o índice de vegetação do radar (RVI) das
+/// medianas do VV e do VH, da mesma órbita e do mesmo sentido, o 1º mês no vermelho, o 2º no
+/// verde e o 3º no azul, na mesma escala. Os meses vêm de uma predefinição (a safra de verão, a
+/// safra e a safrinha, a seca e a chuva), contada a partir da cena mais recente da área, ou do
+/// campo `meses`.
+fn radar_3_meses(req: &Request) -> Result<Value, String> {
+    use radar_pc::Medida;
+    let medida = match req.str("polarizacao").map(str::trim) {
+        None | Some("") | Some("VH") | Some("vh") => Medida::Pol(radar::Pol::Vh),
+        Some("VV") | Some("vv") => Medida::Pol(radar::Pol::Vv),
+        Some("RVI") | Some("rvi") => Medida::Rvi,
+        Some(o) => return Err(format!("polarização '{o}': use VH, VV ou RVI")),
+    };
+    // A órbita e a data mais recente vêm das cenas com o VH (as do RVI têm as duas).
+    let pol = medida.polarizacoes()[medida.polarizacoes().len() - 1];
+    let (c, g) = area_do_radar_10m(req)?;
+    let periodo = req.str("periodo").map(str::trim).filter(|t| !t.is_empty()).unwrap_or("safra-verao");
+    let meses = if periodo == "meses" {
+        radar_pc::ler_meses(req.str("meses").unwrap_or_default())?
+    } else {
+        if !radar_pc::PREDEFINICOES.contains(&periodo) {
+            return Err(format!("período '{periodo}': use safra-verao, safra-safrinha, seca-chuva, ultimos-3 ou meses"));
+        }
+        // A cena mais recente da área dá o último mês completo.
+        let r = match buscar_varios(&[radar_pc::url_busca(c)])? {
+            Ok(r) => r,
+            Err(p) => return Ok(p),
+        };
+        let mais_recente = radar_pc::passagens(&r[0], pol, 1).first().map(|p| p.data);
+        let mais_recente = mais_recente.ok_or("o Planetary Computer não tem passagens do Sentinel-1 nesta área")?;
+        radar_pc::meses_antes_de(periodo, mais_recente).ok_or("predefinição sem meses")?
+    };
+    // As cenas de cada mês e o token.
+    let mut urls: Vec<String> = meses.iter().map(|m| radar_pc::url_busca_do_mes(c, *m)).collect();
+    urls.push(radar_pc::URL_DO_TOKEN.to_string());
+    let r = match buscar_varios(&urls)? {
+        Ok(r) => r,
+        Err(p) => return Ok(p),
+    };
+    let token = radar_pc::token(&r[3]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
+    // O RVI junta todas as órbitas (mais passagens, menos granulado); o VH e o VV, uma só.
+    let todas = medida == Medida::Rvi;
+    let escolha = if todas { Some((0, String::new(), 1.0)) } else { radar_pc::orbita_dos_meses(&r[..3], pol, c) };
+    let Some((orbita, sentido, cobre)) = escolha else {
+        let sem: Vec<String> = meses
+            .iter()
+            .zip(&r[..3])
+            .filter(|(_, x)| radar_pc::passagens(x, pol, 1).is_empty())
+            .map(|(m, _)| radar_pc::texto_do_mes(*m))
+            .collect();
+        return Err(if sem.is_empty() {
+            "nenhuma órbita do Sentinel-1 passa sobre a área nos 3 meses: escolha outros meses".into()
+        } else {
+            format!("o Planetary Computer não tem passagem do Sentinel-1 nesta área em {}: escolha outros meses", sem.join(", "))
+        });
+    };
+    // A mediana de cada mês de cada polarização (as janelas de todas lidas juntas): `camadas[k]`,
+    // as do mês `k`, na ordem de `medida.polarizacoes()`.
+    let mut camadas: Vec<Vec<String>> = vec![Vec::new(); 3];
+    let mut passagens = Vec::new();
+    let mut lendo = 0;
+    let ha = nomes()?;
+    for p in medida.polarizacoes() {
+        for (k, x) in r[..3].iter().enumerate() {
+            let ps =
+                if todas { radar_pc::passagens_de_todas_as_orbitas(x, p) } else { radar_pc::passagens_na_orbita(x, p, orbita, &sentido) };
+            let Some((ultima, primeira)) = ps.first().zip(ps.last()).map(|(a, b)| (a.data, b.data)) else {
+                return Err(format!(
+                    "o mês {} não tem passagem do Sentinel-1 com o {}{}: escolha outros meses",
+                    radar_pc::texto_do_mes(meses[k]),
+                    p.sigla(),
+                    if todas { String::new() } else { format!(" na órbita {orbita}") }
+                ));
+            };
+            let nome = if todas {
+                radar_pc::nome_da_camada_de_todas(p, ps.len(), primeira, ultima)
+            } else {
+                radar_pc::nome_da_camada(p, ps.len(), primeira, ultima)
+            };
+            if !ha.contains(&nome)
+                && let Err(n) = mediana_das_passagens(p, c, &g, &ps, &token, &nome)?
+            {
+                lendo += n;
+            }
+            if p == pol {
+                passagens.push(ps.len().to_string());
+            }
+            camadas[k].push(nome);
+        }
+    }
+    if lendo > 0 {
+        avisar(&format!(
+            "Radar {} em 3 meses (Sentinel-1, Planetary Computer): lendo a área em {lendo} cena(s); a composição vem quando chegarem",
+            medida.sigla()
+        ));
+        return Ok(json!({"pending": lendo}));
+    }
+    let nome = radar_pc::nome_dos_3_meses(medida, meses);
+    remover(&[&nome])?;
+    let (min, max) = radar_pc::escala_dos_3_meses(medida);
+    // O filtro sigma de Lee em cada mediana (as do mapa ficam sem ele), o RVI de cada mês, e a
+    // junção.
+    let (lado, sigma) = radar_pc::LEE_DOS_3_MESES;
+    let mut temporarias: Vec<String> = Vec::new();
+    let feito = (|| -> Result<(), String> {
+        let mut canais = Vec::new();
+        for (k, mes) in camadas.iter().enumerate() {
+            let mut filtradas = Vec::new();
+            for m in mes {
+                let f = format!("{m} (filtro de Lee)");
+                remover(&[&f])?;
+                ferramenta("geolibre:lee_filter", json!({"input": m, "filter_size_x": lado, "filter_size_y": lado, "sigma": sigma}), &f)?;
+                temporarias.push(f.clone());
+                filtradas.push(f);
+            }
+            match medida {
+                Medida::Rvi => {
+                    // A razão soma o granulado das duas: o RVI passa por outro filtro sigma de Lee.
+                    let bruto = format!("{nome} mês {} (bruto)", k + 1);
+                    let rvi = format!("{nome} mês {}", k + 1);
+                    calculadora(&radar_pc::expressao_do_rvi(&filtradas[0], &filtradas[1]), &bruto)?;
+                    temporarias.push(bruto.clone());
+                    let (lado_rvi, sigma_rvi) = radar_pc::LEE_DO_RVI;
+                    remover(&[&rvi])?;
+                    ferramenta(
+                        "geolibre:lee_filter",
+                        json!({"input": bruto, "filter_size_x": lado_rvi, "filter_size_y": lado_rvi, "sigma": sigma_rvi}),
+                        &rvi,
+                    )?;
+                    temporarias.push(rvi.clone());
+                    canais.push(rvi);
+                }
+                Medida::Pol(_) => canais.push(filtradas.remove(0)),
+            }
+        }
+        ferramenta("geolibre:composite_bands", json!({"inputs": canais}), &nome)
+    })();
+    let fora: Vec<&str> = temporarias.iter().map(String::as_str).collect();
+    remover(&fora)?;
+    feito.map_err(|e| {
+        if sem_nuvens::ferramenta_ausente(&e) {
+            "o radar em 3 meses precisa do GeoLibre (o filtro de Lee, a Raster Calculator e a Composite Bands; instale-o no painel Ferramentas)"
+                .to_string()
+        } else {
+            e
+        }
+    })?;
+    host::run("raster.symbology", json!({"layer": nome, "type": "rgb", "red": 1, "green": 2, "blue": 3}))?;
+    host::run("raster.stretch", json!({"layer": nome, "type": "custom", "min": [min, min, min], "max": [max, max, max]}))?;
+    sob_as_linhas(&nome)?;
+    let (o_que, escala) = match medida {
+        Medida::Rvi => (
+            "o índice de vegetação do radar (RVI = 4·VH / (VV + VH)) das medianas".to_string(),
+            format!("de {} a {}", decimal(min, 2), decimal(max, 2)),
+        ),
+        Medida::Pol(p) => (format!("a mediana do {}", p.sigla()), format!("de {} a {} dB", decimal(min, 0), decimal(max, 0))),
+    };
+    let de_onde = if todas {
+        "de todas as órbitas".to_string()
+    } else {
+        format!("da órbita {orbita} {}", if sentido == "ascending" { "ascendente" } else { "descendente" })
+    };
+    let texto = format!(
+        "{}: vermelho, {o_que} de {}; verde, de {}; azul, de {} ({} passagens {de_onde}), com o filtro sigma de Lee, todas {escala}. A cor de um talhão diz quando ele teve mais retorno (a lavoura crescida, o solo arado); cinza não mudou (mata clara, pasto médio), água preta, cidade branca. As medianas de cada mês também ficam no mapa",
+        nome.trim_start_matches(PREFIXO),
+        radar_pc::texto_do_mes(meses[0]),
+        radar_pc::texto_do_mes(meses[1]),
+        radar_pc::texto_do_mes(meses[2]),
+        passagens.join(", "),
+    );
+    let texto = if cobre < 0.99 {
+        format!("{texto}. A órbita que passa nos 3 meses cobre {}% do retângulo da área: o resto fica sem dado", (cobre * 100.0).round())
+    } else {
+        texto
+    };
+    avisar(&texto);
+    Ok(com_aviso_de_posicao(json!({
+        "layer": nome, "layers": camadas.concat(), "months": meses.iter().map(|m| radar_pc::texto_do_mes(*m)).collect::<Vec<_>>(),
+        "orbit": orbita, "direction": sentido, "report": texto,
+    })))
+}
+
+/// A área e a grade do radar de 10 m: a área escolhida, de até [`radar_pc::MAX_GRAUS`] de lado,
+/// num RustGIS que lê só a janela de um arquivo remoto; sem grade no mapa, uma de 10 m (ou a de
+/// `celula` m do pedido).
+fn area_do_radar_10m(req: &Request) -> Result<([f64; 4], Grade), String> {
     let celula = req.f64("celula");
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
@@ -4029,9 +4361,8 @@ fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value
             decimal(radar_pc::MAX_GRAUS, 1)
         ));
     }
-    let sem_janela = "o radar de 10 m precisa de um RustGIS que leia só a janela da área de um arquivo remoto (desktop ou linha de comando, depois da 0.5.0)";
     if !le_janela_remota()? {
-        return Err(sem_janela.into());
+        return Err(SEM_JANELA_DO_RADAR_10M.into());
     }
     // Sem grade no mapa, uma de 10 m, a célula do dado (se couber na área).
     let celula = match (celula, grade_no_mapa()?) {
@@ -4040,25 +4371,25 @@ fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value
     };
     let g = grade_para(c, celula)?;
     conferir_grade_fina(c, g.celula, "o radar de 10 m")?;
-    // As passagens e o token.
-    let r = match buscar_varios(&[radar_pc::url_busca(c), radar_pc::URL_DO_TOKEN.to_string()])? {
-        Ok(r) => r,
-        Err(p) => return Ok(p),
-    };
-    let passagens = radar_pc::passagens(&r[0], pol, n);
-    if passagens.len() < 2 {
-        return Err(format!(
-            "o Planetary Computer tem {} passagem(ns) do Sentinel-1 nesta área: a mediana precisa de pelo menos 2",
-            passagens.len()
-        ));
-    }
-    let token = radar_pc::token(&r[1]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
-    let (ultima, primeira) = (passagens[0].data, passagens[passagens.len() - 1].data);
-    let nome = radar_pc::nome_da_camada(pol, passagens.len(), primeira, ultima);
-    let datas: Vec<String> = passagens.iter().map(|p| p.data.iso()).collect();
-    if reaproveitar && nomes()?.contains(&nome) {
-        return Ok(json!({"layer": nome, "dates": datas}));
-    }
+    Ok((c, g))
+}
+
+/// O que o radar de 10 m diz quando o RustGIS não lê só a janela da área de um arquivo remoto.
+const SEM_JANELA_DO_RADAR_10M: &str = "o radar de 10 m precisa de um RustGIS que leia só a janela da área de um arquivo remoto (desktop ou linha de comando, depois da 0.5.0)";
+
+/// A camada `nome` do radar de 10 m ([`radar_pc`]): a mediana das `passagens`, na polarização
+/// `pol`, em dB, na grade `g`, recortada pela área, em Viridis. Lê a janela do retângulo `c` de
+/// cada cena (as de um clique anterior ficam); `Ok(Err(n))` quando `n` janelas ainda estão
+/// chegando (na janela do RustGIS, o comando roda de novo quando chegam). Uma passagem só vai como
+/// está. Diz a estatística (mediana, média num RustGIS antes da 0.8.0, ou passagem única).
+fn mediana_das_passagens(
+    pol: radar::Pol,
+    c: [f64; 4],
+    g: &Grade,
+    passagens: &[radar_pc::Passagem],
+    token: &str,
+    nome: &str,
+) -> Result<Result<&'static str, usize>, String> {
     let leitura = radar_pc::celula_de_leitura(c, g.celula);
     let folga = 0.005;
     let janela = [c[0] - folga, c[1] - folga, c[2] + folga, c[3] + folga];
@@ -4066,7 +4397,7 @@ fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value
     let ha = nomes()?;
     let mut lendo = 0;
     let mut sem_janela_lida = false;
-    for ps in &passagens {
+    for ps in passagens {
         for (i, href) in ps.arquivos.iter().enumerate() {
             let nome = radar_pc::nome_da_janela(pol, ps.data, i);
             if ha.contains(&nome) {
@@ -4080,7 +4411,7 @@ fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value
                 // Com folga: a célula de uma visão reduzida passa um pouco do dobro (20,007 m
                 // numa janela de largura ímpar), e o RustGIS só a escolhe se ela não passar do
                 // pedido.
-                json!({"url": radar_pc::assinar(href, &token), "name": nome, "bbox": janela, "cellSize": leitura * 1.05, "zoom": false}),
+                json!({"url": radar_pc::assinar(href, token), "name": nome, "bbox": janela, "cellSize": leitura * 1.05, "zoom": false}),
             )
             .map_err(|e| {
                 if falha_passageira(&e) || e.contains("timeout") || e.contains("403") {
@@ -4101,25 +4432,20 @@ fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value
             passagens.iter().flat_map(|ps| (0..ps.arquivos.len()).map(move |i| radar_pc::nome_da_janela(pol, ps.data, i))).collect();
         let fora: Vec<&str> = fora.iter().map(String::as_str).collect();
         remover(&fora)?;
-        return Err(sem_janela.into());
+        return Err(SEM_JANELA_DO_RADAR_10M.into());
     }
     if lendo > 0 {
-        avisar(&format!(
-            "Radar {} 10 m (Sentinel-1, Planetary Computer): lendo a área em {lendo} cena(s) de {} passagens; a mediana vem quando chegarem",
-            pol.sigla(),
-            passagens.len()
-        ));
-        return Ok(json!({"pending": lendo}));
+        return Ok(Err(lendo));
     }
     let (mediana, log, recorte) = (format!("{nome} linear"), format!("{nome} log"), format!("{nome} recorte"));
     let mut temporarias: Vec<String> = Vec::new();
-    remover(&[&nome, &mediana, &log, &recorte])?;
+    remover(&[nome, &mediana, &log, &recorte])?;
     let mut estatistica = "mediana";
     let feito = (|| -> Result<(), String> {
         // Cada passagem na grade, no retângulo da área: as cenas do dia juntadas.
         let mut na_grade = Vec::new();
         let mut datas = Vec::new();
-        for ps in &passagens {
+        for ps in passagens {
             let mut partes = Vec::new();
             for i in 0..ps.arquivos.len() {
                 let bruta = radar_pc::nome_da_janela(pol, ps.data, i);
@@ -4149,7 +4475,11 @@ fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value
             datas.push(ps.data.iso());
         }
         // A mediana; um RustGIS antes da 0.8.0 (sem a mediana no `cube.reduce`) fica com a média.
-        if let Err(e) = host::run("cube.reduce", json!({"layers": na_grade, "dates": datas, "stat": "median", "name": mediana})) {
+        // Uma passagem só (um mês com uma passagem, no radar em 3 meses) vai como está.
+        if na_grade.len() == 1 {
+            estatistica = "passagem única";
+            host::run("raster.function", json!({"layer": na_grade[0], "function": "bandMath", "expression": "b1", "name": mediana}))?;
+        } else if let Err(e) = host::run("cube.reduce", json!({"layers": na_grade, "dates": datas, "stat": "median", "name": mediana})) {
             host::log(&format!("radar 10 m: sem a mediana no cube.reduce ({e}); vai a média"));
             estatistica = "média";
             host::run("cube.reduce", json!({"layers": na_grade, "dates": datas, "stat": "mean", "name": mediana}))?;
@@ -4177,7 +4507,48 @@ fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value
     let fora: Vec<&str> = temporarias.iter().map(String::as_str).collect();
     remover(&fora)?;
     feito?;
-    sob_as_linhas(&nome)?;
+    sob_as_linhas(nome)?;
+    Ok(Ok(estatistica))
+}
+
+/// O radar do Sentinel-1 em 10 m do Planetary Computer ([`radar_pc`]): a mediana das passagens
+/// mais recentes da mesma órbita, na polarização `pol`, em dB, na grade do projeto, em Viridis. A
+/// janela da área de cada cena é lida por faixas; na janela do RustGIS, o comando roda de novo
+/// quando elas chegam. Com `reaproveitar`, a camada já no mapa com as mesmas passagens serve.
+fn radar_10m(req: &Request, pol: radar::Pol, reaproveitar: bool) -> Result<Value, String> {
+    let n = req.f64("passagens").map_or(radar_pc::PASSAGENS, |x| x.round().max(0.0) as usize).clamp(2, radar_pc::MAX_PASSAGENS);
+    let (c, g) = area_do_radar_10m(req)?;
+    // As passagens e o token.
+    let r = match buscar_varios(&[radar_pc::url_busca(c), radar_pc::URL_DO_TOKEN.to_string()])? {
+        Ok(r) => r,
+        Err(p) => return Ok(p),
+    };
+    let passagens = radar_pc::passagens(&r[0], pol, n);
+    if passagens.len() < 2 {
+        return Err(format!(
+            "o Planetary Computer tem {} passagem(ns) do Sentinel-1 nesta área: a mediana precisa de pelo menos 2",
+            passagens.len()
+        ));
+    }
+    let token = radar_pc::token(&r[1]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
+    let (ultima, primeira) = (passagens[0].data, passagens[passagens.len() - 1].data);
+    let nome = radar_pc::nome_da_camada(pol, passagens.len(), primeira, ultima);
+    let datas: Vec<String> = passagens.iter().map(|p| p.data.iso()).collect();
+    if reaproveitar && nomes()?.contains(&nome) {
+        return Ok(json!({"layer": nome, "dates": datas}));
+    }
+    let leitura = radar_pc::celula_de_leitura(c, g.celula);
+    let estatistica = match mediana_das_passagens(pol, c, &g, &passagens, &token, &nome)? {
+        Ok(e) => e,
+        Err(lendo) => {
+            avisar(&format!(
+                "Radar {} 10 m (Sentinel-1, Planetary Computer): lendo a área em {lendo} cena(s) de {} passagens; a mediana vem quando chegarem",
+                pol.sigla(),
+                passagens.len()
+            ));
+            return Ok(json!({"pending": lendo}));
+        }
+    };
     let (min, max) = radar_pc::escala(pol);
     let mut texto = format!(
         "{}: a {estatistica} do retroespalhamento {} de {} passagens da órbita {} ({}), de {} a {}, em dB, na grade do projeto, {}; lida em células de {} m. A {estatistica} de várias passagens tira o granulado sem borrar as bordas. Viridis de {} a {} dB: água e sombra do relevo escuras, cidade e encostas viradas para o satélite em amarelo",
@@ -5061,6 +5432,35 @@ fn sismos_sgb() -> Result<Value, String> {
     })
 }
 
+/// As cartas do Exército na área, só para ver ([`crate::bdgex`]): a camada do WMS do BDGEx que o
+/// produto e a escala pedem, pelo `service.add`, que a desenha na projeção do mapa.
+fn cartas_do_exercito(req: &Request) -> Result<Value, String> {
+    let produto = crate::bdgex::Produto::ler(req.str("produto"))?;
+    let escala = crate::bdgex::Escala::ler(req.str("escala"))?;
+    let (c, _) = retangulo()?;
+    let (camada, valeu) = crate::bdgex::escolha(produto, escala, crate::bdgex::largura_km(c));
+    let nome = crate::bdgex::nome_da_camada(produto, valeu);
+    // As capacidades anunciam os mapas em `http://`, que o app web (em `https`) não pede: elas vêm
+    // à parte e vão ao `service.add` com o `https` do serviço.
+    let caps =
+        host::call("host.fetch", json!({"url": format!("{}?SERVICE=WMS&REQUEST=GetCapabilities", crate::bdgex::WMS), "json": false}))?;
+    if caps.get("pending").and_then(Value::as_bool) == Some(true) {
+        return Ok(caps);
+    }
+    let texto = caps["text"].as_str().ok_or("o BDGEx não mandou as capacidades do WMS")?;
+    remover(&[nome.as_str()])?;
+    let r = host::run(
+        "service.add",
+        json!({"url": crate::bdgex::WMS, "type": "wms", "layer": camada, "name": nome, "text": crate::com_https(texto, crate::bdgex::WMS)}),
+    )?;
+    // No app desktop, as capacidades chegam fora do quadro, e o RustGIS roda o comando de novo.
+    if r.get("pending").and_then(Value::as_bool) == Some(true) {
+        return Ok(r);
+    }
+    avisar(&crate::bdgex::aviso(&nome, produto, escala, valeu));
+    Ok(json!({"layer": nome, "wms": camada}))
+}
+
 /// Um mapa do Brasil do SGB só para ver ([`sgb::MapaGeofisico`]): imagens do MapServer, sem os
 /// valores e sem recorte.
 fn mapa_geofisico_sgb(req: &Request) -> Result<Value, String> {
@@ -5443,6 +5843,48 @@ fn buscar_bytes(urls: &[String]) -> Result<Result<Vec<Vec<u8>>, Value>, String> 
     })
 }
 
+/// As respostas de [`buscar_bytes_parcial`], na ordem dos endereços: `None` é um que falhou.
+type RespostasParciais = Vec<Option<Vec<u8>>>;
+
+/// [`buscar_bytes`], mas um endereço que falha (o serviço demorou, ou o clique passou dos 60 s
+/// que o RustGIS dá a ele) não derruba os outros: fica `None`, e o erro vai para o registro. Só
+/// quando todos falham o erro do primeiro volta. O que chegou fica guardado pelo RustGIS, e um novo
+/// clique busca só o que faltou.
+fn buscar_bytes_parcial(urls: &[String]) -> Result<Result<RespostasParciais, Value>, String> {
+    let mut respostas = Vec::new();
+    let (mut pendente, mut esperando) = (None, 0);
+    let mut primeiro_erro = None;
+    for url in urls {
+        let buf = chamar_cru(&json!({"op": "host.fetch", "params": {"url": url}}).to_string())?;
+        if buf.len() < 16_384 {
+            let v: Value = serde_json::from_slice(&buf).map_err(|e| format!("{url}: resposta ilegível ({e})"))?;
+            if let Some(e) = v.get("error") {
+                let e = e.as_str().map(str::to_string).unwrap_or_else(|| e.to_string());
+                host::log(&format!("{url}: {e}"));
+                primeiro_erro.get_or_insert(e);
+                respostas.push(None);
+                continue;
+            }
+            if v["ok"].get("pending").and_then(Value::as_bool) == Some(true) {
+                pendente = Some(v["ok"].clone());
+                esperando += 1;
+                if esperando == 8 {
+                    break;
+                }
+                continue;
+            }
+        }
+        respostas.push(Some(buf));
+    }
+    if let Some(p) = pendente {
+        return Ok(Err(p));
+    }
+    match primeiro_erro {
+        Some(e) if respostas.iter().all(Option::is_none) => Err(e),
+        _ => Ok(Ok(respostas)),
+    }
+}
+
 /// A chuva medida nas estações do CEMADEN na área: os acumulados de 1 a 96 horas e os 10
 /// minutos mais recentes, de cada estação, recortados pela área (sem área, os da vista).
 fn chuva_cemaden() -> Result<Value, String> {
@@ -5506,6 +5948,98 @@ fn chuva_cemaden() -> Result<Value, String> {
     ));
     Ok(
         json!({"layer": nome, "read": lidas, "features": ficaram, "withReading": chuva.com_leitura, "latest": chuva.ultima, "missingCoordinates": chuva.sem_coordenadas}),
+    )
+}
+
+/// Quantas estações telemétricas da ANA o comando lê de uma vez (um pedido por estação).
+const MAX_ESTACOES_ANA: usize = 40;
+
+/// A vazão e o nível medidos agora nas estações telemétricas da ANA na área ([`ana`]), com a
+/// situação da vazão diante das estatísticas da série da estação no SNIRH; sem área, as da vista.
+fn vazao_nas_estacoes() -> Result<Value, String> {
+    let nome = ana::VAZAO;
+    let curto = nome.trim_start_matches(PREFIXO);
+    let (c, area) = retangulo()?;
+    let onde = if area { "na área" } else { "na vista" };
+    let estacoes = ana::no_retangulo(c);
+    if estacoes.is_empty() {
+        remover(&[nome])?;
+        avisar(&format!("{curto}: nenhuma estação telemétrica da ANA {onde}"));
+        return Ok(json!({"layer": null, "features": 0}));
+    }
+    if estacoes.len() > MAX_ESTACOES_ANA {
+        return Err(format!(
+            "o retângulo da área tem {} estações telemétricas da ANA; o limite é {MAX_ESTACOES_ANA} por vez (um pedido por estação): escolha uma área menor",
+            estacoes.len()
+        ));
+    }
+    // O plugin não tem relógio: o dia de hoje (em Brasília) vem de um pedido mínimo à previsão.
+    let hoje = match buscar(&[era5::HOJE.to_string()])? {
+        Ok(r) => r.first().and_then(|r| r.get("json")).and_then(era5::hoje).ok_or("o Open-Meteo não disse o dia de hoje")?,
+        Err(p) => return Ok(p),
+    };
+    // As estatísticas só dão a cor: sem elas (o SNIRH fora do ar), as estações vêm sem a situação.
+    let referencias = match buscar(&[ana::url_estatisticas(c)]) {
+        Ok(Ok(r)) => r.first().and_then(|r| r.get("json")).map(ana::referencias).unwrap_or_default(),
+        Ok(Err(p)) => return Ok(p),
+        Err(e) => {
+            host::log(&format!("estatísticas do SNIRH: {e}"));
+            HashMap::new()
+        }
+    };
+    let urls: Vec<String> = estacoes.iter().map(|e| ana::url_leituras(e.codigo, hoje)).collect();
+    let respostas = match buscar_bytes_parcial(&urls)? {
+        Ok(r) => r,
+        Err(p) => return Ok(p),
+    };
+    let mut feicoes = Vec::with_capacity(estacoes.len());
+    let (mut com_vazao, mut so_nivel, mut sem_resposta) = (0, 0, 0);
+    let mut ultima: Option<String> = None;
+    for (e, b) in estacoes.iter().zip(&respostas) {
+        // A estação cujo pedido falhou fica de fora: "sem leitura" seria falso.
+        let Some(b) = b else {
+            sem_resposta += 1;
+            continue;
+        };
+        let l = ana::leitura(b);
+        for (_, h) in l.vazao.iter().chain(l.nivel.iter()) {
+            if ultima.as_ref().is_none_or(|u| h > u) {
+                ultima = Some(h.clone());
+            }
+        }
+        if l.vazao.is_some() {
+            com_vazao += 1;
+        } else if l.nivel.is_some() {
+            so_nivel += 1;
+        }
+        feicoes.push(ana::ponto(e, Some(&l), referencias.get(e.codigo)).0);
+    }
+    let lidas = feicoes.len() as u64;
+    let ficaram = por_feicoes(nome, &feicoes, area)?;
+    if ficaram == 0 {
+        avisar(&format!("{curto}: nenhuma estação telemétrica dentro da área ({lidas} no retângulo)"));
+        return Ok(json!({"layer": null, "read": lidas, "features": 0}));
+    }
+    estilo_padrao(nome, ana::ESTILO, &ana::estilo());
+    let recorte = if area { format!(" de {lidas} no retângulo, recortadas pela área") } else { " na vista".into() };
+    let quando =
+        ultima.as_deref().map(|u| format!("; leitura mais recente em {} (horário de Brasília)", ana::hora_br(u))).unwrap_or_default();
+    let sem_ref =
+        if referencias.is_empty() { "; o SNIRH não deu as estatísticas das estações, e a cor da situação ficou de fora" } else { "" };
+    let faltou = if sem_resposta > 0 {
+        format!(
+            ". {sem_resposta} {} de fora: o serviço da ANA não respondeu a tempo (o RustGIS espera até 60 s por clique). O que chegou fica guardado por uns minutos: clique de novo para completar",
+            if sem_resposta == 1 { "estação ficou" } else { "estações ficaram" }
+        )
+    } else {
+        String::new()
+    };
+    avisar(&format!(
+        "{curto}: {ficaram} {}{recorte} (no retângulo, {com_vazao} com vazão e {so_nivel} só com o nível, de ontem e de hoje{quando}){sem_ref}{faltou}. A cor compara a vazão de agora com a série da estação: abaixo da Q95 é muito baixa; acima da Q10, alta. Dado bruto da telemetria, sem consistência. Fonte: ANA",
+        if ficaram == 1 { "estação" } else { "estações" },
+    ));
+    Ok(
+        json!({"layer": nome, "read": lidas, "features": ficaram, "withFlow": com_vazao, "levelOnly": so_nivel, "noAnswer": sem_resposta, "latest": ultima}),
     )
 }
 
@@ -7636,6 +8170,7 @@ fn ghsl_na_area(req: &Request) -> Result<Value, String> {
         janela: &janela,
         saida: camada.camada(ano),
         divisor: camada.divisor(lat),
+        soma: 0.0,
         limpeza: camada.sem_o_zero().then(|| (json!([]), "b1 / (b1 / b1)")),
         faixa: camada.faixa(),
         classes: camada.classes(),
@@ -7686,6 +8221,7 @@ fn pastagens_gpw(req: &Request) -> Result<Value, String> {
         janela: &janela,
         saida: camada.camada(ano),
         divisor: 1.0,
+        soma: 0.0,
         limpeza: camada.sem_o_zero().then(|| (camada.marcas(), "b1 / (b1 / b1)")),
         faixa: camada.faixa(),
         classes: camada.classes(),
@@ -9717,6 +10253,8 @@ struct LeituraGlobal<'a> {
     saida: String,
     /// Por quanto o arquivo multiplica o valor (1: o valor como está).
     divisor: f64,
+    /// O que se soma depois da divisão (0: nada; o CHELSA guarda kelvin × 10).
+    soma: f64,
     /// As faixas do `remap` que levam a 0 as marcas do arquivo (vazias: nenhuma) e a conta que
     /// apaga o 0 antes da grade (`b1 / (b1 / b1)`); `None`: o arquivo declara o sem dado.
     limpeza: Option<(Value, &'a str)>,
@@ -9794,8 +10332,14 @@ fn ler_cog_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Result<(i
         Ok(k) => k,
         Err(p) => return Ok(Err(p)),
     };
-    let (a, bruto) = (&l.arquivo, (l.janela)(k));
-    let lido = a.metros_do_nivel(k, (c[1] + c[3]) / 2.0);
+    janela_na_grade(l, &(l.janela)(k), k, c, g).map(Ok)
+}
+
+/// A janela `bruto`, lida no nível `k` de `l.arquivo` (ou feita da mesma rede de células dele), na
+/// unidade, posta na grade `g`, recortada pela área e limpa dos valores fora da faixa, na camada
+/// `l.saida`; a `bruto` sai do mapa. Devolve o nível, a célula dele em metros e a reamostragem.
+fn janela_na_grade(l: &LeituraGlobal, bruto: &str, k: i32, c: [f64; 4], g: &Grade) -> Result<(i32, f64, &'static str), String> {
+    let lido = l.arquivo.metros_do_nivel(k, (c[1] + c[3]) / 2.0);
     let resampling = if l.classes { forty::reamostragem(g.celula, lido) } else { cog_global::reamostragem(g.celula, lido) };
     let na_unidade = format!("{PREFIXO}OpenGeoHub na unidade");
     let na_grade = format!("{PREFIXO}OpenGeoHub na grade");
@@ -9803,26 +10347,24 @@ fn ler_cog_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Result<(i
     let limpo = format!("{PREFIXO}OpenGeoHub limpo");
     remover(&[&l.saida])?;
     let feito = (|| -> Result<(), String> {
-        let mut bruto = bruto.clone();
+        let mut atual = bruto.to_string();
         if let Some((faixas, conta)) = &l.limpeza {
             if faixas.as_array().is_some_and(|f| !f.is_empty()) {
                 host::run(
                     "raster.function",
-                    json!({"layer": bruto, "function": "remap", "ranges": faixas, "keep": true, "name": sem_marcas}),
+                    json!({"layer": atual, "function": "remap", "ranges": faixas, "keep": true, "name": sem_marcas}),
                 )?;
-                bruto = sem_marcas.clone();
+                atual = sem_marcas.clone();
             }
-            host::run("raster.function", json!({"layer": bruto, "function": "bandMath", "expression": conta, "name": limpo}))?;
-            bruto = limpo.clone();
+            host::run("raster.function", json!({"layer": atual, "function": "bandMath", "expression": conta, "name": limpo}))?;
+            atual = limpo.clone();
         }
-        let fonte = if l.divisor == 1.0 {
-            bruto.clone()
-        } else {
-            host::run(
-                "raster.function",
-                json!({"layer": bruto, "function": "bandMath", "expression": format!("b1 / {}", l.divisor), "name": na_unidade}),
-            )?;
-            na_unidade.clone()
+        let fonte = match cog_global::expressao(l.divisor, l.soma) {
+            None => atual,
+            Some(e) => {
+                host::run("raster.function", json!({"layer": atual, "function": "bandMath", "expression": e, "name": na_unidade}))?;
+                na_unidade.clone()
+            }
         };
         host::run(
             "raster.project",
@@ -9832,9 +10374,9 @@ fn ler_cog_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Result<(i
         host::run("raster.mask", json!({"layer": l.saida, "min": l.faixa.0, "max": l.faixa.1}))?;
         Ok(())
     })();
-    remover(&[&bruto, &na_unidade, &na_grade, &sem_marcas, &limpo])?;
+    remover(&[bruto, na_unidade.as_str(), na_grade.as_str(), sem_marcas.as_str(), limpo.as_str()])?;
     feito?;
-    Ok(Ok((k, lido, resampling)))
+    Ok((k, lido, resampling))
 }
 
 /// `t` com a primeira letra maiúscula.
@@ -9850,6 +10392,7 @@ fn leitura_das_luzes<'a>(ano: i64, saida: String, janela: &'a dyn Fn(i32) -> Str
         janela,
         saida,
         divisor: 1.0,
+        soma: 0.0,
         limpeza: None,
         faixa: luzes::FAIXA,
         classes: false,
@@ -9886,6 +10429,236 @@ fn cores_na_escala(nome: &str, (rampa, cores): (&str, &str), reserva: &str, (a, 
 fn texto_da_leitura(k: i32, lido: f64, resampling: &str, g: &Grade) -> String {
     let visao = if k > 0 { format!(", lidas da visão de cerca de {} m do arquivo", lido.round()) } else { String::new() };
     format!("na grade do projeto, {} ({resampling}){visao}", g.texto())
+}
+
+/// O menor e o maior valor de um raster, ou `None`.
+fn faixa_do_raster(nome: &str) -> Option<(f64, f64)> {
+    let i = host::run("raster.info", json!({"layer": nome})).ok()?;
+    let b = &i["bands"][0];
+    Some((b["min"].as_f64()?, b["max"].as_f64()?)).filter(|(a, b)| a.is_finite() && b.is_finite() && a <= b)
+}
+
+/// A média de um raster na área, ou `None`.
+fn media_do_raster(nome: &str) -> Option<f64> {
+    host::run("raster.info", json!({"layer": nome})).ok().and_then(|i| i["bands"][0]["mean"].as_f64())
+}
+
+/// O clima futuro do CHELSA ([`chelsa`]): uma variável bioclimática na referência 1981–2010, num
+/// período futuro (um modelo ou a média dos cinco) ou a mudança de uma para o outro, a 30″, posta
+/// na grade do projeto e recortada pela área.
+///
+/// A média dos modelos é feita nas janelas como vieram (a mesma rede de células do arquivo), e só a
+/// média e a referência vão para a grade do projeto: levar cada modelo para ela, recortá-lo e
+/// mascará-lo passava da cota de processamento do comando.
+fn clima_futuro(req: &Request) -> Result<Value, String> {
+    use chelsa::Medida;
+    let v = chelsa::Variavel::ler(req.str("variavel"))?;
+    let s = chelsa::Cenario::ler(req.str("cenario"))?;
+    let p = chelsa::Periodo::ler(req.str("periodo"))?;
+    let modelo = chelsa::ler_modelo(req.str("modelo"))?;
+    let m = Medida::ler(req.str("medida"))?;
+    let (c, g) = area_e_grade(req)?;
+    let (divisor, soma) = v.conversao();
+    let referencia = format!("{PREFIXO}clima: 1981–2010");
+    let futuro = format!("{PREFIXO}clima: futuro");
+    let modelos: Vec<usize> = modelo.map_or_else(|| (0..chelsa::MODELOS.len()).collect(), |i| vec![i]);
+    // Os arquivos a ler: a referência (salvo no futuro) e um por modelo (salvo na referência).
+    let mut arquivos: Vec<(cog_global::Arquivo, String)> = Vec::new();
+    if m != Medida::Futuro {
+        arquivos.push((chelsa::arquivo_referencia(v), referencia.clone()));
+    }
+    let primeiro_futuro = arquivos.len();
+    if m != Medida::Referencia {
+        for &i in &modelos {
+            arquivos.push((chelsa::arquivo_futuro(v, i, s, p), futuro.clone()));
+        }
+    }
+    let janelas: Vec<Box<dyn Fn(i32) -> String>> = arquivos
+        .iter()
+        .map(|(a, _)| {
+            let url = a.url.clone();
+            Box::new(move |k: i32| chelsa::janela_nome(&url, k)) as Box<dyn Fn(i32) -> String>
+        })
+        .collect();
+    let dado = format!("o clima do CHELSA ({})", minuscula_inicial(v.nome()));
+    let leituras: Vec<LeituraGlobal> = arquivos
+        .iter()
+        .zip(&janelas)
+        .map(|((a, saida), j)| LeituraGlobal {
+            arquivo: a.clone(),
+            janela: j.as_ref(),
+            saida: saida.clone(),
+            divisor,
+            soma,
+            limpeza: None,
+            faixa: v.faixa(),
+            classes: false,
+            dado: &dado,
+            servidor: "o servidor do CHELSA (os.unil.cloud.switch.ch)",
+        })
+        .collect();
+    // Todas as janelas antes de mexer no mapa.
+    let mut pendente = None;
+    let mut niveis = Vec::with_capacity(leituras.len());
+    for l in &leituras {
+        match pedir_janela_global(l, c, &g)? {
+            Ok(k) => niveis.push(k),
+            Err(pd) => pendente = Some(pd),
+        }
+    }
+    if let Some(pd) = pendente {
+        return Ok(pd);
+    }
+    let brutos: Vec<String> = leituras.iter().zip(&niveis).map(|(l, &k)| (l.janela)(k)).collect();
+    let media_bruta = format!("{PREFIXO}CHELSA média dos modelos (janela)");
+    let saida = chelsa::camada(v, m, s, p, modelo);
+    remover(&[&saida])?;
+    let mut medias_dos_modelos: Vec<f64> = Vec::new();
+    let (mut media_ref, mut media_fut) = (None, None);
+    let feito = (|| -> Result<(i32, f64, &'static str), String> {
+        let mut leitura = None;
+        if m != Medida::Futuro {
+            leitura = Some(janela_na_grade(&leituras[0], &brutos[0], niveis[0], c, &g)?);
+            media_ref = media_do_raster(&referencia);
+        }
+        if m != Medida::Referencia {
+            let dos_modelos = &brutos[primeiro_futuro..];
+            // A média de cada modelo, no retângulo da janela, na unidade: a faixa entre eles.
+            medias_dos_modelos = dos_modelos.iter().filter_map(|b| media_do_raster(b)).map(|x| x / divisor + soma).collect();
+            let fonte = if dos_modelos.len() > 1 {
+                let datas: Vec<String> = (0..dos_modelos.len()).map(|i| format!("{}-01-01", 2001 + i)).collect();
+                host::run("cube.reduce", json!({"layers": dos_modelos, "dates": datas, "stat": "mean", "name": media_bruta}))?;
+                media_bruta.clone()
+            } else {
+                dos_modelos[0].clone()
+            };
+            leitura = Some(janela_na_grade(&leituras[primeiro_futuro], &fonte, niveis[primeiro_futuro], c, &g)?);
+            media_fut = media_do_raster(&futuro);
+        }
+        match m {
+            Medida::Referencia => {
+                host::run("layer.rename", json!({"layer": referencia, "name": saida}))?;
+            }
+            Medida::Futuro => {
+                host::run("layer.rename", json!({"layer": futuro, "name": saida}))?;
+            }
+            Medida::Mudanca => diferenca(&referencia, &futuro, &saida)?,
+        }
+        leitura.ok_or_else(|| "nenhum arquivo do CHELSA foi lido".to_string())
+    })();
+    let mut passagem: Vec<&str> = brutos.iter().map(String::as_str).collect();
+    passagem.extend([media_bruta.as_str(), futuro.as_str(), referencia.as_str()]);
+    passagem.retain(|n| *n != saida);
+    remover(&passagem)?;
+    let (k, lido, resampling) = feito?;
+    let (rampa, escala) = if m == Medida::Mudanca { v.rampa_mudanca() } else { v.rampa() };
+    let reserva = match (m == Medida::Mudanca, v.temperatura()) {
+        (true, true) => "RdBu",
+        (false, true) => "Spectral",
+        (_, false) => "BrBG",
+    };
+    // A escala vem dos valores da área: a fixa, que serve ao Brasil, deixava um estado da mesma
+    // cor. A mudança que fica de um lado do zero (o aquecimento) vai numa rampa sequencial.
+    let passo = if v.temperatura() {
+        0.1
+    } else if v == chelsa::Variavel::Chuva {
+        10.0
+    } else {
+        1.0
+    };
+    let (rampa, escala) = match faixa_do_raster(&saida) {
+        Some((a, b)) => {
+            let r = if m == Medida::Mudanca { chelsa::rampa_da_mudanca(v, a, b) } else { rampa };
+            (r, chelsa::escala_da_area(a, b, m == Medida::Mudanca, passo))
+        }
+        None => (rampa, escala),
+    };
+    cores_na_escala(&saida, rampa, reserva, escala)?;
+    let u = v.unidade();
+    let num = |x: f64| format!("{} {u}", formatar_decimal(x));
+    let mut medias = match (media_ref, media_fut) {
+        (Some(a), Some(b)) => {
+            let d = b - a;
+            let sinal = if d >= 0.0 { "+" } else { "−" };
+            let pct = if v.temperatura() || a.abs() < 1e-9 {
+                String::new()
+            } else {
+                format!(", {sinal}{}%", formatar_decimal((d / a * 100.0).abs()))
+            };
+            format!("; média na área: {} em 1981–2010 e {} em {} ({sinal}{}{pct})", num(a), num(b), p.texto(), num(d.abs()))
+        }
+        (Some(a), None) => format!("; média na área: {}", num(a)),
+        (None, Some(b)) => format!("; média na área: {} em {}", num(b), p.texto()),
+        (None, None) => String::new(),
+    };
+    if medias_dos_modelos.len() > 1 {
+        let min = medias_dos_modelos.iter().copied().fold(f64::INFINITY, f64::min);
+        let max = medias_dos_modelos.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        medias.push_str(&format!("; no retângulo da área, os 5 modelos dão de {} a {} em {}", num(min), num(max), p.texto()));
+    }
+    let texto = format!("{saida}: {} em {u}, {}{medias}", minuscula_inicial(v.nome()), texto_da_leitura(k, lido, resampling, &g));
+    avisar(&texto);
+    Ok(json!({
+        "layer": saida, "variable": v.codigo(), "scenario": s.codigo(), "period": p.codigo(),
+        "models": modelos.iter().map(|&i| chelsa::MODELOS[i].0).collect::<Vec<_>>(),
+        "reference": media_ref, "future": media_fut,
+        "level": k, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula, "report": texto.trim_start_matches(PREFIXO),
+    }))
+}
+
+/// As normais climatológicas 1981–2010 do CHELSA em mapa ([`chelsa::Normal`]): uma variável num
+/// mês ou no ano (o arquivo anual pronto), a 30″, posta na grade do projeto e recortada pela área.
+fn normais_mapa(req: &Request) -> Result<Value, String> {
+    let n = chelsa::Normal::ler(req.str("variavel"))?;
+    let mes = match req.params.get("mes") {
+        Some(Value::Number(x)) => chelsa::ler_mes(Some(&x.to_string()))?,
+        _ => chelsa::ler_mes(req.str("mes"))?,
+    };
+    let (c, g) = area_e_grade(req)?;
+    let (arquivo, (divisor, soma)) = chelsa::arquivo_da_normal(n, mes);
+    let saida = chelsa::camada_da_normal(n, mes);
+    let url = arquivo.url.clone();
+    let janela = move |k: i32| chelsa::janela_nome(&url, k);
+    let dado = format!("a normal do CHELSA ({})", minuscula_inicial(n.nome()));
+    let l = LeituraGlobal {
+        arquivo,
+        janela: &janela,
+        saida: saida.clone(),
+        divisor,
+        soma,
+        limpeza: None,
+        faixa: n.faixa(),
+        classes: false,
+        dado: &dado,
+        servidor: "o servidor do CHELSA (os.unil.cloud.switch.ch)",
+    };
+    let (k, lido, resampling) = match ler_cog_global(&l, c, &g)? {
+        Ok(r) => r,
+        Err(pd) => return Ok(pd),
+    };
+    let passo = match n {
+        chelsa::Normal::Chuva | chelsa::Normal::Evapotranspiracao => {
+            if mes.is_some() {
+                1.0
+            } else {
+                10.0
+            }
+        }
+        chelsa::Normal::Umidade | chelsa::Normal::Radiacao => 1.0,
+        _ => 0.1,
+    };
+    let reserva = if n.temperatura() { "Spectral" } else { "YlGnBu" };
+    if let Some((a, b)) = faixa_do_raster(&saida) {
+        cores_na_escala(&saida, n.rampa(), reserva, chelsa::escala_da_area(a, b, false, passo))?;
+    }
+    let u = n.unidade(mes.is_some());
+    let media = media_do_raster(&saida).map(|x| format!("; média na área: {} {u}", formatar_decimal(x))).unwrap_or_default();
+    let texto = format!("{saida}: em {u}, {}{media}", texto_da_leitura(k, lido, resampling, &g));
+    avisar(&texto);
+    Ok(json!({
+        "layer": saida, "variable": n.codigo(), "month": mes, "level": k, "crs": format!("EPSG:{}", g.epsg),
+        "cellSize": g.celula, "report": texto.trim_start_matches(PREFIXO),
+    }))
 }
 
 /// As luzes noturnas de um ano ([`luzes`]): a janela da área no COG do Brasil, posta na grade do
@@ -9990,6 +10763,7 @@ fn olm_solo_na_area(req: &Request) -> Result<Value, String> {
         janela: &janela,
         saida: olm::camada(p, prof, per),
         divisor: p.divisor(),
+        soma: 0.0,
         limpeza: None,
         faixa: p.faixa(),
         classes: false,
@@ -10190,6 +10964,7 @@ fn wapor_na_area(req: &Request) -> Result<Value, String> {
         janela: &janela,
         saida: wapor::camada(m, &per),
         divisor: m.divisor(),
+        soma: 0.0,
         faixa: m.faixa(),
         classes: false,
         dado: &dado,
@@ -10265,6 +11040,7 @@ fn gaez_aptidao(req: &Request) -> Result<Value, String> {
         janela: &janela,
         saida: a.camada(),
         divisor: a.medida.divisor(),
+        soma: 0.0,
         faixa: a.medida.faixa(),
         classes: a.medida.classes(),
         dado: &dado,
@@ -10339,6 +11115,7 @@ fn gaez_clima(req: &Request) -> Result<Value, String> {
         janela: &janela,
         saida: i.camada(p),
         divisor: 1.0,
+        soma: 0.0,
         faixa: i.faixa(),
         classes: i.classes(),
         dado: &dado,
@@ -10391,6 +11168,7 @@ fn gaez_qualidade_solo(req: &Request) -> Result<Value, String> {
         janela: &janela,
         saida: q.camada(alto),
         divisor: 1.0,
+        soma: 0.0,
         faixa: q.faixa(),
         classes: true,
         dado: &dado,
@@ -10555,6 +11333,7 @@ fn gedtm_na_area(req: &Request) -> Result<Value, String> {
         janela: &janela,
         saida: gedtm::camada(v, escala),
         divisor: v.divisor(),
+        soma: 0.0,
         limpeza: None,
         faixa: v.faixa(),
         classes: v.classes(),
@@ -10932,6 +11711,7 @@ fn anadem_na_area(req: &Request) -> Result<Value, String> {
         janela: &anadem::janela_nome,
         saida: anadem::CAMADA.to_string(),
         divisor: 1.0,
+        soma: 0.0,
         limpeza: None,
         faixa: anadem::FAIXA,
         classes: false,
@@ -10983,17 +11763,20 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
         .filter(|n| n.starts_with(PREFIXO) && ![AREA, GRADE, DESENHO, FONTES].contains(n))
         .map(str::to_string)
         .collect();
-    // Os mapas do BrasilData para ver (os mosaicos do MapBiomas) contam depois das camadas.
-    let mosaicos: Vec<String> = host::run("map.tiles", json!({}))?
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter(|t| t["visible"].as_bool() != Some(false))
-        .filter_map(|t| t["name"].as_str())
-        .filter(|n| n.starts_with(PREFIXO))
-        .map(str::to_string)
-        .collect();
-    let com_mosaicos: Vec<&String> = visiveis.iter().chain(&mosaicos).collect();
+    // Os mapas do BrasilData para ver: os desenhados por cima de uma camada (`over`: as cartas do
+    // Exército, o GDO) contam logo antes dela; os de baixo (os mosaicos do MapBiomas), depois das
+    // camadas.
+    let mut com_mosaicos: Vec<String> = visiveis.clone();
+    let mut de_baixo: Vec<String> = Vec::new();
+    for t in info["tileLayers"].as_array().into_iter().flatten().filter(|t| t["visible"].as_bool() != Some(false)) {
+        let Some(n) = t["name"].as_str().filter(|n| n.starts_with(PREFIXO)) else { continue };
+        let sobre = t["over"].as_str().and_then(|o| com_mosaicos.iter().position(|v| v == o));
+        match sobre {
+            Some(i) if t["overlay"].as_bool() == Some(true) => com_mosaicos.insert(i, n.to_string()),
+            _ => de_baixo.push(n.to_string()),
+        }
+    }
+    com_mosaicos.extend(de_baixo);
     let (principal, r) = com_mosaicos
         .iter()
         .find_map(|n| layout::receita(n).map(|r| ((*n).clone(), r)))
@@ -11002,6 +11785,8 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
     // As cenas do EMIT são inteiras, de uns 80 km: num município, a folha enquadra as cenas (a área
     // ficaria toda dentro de uma), e o contorno da área vai por cima delas, em vermelho.
     let emit = emit::eh_do_emit(&principal);
+    // As cartas do Exército cobrem a área inteira: o contorno vai por cima delas, em vermelho.
+    let por_cima = emit || crate::bdgex::eh_do_bdgex(&principal);
     let c = match extensao(&principal) {
         Ok(Some(e)) if emit && (e[2] - e[0] > 1.5 * (c[2] - c[0]) || e[3] - e[1] > 1.5 * (c[3] - c[1])) => e,
         _ => c,
@@ -11042,10 +11827,11 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
     host::run("layer.color", json!({"layer": AREA, "color": "#00000000"}))?;
     host::run(
         "layer.outline",
-        json!({"layer": AREA, "color": if emit { "#D7301F" } else { "#5E5547" }, "width": if emit { 1.6 } else { 1.2 }}),
+        json!({"layer": AREA, "color": if por_cima { "#D7301F" } else { "#5E5547" }, "width": if por_cima { 1.6 } else { 1.2 }}),
     )?;
-    if emit {
-        host::run("layer.move", json!({"layer": AREA, "to": 0}))?;
+    if por_cima {
+        // A 0.5.0 recusa mover a camada para onde ela já está ("the layer is already there").
+        let _ = host::run("layer.move", json!({"layer": AREA, "to": 0}));
     }
     // O fim do comando devolve a cada camada o estilo do começo ([`devolver_estilos`]): o da
     // área passa a ser este.
@@ -11943,5 +12729,32 @@ mod testes_janela {
         assert!(!janela_inteira([-42.62, -20.96, -42.25, -20.46], pedida));
         // O fuso 23S inteiro do GEDI L4D (de 48° a 42° O, do equador a 34° S).
         assert!(janela_inteira([-48.0, -34.0, -42.0, 0.0], pedida));
+    }
+}
+
+#[cfg(test)]
+mod testes_das_familias {
+    use super::{BIOMAS_PRODES, comando_que_mudou};
+    use crate::{TEMAS, comando_do_tema, dialogos};
+
+    /// Cada bioma do comando prodes é um tema do catálogo que só vem por ele, e a janela conhece
+    /// os mesmos biomas.
+    #[test]
+    fn os_biomas_do_prodes_sao_temas_agrupados() {
+        for (bioma, tema) in BIOMAS_PRODES {
+            assert!(TEMAS.iter().any(|t| t.id == tema), "{tema}");
+            assert_eq!(comando_do_tema(tema), "prodes", "{tema}");
+            assert!(dialogos::BIOMAS_PRODES.iter().any(|(_, v)| *v == bioma), "{bioma}");
+        }
+        assert_eq!(comando_do_tema("solos"), "solos");
+    }
+
+    /// Um script com um id de antes da 0.1.84 recebe o comando novo no erro.
+    #[test]
+    fn os_ids_antigos_dizem_o_comando_novo() {
+        assert_eq!(comando_que_mudou("radar-vh"), Some("radar com polarizacao VH"));
+        assert_eq!(comando_que_mudou("dist-data"), Some("dist com camada data"));
+        assert_eq!(comando_que_mudou("prodes-pampa"), Some("prodes com bioma pampa"));
+        assert_eq!(comando_que_mudou("radar-10m"), None);
     }
 }

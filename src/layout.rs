@@ -43,6 +43,8 @@ const NOTA_JAXA: &str =
 const NOTA_ERA5: &str = "Reanálise ERA5 do ECMWF (Copernicus), em nós de uma grade de 0,25° (cerca de 28 km) ou mais aberta, interpolados para a grade: mostra o clima regional, não o de cada encosta ou vale.";
 const NOTA_SEM_NUVENS: &str = "O melhor pixel das datas de 16 dias do cubo de dados do INPE (Brazil Data Cube): cada célula vem da primeira data limpa, da menos nublada na área para a mais nublada; bordas de nuvem e sombras finas ainda podem aparecer.";
 const NOTA_CENAS: &str = "A primeira cena limpa de cada célula, das cenas do cubo de dados do INPE (Brazil Data Cube), da menos nublada na área para a mais nublada, pela máscara de cada cena; bordas de nuvem e sombras finas ainda podem aparecer.";
+const NOTA_RADAR_3_MESES: &str = "A cor diz em qual mês o radar teve mais retorno: a lavoura crescida, o solo arado. Cinza não mudou (mata clara, pasto médio), água preta, cidade branca. Mesma órbita nos 3 meses; a posição do dado pode estar de 13 a 33 m a oeste.";
+const NOTA_RVI_3_MESES: &str = "A cor diz em qual mês a vegetação teve mais volume pelo índice de vegetação do radar (RVI = 4·VH/(VV+VH)), que sofre pouco com a chuva. Cinza não mudou; água e cidade escuras. Todas as órbitas juntas; a posição do dado pode estar de 13 a 33 m a oeste.";
 const NOTA_BDC: &str = "Compostos de 16 dias do cubo de dados do INPE (Brazil Data Cube), com o pixel mais limpo de cada período; nuvens e sombras persistentes ainda podem aparecer.";
 const NOTA_CTREES: &str = "Biomassa estimada por um modelo de IA calibrado com lidar aéreo e parcelas de campo, a partir do Landsat, do radar ALOS PALSAR-2 e das alturas do GEDI; a série da CTrees ainda está em pré-publicação, sem revisão por pares.";
 const NOTA_FORTY: &str = "Códigos da legenda: 1 floresta primária, 2 em regeneração natural, 3 plantada, 4 plantio florestal comercial, 5 culturas arbóreas e agrofloresta, 6 outros usos. Classes de um modelo de IA sobre imagens de 2020, alinhadas à FAO e ao EUDR.";
@@ -74,7 +76,7 @@ fn data_no_nome(n: &str) -> Option<&str> {
 const NOTA_NISAR_TEMPO: &str = "Vermelho: mediana do HH (−13 a −1 dB); verde: mediana do HV (−19 a −8 dB); azul: desvio-padrão do HV entre as passagens (0 a 3 dB). Verde: mata e vegetação estável; azul e lilás: vegetação que mudou (lavoura, pasto); vermelho e laranja: solo exposto, superfícies ásperas e construções; escuro: água e sombras do relevo.";
 
 /// A nota da composição colorida do radar de 10 m ([`crate::radar_pc`]).
-const NOTA_RADAR_10M_COR: &str = "Vermelho: VV (−15 a −3 dB); verde: VH (−21 a −10 dB); azul: VV − VH (3 a 9 dB). Cidade e construções em rosa e magenta, mata e cerrado em amarelo e verde, lavoura e solo exposto em lilás, roxo e azul, água em preto. A posição não é exata: em áreas planas, o dado ficou de 13 a 33 m a oeste do Sentinel-2.";
+const NOTA_RADAR_10M_COR: &str = "Vermelho: VV (−15 a −3 dB); verde: VH (−21 a −10 dB); azul: RVI = 4·VH/(VV+VH) (0,5 a 1,3). Mata em verde e amarelo-claros, lavoura baixa e solo exposto em laranja e marrom, vegetação nova em azul e lilás, cidade e construções em amarelo vivo, água em azul forte (nela, o RVI é só ruído). A posição não é exata: em áreas planas, o dado ficou de 13 a 33 m a oeste do Sentinel-2.";
 const NOTA_RADAR_10M: &str = "A posição não é exata: em oito áreas planas do Brasil, o dado ficou de 13 a 33 m a oeste do Sentinel-2 (mediana de 18 m), e no relevo forte o desvio muda de um lugar para outro.";
 const NOTA_LUZES: &str = "Número relativo, sem unidade. A série usa o satélite DMSP até 2013 e o VIIRS depois, corrigidos um pelo outro: de 2013 para 2014 as células acesas do Brasil sobem 23%, e boa parte disso deve vir da troca.";
 const NOTA_NDVI_COPERNICUS: &str = "Células de cerca de 300 m, com um valor para cada 10 dias. Sem cor: água ou sem dado.";
@@ -317,6 +319,14 @@ pub fn receita(nome: &str) -> Option<Receita> {
             nota: Some(NOTA_BDC),
         });
     }
+    if crate::bdgex::eh_do_bdgex(nome) {
+        return Some(Receita {
+            subtitulo: crate::bdgex::subtitulo(nome),
+            barra: None,
+            legenda: None,
+            nota: Some(crate::bdgex::nota(nome)),
+        });
+    }
     if crate::gdo::eh_do_gdo(nome) {
         let o_que = n.trim_start_matches("Seca: ");
         return Some(Receita {
@@ -546,6 +556,21 @@ pub fn receita(nome: &str) -> Option<Receita> {
             nota: None,
         });
     }
+    if let Some((pol, [a, b, c])) = crate::radar_pc::meses_do_nome(nome) {
+        // "Composição do radar VH em 3 meses (Sentinel-1, 10/2025, 12/2025 e 02/2026)".
+        return Some(Receita {
+            subtitulo: if pol == "RVI" {
+                format!(
+                    "Índice de vegetação do radar (RVI) do Sentinel-1 em 3 meses: vermelho {a}, verde {b}, azul {c} (Planetary Computer)"
+                )
+            } else {
+                format!("Radar {pol} do Sentinel-1 em 3 meses: vermelho {a}, verde {b}, azul {c} (mediana de cada mês, Planetary Computer)")
+            },
+            barra: None,
+            legenda: None,
+            nota: Some(if pol == "RVI" { NOTA_RVI_3_MESES } else { NOTA_RADAR_3_MESES }),
+        });
+    }
     if crate::radar_pc::eh_daqui(nome) {
         // "Radar VV 10 m, mediana de 10 passagens (Sentinel-1, 03/08/2026 a 19/11/2026)": antes do
         // OPERA, que tem o mesmo começo.
@@ -555,7 +580,7 @@ pub fn receita(nome: &str) -> Option<Receita> {
         let cor = composicao(nome);
         return Some(Receita {
             subtitulo: if cor {
-                format!("Composição colorida do radar Sentinel-1 (VV, VH, VV/VH), {quantas}, {periodo} (Planetary Computer)")
+                format!("Composição colorida do radar Sentinel-1 (VV, VH, RVI), {quantas}, {periodo} (Planetary Computer)")
             } else {
                 format!("{qual} do Sentinel-1, {quantas}, {periodo}, corrigido do relevo (Planetary Computer)")
             },
@@ -563,6 +588,12 @@ pub fn receita(nome: &str) -> Option<Receita> {
             legenda: None,
             nota: Some(if cor { NOTA_RADAR_10M_COR } else { NOTA_RADAR_10M }),
         });
+    }
+    if let Some((subtitulo, barra)) = crate::chelsa::receita_da_normal(nome) {
+        return Some(Receita { subtitulo, barra: Some((barra, 7)), legenda: None, nota: Some(crate::chelsa::NOTA_NORMAL) });
+    }
+    if let Some((subtitulo, barra)) = crate::chelsa::receita(nome) {
+        return Some(Receita { subtitulo, barra: Some((barra, 7)), legenda: None, nota: Some(crate::chelsa::NOTA) });
     }
     if let Some(l) = crate::luzes::da_camada(nome) {
         let (subtitulo, barra, marcas) = match l {
@@ -844,6 +875,12 @@ mod tests {
         assert_eq!(e.barra, Some(("Temperatura máxima do ar, média (°C)".into(), 5)));
         let b = receita("BrasilData: NDVI médio de 01/06/2025 a 31/08/2025 (Sentinel-2, cubo do INPE)").unwrap();
         assert_eq!(b.subtitulo, "NDVI médio pelo cubo de dados do INPE (Sentinel-2, 16 dias), de 01/06/2025 a 31/08/2025");
+        let r = receita("BrasilData: Composição do radar VH em 3 meses (Sentinel-1, 10/2025, 12/2025 e 02/2026)").unwrap();
+        assert_eq!(
+            r.subtitulo,
+            "Radar VH do Sentinel-1 em 3 meses: vermelho 10/2025, verde 12/2025, azul 02/2026 (mediana de cada mês, Planetary Computer)"
+        );
+        assert_eq!((r.barra, r.legenda, r.nota), (None, None, Some(NOTA_RADAR_3_MESES)));
         let c = receita("BrasilData: Imagem sem nuvens das cenas em cor verdadeira de 01/06/2025 a 31/08/2025 (Sentinel-2, cubo do INPE)")
             .unwrap();
         assert_eq!(

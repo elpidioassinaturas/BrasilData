@@ -12,13 +12,18 @@
 
 pub mod agro;
 pub mod amostragem;
+pub mod ana;
 pub mod anadem;
+pub mod aptidao;
 pub mod aqueduct;
 pub mod bam;
 pub mod bdc;
+pub mod bdgex;
+pub mod car;
 mod catalogo;
 pub mod cemaden;
 pub mod censo;
+pub mod chelsa;
 pub mod chm;
 pub mod chm_amazonia;
 pub mod clms;
@@ -93,7 +98,7 @@ pub mod worldcover;
 pub mod zee;
 pub mod zoom;
 
-pub use catalogo::{FICHAS, SOBRE, SOBRE_AVISO, TEMAS};
+pub use catalogo::{AGRUPADOS, FICHAS, SOBRE, SOBRE_AVISO, TEMAS};
 
 /// Uma parte do texto [`SOBRE`]: `tudo`, `autoria` (a versão, o autor, a licença e o repositório),
 /// `fontes` ou `contribuir`. As partes são os parágrafos que o `scripts/gerar.py` escreve.
@@ -200,6 +205,12 @@ pub fn ficha(id: &str) -> Option<&'static Ficha> {
     FICHAS.iter().find(|f| f.id == id)
 }
 
+/// O comando que traz o tema `id`: o dele, ou o que o agrupa com outros ([`AGRUPADOS`]: o
+/// PRODES de cada bioma vem do comando `prodes`).
+pub fn comando_do_tema(id: &str) -> &str {
+    AGRUPADOS.iter().find(|(t, _)| *t == id).map_or(id, |(_, c)| c)
+}
+
 /// O tema de uma camada do mapa, pelo nome.
 pub fn tema_da_camada(nome: &str) -> Option<&'static Tema> {
     // As camadas de um tema em níveis (a drenagem do país inteiro) levam o nome dele e o do nível.
@@ -207,6 +218,21 @@ pub fn tema_da_camada(nome: &str) -> Option<&'static Tema> {
         let c = t.camada_no_mapa();
         nome == c || nome.strip_prefix(c.as_str()).is_some_and(|r| r.starts_with(": "))
     })
+}
+
+/// O erro de um pedido a `servico` que não teve resposta (`timeout`, ou a conexão recusada), dito
+/// em português com o nome do servidor: o texto do RustGIS (`…[query omitted]: timeout: global`)
+/// não diz o que houve. Um servidor pode ficar fora do alcance de uma rede e responder a outras
+/// (o do SGB, em 29/11/2026, por trás de uma VPN). Os outros erros passam como vieram.
+pub fn sem_resposta(servico: &str, erro: &str) -> String {
+    let sem = ["timeout", "timed out", "connection refused", "connect error", "error sending request", "dns error", "não é conhecido"];
+    if !sem.iter().any(|x| erro.to_lowercase().contains(x)) {
+        return erro.to_string();
+    }
+    let servidor = servico.split("://").nth(1).unwrap_or(servico).split('/').next().unwrap_or(servico);
+    format!(
+        "o servidor {servidor} não respondeu. Ele pode estar fora do ar, ou fora do alcance da sua rede (com VPN, ponha o servidor nas exceções dela); senão, tente de novo mais tarde ({erro})"
+    )
 }
 
 /// Se um erro do RustGIS é o de um servidor que falhou de passagem (um 502 ou 503 do gateway,
@@ -427,6 +453,9 @@ mod tests {
         assert!(!tile_inexistente(&rede) && !tile_inexistente(&format!("{url}: http status: 503")));
         let t = tiles_que_nao_vieram(&[("S21 W043".to_string(), rede)], 4);
         assert!(t.contains("não vieram: 1 de 4") && t.contains("(S21 W043: io: Este host não é conhecido.)"), "{t}");
+        let e = sem_resposta("https://geoservicos.sgb.gov.br/geoserver/ows", &format!("{url}[query omitted]: timeout: global"));
+        assert!(e.starts_with("o servidor geoservicos.sgb.gov.br não respondeu."), "{e}");
+        assert_eq!(sem_resposta("https://x.org/a", "http status: 400"), "http status: 400");
         let t = tiles_que_nao_vieram(&[("S06 W067".to_string(), format!("{url}[query omitted]: timeout: global"))], 9);
         assert!(t.contains("(S06 W067: timeout: global)"), "{t}");
     }

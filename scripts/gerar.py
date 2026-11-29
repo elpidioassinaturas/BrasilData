@@ -13,7 +13,7 @@ do grupo em que o botão fica; vazio, um botão solto), rotulo (o botão; \\n qu
 mapa, depois de "BrasilData: "), servico (o endereço), tipo (wfs ou arcgis), camada (o tipo de
 feição do WFS, ou o número da camada do ArcGIS), geometria (poligono, linha ou ponto: o ícone),
 recorta (sim/nao: se é recortada pelo polígono da área), web (sim/nao: se o servidor permite
-pedidos do app web, CORS; so-web: só o app web o alcança), fonte (a citação) e licenca.
+pedidos do app web, CORS; so-web: o servidor recusa o desktop, que usa a cópia do CAR em src/car.rs), fonte (a citação) e licenca.
 
 As cinco últimas colunas, quando preenchidas, fazem o plugin montar o pedido ele mesmo (em vez do
 `service.add`): filtro (o CQL de um WFS ou o `where` de um ArcGIS, junto com o retângulo), campos
@@ -37,7 +37,7 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSAO = "0.1.83"
+VERSAO = "0.1.84"
 AUTOR = "Elpídio Filho"
 # Como o texto Sobre chama o autor (o manifesto e o README levam o nome completo).
 AUTOR_SOBRE = "Professor Elpídio"
@@ -93,6 +93,11 @@ TIPOS_AGRO = ["Silos e armazéns de grãos (CONAB)", "Frigoríficos e laticínio
 # As escolhas do ano do WorldCover (as mesmas de src/dialogos.rs).
 ANOS_WORLDCOVER = ["2021 (o mais recente)", "2020 (algoritmo anterior)"]
 PALETAS = ["A do BrasilData: etapa e confiança", "A oficial da OPERA"]
+POLARIZACOES_OPERA = ["VV: rugosidade e umidade do solo", "VH: volume da vegetação", "Razão VH/VV: vegetação e solo exposto"]
+POLARIZACOES_NISAR = ["HH: troncos, solo e construções", "HV: volume da vegetação", "Razão HV/HH: vegetação, solo e cidade"]
+CAMADAS_DIST = ["Situação: etapa e confiança do alerta", "Data: dias desde a primeira detecção", "Confiança do alerta", "Intensidade da perturbação"]
+# Os biomas do comando prodes, na ordem dos temas de PRODES (o valor de cada um é o fim do id).
+BIOMAS_PRODES = ["Amazônia Legal", "Cerrado", "Caatinga", "Mata Atlântica", "Pantanal", "Pampa"]
 # As escolhas do tema Tempo e clima (iguais às de src/tempo.rs).
 MODELOS_PREVISAO = ["ECMWF IFS (15 dias)", "ECMWF AIFS, de IA (15 dias)", "GFS da NOAA (16 dias)", "ICON do DWD (7 dias)", "O melhor do Open-Meteo para o lugar (16 dias)"]
 MODELOS_ENSEMBLE = ["ECMWF ENS, 51 membros (15 dias)", "ECMWF AIFS-ENS, de IA, 51 membros (15 dias)", "GEFS da NOAA, 31 membros (16 dias)"]
@@ -130,6 +135,15 @@ PROPRIEDADES_HYBRAS = ["Água disponível: retida a 33 kPa menos a 1.500 kPa (cm
 DADOS_MBSOLO = ["Carbono orgânico: estoque de 0 a 30 cm (t/ha)", "Argila (g/kg)", "Areia (g/kg)", "Silte (g/kg)", "Fração grossa: cascalho e calhaus (g/kg)"]
 PROFUNDIDADES_MBSOLO = ["5 cm", "10 cm", "30 cm", "50 cm", "90 cm"]
 ESCALAS_SGB = ["1:1.000.000 (Brasil)", "Mapa do estado", "1:250.000", "1:100.000", "1:50.000", "1:25.000"]
+VARIAVEIS_CHELSA = ['Temperatura média anual (°C)', 'Temperatura máxima do mês mais quente (°C)', 'Temperatura mínima do mês mais frio (°C)', 'Chuva anual (mm)', 'Chuva do mês mais seco (mm)', 'Sazonalidade da chuva (%)']
+CENARIOS_CHELSA = ['SSP1-2.6: emissões baixas', 'SSP3-7.0: emissões altas', 'SSP5-8.5: emissões muito altas']
+PERIODOS_CHELSA = ['2011–2040', '2041–2070', '2071–2100']
+MODELOS_CHELSA = ['Média dos 5 modelos', 'GFDL-ESM4', 'IPSL-CM6A-LR', 'MPI-ESM1-2-HR', 'MRI-ESM2-0', 'UKESM1-0-LL']
+MEDIDAS_CHELSA = ['Mudança em relação a 1981–2010', 'Valor no futuro', 'Valor em 1981–2010 (referência)']
+VARIAVEIS_NORMAIS = ['Chuva (mm)', 'Temperatura média (°C)', 'Temperatura máxima (°C)', 'Temperatura mínima (°C)', 'Umidade relativa do ar (%)', 'Evapotranspiração potencial (mm)', 'Radiação solar (W/m²)', 'Velocidade do vento (m/s)']
+MESES_NORMAIS = ['Ano: total da chuva, extremos das temperaturas, média das outras', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
+PRODUTOS_BDGEX = ["Carta topográfica", "Curvas de nível", "Carta-imagem", "Imagem RapidEye de 2013 (5 m, o Brasil todo)"]
+ESCALAS_BDGEX = ["Automática: na carta, a mais detalhada que houver", "1:25.000", "1:50.000", "1:100.000", "1:250.000 (quase o Brasil todo)"]
 MAPAS_SGB = ["Ternário de gamaespectrometria (K, eTh, eU)", "Amplitude do sinal analítico magnético"]
 PERIODOS_OLM = ["2020 a 2022", "2015 a 2020 (só carbono e pH)", "2010 a 2015 (só carbono e pH)", "2005 a 2010 (só carbono e pH)", "2000 a 2005 (só carbono e pH)"]
 # As escolhas do WaPOR e do GAEZ (as mesmas de src/dialogos.rs).
@@ -179,6 +193,7 @@ ESTATISTICAS_BDC = ["Média das datas", "Máxima", "Mínima", "Desvio-padrão"]
 # As escolhas da imagem sem nuvens (as mesmas de src/dialogos.rs): sem o MODIS, que não tem as bandas de cor.
 SATELITES_SEM_NUVENS = SATELITES_BDC[:3]
 COMPOSICOES = ["Cor verdadeira (vermelho, verde e azul)", "Falsa-cor (infravermelho, vermelho e verde)"]
+PERIODOS_DO_RADAR = ["Safra de verão: out, dez e fev", "Safra e safrinha: nov, jan e abr", "Seca e chuva: ago, dez e abr", "Os 3 últimos meses completos", "Os meses do campo Meses"]
 SATELITES_DAS_CENAS = ["Sentinel-2 L2A (10 m, desde 2018)", "Landsat Coleção 2 (30 m, desde 1985)"]
 # As partes do texto Sobre (as mesmas de src/dialogos.rs).
 # As abas Sobre do fim do painel: o comando de cada uma e o rótulo (os mesmos de src/lib.rs, ABAS_SOBRE).
@@ -514,9 +529,9 @@ def sobre(linhas: list[dict]) -> tuple[str, str]:
 # botão, verde com o token guardado e vermelha sem ele; os anteriores ignoram o campo "login".
 LOGIN_EARTHDATA = {
     "gedi-altura", "gedi-biomassa", "gedi-cobertura",
-    "radar-vv", "radar-vh", "radar-razao",
-    "nisar-hh", "nisar-hv", "nisar-razao", "nisar-cor", "nisar-tempo",
-    "dist-situacao", "dist-data", "dist-confianca", "dist-intensidade",
+    "radar",
+    "nisar", "nisar-cor", "nisar-tempo",
+    "dist",
 }
 
 # Os que pedem o do Copernicus Data Space.
@@ -819,6 +834,21 @@ EM_MENUS = [
         "Tempo e clima",
         "Clima",
         {
+            "id": "normais-mapa",
+            "label": "Normais climatológicas em mapa (CHELSA)",
+            "help": 'As normais climatológicas de 1981–2010 em mapa, a 1 km, do CHELSA v2.1 (WSL, licença CC0), o substituto do WorldClim: chuva, temperaturas média, máxima e mínima, umidade relativa, evapotranspiração potencial, radiação solar e vento, num mês ou no ano (a chuva e a evapotranspiração somadas; a máxima do mês mais quente e a mínima do mês mais frio; as outras, a média). É a reanálise do clima corrigida pelas estações e posta a 1 km pelo relevo: perto de uma estação, pode diferir da normal do INMET. Só a área, lida dos arquivos mundiais, posta na grade do projeto e recortada pelo contorno, com as cores do menor ao maior valor da área. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área).',
+            "icon": "brightness",
+            "params": "{\"variavel\"?: \"chuva\" (padrão) | \"temperatura\" | \"temp-max\" | \"temp-min\" | \"umidade\" | \"evapotranspiracao\" | \"radiacao\" | \"vento\", \"mes\"?: \"ano\" (padrão) | de 1 a 12, \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "variavel", "label": "Variável", "kind": "choice", "required": True, "choices": VARIAVEIS_NORMAIS, "default": VARIAVEIS_NORMAIS[0], "help": "A variável da normal de 1981–2010."},
+                {"name": "mes", "label": "Período", "kind": "choice", "required": True, "choices": MESES_NORMAIS, "default": MESES_NORMAIS[0], "help": "O ano ou um mês."},
+            ],
+        },
+    ),
+    (
+        "Tempo e clima",
+        "Clima",
+        {
             "id": "gdo-seca",
             "label": "Seca: umidade do solo, vegetação e SPI (Copernicus GDO)",
             "help": "Um mapa de seca do Global Drought Observatory do Copernicus (CEMS, Comissão Europeia; CC BY 4.0): a anomalia da umidade do solo (modelo LISFLOOD), a anomalia da vegetação (fAPAR do VIIRS) ou o SPI de 1, 3, 6 ou 12 meses do CHIRPS, de 10 em 10 dias (o SPI de 6 e 12 meses, por mês), numa data ou na mais recente. É o mapa do serviço do GDO, com a legenda dele: para ver, não para medir, e não é recortado pela área. O Low-Flow Index (vazão baixa nos rios) do GDO só cobre a Europa.",
@@ -984,40 +1014,13 @@ EM_MENUS = [
         "Vegetação e meio ambiente",
         "Uso e cobertura",
         {
-            "id": "radar-vv",
-            "label": "Radar VV (Sentinel-1, OPERA)",
-            "help": "A polarização VV: responde mais à rugosidade e à umidade do solo. O radar do Sentinel-1 corrigido do relevo (OPERA RTC-S1, JPL, pelo ASF DAAC da NASA), 30 m, em dB e com o filtro de Lee contra o granulado: os recortes da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, juntados, recortados pela área e postos na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km.",
+            "id": "radar",
+            "label": "Radar (Sentinel-1, OPERA)",
+            "help": "O radar do Sentinel-1 na polarização escolhida na janela do comando: VV responde mais à rugosidade e à umidade do solo; VH, ao volume da vegetação; a razão VH/VV separa vegetação de solo exposto (as camadas VV e VH da mesma passagem também ficam no mapa). O radar corrigido do relevo (OPERA RTC-S1, JPL, pelo ASF DAAC da NASA), 30 m, em dB e com o filtro de Lee contra o granulado: os recortes da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, juntados, recortados pela área e postos na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km. Antes eram os comandos radar-vv, radar-vh e radar-razao.",
             "icon": "stretch",
-            "params": "{\"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "params": "{\"polarizacao\"?: \"VV\" (padrão) | \"VH\" | \"razao\" (a razão VH/VV, com as camadas VV e VH), \"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
             "form": [
-                {"name": "data", "label": "Data da passagem", "kind": "text", "help": "A passagem do satélite desse dia, dd/mm/aaaa. Vazio: a mais recente que cobre a área."},
-            ],
-        },
-    ),
-    (
-        "Vegetação e meio ambiente",
-        "Uso e cobertura",
-        {
-            "id": "radar-vh",
-            "label": "Radar VH (Sentinel-1, OPERA)",
-            "help": "A polarização VH: responde mais ao volume da vegetação. O radar do Sentinel-1 corrigido do relevo (OPERA RTC-S1, JPL, pelo ASF DAAC da NASA), 30 m, em dB e com o filtro de Lee contra o granulado: os recortes da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, juntados, recortados pela área e postos na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km.",
-            "icon": "stretch",
-            "params": "{\"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
-            "form": [
-                {"name": "data", "label": "Data da passagem", "kind": "text", "help": "A passagem do satélite desse dia, dd/mm/aaaa. Vazio: a mais recente que cobre a área."},
-            ],
-        },
-    ),
-    (
-        "Vegetação e meio ambiente",
-        "Uso e cobertura",
-        {
-            "id": "radar-razao",
-            "label": "Razão VH/VV (Sentinel-1, OPERA)",
-            "help": "A razão VH/VV, que separa vegetação de solo exposto; as camadas VV e VH da mesma passagem também ficam no mapa. O radar do Sentinel-1 corrigido do relevo (OPERA RTC-S1, JPL, pelo ASF DAAC da NASA), 30 m, em dB e com o filtro de Lee contra o granulado: os recortes da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, juntados, recortados pela área e postos na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km.",
-            "icon": "rgb",
-            "params": "{\"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
-            "form": [
+                {"name": "polarizacao", "label": "Polarização", "kind": "choice", "required": True, "choices": POLARIZACOES_OPERA, "default": POLARIZACOES_OPERA[0], "help": "VV responde mais à rugosidade e à umidade do solo; VH, ao volume da vegetação; a razão VH/VV separa vegetação de solo exposto e traz também as camadas VV e VH."},
                 {"name": "data", "label": "Data da passagem", "kind": "text", "help": "A passagem do satélite desse dia, dd/mm/aaaa. Vazio: a mais recente que cobre a área."},
             ],
         },
@@ -1041,40 +1044,13 @@ EM_MENUS = [
         "Vegetação e meio ambiente",
         "Uso e cobertura",
         {
-            "id": "nisar-hh",
-            "label": "Radar HH (NISAR, banda L)",
-            "help": "A polarização HH: responde mais aos troncos, ao solo e às construções. O radar de banda L do NISAR (NASA e ISRO), o GCOV corrigido do relevo, 20 m, em dB e com o filtro sigma de Lee contra o granulado: as cenas da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, tiradas do HDF5 e recortadas pelo retângulo da área pelo Harmony da NASA, juntadas, recortadas pela área e postas na grade do projeto. A banda L (24 cm) atravessa mais as copas que a banda C do Sentinel-1. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 110 km; cerca de 40 s por cena.",
+            "id": "nisar",
+            "label": "Radar (NISAR, banda L)",
+            "help": "O radar de banda L do NISAR (NASA e ISRO) na polarização escolhida na janela do comando: HH responde mais aos troncos, ao solo e às construções; HV, ao volume da vegetação (galhos e copas); a razão HV/HH separa vegetação de solo exposto e de cidade (as camadas HH e HV da mesma passagem também ficam no mapa). O GCOV corrigido do relevo, 20 m, em dB e com o filtro sigma de Lee contra o granulado: as cenas da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, tiradas do HDF5 e recortadas pelo retângulo da área pelo Harmony da NASA, juntadas, recortadas pela área e postas na grade do projeto. A banda L (24 cm) atravessa mais as copas que a banda C do Sentinel-1. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 110 km; cerca de 40 s por cena. Antes eram os comandos nisar-hh, nisar-hv e nisar-razao.",
             "icon": "stretch",
-            "params": "{\"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "params": "{\"polarizacao\"?: \"HH\" (padrão) | \"HV\" | \"razao\" (a razão HV/HH, com as camadas HH e HV), \"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
             "form": [
-                {"name": "data", "label": "Data da passagem", "kind": "text", "help": "A passagem do satélite desse dia, dd/mm/aaaa. Vazio: a mais recente que cobre a área."},
-            ],
-        },
-    ),
-    (
-        "Vegetação e meio ambiente",
-        "Uso e cobertura",
-        {
-            "id": "nisar-hv",
-            "label": "Radar HV (NISAR, banda L)",
-            "help": "A polarização HV: responde mais ao volume da vegetação (galhos e copas). O radar de banda L do NISAR (NASA e ISRO), o GCOV corrigido do relevo, 20 m, em dB e com o filtro sigma de Lee contra o granulado: as cenas da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, tiradas do HDF5 e recortadas pelo retângulo da área pelo Harmony da NASA, juntadas, recortadas pela área e postas na grade do projeto. A banda L (24 cm) atravessa mais as copas que a banda C do Sentinel-1. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 110 km; cerca de 40 s por cena.",
-            "icon": "stretch",
-            "params": "{\"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
-            "form": [
-                {"name": "data", "label": "Data da passagem", "kind": "text", "help": "A passagem do satélite desse dia, dd/mm/aaaa. Vazio: a mais recente que cobre a área."},
-            ],
-        },
-    ),
-    (
-        "Vegetação e meio ambiente",
-        "Uso e cobertura",
-        {
-            "id": "nisar-razao",
-            "label": "Razão HV/HH (NISAR, banda L)",
-            "help": "A razão HV/HH, que separa vegetação de solo exposto e de cidade; as camadas HH e HV da mesma passagem também ficam no mapa. O radar de banda L do NISAR (NASA e ISRO), o GCOV corrigido do relevo, 20 m, em dB e com o filtro sigma de Lee contra o granulado: as cenas da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, tiradas do HDF5 e recortadas pelo retângulo da área pelo Harmony da NASA, juntadas, recortadas pela área e postas na grade do projeto. A banda L (24 cm) atravessa mais as copas que a banda C do Sentinel-1. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 110 km; cerca de 40 s por cena.",
-            "icon": "rgb",
-            "params": "{\"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a mais recente que cobre a área), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
-            "form": [
+                {"name": "polarizacao", "label": "Polarização", "kind": "choice", "required": True, "choices": POLARIZACOES_NISAR, "default": POLARIZACOES_NISAR[0], "help": "HH responde mais aos troncos, ao solo e às construções; HV, ao volume da vegetação; a razão HV/HH separa vegetação de solo exposto e de cidade e traz também as camadas HH e HV."},
                 {"name": "data", "label": "Data da passagem", "kind": "text", "help": "A passagem do satélite desse dia, dd/mm/aaaa. Vazio: a mais recente que cobre a área."},
             ],
         },
@@ -1114,11 +1090,27 @@ EM_MENUS = [
         {
             "id": "radar-10m-cor",
             "label": "Radar 10 m, composição colorida (Sentinel-1)",
-            "help": "A composição colorida do radar Sentinel-1 em 10 m: a mediana do VV no vermelho, a do VH no verde e VV − VH (a razão VV/VH, em dB) no azul. Cidade e construções em rosa e magenta, mata e cerrado em amarelo e verde, lavoura e solo exposto em lilás, roxo e azul, água preta: separa bem pivôs centrais e talhões. As camadas VV e VH da mediana (as do Radar 10 m, mediana no tempo) também ficam no mapa. Do Planetary Computer da Microsoft (coleção sentinel-1-rtc, CC-BY 4.0), sem login; só a janela da área de cada cena. Áreas de até cerca de 220 km; o dobro do tempo do Radar 10 m (uma leitura por polarização). A posição do dado não é exata: de 13 a 33 m a oeste do Sentinel-2 em oito áreas planas do Brasil, e variável no relevo forte.",
+            "help": "A composição colorida do radar Sentinel-1 em 10 m: a mediana do VV no vermelho, a do VH no verde e o índice de vegetação do radar (RVI = 4·VH/(VV+VH)) no azul. Mata em verde e amarelo-claros, lavoura baixa e solo exposto em laranja e marrom, vegetação nova em azul e lilás, cidade e construções em amarelo vivo, água em azul forte (nela, o RVI é só ruído): separa bem talhões, matas ciliares e açudes. As camadas VV e VH da mediana (as do Radar 10 m, mediana no tempo) também ficam no mapa. Do Planetary Computer da Microsoft (coleção sentinel-1-rtc, CC-BY 4.0), sem login; só a janela da área de cada cena. Áreas de até cerca de 220 km; o dobro do tempo do Radar 10 m (uma leitura por polarização). A posição do dado não é exata: de 13 a 33 m a oeste do Sentinel-2 em oito áreas planas do Brasil, e variável no relevo forte.",
             "icon": "rgb",
             "params": "{\"passagens\"?: de 2 a 30, quantas passagens (padrão 10), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 10)}",
             "form": [
                 {"name": "passagens", "label": "Passagens", "kind": "choice", "choices": ["4", "6", "10", "15", "20", "30"], "default": "10", "help": "Quantas passagens da mesma órbita, das mais recentes (uma a cada 12 dias): mais passagens, menos granulado e mais tempo, mas misturam estações do ano."},
+            ],
+        },
+    ),
+    (
+        "Vegetação e meio ambiente",
+        "Uso e cobertura",
+        {
+            "id": "radar-3-meses",
+            "label": "Radar 10 m em 3 meses (Sentinel-1)",
+            "help": "O radar Sentinel-1 em 10 m em 3 meses, numa cor cada: a mediana do 1º mês no vermelho, a do 2º no verde e a do 3º no azul, na mesma escala. A cor de um talhão diz quando ele teve mais retorno (a lavoura crescida, o solo arado); cinza não mudou, água preta, cidade branca. Mesma órbita nos 3 meses. Do Planetary Computer, sem login; uns 3 min num município.",
+            "icon": "rgb",
+            "params": "{\"polarizacao\"?: \"VH\" (padrão), \"VV\" ou \"RVI\" (o índice de vegetação do radar, das duas), \"periodo\"?: \"safra-verao\" (padrão: out, dez e fev) | \"safra-safrinha\" (nov, jan e abr) | \"seca-chuva\" (ago, dez e abr) | \"ultimos-3\" (os 3 últimos meses completos) | \"meses\", \"meses\"?: \"mm/aaaa, mm/aaaa, mm/aaaa\" (com periodo meses), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 10)}",
+            "form": [
+                {"name": "polarizacao", "label": "Medida", "kind": "choice", "choices": ["VH: volume da vegetação", "VV: solo, água e construções", "RVI: índice de vegetação do radar"], "default": "VH: volume da vegetação", "help": "VH acompanha o crescimento da lavoura; VV, o solo arado, o arroz alagado e a água; o RVI (das duas), a lavoura, com menos efeito da chuva."},
+                {"name": "periodo", "label": "Meses", "kind": "choice", "choices": PERIODOS_DO_RADAR, "default": PERIODOS_DO_RADAR[0], "help": "As predefinições usam a última safra completa."},
+                {"name": "meses", "label": "Meses (mm/aaaa)", "kind": "text", "help": "Com Os meses do campo Meses: três meses em ordem, como 10/2025, 12/2025, 02/2026."},
             ],
         },
     ),
@@ -1140,14 +1132,15 @@ EM_MENUS = [
         "Vegetação e meio ambiente",
         "Desmatamento",
         {
-            "id": "dist-situacao",
-            "label": "Perturbação da vegetação: situação (OPERA DIST-S1)",
-            "help": "A situação do alerta: a cor diz a etapa (amarelo, primeira detecção; laranja, provisória; vermelho, confirmada; roxo, encerrada, quando a vegetação voltou ao normal) e, mais escura, a confiança alta; sem perturbação fica transparente. As manchas vêm também como polígonos, com borda fina e o nome da classe na legenda; o raster, na grade, fica escondido. Na janela do comando, as cores podem ser as da paleta oficial da OPERA. O alerta de perturbação da vegetação do radar do Sentinel-1 (OPERA DIST-S1, JPL, pelo ASF DAAC da NASA), 30 m: o produto mais recente de cada tile (ou o de até o dia escolhido na janela do comando) que cruza o polígono da área, que acumula os alertas desde o começo do monitoramento (04/01/2026), juntado, recortado pela área e posto na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km.",
+            "id": "dist",
+            "label": "Perturbação da vegetação (OPERA DIST-S1)",
+            "help": "O alerta de perturbação da vegetação do radar do Sentinel-1 (OPERA DIST-S1, JPL, pelo ASF DAAC da NASA), 30 m, na camada escolhida na janela do comando. A situação: a cor diz a etapa (amarelo, primeira detecção; laranja, provisória; vermelho, confirmada; roxo, encerrada, quando a vegetação voltou ao normal) e, mais escura, a confiança alta; sem perturbação fica transparente; as manchas vêm também como polígonos, e as cores podem ser as da paleta oficial da OPERA. A data: quantos dias antes do produto mais recente a perturbação foi vista pela primeira vez. A confiança, que cresce a cada passagem que a confirma. A intensidade: o maior desvio do sinal em relação ao histórico do lugar. O produto mais recente de cada tile (ou o de até o dia escolhido) que cruza o polígono da área, que acumula os alertas desde o começo do monitoramento (04/01/2026), juntado, recortado pela área e posto na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km. Antes eram os comandos dist-situacao, dist-data, dist-confianca e dist-intensidade.",
             "icon": "unique",
-            "params": "{\"data\"?: \"dd/mm/aaaa\", os produtos até esse dia (padrão: os mais recentes), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30), \"paleta\"?: \"brasildata\" (padrão: a cor diz a etapa e, mais escura, a confiança alta) | \"oficial\" (a da OPERA)}",
+            "params": "{\"camada\"?: \"situacao\" (padrão) | \"data\" | \"confianca\" | \"intensidade\", \"data\"?: \"dd/mm/aaaa\", os produtos até esse dia (padrão: os mais recentes), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30), \"paleta\"?: só na situação, \"brasildata\" (padrão: a cor diz a etapa e, mais escura, a confiança alta) | \"oficial\" (a da OPERA)}",
             "form": [
+                {"name": "camada", "label": "Camada", "kind": "choice", "required": True, "choices": CAMADAS_DIST, "default": CAMADAS_DIST[0], "help": "A situação do alerta (a etapa e a confiança), a data da primeira detecção, a confiança ou a intensidade da perturbação."},
                 {"name": "data", "label": "Até a data", "kind": "text", "help": "Os produtos até esse dia, dd/mm/aaaa: o alerta como estava então. Vazio: os mais recentes."},
-                {"name": "paleta", "label": "Cores", "kind": "choice", "required": True, "choices": PALETAS, "default": PALETAS[0], "help": "A do BrasilData: a cor diz a etapa do alerta e, mais escura, a confiança alta. A oficial: a paleta da OPERA."},
+                {"name": "paleta", "label": "Cores (só na situação)", "kind": "choice", "required": True, "choices": PALETAS, "default": PALETAS[0], "help": "Só na camada Situação. A do BrasilData: a cor diz a etapa do alerta e, mais escura, a confiança alta. A oficial: a paleta da OPERA."},
             ],
         },
     ),
@@ -1155,41 +1148,13 @@ EM_MENUS = [
         "Vegetação e meio ambiente",
         "Desmatamento",
         {
-            "id": "dist-data",
-            "label": "Perturbação da vegetação: data (OPERA DIST-S1)",
-            "help": "Quantos dias antes do produto mais recente a perturbação foi vista pela primeira vez: as mais novas em vermelho-escuro. O alerta de perturbação da vegetação do radar do Sentinel-1 (OPERA DIST-S1, JPL, pelo ASF DAAC da NASA), 30 m: o produto mais recente de cada tile (ou o de até o dia escolhido na janela do comando) que cruza o polígono da área, que acumula os alertas desde o começo do monitoramento (04/01/2026), juntado, recortado pela área e posto na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km.",
-            "icon": "history",
-            "params": "{\"data\"?: \"dd/mm/aaaa\", os produtos até esse dia (padrão: os mais recentes), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "id": "prodes",
+            "label": "Desmatamento anual (PRODES)",
+            "help": "O desmatamento anual do bioma escolhido na janela do comando mapeado pelo INPE (PRODES, TerraBrasilis): os polígonos de vegetação nativa suprimida a cada ano, pelo ano do desmatamento (de 2000, na Amazônia Legal de 2008, até o último ano publicado). Os biomas: Amazônia Legal, Cerrado, Caatinga, Mata Atlântica, Pantanal e Pampa; cada um é uma camada do INPE, e uma área fora do bioma escolhido não traz nada. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: mapeia o corte raso da vegetação nativa, não a degradação nem a regeneração; polígonos menores que a área mínima (1 ha no Cerrado e na Mata Atlântica, 6,25 ha na Amazônia) ficam de fora. Antes eram os comandos prodes-amazonia, prodes-cerrado, prodes-caatinga, prodes-mata-atlantica, prodes-pantanal e prodes-pampa.",
+            "icon": "polygon_layer",
+            "params": "{\"bioma\"?: \"amazonia\" (padrão: a Amazônia Legal) | \"cerrado\" | \"caatinga\" | \"mata-atlantica\" | \"pantanal\" | \"pampa\"}",
             "form": [
-                {"name": "data", "label": "Até a data", "kind": "text", "help": "Os produtos até esse dia, dd/mm/aaaa: o alerta como estava então. Vazio: os mais recentes."},
-            ],
-        },
-    ),
-    (
-        "Vegetação e meio ambiente",
-        "Desmatamento",
-        {
-            "id": "dist-confianca",
-            "label": "Perturbação da vegetação: confiança (OPERA DIST-S1)",
-            "help": "A confiança do alerta, que cresce a cada passagem que confirma a perturbação. O alerta de perturbação da vegetação do radar do Sentinel-1 (OPERA DIST-S1, JPL, pelo ASF DAAC da NASA), 30 m: o produto mais recente de cada tile (ou o de até o dia escolhido na janela do comando) que cruza o polígono da área, que acumula os alertas desde o começo do monitoramento (04/01/2026), juntado, recortado pela área e posto na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km.",
-            "icon": "graduated",
-            "params": "{\"data\"?: \"dd/mm/aaaa\", os produtos até esse dia (padrão: os mais recentes), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
-            "form": [
-                {"name": "data", "label": "Até a data", "kind": "text", "help": "Os produtos até esse dia, dd/mm/aaaa: o alerta como estava então. Vazio: os mais recentes."},
-            ],
-        },
-    ),
-    (
-        "Vegetação e meio ambiente",
-        "Desmatamento",
-        {
-            "id": "dist-intensidade",
-            "label": "Perturbação da vegetação: intensidade (OPERA DIST-S1)",
-            "help": "A intensidade: o maior desvio do sinal do radar em relação ao histórico do lugar, desde a primeira detecção. O alerta de perturbação da vegetação do radar do Sentinel-1 (OPERA DIST-S1, JPL, pelo ASF DAAC da NASA), 30 m: o produto mais recente de cada tile (ou o de até o dia escolhido na janela do comando) que cruza o polígono da área, que acumula os alertas desde o começo do monitoramento (04/01/2026), juntado, recortado pela área e posto na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km.",
-            "icon": "contrast",
-            "params": "{\"data\"?: \"dd/mm/aaaa\", os produtos até esse dia (padrão: os mais recentes), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
-            "form": [
-                {"name": "data", "label": "Até a data", "kind": "text", "help": "Os produtos até esse dia, dd/mm/aaaa: o alerta como estava então. Vazio: os mais recentes."},
+                {"name": "bioma", "label": "Bioma", "kind": "choice", "required": True, "choices": BIOMAS_PRODES, "default": BIOMAS_PRODES[0], "help": "O bioma do PRODES: cada um é uma camada do INPE. Uma área fora do bioma não traz nada."},
             ],
         },
     ),
@@ -1271,6 +1236,24 @@ EM_MENUS = [
             "icon": "dissolve",
             "params": "{" + PARAMS_ERA5 + "}",
             "form": CAMPOS_ERA5,
+        },
+    ),
+    (
+        "Tempo e clima",
+        "Clima futuro",
+        {
+            "id": "clima-futuro",
+            "label": "Clima futuro (CHELSA, CMIP6)",
+            "help": 'O clima simulado pelos modelos do CMIP6 e posto a 1 km pelo CHELSA v2.1: uma variável bioclimática num período e num cenário futuros, ou a mudança em relação a 1981–2010. O aviso dá a faixa dos 5 modelos na área.',
+            "icon": "time_next",
+            "params": "{\"variavel\"?: \"temperatura\" (padrão) | \"temp-max\" | \"temp-min\" | \"chuva\" | \"chuva-mes-seco\" | \"sazonalidade-chuva\", \"cenario\"?: \"ssp126\" | \"ssp370\" (padrão) | \"ssp585\", \"periodo\"?: \"2011-2040\" | \"2041-2070\" (padrão) | \"2071-2100\", \"modelo\"?: \"media\" (padrão) | \"gfdl-esm4\" | \"ipsl-cm6a-lr\" | \"mpi-esm1-2-hr\" | \"mri-esm2-0\" | \"ukesm1-0-ll\", \"medida\"?: \"mudanca\" (padrão) | \"futuro\" | \"referencia\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "variavel", "label": "Variável", "kind": "choice", "required": True, "choices": VARIAVEIS_CHELSA, "default": VARIAVEIS_CHELSA[0], "help": "A temperatura ou a chuva: a média anual, os extremos do ano ou a sazonalidade da chuva (o coeficiente de variação dos meses)."},
+                {"name": "cenario", "label": "Cenário", "kind": "choice", "required": True, "choices": CENARIOS_CHELSA, "default": CENARIOS_CHELSA[1], "help": "O caminho das emissões de gases de efeito estufa no século XXI, do CMIP6."},
+                {"name": "periodo", "label": "Período", "kind": "choice", "required": True, "choices": PERIODOS_CHELSA, "default": PERIODOS_CHELSA[1], "help": "A média de 30 anos do clima futuro."},
+                {"name": "modelo", "label": "Modelo", "kind": "choice", "required": True, "choices": MODELOS_CHELSA, "default": MODELOS_CHELSA[0], "help": "A média dos cinco modelos do ISIMIP3b, ou um deles."},
+                {"name": "medida", "label": "Mostrar", "kind": "choice", "required": True, "choices": MEDIDAS_CHELSA, "default": MEDIDAS_CHELSA[0], "help": "A mudança (o futuro menos 1981–2010), o valor no futuro ou o valor em 1981–2010."},
+            ],
         },
     ),
     (
@@ -1712,6 +1695,17 @@ EM_MENUS = [
     ),
     (
         "Água",
+        "Vazão e nível",
+        {
+            "id": "vazao-estacoes",
+            "label": "Vazão nas estações (ANA)",
+            "help": "A vazão (m³/s) e o nível (cm) medidos agora nas estações telemétricas da ANA (rede hidrometeorológica nacional, do setor elétrico, de açudes e de setores regulados), de 15 em 15 minutos: a leitura mais recente de ontem e de hoje, com a hora (Brasília). A cor diz se a vazão de agora está baixa ou alta para aquele rio, pelas estatísticas da série da estação no SNIRH: muito baixa (abaixo da Q95), abaixo ou acima da mediana, alta (acima da Q10) ou cheia (acima da cheia de 10 anos); a estação sem curva-chave traz só o nível. Só as estações dentro da área, recortadas por ela (até 40 no retângulo; o serviço responde uma estação por vez, e o RustGIS dá 60 s a cada clique: se alguma não responder a tempo, fica de fora, e um novo clique completa); sem área, as da vista. As coordenadas vêm da lista das estações que vem no plugin: uma estação instalada depois desta versão fica de fora. Dado bruto da telemetria, sem consistência.",
+            "icon": "point_layer",
+            "params": "{}",
+        },
+    ),
+    (
+        "Água",
         "Recursos hídricos",
         {
             "id": "mapbiomas-irrigacao",
@@ -1947,6 +1941,21 @@ EM_MENUS = [
         },
     ),
     (
+        "Território",
+        "Cartografia",
+        {
+            "id": "cartas-exercito",
+            "label": "Cartas do Exército (BDGEx)",
+            "help": "As cartas do Sistema Cartográfico Nacional, da Diretoria de Serviço Geográfico do Exército, pelo BDGEx, só para ver, por cima do mapa: a carta topográfica, as curvas de nível, a carta-imagem ou o mosaico RapidEye de 2013 (5 m). Na escala automática, a carta mostra em cada lugar a mais detalhada que houver (de 1:25.000 a 1:250.000); os outros produtos vêm na escala que cabe no tamanho da área. As escalas maiores que 1:250.000 só cobrem parte do país: se vier vazio, escolha outra. Não é recortado pela área nem traz os valores; os arquivos das cartas ficam no BDGEx, com cadastro.",
+            "icon": "map",
+            "params": "{\"produto\"?: \"carta\" (padrão) | \"curvas\" | \"carta-imagem\" | \"rapideye\", \"escala\"?: \"auto\" (padrão) | \"25\" | \"50\" | \"100\" | \"250\"}",
+            "form": [
+                {"name": "produto", "label": "Produto", "kind": "choice", "required": True, "choices": PRODUTOS_BDGEX, "default": PRODUTOS_BDGEX[0], "help": "A carta topográfica, as curvas de nível, a carta-imagem ou a imagem RapidEye de 2013."},
+                {"name": "escala", "label": "Escala", "kind": "choice", "required": True, "choices": ESCALAS_BDGEX, "default": ESCALAS_BDGEX[0], "help": "Na automática, a carta mostra a mais detalhada que houver em cada lugar, e os outros produtos vêm na escala que cabe na área. O RapidEye não tem escala."},
+            ],
+        },
+    ),
+    (
         "Meio físico",
         "Riscos geológicos",
         {
@@ -2051,6 +2060,25 @@ SO_SCRIPTS = [
     },
 ]
 
+# Os temas do fontes.csv que não viram um comando cada: chegam só pelo comando que os agrupa, com a
+# escolha na janela dele (o RustGIS recusa um plugin com mais de 256 comandos). O tema fica no
+# catálogo (o serviço, a camada, a fonte e a licença), e a ficha é a do comando. Tema -> comando.
+TEMAS_AGRUPADOS = {
+    "prodes-amazonia": "prodes",
+    "prodes-cerrado": "prodes",
+    "prodes-caatinga": "prodes",
+    "prodes-mata-atlantica": "prodes",
+    "prodes-pantanal": "prodes",
+    "prodes-pampa": "prodes",
+}
+# O RustGIS (crates/plugins/src/manifest.rs, MAX_COMMANDS) recusa um plugin com mais comandos.
+MAX_COMANDOS = 256
+
+
+def de_comando(linhas: list[dict]) -> list[dict]:
+    """Os temas do fontes.csv que viram um comando (os de TEMAS_AGRUPADOS, não)."""
+    return [l for l in linhas if l["id"] not in TEMAS_AGRUPADOS]
+
 
 def ler() -> list[dict]:
     with open(ROOT / "fontes.csv", encoding="utf-8", newline="") as f:
@@ -2087,6 +2115,12 @@ def ler() -> list[dict]:
             sys.exit(f"{onde}: só a camada de um WFS leva {{uf}}")
         if any(c.strip() != c or not c for c in l["campos"].split(",")) and l["campos"]:
             sys.exit(f"{onde}: campos são nomes separados por vírgula, sem espaços")
+    fora = set(TEMAS_AGRUPADOS) - ids
+    if fora:
+        sys.exit(f"TEMAS_AGRUPADOS nomeia temas que não estão no fontes.csv: {', '.join(sorted(fora))}")
+    sem_comando = set(TEMAS_AGRUPADOS.values()) - {c["id"] for _, _, c in EM_MENUS}
+    if sem_comando:
+        sys.exit(f"TEMAS_AGRUPADOS nomeia comandos que não estão no EM_MENUS: {', '.join(sorted(sem_comando))}")
     return linhas
 
 
@@ -2141,7 +2175,7 @@ FOLHAS_PROPRIAS = {
     "gba-edificacoes",
     "osm-vias",
     "enderecos",
-    "prodes-amazonia",
+    "prodes",
     "luzes-mudanca",
     "geologia-sgb",
     "sgb-suscet-movimento",
@@ -2229,7 +2263,7 @@ def ler_fichas(linhas: list[dict], ids: list[str]) -> dict[str, dict]:
         if ex and ex not in AREAS_EXEMPLO and not (ex.startswith("mun:") and ex[4:] in mun):
             sys.exit(f"{onde}: exemplo é vicosa, zona-da-mata, minas-gerais, brasil, mun:<código do IBGE> ou vazio, não '{ex}'")
         if l:
-            web = {"sim": "sim", "nao": "não: só no app desktop (o servidor não aceita pedidos do navegador)", "so-web": "só no app web (o servidor só aceita cifras TLS antigas, que o app desktop recusa)"}[l["web"]]
+            web = {"sim": "sim", "nao": "não: só no app desktop (o servidor não aceita pedidos do navegador)", "so-web": "sim; no app desktop, que o servidor recusa (só aceita cifras TLS antigas), vem uma cópia nacional de 16/07/2026 do Source Cooperative, sem recorte pela área"}[l["web"]]
             fi = dict(fi, orgao=l["fonte"].split(",")[0].strip(), citacao=l["fonte"], licenca=l["licenca"], web=web)
         por_id[fi["id"]] = fi
     faltam = [i for i in ids if i not in SEM_FICHA and i not in por_id]
@@ -2285,11 +2319,11 @@ def texto_da_ficha(nome: str, fi: dict) -> str:
 # aqui, ou que ficou vazio, para o gerar.py.
 TOPICOS = {
     "Área": ["Amostragem"],
-    "Território": ["Limites", "Recortes especiais", "Zoneamento ecológico-econômico", "Cadastro fundiário", "Terras indígenas"],
+    "Território": ["Limites", "Cartografia", "Recortes especiais", "Zoneamento ecológico-econômico", "Cadastro fundiário", "Terras indígenas"],
     "Sociedade e economia": ["População", "Economia", "Agricultura", "Eleições", "Saúde"],
     "Meio físico": ["Geologia e recursos minerais", "Geofísica", "Riscos geológicos", "Relevo", "Solos", "Aptidão agrícola"],
-    "Tempo e clima": ["Previsão", "Chuva observada", "Desastres", "Clima", "Clima passado (ERA5)", "Satélites do JAXA", "Atmosfera"],
-    "Água": ["Hidrografia", "Bacias", "Recursos hídricos"],
+    "Tempo e clima": ["Previsão", "Chuva observada", "Desastres", "Clima", "Clima passado (ERA5)", "Clima futuro", "Satélites do JAXA", "Atmosfera"],
+    "Água": ["Hidrografia", "Vazão e nível", "Bacias", "Recursos hídricos"],
     "Vegetação e meio ambiente": ["Vegetação", "Cubo de dados do INPE", "Uso e cobertura", "Desmatamento", "Queimadas", "Áreas protegidas", "Fiscalização"],
     "Infraestrutura": ["Energia", "Petróleo e gás", "Transportes", "Edificações"],
 }
@@ -2322,7 +2356,9 @@ MENU_ICONES = {
     "Chuva observada": "history",
     "Clima": "brightness",
     "Clima passado (ERA5)": "time_slider",
+    "Clima futuro": "time_next",
     "Satélites do JAXA": "globe_view",
+    "Vazão e nível": "chart",
     "Bacias": "dissolve",
     "Recursos hídricos": "graduated",
     "Vegetação": "dra",
@@ -2367,7 +2403,7 @@ ICONES = {"poligono": "polygon_layer", "linha": "line_layer", "ponto": "point_la
 
 def nomes_dos_comandos(linhas: list[dict]) -> dict[str, str]:
     """O nome de cada comando de dados: o da camada (fontes.csv) ou o do botão, numa linha."""
-    nomes = {l["id"]: l["nome"] for l in linhas}
+    nomes = {l["id"]: l["nome"] for l in de_comando(linhas)}
     for c in AREA + DO_PAINEL + SOBRE_ABAS + SO_SCRIPTS + AMOSTRAGEM + [c for _, c in FIM] + [c for _, _, c in EM_MENUS]:
         nomes.setdefault(c["id"], c["label"].replace("\n", " "))
     return nomes
@@ -2376,12 +2412,12 @@ def nomes_dos_comandos(linhas: list[dict]) -> dict[str, str]:
 def manifesto(linhas: list[dict], fichas: dict[str, dict]) -> str:
     comandos = AREA + DO_PAINEL + SOBRE_ABAS + SO_SCRIPTS
     grupos: dict[str, list] = {"Área": list(NA_ABA_AREA)}
-    for l in linhas:
+    for l in de_comando(linhas):
         onde = "recortado pela área" if l["recorta"] == "sim" else "inteiro, no retângulo da área"
         so_desktop = {
             "sim": "",
             "nao": " Só no app desktop: o servidor não aceita pedidos do app web.",
-            "so-web": " Só no app web: o servidor só aceita cifras TLS antigas, que o app desktop não aceita.",
+            "so-web": " No app desktop, que o servidor recusa (só aceita cifras TLS antigas), vem uma cópia nacional de 16/07/2026 do Source Cooperative, lida só na vista e sem recorte pela área.",
         }[l["web"]]
         comandos.append(
             {
@@ -2449,6 +2485,8 @@ def manifesto(linhas: list[dict], fichas: dict[str, dict]) -> str:
         sys.exit(f"ícones que o RustGIS não desenha para um plugin: {', '.join(fora)}")
     if len(grupos) > 8:
         sys.exit(f"a aba tem {len(grupos)} grupos; o RustGIS aceita até 8")
+    if len(comandos) > MAX_COMANDOS:
+        sys.exit(f"o plugin tem {len(comandos)} comandos; o RustGIS aceita até {MAX_COMANDOS}")
     ficha = {"kind": "text", "id": "ficha", "label": "Ficha da camada", "text": FICHA_VAZIA}
     # Sobre: as abas (botões lado a lado) e, embaixo, o texto da aba clicada; abre na Autoria.
     abas = [{"kind": "button", "command": cid} for cid, _ in ABAS_SOBRE]
@@ -2503,6 +2541,13 @@ def catalogo(linhas: list[dict], fichas: dict[str, dict], nomes: dict[str, str])
             "    },",
         ]
     out.append("];")
+    out += [
+        "",
+        "/// Os temas que não têm um comando próprio e o comando que os traz, com a escolha na janela dele.",
+        "pub const AGRUPADOS: &[(&str, &str)] = &[",
+        *[f"    ({s(tema)}, {s(comando)})," for tema, comando in TEMAS_AGRUPADOS.items()],
+        "];",
+    ]
     out += ["", "pub const FICHAS: &[Ficha] = &["]
     for cid, fi in fichas.items():
         out += [
@@ -2544,7 +2589,7 @@ def readme(linhas: list[dict]) -> str:
     if atual.count(README_INICIO) != 1 or atual.count(README_FIM) != 1:
         sys.exit(f"README.md: falta o par de marcadores {README_INICIO} ... {README_FIM}")
     cel = lambda s: s.replace("|", "\\|").replace("\\n", " ").strip()
-    web = {"sim": "sim", "nao": "não (sem CORS)", "so-web": "só no app web"}
+    web = {"sim": "sim", "nao": "não (sem CORS)", "so-web": "sim (no desktop, cópia de 16/07/2026)"}
     tipo = {"wfs": "WFS", "arcgis": "ArcGIS REST"}
     orgaos = {l["fonte"].split(",")[0].strip() for l in linhas}
     tabela = [
@@ -2571,7 +2616,7 @@ def readme(linhas: list[dict]) -> str:
 
 def onde_na_aba(linhas: list[dict]) -> dict[str, str]:
     """O caminho de cada comando de dados na aba BrasilData (tópico › subtópico)."""
-    onde = {l["id"]: l["grupo"] + (f" › {l['menu']}" if l["menu"] else "") for l in linhas}
+    onde = {l["id"]: l["grupo"] + (f" › {l['menu']}" if l["menu"] else "") for l in de_comando(linhas)}
     for grupo, menu, c in EM_MENUS:
         onde[c["id"]] = grupo + (f" › {menu}" if menu else "")
     return onde

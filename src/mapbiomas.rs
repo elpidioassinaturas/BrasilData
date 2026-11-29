@@ -276,7 +276,9 @@ pub fn do_comando(comando: &str) -> impl Iterator<Item = &'static Subtema> {
 /// Se `comando` traz um subtema da tabela como mapa para ver (todos menos o uso e cobertura de 30
 /// m, que tem o recorte pela área).
 pub fn eh_tema(comando: &str) -> bool {
-    comando != COBERTURA && tabela().iter().any(|s| s.comando == comando)
+    // O prefixo antes da tabela: ler o mapbiomas.json custa caro, e a janela pergunta isto de todo
+    // comando (o radar passava do limite de instruções de um comando do RustGIS).
+    comando.starts_with("mapbiomas-") && comando != COBERTURA && tabela().iter().any(|s| s.comando == comando)
 }
 
 /// O subtema `texto` (o id ou o nome) do comando; sem ele, o primeiro.

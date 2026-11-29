@@ -76,8 +76,47 @@ pub const ESTILOS: [(&str, &str); 6] = [
 /// As escolhas das cores da situação do DIST-S1 e a `paleta` de cada uma.
 pub const PALETAS: [(&str, &str); 2] = [("A do BrasilData: etapa e confiança", "brasildata"), ("A oficial da OPERA", "oficial")];
 
+/// As polarizações do radar do Sentinel-1 da OPERA (o comando `radar`) e a `polarizacao` de cada uma.
+pub const POLARIZACOES_OPERA: [(&str, &str); 3] =
+    [("VV: rugosidade e umidade do solo", "VV"), ("VH: volume da vegetação", "VH"), ("Razão VH/VV: vegetação e solo exposto", "razao")];
+
+/// As polarizações do NISAR (o comando `nisar`) e a `polarizacao` de cada uma.
+pub const POLARIZACOES_NISAR: [(&str, &str); 3] =
+    [("HH: troncos, solo e construções", "HH"), ("HV: volume da vegetação", "HV"), ("Razão HV/HH: vegetação, solo e cidade", "razao")];
+
+/// As camadas do DIST-S1 (o comando `dist`) e a `camada` de cada uma.
+pub const CAMADAS_DIST: [(&str, &str); 4] = [
+    ("Situação: etapa e confiança do alerta", "situacao"),
+    ("Data: dias desde a primeira detecção", "data"),
+    ("Confiança do alerta", "confianca"),
+    ("Intensidade da perturbação", "intensidade"),
+];
+
+/// Os biomas do PRODES (o comando `prodes`) e o `bioma` de cada um.
+pub const BIOMAS_PRODES: [(&str, &str); 6] = [
+    ("Amazônia Legal", "amazonia"),
+    ("Cerrado", "cerrado"),
+    ("Caatinga", "caatinga"),
+    ("Mata Atlântica", "mata-atlantica"),
+    ("Pantanal", "pantanal"),
+    ("Pampa", "pampa"),
+];
+
 /// As polarizações do radar de 10 m.
 pub const POLARIZACOES: [(&str, &str); 2] = [("VV: solo, água e construções", "VV"), ("VH: volume da vegetação", "VH")];
+
+/// As escolhas do que cada cor do radar em 3 meses mostra e a `polarizacao` de cada uma.
+pub const MEDIDAS_DO_RADAR: [(&str, &str); 3] =
+    [("VH: volume da vegetação", "VH"), ("VV: solo, água e construções", "VV"), ("RVI: índice de vegetação do radar", "RVI")];
+
+/// As escolhas dos meses do radar em 3 meses e o `periodo` de cada uma.
+pub const PERIODOS_DO_RADAR: [(&str, &str); 5] = [
+    ("Safra de verão: out, dez e fev", "safra-verao"),
+    ("Safra e safrinha: nov, jan e abr", "safra-safrinha"),
+    ("Seca e chuva: ago, dez e abr", "seca-chuva"),
+    ("Os 3 últimos meses completos", "ultimos-3"),
+    ("Os meses do campo Meses", "meses"),
+];
 
 /// As escolhas do modelo do GEM-15 e o `modelo` de cada uma.
 pub const MODELOS_GEM15: [(&str, &str); 3] = [
@@ -425,6 +464,83 @@ pub const ESCALAS_SGB: [(&str, &str); 6] = [
     ("1:25.000", "25k"),
 ];
 
+/// Os produtos das cartas do Exército (BDGEx) e o valor de cada um.
+pub const PRODUTOS_BDGEX: [(&str, &str); 4] = [
+    ("Carta topográfica", "carta"),
+    ("Curvas de nível", "curvas"),
+    ("Carta-imagem", "carta-imagem"),
+    ("Imagem RapidEye de 2013 (5 m, o Brasil todo)", "rapideye"),
+];
+
+/// As escalas das cartas do Exército e o valor de cada uma.
+pub const ESCALAS_BDGEX: [(&str, &str); 5] = [
+    ("Automática: na carta, a mais detalhada que houver", "auto"),
+    ("1:25.000", "25"),
+    ("1:50.000", "50"),
+    ("1:100.000", "100"),
+    ("1:250.000 (quase o Brasil todo)", "250"),
+];
+
+/// As variáveis do clima futuro (CHELSA) e o valor de cada uma.
+pub const VARIAVEIS_CHELSA: [(&str, &str); 6] = [
+    ("Temperatura média anual (°C)", "temperatura"),
+    ("Temperatura máxima do mês mais quente (°C)", "temp-max"),
+    ("Temperatura mínima do mês mais frio (°C)", "temp-min"),
+    ("Chuva anual (mm)", "chuva"),
+    ("Chuva do mês mais seco (mm)", "chuva-mes-seco"),
+    ("Sazonalidade da chuva (%)", "sazonalidade-chuva"),
+];
+
+/// Os cenários do clima futuro e o valor de cada um.
+pub const CENARIOS_CHELSA: [(&str, &str); 3] =
+    [("SSP1-2.6: emissões baixas", "ssp126"), ("SSP3-7.0: emissões altas", "ssp370"), ("SSP5-8.5: emissões muito altas", "ssp585")];
+
+/// Os períodos do clima futuro e o valor de cada um.
+pub const PERIODOS_CHELSA: [(&str, &str); 3] = [("2011–2040", "2011-2040"), ("2041–2070", "2041-2070"), ("2071–2100", "2071-2100")];
+
+/// Os modelos do clima futuro (ou a média deles) e o valor de cada um.
+pub const MODELOS_CHELSA: [(&str, &str); 6] = [
+    ("Média dos 5 modelos", "media"),
+    ("GFDL-ESM4", "gfdl-esm4"),
+    ("IPSL-CM6A-LR", "ipsl-cm6a-lr"),
+    ("MPI-ESM1-2-HR", "mpi-esm1-2-hr"),
+    ("MRI-ESM2-0", "mri-esm2-0"),
+    ("UKESM1-0-LL", "ukesm1-0-ll"),
+];
+
+/// O que o mapa do clima futuro mostra e o valor de cada um.
+pub const MEDIDAS_CHELSA: [(&str, &str); 3] =
+    [("Mudança em relação a 1981–2010", "mudanca"), ("Valor no futuro", "futuro"), ("Valor em 1981–2010 (referência)", "referencia")];
+
+/// As variáveis das normais em mapa (CHELSA) e o valor de cada uma.
+pub const VARIAVEIS_NORMAIS: [(&str, &str); 8] = [
+    ("Chuva (mm)", "chuva"),
+    ("Temperatura média (°C)", "temperatura"),
+    ("Temperatura máxima (°C)", "temp-max"),
+    ("Temperatura mínima (°C)", "temp-min"),
+    ("Umidade relativa do ar (%)", "umidade"),
+    ("Evapotranspiração potencial (mm)", "evapotranspiracao"),
+    ("Radiação solar (W/m²)", "radiacao"),
+    ("Velocidade do vento (m/s)", "vento"),
+];
+
+/// O ano ou o mês das normais em mapa e o valor de cada um.
+pub const MESES_NORMAIS: [(&str, &str); 13] = [
+    ("Ano: total da chuva, extremos das temperaturas, média das outras", "ano"),
+    ("Janeiro", "1"),
+    ("Fevereiro", "2"),
+    ("Março", "3"),
+    ("Abril", "4"),
+    ("Maio", "5"),
+    ("Junho", "6"),
+    ("Julho", "7"),
+    ("Agosto", "8"),
+    ("Setembro", "9"),
+    ("Outubro", "10"),
+    ("Novembro", "11"),
+    ("Dezembro", "12"),
+];
+
 /// As escolhas do mapa de geofísica do Brasil do SGB e o `mapa` de cada uma.
 pub const MAPAS_SGB: [(&str, &str); 2] =
     [("Ternário de gamaespectrometria (K, eTh, eU)", "ternario"), ("Amplitude do sinal analítico magnético", "magnetico")];
@@ -442,8 +558,14 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("gdo-seca", "indicador", &INDICADORES_GDO),
     ("grace-seca", "indicador", &INDICADORES_GRACE),
     ("bam-previsao", "variavel", &VARIAVEIS_BAM),
-    ("dist-situacao", "paleta", &PALETAS),
+    ("radar", "polarizacao", &POLARIZACOES_OPERA),
+    ("nisar", "polarizacao", &POLARIZACOES_NISAR),
+    ("dist", "camada", &CAMADAS_DIST),
+    ("dist", "paleta", &PALETAS),
+    ("prodes", "bioma", &BIOMAS_PRODES),
     ("radar-10m", "polarizacao", &POLARIZACOES),
+    ("radar-3-meses", "polarizacao", &MEDIDAS_DO_RADAR),
+    ("radar-3-meses", "periodo", &PERIODOS_DO_RADAR),
     ("gem15", "modelo", &MODELOS_GEM15),
     ("wapor-evapotranspiracao", "medida", &MEDIDAS_WAPOR_ET),
     ("wapor-evapotranspiracao", "passo", &PASSOS_WAPOR),
@@ -505,6 +627,15 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("solo-hybras", "profundidade", &PROFUNDIDADES_SOLO),
     ("geologia-sgb", "escala", &ESCALAS_SGB),
     ("sgb-gama-magneto", "mapa", &MAPAS_SGB),
+    ("cartas-exercito", "produto", &PRODUTOS_BDGEX),
+    ("cartas-exercito", "escala", &ESCALAS_BDGEX),
+    ("clima-futuro", "variavel", &VARIAVEIS_CHELSA),
+    ("clima-futuro", "cenario", &CENARIOS_CHELSA),
+    ("clima-futuro", "periodo", &PERIODOS_CHELSA),
+    ("clima-futuro", "modelo", &MODELOS_CHELSA),
+    ("clima-futuro", "medida", &MEDIDAS_CHELSA),
+    ("normais-mapa", "variavel", &VARIAVEIS_NORMAIS),
+    ("normais-mapa", "mes", &MESES_NORMAIS),
 ];
 
 /// O número do mês de nome `nome` (janeiro é 1).
@@ -673,7 +804,14 @@ mod tests {
         assert_eq!(norm("layout", json!({"perfil": "Folha A3", "estilo": "Pôster"})), json!({"perfil": "a3", "estilo": "poster"}));
         assert_eq!(norm("layout", json!({"perfil": "a2"})), json!({"perfil": "a2"}));
         assert_eq!(norm("layout", json!({"orientacao": "Paisagem (deitada)"})), json!({"orientacao": "paisagem"}));
-        assert_eq!(norm("dist-situacao", json!({"paleta": "A oficial da OPERA", "data": ""})), json!({"paleta": "oficial"}));
+        assert_eq!(norm("dist", json!({"paleta": "A oficial da OPERA", "data": ""})), json!({"paleta": "oficial"}));
+        assert_eq!(
+            norm("dist", json!({"camada": "Data: dias desde a primeira detecção", "paleta": PALETAS[0].0})),
+            json!({"camada": "data", "paleta": "brasildata"})
+        );
+        assert_eq!(norm("radar", json!({"polarizacao": "Razão VH/VV: vegetação e solo exposto"})), json!({"polarizacao": "razao"}));
+        assert_eq!(norm("nisar", json!({"polarizacao": "HV: volume da vegetação"})), json!({"polarizacao": "HV"}));
+        assert_eq!(norm("prodes", json!({"bioma": "Mata Atlântica"})), json!({"bioma": "mata-atlantica"}));
         assert_eq!(norm("grade", json!({"celula": 30, "crs": SISTEMAS[1].0})), json!({"celula": 30, "crs": "albers"}));
         assert_eq!(norm("grade", json!({"crs": SISTEMAS[0].0, "epsg": "31983"})), json!({"crs": "31983"}));
         assert_eq!(norm("grade", json!({"crs": SISTEMAS[0].0, "epsg": " "})), json!({"crs": "automatico"}));
@@ -686,7 +824,7 @@ mod tests {
         assert_eq!(norm("inpe-focos-periodo", json!({"de": "5", "ate": "10/11/2026"})), json!({"de": 5, "ate": "10/11/2026"}));
         // A escolha de outro comando fica como veio.
         assert_eq!(norm("gem15", json!({"modelo": MODELOS_GEM15[2].0})), json!({"modelo": "altura"}));
-        assert_eq!(norm("radar-vv", json!({"paleta": "A oficial da OPERA"})), json!({"paleta": "A oficial da OPERA"}));
+        assert_eq!(norm("radar", json!({"paleta": "A oficial da OPERA"})), json!({"paleta": "A oficial da OPERA"}));
     }
 
     #[test]

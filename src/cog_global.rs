@@ -68,9 +68,28 @@ pub fn reamostragem(celula: f64, lido: f64) -> &'static str {
     if celula > lido * 1.5 { "average" } else { "bilinear" }
 }
 
+/// A expressão do `bandMath` que leva o valor guardado no arquivo à unidade (valor / `divisor` +
+/// `soma`), ou `None` se ele já está nela.
+pub fn expressao(divisor: f64, soma: f64) -> Option<String> {
+    match (divisor == 1.0, soma == 0.0) {
+        (true, true) => None,
+        (_, true) => Some(format!("b1 / {divisor}")),
+        _ if soma < 0.0 => Some(format!("b1 / {divisor} - {}", -soma)),
+        _ => Some(format!("b1 / {divisor} + {soma}")),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn expressao_da_unidade() {
+        assert_eq!(expressao(10.0, -273.15).as_deref(), Some("b1 / 10 - 273.15"));
+        assert_eq!(expressao(1.0, 0.0), None);
+        assert_eq!(expressao(10.0, 0.0).as_deref(), Some("b1 / 10"));
+        assert_eq!(expressao(1.0, 5.0).as_deref(), Some("b1 / 1 + 5"));
+    }
 
     #[test]
     fn o_nivel_e_os_limites() {
