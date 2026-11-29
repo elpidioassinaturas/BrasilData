@@ -199,7 +199,7 @@ também). Como chega:
 2. O RustGIS seleciona os que cruzam o polígono da área (`selectByLocation`), e não só o retângulo
    dela: na Zona da Mata mineira, 38 dos 49 recortes de uma passagem.
 3. Vale a passagem mais recente que cobre a área quase tão bem quanto a melhor; por script, a de um
-   dia: `plugin:brasildata/radar-razao={"data": "26/10/2026"}`.
+   dia: `plugin:brasildata/radar={"polarizacao": "razao", "data": "26/10/2026"}`.
 4. Cada recorte é projetado na grade do projeto, cortado ao retângulo da área e juntado aos outros;
    o mosaico é recortado pelo polígono da área.
 
@@ -217,7 +217,8 @@ recortes (cerca de 7 MB cada) chegam depois do clique: quando aparecerem no mapa
 A **Perturbação da vegetação (OPERA DIST-S1)**, em Desmatamento, traz os alertas de perturbação
 da vegetação que o JPL tira do mesmo radar: cada passagem do Sentinel-1 é comparada com o histórico
 do lugar, e onde o sinal muda além do normal (desmate, queimada, tempestade, colheita) nasce um
-alerta, que as passagens seguintes confirmam ou encerram. São quatro camadas:
+alerta, que as passagens seguintes confirmam ou encerram. São quatro camadas, escolhidas na janela
+do comando (por script, `"camada"`: `situacao`, o padrão, `data`, `confianca` ou `intensidade`):
 
 - **situação**: a cor diz a etapa e, mais escura, a confiança alta.
 
@@ -231,7 +232,7 @@ alerta, que as passagens seguintes confirmam ou encerram. São quatro camadas:
   As cores foram escolhidas para continuar distintas com daltonismo (a menor distância de cor entre
   duas classes, ΔE, é 25,6 na visão normal, 17,8 na deuteranopia, 21,5 na protanopia e 9,5 na
   tritanopia). A paleta oficial da OPERA, feita para fundo preto, vem por script:
-  `plugin:brasildata/dist-situacao={"paleta": "oficial"}` (nela, a primeira detecção fica
+  `plugin:brasildata/dist={"paleta": "oficial"}` (nela, a primeira detecção fica
   translúcida, e o 4 e o 7 quase se confundem na protanopia, ΔE 5,9). As manchas vêm também
   como polígonos (**Perturbação da vegetação, manchas**), com a cor da classe, uma borda fina da
   própria cor mais escura, que deixa as manchas claras legíveis sobre um mapa claro, e o nome da
@@ -249,7 +250,7 @@ alerta, que as passagens seguintes confirmam ou encerram. São quatro camadas:
 
 Cada produto cobre um tile MGRS (cerca de 110 × 110 km) e acumula os alertas desde o começo do
 monitoramento até a data dele: vale o mais recente de cada tile que cruza o polígono da área. Por
-script, os produtos até um dia: `plugin:brasildata/dist-situacao={"data": "15/02/2026"}`. Os tiles
+script, os produtos até um dia: `plugin:brasildata/dist={"data": "15/02/2026"}`. Os tiles
 vizinhos podem ser de dias diferentes; o nome da camada leva a data do mais recente, e o aviso diz o
 intervalo. Como a primeira detecção é a da última passagem de cada tile, os tiles aparecem às vezes
 como retângulos na camada da situação. **O ASF só tem produtos de 04/01 a 28/02/2026 por
@@ -296,7 +297,7 @@ Algumas camadas só abrem num dos aplicativos, e a ajuda de cada botão diz quan
 ## Fontes
 
 <!-- fontes: início (gerado por scripts/gerar.py a partir do fontes.csv; não edite à mão) -->
-124 camadas de 22 fontes, na ordem do `fontes.csv`. *App web*: se o servidor permite pedidos do navegador (CORS); *Recorte*: se a camada é recortada pela área. A ficha de cada camada (o que é, período, escala, unidades, legenda, cuidados de uso) e um mapa exemplo estão em [docs/camadas](docs/camadas/README.md).
+125 camadas de 23 fontes, na ordem do `fontes.csv`. *App web*: se o servidor permite pedidos do navegador (CORS); *Recorte*: se a camada é recortada pela área. A ficha de cada camada (o que é, período, escala, unidades, legenda, cuidados de uso) e um mapa exemplo estão em [docs/camadas](docs/camadas/README.md).
 
 | Grupo | Camada | Fonte | Serviço | Licença | App web | Recorte |
 |---|---|---|---|---|---|---|
@@ -317,6 +318,7 @@ Algumas camadas só abrem num dos aplicativos, e a ajuda de cada botão diz quan
 | Meio físico › Solos | Solos (BDiA 1:250.000) | IBGE, Banco de Dados de Informações Ambientais (BDiA) | [WFS](https://geoservicos.ibge.gov.br/geoserver/wfs) `BDIA:pedo_area` | uso livre com citação da fonte | sim | sim |
 | Meio físico › Solos | Mapa de solos de Minas Gerais (UFV, Cetec, UFLA e Feam, 2010) | IDE-Sisema, Mapa de solos do Estado de Minas Gerais (UFV, Cetec, UFLA e Feam, 2010) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_1502_mg_mapa_solos_pol` | licença não declarada no serviço | sim | sim |
 | Meio físico › Solos | Aptidão agrícola das terras de MG (Embrapa, 1:500.000) | IDE-Sisema, Aptidão agrícola das terras de Minas Gerais (Embrapa, 1:500.000) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_1504_mg_solos_aptidao_agricola_pol` | uso irrestrito (licenceUnrestricted nos metadados da IDE-Sisema) | sim | sim |
+| Meio físico › Solos | Aptidão agrícola das terras (Embrapa, 2024) | Carvalho Filho, A. de; Lumbreras, J. F.; Coelho, M. R. e outros (Embrapa Solos e IBGE), Mapa de aptidão agrícola das terras do Brasil, escala 1:500.000 (2ª aproximação), 2024, pelo GeoInfo da Embrapa | [WFS](https://geoinfo.dados.embrapa.br/geoserver/ows) `geonode:aptidao_agr_bra` | CC BY-NC 4.0: uso não comercial, citando a Embrapa | sim | sim |
 | Meio físico › Solos | Capacidade de infiltração dos solos de MG (SGB/CPRM) | IDE-Sisema, Capacidade de infiltração dos solos, do Mapa Hidrogeológico de Minas Gerais (SGB/CPRM, 1:500.000) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_1504_mg_infil_solos_pol` | uso irrestrito (licenceUnrestricted nos metadados da IDE-Sisema) | sim | sim |
 | Meio físico › Solos | Capacidade de água disponível nos solos de MG (ANA e UFPR) | IDE-Sisema, Capacidade de água disponível nos solos (ANA e UFPR, Atlas Irrigação) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_1504_mg_capacidade_agua_solos_pol` | uso irrestrito (licenceUnrestricted nos metadados da IDE-Sisema) | sim | sim |
 | Meio físico › Solos | Vulnerabilidade do solo à erosão (ZEE-MG) | IDE-Sisema, Zoneamento Ecológico-Econômico de Minas Gerais (UFLA e Sisema, 2005 a 2008) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_2401_mg_vulnerabilidade_solos_erosao_pol` | licença não declarada no serviço | sim | sim |
@@ -345,7 +347,7 @@ Algumas camadas só abrem num dos aplicativos, e a ajuda de cada botão diz quan
 | Vegetação e meio ambiente › Áreas protegidas | Unidades de conservação estaduais de MG (IEF) | IDE-Sisema, Unidades de conservação estaduais de Minas Gerais (IEF) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_2010_mg_unidades_conservacao_estaduais_pol` | uso irrestrito (licenceUnrestricted nos metadados da IDE-Sisema) | sim | sim |
 | Vegetação e meio ambiente › Áreas protegidas | Unidades de conservação municipais de MG (IEF) | IDE-Sisema, Unidades de conservação municipais de Minas Gerais (IEF) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_2010_mg_unidades_conservacao_municipais_pol` | uso irrestrito (licenceUnrestricted nos metadados da IDE-Sisema) | sim | sim |
 | Território › Terras indígenas | Terras indígenas (FUNAI, via Infra S.A.) | FUNAI, Terras Indígenas (cópia publicada pela Infra S.A.) | [ArcGIS REST](https://geo.infrasa.gov.br/server/rest/services/Terras_Ind%C3%ADgenas/MapServer) `0` | reprodução permitida citando a fonte (FUNAI) | sim | sim |
-| Território › Cadastro fundiário | Imóveis rurais (CAR) | Serviço Florestal Brasileiro, Cadastro Ambiental Rural (SICAR); dados autodeclarados, sem os cancelados | [WFS](https://geoserver.car.gov.br/geoserver/sicar/wfs) `sicar:sicar_imoveis_{uf}` | licença não declarada no serviço | só no app web | sim |
+| Território › Cadastro fundiário | Imóveis rurais (CAR) | Serviço Florestal Brasileiro, Cadastro Ambiental Rural (SICAR); dados autodeclarados, sem os cancelados | [WFS](https://geoserver.car.gov.br/geoserver/sicar/wfs) `sicar:sicar_imoveis_{uf}` | licença não declarada no serviço | sim (no desktop, cópia de 16/07/2026) | sim |
 | Território › Cadastro fundiário | Parcelas certificadas (SIGEF) | INCRA, Sistema de Gestão Fundiária (SIGEF), Geoportal INCRA | [WFS](https://geoportal.incra.gov.br/geoserver/ows) `geonode:sigef_geo` | licença não declarada no serviço | sim | sim |
 | Território › Cadastro fundiário | Parcelas particulares (SIGEF) | INCRA, Sistema de Gestão Fundiária (SIGEF), Geoportal INCRA | [WFS](https://geoportal.incra.gov.br/geoserver/ows) `geonode:sigef_geo` | licença não declarada no serviço | sim | sim |
 | Território › Cadastro fundiário | Assentamentos e lotes (SIGEF) | INCRA, Sistema de Gestão Fundiária (SIGEF), Geoportal INCRA | [WFS](https://geoportal.incra.gov.br/geoserver/ows) `geonode:sigef_geo` | licença não declarada no serviço | sim | sim |

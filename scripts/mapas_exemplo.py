@@ -32,15 +32,14 @@ LOGS = ROOT / "saida" / "mapas_exemplo"
 # Os parâmetros do comando no mapa exemplo, quando o padrão não serve: o MapBiomas recortado só
 # vai de 2019 a 2024; o Solo do MapBiomas na argila de 0 a 10 cm; a radiação solar e a
 # temperatura, em Minas Gerais, numa grade de 1 km.
-PARAMS = {"nisar-tempo": {"passagens": 2}, "mapbiomas-cobertura": {"ano": 2024}, "mapbiomas-solo": {"subtema": "argila", "profundidade": "000_010"}, "bdc-sem-nuvens": {"inicio": "01/06/2025", "fim": "31/08/2025"}, "cenas-sem-nuvens": {"inicio": "01/06/2025", "fim": "31/08/2025"}, "sol-radiacao": {"celula": 1000}, "power-umidade": {"medida": "anomalia", "ano": 2024, "mes": 9}, "temperatura-prevista": {"celula": 1000}, "soilgrids-solo": {"propriedade": "agua-33kpa", "profundidade": "15-30"}}
-# Os comandos que pedem o login Earthdata (pelo começo do id).
-EARTHDATA = ("gedi-", "radar-v", "radar-razao", "nisar-", "dist-")
+PARAMS = {"nisar-tempo": {"passagens": 2}, "mapbiomas-cobertura": {"ano": 2024}, "mapbiomas-solo": {"subtema": "argila", "profundidade": "000_010"}, "bdc-sem-nuvens": {"inicio": "01/06/2025", "fim": "31/08/2025"}, "cenas-sem-nuvens": {"inicio": "01/06/2025", "fim": "31/08/2025"}, "sol-radiacao": {"celula": 1000}, "power-umidade": {"medida": "anomalia", "ano": 2024, "mes": 9}, "temperatura-prevista": {"celula": 1000}, "soilgrids-solo": {"propriedade": "agua-33kpa", "profundidade": "15-30"}, "gaez-aptidao": {"cultura": "cafe"}, "radar-3-meses": {"polarizacao": "RVI"}}
+# Os comandos que pedem o login Earthdata (os do manifesto).
+EARTHDATA = gerar.LOGIN_EARTHDATA
 # A rampa das classes, quando a tab20 (categorias sem ordem) não combina com o tema: os solos em
 # cores vivas (com poucas classes, as rampas em sequência deixam a primeira quase branca), os anos do PRODES do mais claro ao mais escuro.
-RAMPAS = {"solos": "Set2", "vegetacao": "Set3", "geomorfologia": "tab20", "ana-bho": "Blues"}
-RAMPAS.update({i: "YlOrRd" for i in ("prodes-cerrado", "prodes-caatinga", "prodes-amazonia", "prodes-mata-atlantica", "prodes-pantanal", "prodes-pampa")})
+RAMPAS = {"solos": "Set2", "vegetacao": "Set3", "geomorfologia": "tab20", "ana-bho": "Blues", "prodes": "YlOrRd"}
 # A grade do projeto (em metros) do mapa exemplo, quando a automática é mais grossa que o dado.
-GRADES = {"radar-10m": 10, "radar-10m-cor": 10}
+GRADES = {"radar-10m": 10, "radar-10m-cor": 10, "radar-3-meses": 20}
 # As classes dos números (os limites de cima) e as cores e os nomes delas (os das legendas da ANA).
 NUMEROS = {
     "ana-disponibilidade": (
@@ -65,6 +64,9 @@ NOMES = {
     "solo-pontos": "BrasilData: Argila a 10 cm (SoilData)",
     "geologia-sgb": "BrasilData: Geologia do SGB, 1:1.000.000",
     "mapbiomas-solo-pontos": "BrasilData: Carbono orgânico de 0 a 30 cm, pontos de treino (MapBiomas Solo)",
+    "solo-hybras": "BrasilData: Água disponível a 10 cm (HYBRAS)",
+    # O PRODES do bioma padrão (a Amazônia Legal).
+    "prodes": "BrasilData: Desmatamento anual (PRODES Amazônia Legal)",
     **{i: "BrasilData: Indicadores por município" for i in ("censo-municipios", "censo-agro", "censo-agroecologia", "indicadores-pix", "indicadores-credito", "indicadores-tse", "indicadores-caged", "indicadores-todos")},
 }
 
@@ -81,7 +83,7 @@ def fazer(cli: str, plugin: pathlib.Path, fi: dict, nome: str | None) -> tuple[s
     args = [cli, "run", "--no-plugins", "--plugin", str(plugin), "--yes", "--use-saved-secrets"]
     # Os do login Earthdata: o comando que lê o token guardado é cancelado por segurança, e o CLI para
     # nele; a situação do login, pedida antes, já o lê.
-    if cid.startswith(EARTHDATA):
+    if cid in EARTHDATA:
         args += cmd("earthdata.status", {})
     args += cmd("plugin:brasildata/escolher-area", {"no": no})
     if cid in GRADES:
