@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 219 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 233 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -67,6 +67,8 @@ A ficha de cada uma das 219 camadas que os botões da aba BrasilData trazem: o q
 | [Estabelecimentos de saúde (CNES, DATASUS)](saude-estabelecimentos.md) | Sociedade e economia › Saúde | Os estabelecimentos de saúde ativos do CNES: hospitais, unidades básicas, clínicas, laboratórios... |
 | [Luzes noturnas (1992–2024)](luzes-noturnas.md) | Sociedade e economia › Economia | As luzes da Terra à noite vistas por satélite, num ano, com os sensores DMSP e VIIRS na mesma escala (série PCNL). |
 | [Mudança das luzes noturnas](luzes-mudanca.md) | Sociedade e economia › Economia | A diferença das luzes noturnas entre dois anos (o último menos o primeiro), da série PCNL. |
+| [Pastagem (MapBiomas)](mapbiomas-pastagem.md) | Sociedade e economia › Agricultura | As pastagens do MapBiomas: o vigor, a idade, a biomassa e as transições do vigor num período. |
+| [Agricultura (MapBiomas)](mapbiomas-agricultura.md) | Sociedade e economia › Agricultura | A agricultura do MapBiomas: as lavouras do uso agrícola, a segunda safra e os ciclos de cultivo no ano. |
 
 ## Meio físico
 
@@ -117,6 +119,7 @@ A ficha de cada uma das 219 camadas que os botões da aba BrasilData trazem: o q
 | [Levantamentos aerogeofísicos (SGB)](sgb-aerolevantamentos.md) | Meio físico › Geofísica | As áreas dos levantamentos aerogeofísicos do Brasil cadastrados pelo SGB (magnetometria, gamaespectrometria, gravimetria, eletromagnetometria), com onde obter os dados de cada um. |
 | [Sismos (SGB, 1720 a 2013)](sgb-sismos.md) | Meio físico › Riscos geológicos | Os sismos do catálogo do SGB: data, magnitude, profundidade, intensidade e localidade de cada evento sentido ou registrado no Brasil. |
 | [Mapas de gama e magnetometria do Brasil (SGB)](sgb-gama-magneto.md) | Meio físico › Geofísica | Os mapas do Brasil 1:1.000.000 do SGB, só para ver: o ternário de gamaespectrometria (potássio, tório e urânio em vermelho, verde e azul) ou a amplitude do sinal analítico magnético. |
+| [Solo (MapBiomas)](mapbiomas-solo.md) | Meio físico › Solos | Os mapas do MapBiomas Solo (Coleção 3, beta): o estoque de carbono orgânico de 0 a 30 cm, ano a ano, a argila, a areia e o silte até 1 m, as classes texturais e a pedregosidade. |
 
 ## Tempo e clima
 
@@ -147,6 +150,8 @@ A ficha de cada uma das 219 camadas que os botões da aba BrasilData trazem: o q
 | [Alertas vigentes (CEMADEN)](cemaden-alertas.md) | Tempo e clima › Desastres | Os alertas de risco geo-hidrológico vigentes que o CEMADEN emite para a Defesa Civil: risco hidrológico (enxurradas, inundações) e movimentos de massa (deslizamentos), por município. |
 | [Metano no ar (Sentinel-5P)](metano-tropomi.md) | Tempo e clima › Atmosfera | A coluna média de metano no ar (XCH4) medida pelo Sentinel-5P/TROPOMI, em média do ano ou do mês, numa grade de 0,1° calculada pelo BrasilData das órbitas do satélite. |
 | [Emissões de gases por município (SEEG)](indicadores-seeg.md) | Tempo e clima › Atmosfera | As emissões de gases de efeito estufa por município, do SEEG (Observatório do Clima): metano total e por setor, CO2 emitido e líquido, N2O e CO2 equivalente líquido. |
+| [Risco climático (MapBiomas)](mapbiomas-risco.md) | Tempo e clima › Desastres | O risco climático do MapBiomas: as áreas urbanizadas suscetíveis a deslizamentos e a inundações, e o Índice de Segurança Hídrica. |
+| [Atmosfera (MapBiomas)](mapbiomas-atmosfera.md) | Tempo e clima › Atmosfera | O clima do MapBiomas Atmosfera: chuva, dias sem chuva, temperaturas, anomalias, tendências, déficit de pressão de vapor e material particulado, no ano ou num mês. |
 
 ## Água
 
@@ -175,6 +180,7 @@ A ficha de cada uma das 219 camadas que os botões da aba BrasilData trazem: o q
 | [Sistemas de irrigação (MapBiomas)](mapbiomas-irrigacao.md) | Água › Recursos hídricos | Os sistemas de irrigação mapeados pelo MapBiomas: pivô central, inundação (arroz) e outros sistemas. |
 | [Área equipada para irrigação (GMIA v5, FAO)](irrigacao-gmia.md) | Água › Recursos hídricos | A porcentagem de cada célula equipada para irrigação, do Global Map of Irrigation Areas versão 5 (FAO e Universidade de Bonn). |
 | [Poços do SIAGAS (SGB)](sgb-siagas.md) | Água › Recursos hídricos | Os poços tubulares, cacimbas e fontes do SIAGAS, o Sistema de Informações de Águas Subterrâneas do SGB, com a profundidade, os níveis, a vazão e a qualidade da água. |
+| [Água (MapBiomas)](mapbiomas-agua.md) | Água › Recursos hídricos | A superfície de água do MapBiomas Água: a água no ano, os tipos de corpos d'água, os meses com água, a tendência e, num período, a frequência, a permanência e os anos desde a última água. |
 
 ## Vegetação e meio ambiente
 
@@ -232,6 +238,13 @@ A ficha de cada uma das 219 camadas que os botões da aba BrasilData trazem: o q
 | [Radar 10 m, mediana no tempo (Sentinel-1)](radar-10m.md) | Vegetação e meio ambiente › Uso e cobertura | O retroespalhamento do radar Sentinel-1 (banda C) em 10 m, corrigido do relevo: a mediana das passagens mais recentes da mesma órbita, como no Sentinel-1 Global Backscatter Model. |
 | [Radar 10 m, composição colorida (Sentinel-1)](radar-10m-cor.md) | Vegetação e meio ambiente › Uso e cobertura | A composição colorida do radar Sentinel-1 em 10 m: a mediana do VV no vermelho, a do VH no verde e VV − VH (a razão VV/VH) no azul. |
 | [NDVI a 300 m, de 10 em 10 dias (Copernicus)](ndvi-copernicus.md) | Vegetação e meio ambiente › Vegetação | O índice de vegetação NDVI do serviço de terra do Copernicus (CLMS, versão 3), um mapa global a cada 10 dias, do Sentinel-3 (e do PROBA-V até dezembro de 2018). |
+| [Fogo (MapBiomas)](mapbiomas-fogo.md) | Vegetação e meio ambiente › Queimadas | As cicatrizes de fogo do MapBiomas Fogo: a área queimada, o mês, o tamanho da cicatriz, a severidade e, num período, a frequência, o acumulado e o último ano de fogo. |
+| [Perda de vegetação nativa (MapBiomas)](mapbiomas-perda.md) | Vegetação e meio ambiente › Desmatamento | A perda de vegetação nativa mapeada pelo MapBiomas: a supressão no ano, a perda de vegetação primária por tipo e, num período, o acumulado, o último ano e a frequência. |
+| [Vegetação secundária (MapBiomas)](mapbiomas-secundaria.md) | Vegetação e meio ambiente › Vegetação | A vegetação secundária do MapBiomas: a consolidada, a recuperação no ano e por tipo de vegetação, e a idade num período. |
+| [Degradação (MapBiomas)](mapbiomas-degradacao.md) | Vegetação e meio ambiente › Desmatamento | Os vetores de degradação da vegetação nativa do MapBiomas: fragmentos, borda, isolamento, distúrbio de dossel, fogo, corte seletivo e idade da vegetação secundária. |
+| [Zona costeira (MapBiomas)](mapbiomas-costeira.md) | Vegetação e meio ambiente › Vegetação | A zona costeira do MapBiomas: as classes naturais costeiras e os recifes costeiros. |
+| [Fitofisionomia (MapBiomas)](mapbiomas-fitofisionomia.md) | Vegetação e meio ambiente › Vegetação | O módulo de fitofisionomia do MapBiomas: o uso e a cobertura dentro de cada fitofisionomia do IBGE e a fitofisionomia da vegetação nativa. |
+| [Uso e cobertura 10 m (MapBiomas)](mapbiomas-cobertura-10m.md) | Vegetação e meio ambiente › Uso e cobertura | O uso e a cobertura da terra do MapBiomas a 10 m (Coleção 4, beta), feito com o Sentinel-2 e o Satellite Embedding do Google. |
 
 ## Infraestrutura
 
@@ -257,3 +270,4 @@ A ficha de cada uma das 219 camadas que os botões da aba BrasilData trazem: o q
 | [Edificações e alturas (GlobalBuildingAtlas)](gba-edificacoes.md) | Infraestrutura › Edificações | O polígono de cada edificação com a altura estimada, do GlobalBuildingAtlas (Universidade Técnica de Munique): polígonos do Google, da Microsoft e do OpenStreetMap, alturas de um modelo de IA sobre imagens PlanetScope. |
 | [Aeroportos e aeródromos públicos (ANAC)](aeroportos.md) | Infraestrutura › Transportes | Os aeroportos e aeródromos públicos do Brasil, do Cadastro de Aeródromos da ANAC: os com voos internacionais, os com voos regulares, os concedidos e os demais aeródromos públicos (505 no país). |
 | [Portos e terminais (ANTAQ)](portos.md) | Infraestrutura › Transportes | As instalações portuárias do Brasil cadastradas na ANTAQ: os portos organizados (públicos), os terminais de uso privado (TUP), as estações de transbordo de carga (ETC) e as instalações portuárias de pequeno porte (IP4) dos rios. |
+| [Urbano (MapBiomas)](mapbiomas-urbano.md) | Infraestrutura › Edificações | As áreas urbanizadas do MapBiomas: a área no ano, a vegetação urbana, os períodos de urbanização, a declividade, a altura sobre a drenagem, a ilha de calor e a luz noturna. |

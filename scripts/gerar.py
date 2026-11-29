@@ -1844,6 +1844,77 @@ EM_MENUS = [
         },
     ),
 ]
+
+# Os temas do MapBiomas pela API da plataforma (src/mapbiomas.rs): um comando por tema, com o
+# subtema escolhido na janela, o ano quando há série, o início do período nos subtemas de período e
+# os filtros (a profundidade do solo, o mês, a estação...). A tabela dos subtemas (mapbiomas.json) é
+# feita pelo scripts/mapbiomas_tabela.py. (tópico, subtópico, id, rótulo, o que é)
+TEMAS_MAPBIOMAS = [
+    ("Meio físico", "Solos", "mapbiomas-solo", "Solo (MapBiomas)", "Os mapas do MapBiomas Solo (Coleção 3, beta), feitos com as amostras do SoilData e imagens de satélite: o estoque de carbono orgânico de 0 a 30 cm, ano a ano; a argila, a areia e o silte, de 10 em 10 cm até 1 m; as classes, os grupos e os subgrupos texturais; e a profundidade em que os fragmentos grossos passam de 50% ou 90% do volume (pedregosidade). A profundidade vale para a granulometria (0 a 10 cm até 90 a 100 cm) e para as texturas (0 a 10, 0 a 20, 0 a 30, 20 a 40, 30 a 60 e 60 a 100 cm)."),
+    ("Vegetação e meio ambiente", "Queimadas", "mapbiomas-fogo", "Fogo (MapBiomas)", "As cicatrizes de fogo do MapBiomas Fogo, mapeadas em imagens Landsat: a área queimada no ano, o mês da queimada, o tamanho da cicatriz, a severidade (beta) e os anos desde o fogo anterior; e, num período, a área queimada acumulada, a frequência, o ano do último fogo e o intervalo médio de retorno."),
+    ("Vegetação e meio ambiente", "Desmatamento", "mapbiomas-perda", "Perda de vegetação nativa (MapBiomas)", "A supressão da vegetação nativa mapeada pelo MapBiomas a partir da série de uso e cobertura: a perda no ano (primária ou secundária), a perda de vegetação primária por tipo de vegetação e, num período, a perda acumulada, o ano da última perda e a frequência."),
+    ("Vegetação e meio ambiente", "Vegetação", "mapbiomas-secundaria", "Vegetação secundária (MapBiomas)", "A vegetação que voltou onde houve uso antrópico, pelo MapBiomas: a vegetação secundária consolidada, a recuperação no ano, a recuperação por tipo de vegetação e, num período, a idade da vegetação secundária."),
+    ("Sociedade e economia", "Agricultura", "mapbiomas-pastagem", "Pastagem (MapBiomas)", "As pastagens do MapBiomas: o vigor (baixo, médio e alto), a idade, a biomassa e, num período, as transições do vigor."),
+    ("Sociedade e economia", "Agricultura", "mapbiomas-agricultura", "Agricultura (MapBiomas)", "A agricultura do MapBiomas: as lavouras do uso agrícola (soja, cana, arroz, algodão, café, citros...), a segunda safra (milho, algodão e outras), os ciclos de cultivo no ano e a média de ciclos por ano (a 10 m, com o Sentinel-2). Os sistemas de irrigação têm o comando deles."),
+    ("Água", "Recursos hídricos", "mapbiomas-agua", "Água (MapBiomas)", "A superfície de água do MapBiomas Água, mapeada em imagens Landsat: a água no ano, os tipos de corpos d'água (naturais, hidrelétricas, reservatórios, aquicultura), os meses com água, a tendência e, num período, a frequência, o tempo de permanência e os anos desde a última ocorrência."),
+    ("Vegetação e meio ambiente", "Desmatamento", "mapbiomas-degradacao", "Degradação (MapBiomas)", "Os vetores de degradação da vegetação nativa do MapBiomas: o tamanho, a morfologia e o isolamento dos fragmentos, a área de borda, a frequência do distúrbio de dossel, a frequência do fogo e o tempo desde o último, o corte seletivo e a idade da vegetação secundária."),
+    ("Infraestrutura", "Edificações", "mapbiomas-urbano", "Urbano (MapBiomas)", "As áreas urbanizadas do MapBiomas: a área urbanizada no ano, a vegetação urbana, os períodos de urbanização, a declividade e a altura sobre a drenagem mais próxima na área urbana, a ilha de calor (intensidade e classes, no verão ou no inverno, beta) e a luz noturna (beta)."),
+    ("Tempo e clima", "Desastres", "mapbiomas-risco", "Risco climático (MapBiomas)", "O risco climático do MapBiomas: as áreas urbanizadas suscetíveis a deslizamentos e a inundação, alagamento ou enxurrada (médio, alto e muito alto) e o Índice de Segurança Hídrica."),
+    ("Tempo e clima", "Atmosfera", "mapbiomas-atmosfera", "Atmosfera (MapBiomas)", "O clima do MapBiomas Atmosfera, em células de cerca de 11 km: a precipitação, os dias sem chuva e com chuva persistente, as temperaturas do ar (mínima, média e máxima) e da superfície, as anomalias, as taxas de variação da temperatura por década, o déficit de pressão de vapor e o material particulado (MP10 e MP2,5), no ano ou num mês."),
+    ("Vegetação e meio ambiente", "Vegetação", "mapbiomas-costeira", "Zona costeira (MapBiomas)", "A zona costeira do MapBiomas: as classes naturais costeiras (mangue, apicum, marisma, restinga, praia e duna...) e os recifes costeiros."),
+    ("Vegetação e meio ambiente", "Vegetação", "mapbiomas-fitofisionomia", "Fitofisionomia (MapBiomas)", "O módulo de fitofisionomia do MapBiomas: o uso e a cobertura dentro de cada fitofisionomia do mapa de vegetação do IBGE e a fitofisionomia da vegetação nativa de cada classe."),
+    ("Vegetação e meio ambiente", "Uso e cobertura", "mapbiomas-cobertura-10m", "Uso e cobertura 10 m (MapBiomas)", "O uso e a cobertura da terra do MapBiomas a 10 m (Coleção 4 beta, 2017 em diante), feito com o Sentinel-2 e o Satellite Embedding (AlphaEarth Foundations, Google): mostra o que a de 30 m não vê, como as matas ciliares nas APPs dos rios."),
+]
+FIM_MAPBIOMAS = " Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web."
+
+
+def tabela_mapbiomas() -> list[dict]:
+    """Os subtemas do MapBiomas (mapbiomas.json)."""
+    return json.loads((ROOT / "mapbiomas.json").read_text(encoding="utf-8"))
+
+
+def periodo_do_subtema(s: dict) -> str:
+    """Os anos de um subtema, para a janela ("1985 a 2024", "mapa único")."""
+    if not s["anos"]:
+        return "mapa único"
+    a, b = s["anos"]
+    return f"período de {a} a {b}" if s["tipo"] == "intervalo" else f"{a} a {b}"
+
+
+def comando_mapbiomas(cid: str, rotulo: str, o_que_e: str) -> dict:
+    """O comando de um tema do MapBiomas, com a janela feita da tabela."""
+    subs = [s for s in tabela_mapbiomas() if s["comando"] == cid]
+    if not subs:
+        sys.exit(f"mapbiomas.json: {cid} não tem subtemas")
+    lista = "; ".join(f"{s['nome']} ({periodo_do_subtema(s)})" for s in subs)
+    form = [{"name": "subtema", "label": "Subtema", "kind": "choice", "required": True, "choices": [s["nome"] for s in subs], "default": subs[0]["nome"], "help": f"O mapa: {lista}."}]
+    params = ["\"subtema\"?: " + " | ".join(f"\"{s['id']}\"" + (" (padrão)" if i == 0 else "") for i, s in enumerate(subs))]
+    datados = [s for s in subs if s["anos"]]
+    if datados:
+        anos = [y for s in datados for y in s["anos"]]
+        form.append({"name": "ano", "label": "Ano (vazio: o último)", "kind": "number", "help": f"O ano do mapa, ou o fim do período, de {min(anos)} a {max(anos)} conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."})
+        params.append(f"\"ano\"?: de {min(anos)} a {max(anos)}, conforme o subtema (padrão: o último dele)")
+    if any(s["tipo"] == "intervalo" for s in subs):
+        form.append({"name": "desde", "label": "Desde (períodos; vazio: o primeiro ano)", "kind": "number", "help": "O início do período, nos subtemas de período (a frequência, o acumulado, o último ano...). Vazio: o primeiro ano da série."})
+        params.append("\"desde\"?: o início do período, nos subtemas de período (padrão: o primeiro ano)")
+    filtros: dict[str, dict] = {}
+    for s in subs:
+        f = s["filtro"]
+        if not f:
+            continue
+        g = filtros.setdefault(f["param"], {"rotulo": f["rotulo"], "opcoes": [], "padrao": next(r for v, r in f["opcoes"] if v == f["padrao"]), "de": []})
+        g["de"].append(s["nome"])
+        for v, r in f["opcoes"]:
+            if (v, r) not in g["opcoes"]:
+                g["opcoes"].append((v, r))
+    for param, g in filtros.items():
+        rotulos = [r for _, r in g["opcoes"]]
+        form.append({"name": param, "label": g["rotulo"], "kind": "choice", "required": True, "choices": rotulos, "default": g["padrao"], "help": f"Vale para {', '.join(g['de'])}; nos outros subtemas, não conta."})
+        params.append(f"\"{param}\"?: " + " | ".join(f"\"{v}\"" for v, _ in g["opcoes"]) + f" (padrão \"{next(v for v, r in g['opcoes'] if r == g['padrao'])}\")")
+    return {"id": cid, "label": rotulo, "help": o_que_e + FIM_MAPBIOMAS, "icon": "web_map", "params": "{" + ", ".join(params) + "}", "form": form}
+
+
+EM_MENUS += [(topico, menu, comando_mapbiomas(cid, rotulo, texto)) for topico, menu, cid, rotulo, texto in TEMAS_MAPBIOMAS]
 # Os comandos das abas Sobre, só nos botões do fim do painel (fora da aba do RustGIS).
 SOBRE_ABAS = [
     {

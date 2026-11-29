@@ -404,6 +404,8 @@ pub fn normalizar(id: &str, params: &mut Value) {
             p.insert((*nome).to_string(), json!(v));
         }
     }
+    // Os temas do MapBiomas: o subtema e as opções dos filtros, pelos nomes da tabela.
+    crate::mapbiomas::normalizar(id, p);
     match id {
         // O mês pelo nome; a média do ano é a radiação sem mês.
         "risco-fogo" | "sol-radiacao" | "vento-50m" | "power-umidade" | "power-evapotranspiracao" => {
