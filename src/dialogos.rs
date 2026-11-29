@@ -285,6 +285,16 @@ pub const ATRIBUTOS_SOLO: [(&str, &str); 8] = [
 /// As escolhas da profundidade dos pontos de solo, em cm.
 pub const PROFUNDIDADES_SOLO: [(&str, &str); 5] = [("5 cm", "5"), ("10 cm", "10"), ("30 cm", "30"), ("50 cm", "50"), ("100 cm", "100")];
 
+/// As escolhas da propriedade do HYBRAS e a `propriedade` de cada uma.
+pub const PROPRIEDADES_HYBRAS: [(&str, &str); 6] = [
+    ("Água disponível: retida a 33 kPa menos a 1.500 kPa (cm³/cm³)", "agua-disponivel"),
+    ("Capacidade de campo: retida a 33 kPa (cm³/cm³)", "capacidade-de-campo"),
+    ("Ponto de murcha: retida a 1.500 kPa (cm³/cm³)", "ponto-de-murcha"),
+    ("Condutividade hidráulica saturada (cm/dia)", "ksat"),
+    ("Densidade do solo (g/cm³)", "densidade"),
+    ("Porosidade (cm³/cm³)", "porosidade"),
+];
+
 /// As escolhas do dado dos pontos de treino do MapBiomas Solo e o `dado` de cada uma.
 pub const DADOS_MBSOLO: [(&str, &str); 5] = [
     ("Carbono orgânico: estoque de 0 a 30 cm (t/ha)", "carbono"),
@@ -369,6 +379,8 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("solo-pontos", "profundidade", &PROFUNDIDADES_SOLO),
     ("mapbiomas-solo-pontos", "dado", &DADOS_MBSOLO),
     ("mapbiomas-solo-pontos", "profundidade", &PROFUNDIDADES_MBSOLO),
+    ("solo-hybras", "propriedade", &PROPRIEDADES_HYBRAS),
+    ("solo-hybras", "profundidade", &PROFUNDIDADES_SOLO),
     ("geologia-sgb", "escala", &ESCALAS_SGB),
     ("sgb-gama-magneto", "mapa", &MAPAS_SGB),
 ];

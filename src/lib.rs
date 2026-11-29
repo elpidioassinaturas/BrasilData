@@ -56,6 +56,7 @@ pub mod glofas;
 pub mod gpw;
 pub mod grace;
 pub mod gsw;
+pub mod hybras;
 pub mod layout;
 pub mod localidades;
 pub mod luzes;

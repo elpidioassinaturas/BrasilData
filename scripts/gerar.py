@@ -126,6 +126,7 @@ PROFUNDIDADES_SOILGRIDS = ["0 a 5 cm", "5 a 15 cm", "15 a 30 cm", "30 a 60 cm", 
 ESTATISTICAS_SOILGRIDS = ["Média", "Mediana", "Quantil de 5% (o valor baixo provável)", "Quantil de 95% (o valor alto provável)", "Incerteza (intervalo de 90% pela mediana)"]
 ATRIBUTOS_SOLO = ["Argila (g/kg)", "Areia (g/kg)", "Silte (g/kg)", "Carbono orgânico (g/kg)", "CTC (cmolc/kg)", "pH", "Densidade do solo (g/cm³)", "Classe do solo (ordem do SiBCS, um ponto por perfil)"]
 PROFUNDIDADES_SOLO = ["5 cm", "10 cm", "30 cm", "50 cm", "100 cm"]
+PROPRIEDADES_HYBRAS = ["Água disponível: retida a 33 kPa menos a 1.500 kPa (cm³/cm³)", "Capacidade de campo: retida a 33 kPa (cm³/cm³)", "Ponto de murcha: retida a 1.500 kPa (cm³/cm³)", "Condutividade hidráulica saturada (cm/dia)", "Densidade do solo (g/cm³)", "Porosidade (cm³/cm³)"]
 DADOS_MBSOLO = ["Carbono orgânico: estoque de 0 a 30 cm (t/ha)", "Argila (g/kg)", "Areia (g/kg)", "Silte (g/kg)", "Fração grossa: cascalho e calhaus (g/kg)"]
 PROFUNDIDADES_MBSOLO = ["5 cm", "10 cm", "30 cm", "50 cm", "90 cm"]
 ESCALAS_SGB = ["1:1.000.000 (Brasil)", "Mapa do estado", "1:250.000", "1:100.000", "1:50.000", "1:25.000"]
@@ -1779,6 +1780,21 @@ EM_MENUS = [
     ),
     (
         "Meio físico",
+        "Solos",
+        {
+            "id": "solo-hybras",
+            "label": "Propriedades hídricas do solo (HYBRAS)",
+            "help": "Os horizontes de solo do HYBRAS, a base hidrofísica dos solos do Brasil (Ottoni et al., 2018; SGB): 1.075 horizontes de 445 perfis, com a água retida a 33 e a 1.500 kPa, a água disponível, a condutividade saturada, a densidade, a porosidade e os parâmetros de van Genuchten. Fica o horizonte que contém a profundidade escolhida. Medidas de laboratório, poucas e desiguais: a maioria no RS, em SP e no RJ. Os pontos se empilham: muitos perfis de um estudo dividem a coordenada do estudo (campo lugar), e 262 horizontes estão no centro do município ou do estado (campo coord_origem). A licença não é declarada: use com a citação. Precisa de um RustGIS depois da 0.8.0, que lê a planilha dentro do zip do RIGEO.",
+            "icon": "point_layer",
+            "params": "{\"propriedade\"?: \"agua-disponivel\" (padrão) | \"capacidade-de-campo\" | \"ponto-de-murcha\" | \"ksat\" | \"densidade\" | \"porosidade\", \"profundidade\"?: 5, 10 (padrão), 30, 50 ou 100 cm (o horizonte que contém essa profundidade)}",
+            "form": [
+                {"name": "propriedade", "label": "Propriedade", "kind": "choice", "required": True, "choices": PROPRIEDADES_HYBRAS, "default": PROPRIEDADES_HYBRAS[0], "help": "O que colore os pontos. Todas as propriedades e os parâmetros de van Genuchten ficam nos campos de cada ponto."},
+                {"name": "profundidade", "label": "Profundidade", "kind": "choice", "required": True, "choices": PROFUNDIDADES_SOLO, "default": PROFUNDIDADES_SOLO[1], "help": "O horizonte do perfil que contém essa profundidade, a partir da superfície."},
+            ],
+        },
+    ),
+    (
+        "Meio físico",
         "Geologia e recursos minerais",
         {
             "id": "geologia-sgb",
@@ -2029,6 +2045,7 @@ FOLHAS_PROPRIAS = {
     "sgb-cartas-anomalia",
     "solo-pontos",
     "mapbiomas-solo-pontos",
+    "solo-hybras",
     "sgb-suscet-corrida",
     "sgb-afloramentos",
     "sgb-geocronologia",
