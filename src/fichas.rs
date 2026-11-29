@@ -31,10 +31,10 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "inpe-focos-periodo"
     } else if crate::bam::da_camada(nome).is_some() {
         "bam-previsao"
+    } else if let Some(s) = mapbiomas::da_camada(nome) {
+        s.comando.as_str()
     } else if (n.starts_with("Uso e cobertura ") && n.contains("(MapBiomas")) || mapbiomas::eh_das_classes(nome) {
         "mapbiomas-cobertura"
-    } else if mapbiomas::eh_da_irrigacao(nome) {
-        "mapbiomas-irrigacao"
     } else if n.starts_with("Estabelecimentos de saúde") {
         "saude-estabelecimentos"
     } else if nome == cemaden::CHUVA {

@@ -35,6 +35,7 @@ use crate::gedtm;
 use crate::gem15;
 use crate::grace;
 use crate::grade::{self, Escolha, GRADE, Grade};
+use crate::hybras;
 use crate::indicadores::{self, Fonte};
 use crate::irrigacao;
 use crate::jaxa;
@@ -170,6 +171,20 @@ const SEM_RECORTE: &[&str] = &[
     // Os mapas do MapBiomas são do Brasil inteiro: a área não muda nada neles.
     "mapbiomas-cobertura",
     "mapbiomas-irrigacao",
+    "mapbiomas-solo",
+    "mapbiomas-fogo",
+    "mapbiomas-perda",
+    "mapbiomas-secundaria",
+    "mapbiomas-pastagem",
+    "mapbiomas-agricultura",
+    "mapbiomas-agua",
+    "mapbiomas-degradacao",
+    "mapbiomas-urbano",
+    "mapbiomas-risco",
+    "mapbiomas-atmosfera",
+    "mapbiomas-costeira",
+    "mapbiomas-fitofisionomia",
+    "mapbiomas-cobertura-10m",
 ];
 
 /// Roda o comando e, se ele traz uma camada de dados, põe a ficha dela no painel.
@@ -328,6 +343,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "saude-estabelecimentos" => estabelecimentos_de_saude(),
         "solo-pontos" => pontos_de_solo(&req),
         "mapbiomas-solo-pontos" => pontos_de_treino_mapbiomas(&req),
+        "solo-hybras" => propriedades_hidricas(&req),
         "geologia-sgb" => geologia_sgb(&req),
         "sgb-aerolevantamentos" => aerolevantamentos_sgb(),
         "sgb-sismos" => sismos_sgb(),
@@ -342,7 +358,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
             cobertura_mapbiomas(ano_do_mapbiomas(&req), req.params.get("recorte").and_then(Value::as_bool) != Some(false))
         }
         "inpe-focos-periodo" => focos_no_periodo(&req),
-        "mapbiomas-irrigacao" => irrigacao_mapbiomas(ano_do_mapbiomas(&req)),
+        id if mapbiomas::eh_tema(id) => tema_mapbiomas(&req),
         other => Err(format!("o BrasilData não tem o comando '{other}'")),
     }
 }
@@ -2255,12 +2271,14 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             || mapbiomas::eh_das_classes(&n)
         {
             lista.push(json!({"layer": n, "source": mapbiomas::CITACAO_RECORTE, "license": mapbiomas::LICENCA_RECORTE}));
-        } else if mapbiomas::eh_da_irrigacao(&n) {
-            lista.push(json!({"layer": n, "source": mapbiomas::CITACAO_IRRIGACAO, "license": mapbiomas::LICENCA}));
+        } else if let Some(s) = mapbiomas::da_camada(&n) {
+            lista.push(json!({"layer": n, "source": s.citacao, "license": mapbiomas::LICENCA}));
         } else if n == camada_de_saude() {
             lista.push(json!({"layer": n, "source": saude::CITACAO, "license": saude::LICENCA}));
         } else if soildata::eh_daqui(&n) {
             lista.push(json!({"layer": n, "source": soildata::CITACAO, "license": soildata::LICENCA}));
+        } else if hybras::eh_daqui(&n) {
+            lista.push(json!({"layer": n, "source": hybras::CITACAO, "license": hybras::LICENCA}));
         } else if let Some(e) = sgb::escala_da_camada(&n) {
             lista.push(json!({"layer": n, "source": e.tema().fonte, "license": e.tema().licenca}));
         } else if n == sgb::CAMADA_AERO {
@@ -5251,6 +5269,73 @@ fn pontos_de_treino_mapbiomas(req: &Request) -> Result<Value, String> {
     })
 }
 
+/// As propriedades hídricas dos horizontes de solo do HYBRAS na área ([`hybras`]): o horizonte que
+/// contém a profundidade pedida, colorido pela propriedade, do zip do RIGEO (1,65 MB). Num RustGIS
+/// que não lê as coordenadas de uma planilha dentro de um zip (a 0.8.0), recusa antes de baixar.
+fn propriedades_hidricas(req: &Request) -> Result<Value, String> {
+    let p = hybras::Propriedade::ler(req.str("propriedade"))?;
+    let d = hybras::ler_profundidade(req.str("profundidade"), req.f64("profundidade"))?;
+    if !parametros_do_comando("layer.addData")?.is_some_and(|t| t.contains(hybras::SINAL_DO_RUSTGIS)) {
+        return Err(hybras::SEM_RUSTGIS.into());
+    }
+    let nome = hybras::camada(p, d);
+    // O aviso conta, depois do recorte, os lugares (muitos perfis de um estudo dividem a coordenada
+    // do estudo) e os horizontes no baricentro do município ou do estado.
+    let ficaram = |n: u64| {
+        let estimadas = host::run("select.byAttributes", json!({"layer": nome, "where": hybras::onde_baricentro()}))
+            .ok()
+            .and_then(|r| r["selected"].as_u64())
+            .unwrap_or(0);
+        let _ = host::run("select.clear", json!({"layer": nome}));
+        let horizontes = if n == 1 { "1 horizonte".to_string() } else { format!("{n} horizontes") };
+        let lugares = lugares_distintos(&nome, hybras::CAMPO_LUGAR).filter(|&l| l < n);
+        let onde = match lugares {
+            Some(1) => " num lugar só (campo lugar)".to_string(),
+            Some(l) => format!(" em {l} lugares (campo lugar)"),
+            None => String::new(),
+        };
+        match estimadas {
+            0 => format!("{horizontes} de solo a {d} cm{onde}"),
+            e => format!(
+                "{horizontes} de solo a {d} cm{onde}, {e} com a coordenada no baricentro do município ou do estado (campo coord_origem)"
+            ),
+        }
+    };
+    let fica = hybras::fica_o_campo;
+    pontos_recortados(&PontosDeArquivo {
+        nome: nome.clone(),
+        bruto: hybras::BRUTO,
+        pedidos: vec![hybras::pedido()],
+        baixando: format!(
+            "Propriedades hídricas do solo: baixando o HYBRAS do RIGEO (1,65 MB); o comando continua quando \"{}\" chegar",
+            hybras::BRUTO
+        ),
+        validas: None,
+        filtro: hybras::filtro(p, d),
+        campos: hybras::campos(p),
+        fica: &fica,
+        nao_comercial: None,
+        estilo: (hybras::nome_do_estilo(p), hybras::estilo(p)),
+        nada: format!(
+            "nenhum horizonte de solo com {} a {d} cm na área (o HYBRAS tem 445 perfis, a maioria no RS, em SP e no RJ)",
+            minuscula_inicial(p.nome())
+        ),
+        ficaram: &ficaram,
+        fonte: "HYBRAS, Ottoni et al. (2018), SGB; licença não declarada, use com a citação",
+    })
+    .map_err(|e| hybras::erro_do_rigeo(&e).unwrap_or(e))
+}
+
+/// Quantos textos distintos o campo `campo` tem na camada, pelas estatísticas da coluna do RustGIS
+/// (o plugin não lê os pontos). Nada quando elas falham ou param de contar.
+fn lugares_distintos(camada: &str, campo: &str) -> Option<u64> {
+    let r = host::run("table.statistics", json!({"layer": camada, "field": campo})).ok()?;
+    if r["distinctCapped"].as_bool() == Some(true) {
+        return None;
+    }
+    r["distinct"].as_u64()
+}
+
 /// Mais UFs que isto no retângulo é área grande demais para a chuva do CEMADEN: cada UF é um
 /// pedido de até uns 250 KB, e o serviço não filtra pelo retângulo.
 const MAX_UFS_CEMADEN: usize = 6;
@@ -5608,31 +5693,29 @@ fn cobertura_mapbiomas(ano: i64, recortar: bool) -> Result<Value, String> {
     Ok(json!({"tiles": nome, "year": ano, "notClipped": por_que}))
 }
 
-/// Os sistemas de irrigação do MapBiomas em `ano`: um mapa para ver, do Brasil inteiro (o
-/// MapBiomas não publica um arquivo deles que se leia pela janela da área).
-fn irrigacao_mapbiomas(ano: i64) -> Result<Value, String> {
-    if !(mapbiomas::PRIMEIRO_ANO..=mapbiomas::ULTIMO_ANO).contains(&ano) {
-        return Err(format!("ano é de {} a {}", mapbiomas::PRIMEIRO_ANO, mapbiomas::ULTIMO_ANO));
-    }
-    let r = host::call("host.fetch", json!({"url": mapbiomas::url_da_irrigacao(ano)}))?;
+/// Um tema do MapBiomas (o solo, o fogo, a água, a atmosfera...): o subtema escolhido, no ano,
+/// no período ou com o filtro pedido, como mapa para ver, do Brasil inteiro, com as cores da
+/// legenda oficial. A API da plataforma dá os mosaicos já pintados; o MapBiomas não publica um
+/// arquivo destes subtemas que se leia pela janela da área.
+fn tema_mapbiomas(req: &Request) -> Result<Value, String> {
+    let ano_do_painel = req.panel.get(mapbiomas::CONTROLE).and_then(Value::as_i64);
+    let p = mapbiomas::pedido(&req.id, &req.params, ano_do_painel)?;
+    let r = host::call("host.fetch", json!({"url": p.url()}))?;
     if r.get("pending").and_then(Value::as_bool) == Some(true) {
+        // No app web, o RustGIS roda o comando de novo quando a resposta chegar.
         return Ok(r);
     }
-    let url =
-        r.get("json").and_then(mapbiomas::mosaicos).ok_or_else(|| format!("a API do MapBiomas não deu o mapa de irrigação de {ano}"))?;
-    let nome = mapbiomas::camada_da_irrigacao(ano);
+    let nome = p.camada();
+    let url = r.get("json").and_then(mapbiomas::mosaicos).ok_or_else(|| format!("a API do MapBiomas não deu o mapa de {nome}"))?;
     // O endereço do Earth Engine vence em algumas horas: um novo clique troca o mapa.
     if mosaicos_no_mapa()?.contains(&nome) {
         host::run("map.removeTiles", json!({"name": nome}))?;
     }
-    host::run(
-        "map.addTiles",
-        json!({"url": url, "kind": "raster", "name": nome, "attribution": "MapBiomas, sistemas de irrigação (CC BY 4.0)", "maxZoom": 14}),
-    )?;
+    host::run("map.addTiles", json!({"url": url, "kind": "raster", "name": nome, "attribution": "MapBiomas (CC BY 4.0)", "maxZoom": 14}))?;
     avisar(&format!(
-        "{nome}: mapa para ver, com as cores da legenda oficial (roxo, pivô central; azul-claro, outros sistemas; rosa, inundação, o arroz irrigado); não é recortado pela área. Vale por algumas horas"
+        "{nome}: mapa para ver, do Brasil inteiro, com as cores da legenda oficial (brasil.mapbiomas.org); não é recortado pela área. Vale por algumas horas"
     ));
-    Ok(json!({"tiles": nome, "year": ano}))
+    Ok(json!({"tiles": nome, "subtheme": p.subtema.chave, "years": p.anos}))
 }
 
 /// A variável `v` do GEDI L4D na área, na grade do projeto: as janelas da área nos arquivos dos
