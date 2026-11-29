@@ -2078,7 +2078,7 @@ fn tema_proprio_de(t: &Tema) -> Result<Value, String> {
         return Err("nenhuma UF do IBGE no retângulo".into());
     }
     let contagens: Vec<String> = camadas.iter().map(|k| crate::pedido_de_contagem(t, k, c)).collect();
-    let respostas = match buscar(&contagens)? {
+    let respostas = match buscar(&contagens).map_err(|e| crate::sem_resposta(t.servico, &e))? {
         Ok(r) => r,
         Err(p) => return Ok(p),
     };

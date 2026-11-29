@@ -203,6 +203,21 @@ pub fn tema_da_camada(nome: &str) -> Option<&'static Tema> {
     })
 }
 
+/// O erro de um pedido a `servico` que não teve resposta (`timeout`, ou a conexão recusada), dito
+/// em português com o nome do servidor: o texto do RustGIS (`…[query omitted]: timeout: global`)
+/// não diz o que houve. Um servidor pode ficar fora do alcance de uma rede e responder a outras
+/// (o do SGB, em 29/11/2026). Os outros erros passam como vieram.
+pub fn sem_resposta(servico: &str, erro: &str) -> String {
+    let sem = ["timeout", "timed out", "connection refused", "connect error", "error sending request", "dns error", "não é conhecido"];
+    if !sem.iter().any(|x| erro.to_lowercase().contains(x)) {
+        return erro.to_string();
+    }
+    let servidor = servico.split("://").nth(1).unwrap_or(servico).split('/').next().unwrap_or(servico);
+    format!(
+        "o servidor {servidor} não respondeu. Ele pode estar fora do ar, ou fora do alcance da sua rede: tente de novo mais tarde ({erro})"
+    )
+}
+
 /// Se um erro do RustGIS é o de um servidor que falhou de passagem (um 502 ou 503 do gateway,
 /// como o do TerraBrasilis), que vale tentar de novo.
 pub fn falha_passageira(erro: &str) -> bool {
@@ -416,6 +431,9 @@ mod tests {
         assert!(!tile_inexistente(&rede) && !tile_inexistente(&format!("{url}: http status: 503")));
         let t = tiles_que_nao_vieram(&[("S21 W043".to_string(), rede)], 4);
         assert!(t.contains("não vieram: 1 de 4") && t.contains("(S21 W043: io: Este host não é conhecido.)"), "{t}");
+        let e = sem_resposta("https://geoservicos.sgb.gov.br/geoserver/ows", &format!("{url}[query omitted]: timeout: global"));
+        assert!(e.starts_with("o servidor geoservicos.sgb.gov.br não respondeu."), "{e}");
+        assert_eq!(sem_resposta("https://x.org/a", "http status: 400"), "http status: 400");
         let t = tiles_que_nao_vieram(&[("S06 W067".to_string(), format!("{url}[query omitted]: timeout: global"))], 9);
         assert!(t.contains("(S06 W067: timeout: global)"), "{t}");
     }
