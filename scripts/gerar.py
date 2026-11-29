@@ -1217,7 +1217,7 @@ EM_MENUS = [
         {
             "id": "clima-futuro",
             "label": "Clima futuro (CHELSA, CMIP6)",
-            "help": 'O clima simulado pelos modelos do CMIP6 e posto a 1 km pelo CHELSA v2.1 (WSL, licença CC0): uma variável bioclimática em 2011–2040, 2041–2070 ou 2071–2100, num cenário de emissões (SSP1-2.6, SSP3-7.0 ou SSP5-8.5), e a mudança em relação a 1981–2010, do próprio CHELSA. Por padrão, a média de 5 modelos; o aviso diz quanto cada um dá na área, a incerteza entre eles. Só a área, lida dos arquivos mundiais, posta na grade do projeto e recortada pelo contorno. Mostra a tendência da região, não a previsão de um lugar. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área).',
+            "help": 'O clima simulado pelos modelos do CMIP6 e posto a 1 km pelo CHELSA v2.1: uma variável bioclimática num período e num cenário futuros, ou a mudança em relação a 1981–2010. O aviso dá a faixa dos 5 modelos na área.',
             "icon": "time_next",
             "params": "{\"variavel\"?: \"temperatura\" (padrão) | \"temp-max\" | \"temp-min\" | \"chuva\" | \"chuva-mes-seco\" | \"sazonalidade-chuva\", \"cenario\"?: \"ssp126\" | \"ssp370\" (padrão) | \"ssp585\", \"periodo\"?: \"2011-2040\" | \"2041-2070\" (padrão) | \"2071-2100\", \"modelo\"?: \"media\" (padrão) | \"gfdl-esm4\" | \"ipsl-cm6a-lr\" | \"mpi-esm1-2-hr\" | \"mri-esm2-0\" | \"ukesm1-0-ll\", \"medida\"?: \"mudanca\" (padrão) | \"futuro\" | \"referencia\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
             "form": [
