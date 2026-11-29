@@ -300,6 +300,8 @@ pub fn ponto(e: &Estacao, l: Option<&Leitura>, r: Option<&Referencia>) -> (Strin
     };
     let rotulo = match (vazao, nivel) {
         (Some((v, _)), _) => format!("{} m³/s", numero_br(*v)),
+        // Acima de 50 m, o "nível" é a cota da água (a estação de barramento de um reservatório).
+        (None, Some((n, _))) if *n >= 5000.0 => format!("{} m", format!("{:.2}", n / 100.0).replace('.', ",")),
         (None, Some((n, _))) => format!("{n:.0} cm"),
         _ => String::new(),
     };
@@ -428,6 +430,8 @@ mod tests {
         let (f, sit) = ponto(&e, Some(&Leitura { vazao: None, nivel: Some((44.0, "2026-11-28 18:00".into())) }), None);
         assert_eq!(sit, SO_NIVEL);
         assert_eq!(serde_json::from_str::<Value>(&f).unwrap()["properties"]["rotulo"], "44 cm");
+        let (f, _) = ponto(&e, Some(&Leitura { vazao: None, nivel: Some((32713.0, "2026-11-28 18:00".into())) }), None);
+        assert_eq!(serde_json::from_str::<Value>(&f).unwrap()["properties"]["rotulo"], "327,13 m");
         assert_eq!(ponto(&e, None, Some(&r)).1, SEM_LEITURA);
         assert_eq!(ponto(&e, Some(&Leitura { vazao: Some((5.0, "x".into())), nivel: None }), None).1, SEM_REFERENCIA);
     }
