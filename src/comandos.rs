@@ -12,6 +12,7 @@ use crate::aqueduct;
 use crate::bam;
 use crate::bdc;
 use crate::cemaden;
+use crate::chelsa;
 use crate::censo;
 use crate::chm;
 use crate::chm_amazonia;
@@ -265,6 +266,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "ndvi-copernicus" => ndvi_copernicus(&req),
         "luzes-noturnas" => luzes_na_area(&req),
         "luzes-mudanca" => mudanca_das_luzes(&req),
+        "clima-futuro" => clima_futuro(&req),
         "bdc-indice" => bdc_indice(&req),
         "bdc-sem-nuvens" => bdc_sem_nuvens(&req),
         "cenas-sem-nuvens" => cenas_sem_nuvens(&req),
@@ -2288,6 +2290,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": mbsolo::CITACAO_CARBONO, "license": mbsolo::LICENCA_CARBONO}));
         } else if mbsolo::eh_daqui(&n) {
             lista.push(json!({"layer": n, "source": mbsolo::CITACAO_TEXTURA, "license": mbsolo::LICENCA_TEXTURA}));
+        } else if chelsa::eh_do_chelsa(&n) {
+            lista.push(json!({"layer": n, "source": chelsa::CITACAO, "license": chelsa::LICENCA}));
         } else if n == ana::VAZAO {
             lista.push(json!({"layer": n, "source": ana::CITACAO, "license": ana::LICENCA}));
         } else if n == cemaden::CHUVA {
@@ -9335,6 +9339,8 @@ struct LeituraGlobal<'a> {
     saida: String,
     /// Por quanto o arquivo multiplica o valor (1: o valor como está).
     divisor: f64,
+    /// O que se soma depois da divisão (0: nada; o CHELSA guarda kelvin × 10).
+    soma: f64,
     /// Os valores que ficam, depois da divisão.
     faixa: (f64, f64),
     /// Se é uma classe (a classe mais frequente numa grade mais grossa, a mais próxima senão).
@@ -9406,21 +9412,25 @@ fn ler_cog_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Result<(i
         Ok(k) => k,
         Err(p) => return Ok(Err(p)),
     };
-    let (a, bruto) = (&l.arquivo, (l.janela)(k));
-    let lido = a.metros_do_nivel(k, (c[1] + c[3]) / 2.0);
+    janela_na_grade(l, &(l.janela)(k), k, c, g).map(Ok)
+}
+
+/// A janela `bruto`, lida no nível `k` de `l.arquivo` (ou feita da mesma rede de células dele), na
+/// unidade, posta na grade `g`, recortada pela área e limpa dos valores fora da faixa, na camada
+/// `l.saida`; a `bruto` sai do mapa. Devolve o nível, a célula dele em metros e a reamostragem.
+fn janela_na_grade(l: &LeituraGlobal, bruto: &str, k: i32, c: [f64; 4], g: &Grade) -> Result<(i32, f64, &'static str), String> {
+    let lido = l.arquivo.metros_do_nivel(k, (c[1] + c[3]) / 2.0);
     let resampling = if l.classes { forty::reamostragem(g.celula, lido) } else { cog_global::reamostragem(g.celula, lido) };
     let na_unidade = format!("{PREFIXO}OpenGeoHub na unidade");
     let na_grade = format!("{PREFIXO}OpenGeoHub na grade");
     remover(&[&l.saida])?;
     let feito = (|| -> Result<(), String> {
-        let fonte = if l.divisor == 1.0 {
-            bruto.clone()
-        } else {
-            host::run(
-                "raster.function",
-                json!({"layer": bruto, "function": "bandMath", "expression": format!("b1 / {}", l.divisor), "name": na_unidade}),
-            )?;
-            na_unidade.clone()
+        let fonte = match cog_global::expressao(l.divisor, l.soma) {
+            None => bruto.to_string(),
+            Some(e) => {
+                host::run("raster.function", json!({"layer": bruto, "function": "bandMath", "expression": e, "name": na_unidade}))?;
+                na_unidade.clone()
+            }
         };
         host::run(
             "raster.project",
@@ -9430,9 +9440,9 @@ fn ler_cog_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Result<(i
         host::run("raster.mask", json!({"layer": l.saida, "min": l.faixa.0, "max": l.faixa.1}))?;
         Ok(())
     })();
-    remover(&[&bruto, &na_unidade, &na_grade])?;
+    remover(&[bruto, &na_unidade, &na_grade])?;
     feito?;
-    Ok(Ok((k, lido, resampling)))
+    Ok((k, lido, resampling))
 }
 
 /// `t` com a primeira letra maiúscula.
@@ -9448,6 +9458,7 @@ fn leitura_das_luzes<'a>(ano: i64, saida: String, janela: &'a dyn Fn(i32) -> Str
         janela,
         saida,
         divisor: 1.0,
+        soma: 0.0,
         faixa: luzes::FAIXA,
         classes: false,
         dado: "as luzes noturnas",
@@ -9483,6 +9494,170 @@ fn cores_na_escala(nome: &str, (rampa, cores): (&str, &str), reserva: &str, (a, 
 fn texto_da_leitura(k: i32, lido: f64, resampling: &str, g: &Grade) -> String {
     let visao = if k > 0 { format!(", lidas da visão de cerca de {} m do arquivo", lido.round()) } else { String::new() };
     format!("na grade do projeto, {} ({resampling}){visao}", g.texto())
+}
+
+/// O menor e o maior valor de um raster, ou `None`.
+fn faixa_do_raster(nome: &str) -> Option<(f64, f64)> {
+    let i = host::run("raster.info", json!({"layer": nome})).ok()?;
+    let b = &i["bands"][0];
+    Some((b["min"].as_f64()?, b["max"].as_f64()?)).filter(|(a, b)| a.is_finite() && b.is_finite() && a <= b)
+}
+
+/// A média de um raster na área, ou `None`.
+fn media_do_raster(nome: &str) -> Option<f64> {
+    host::run("raster.info", json!({"layer": nome})).ok().and_then(|i| i["bands"][0]["mean"].as_f64())
+}
+
+/// O clima futuro do CHELSA ([`chelsa`]): uma variável bioclimática na referência 1981–2010, num
+/// período futuro (um modelo ou a média dos cinco) ou a mudança de uma para o outro, a 30″, posta
+/// na grade do projeto e recortada pela área.
+///
+/// A média dos modelos é feita nas janelas como vieram (a mesma rede de células do arquivo), e só a
+/// média e a referência vão para a grade do projeto: levar cada modelo para ela, recortá-lo e
+/// mascará-lo passava da cota de processamento do comando.
+fn clima_futuro(req: &Request) -> Result<Value, String> {
+    use chelsa::Medida;
+    let v = chelsa::Variavel::ler(req.str("variavel"))?;
+    let s = chelsa::Cenario::ler(req.str("cenario"))?;
+    let p = chelsa::Periodo::ler(req.str("periodo"))?;
+    let modelo = chelsa::ler_modelo(req.str("modelo"))?;
+    let m = Medida::ler(req.str("medida"))?;
+    let (c, g) = area_e_grade(req)?;
+    let (divisor, soma) = v.conversao();
+    let referencia = format!("{PREFIXO}clima: 1981–2010");
+    let futuro = format!("{PREFIXO}clima: futuro");
+    let modelos: Vec<usize> = modelo.map_or_else(|| (0..chelsa::MODELOS.len()).collect(), |i| vec![i]);
+    // Os arquivos a ler: a referência (salvo no futuro) e um por modelo (salvo na referência).
+    let mut arquivos: Vec<(cog_global::Arquivo, String)> = Vec::new();
+    if m != Medida::Futuro {
+        arquivos.push((chelsa::arquivo_referencia(v), referencia.clone()));
+    }
+    let primeiro_futuro = arquivos.len();
+    if m != Medida::Referencia {
+        for &i in &modelos {
+            arquivos.push((chelsa::arquivo_futuro(v, i, s, p), futuro.clone()));
+        }
+    }
+    let janelas: Vec<Box<dyn Fn(i32) -> String>> = arquivos
+        .iter()
+        .map(|(a, _)| {
+            let url = a.url.clone();
+            Box::new(move |k: i32| chelsa::janela_nome(&url, k)) as Box<dyn Fn(i32) -> String>
+        })
+        .collect();
+    let dado = format!("o clima do CHELSA ({})", minuscula_inicial(v.nome()));
+    let leituras: Vec<LeituraGlobal> = arquivos
+        .iter()
+        .zip(&janelas)
+        .map(|((a, saida), j)| LeituraGlobal {
+            arquivo: a.clone(),
+            janela: j.as_ref(),
+            saida: saida.clone(),
+            divisor,
+            soma,
+            faixa: v.faixa(),
+            classes: false,
+            dado: &dado,
+            servidor: "o servidor do CHELSA (os.unil.cloud.switch.ch)",
+        })
+        .collect();
+    // Todas as janelas antes de mexer no mapa.
+    let mut pendente = None;
+    let mut niveis = Vec::with_capacity(leituras.len());
+    for l in &leituras {
+        match pedir_janela_global(l, c, &g)? {
+            Ok(k) => niveis.push(k),
+            Err(pd) => pendente = Some(pd),
+        }
+    }
+    if let Some(pd) = pendente {
+        return Ok(pd);
+    }
+    let brutos: Vec<String> = leituras.iter().zip(&niveis).map(|(l, &k)| (l.janela)(k)).collect();
+    let media_bruta = format!("{PREFIXO}CHELSA média dos modelos (janela)");
+    let saida = chelsa::camada(v, m, s, p, modelo);
+    remover(&[&saida])?;
+    let mut medias_dos_modelos: Vec<f64> = Vec::new();
+    let (mut media_ref, mut media_fut) = (None, None);
+    let feito = (|| -> Result<(i32, f64, &'static str), String> {
+        let mut leitura = None;
+        if m != Medida::Futuro {
+            leitura = Some(janela_na_grade(&leituras[0], &brutos[0], niveis[0], c, &g)?);
+            media_ref = media_do_raster(&referencia);
+        }
+        if m != Medida::Referencia {
+            let dos_modelos = &brutos[primeiro_futuro..];
+            // A média de cada modelo, no retângulo da janela, na unidade: a faixa entre eles.
+            medias_dos_modelos = dos_modelos.iter().filter_map(|b| media_do_raster(b)).map(|x| x / divisor + soma).collect();
+            let fonte = if dos_modelos.len() > 1 {
+                let datas: Vec<String> = (0..dos_modelos.len()).map(|i| format!("{}-01-01", 2001 + i)).collect();
+                host::run("cube.reduce", json!({"layers": dos_modelos, "dates": datas, "stat": "mean", "name": media_bruta}))?;
+                media_bruta.clone()
+            } else {
+                dos_modelos[0].clone()
+            };
+            leitura = Some(janela_na_grade(&leituras[primeiro_futuro], &fonte, niveis[primeiro_futuro], c, &g)?);
+            media_fut = media_do_raster(&futuro);
+        }
+        match m {
+            Medida::Referencia => {
+                host::run("layer.rename", json!({"layer": referencia, "name": saida}))?;
+            }
+            Medida::Futuro => {
+                host::run("layer.rename", json!({"layer": futuro, "name": saida}))?;
+            }
+            Medida::Mudanca => diferenca(&referencia, &futuro, &saida)?,
+        }
+        leitura.ok_or_else(|| "nenhum arquivo do CHELSA foi lido".to_string())
+    })();
+    let mut passagem: Vec<&str> = brutos.iter().map(String::as_str).collect();
+    passagem.extend([media_bruta.as_str(), futuro.as_str(), referencia.as_str()]);
+    passagem.retain(|n| *n != saida);
+    remover(&passagem)?;
+    let (k, lido, resampling) = feito?;
+    let (rampa, escala) = if m == Medida::Mudanca { v.rampa_mudanca() } else { v.rampa() };
+    let reserva = match (m == Medida::Mudanca, v.temperatura()) {
+        (true, true) => "RdBu",
+        (false, true) => "Spectral",
+        (_, false) => "BrBG",
+    };
+    // A escala vem dos valores da área: a fixa, que serve ao Brasil, deixava um estado da mesma
+    // cor. A mudança que fica de um lado do zero (o aquecimento) vai numa rampa sequencial.
+    let passo = if v.temperatura() { 0.1 } else if v == chelsa::Variavel::Chuva { 10.0 } else { 1.0 };
+    let (rampa, escala) = match faixa_do_raster(&saida) {
+        Some((a, b)) => {
+            let r = if m == Medida::Mudanca { chelsa::rampa_da_mudanca(v, a, b) } else { rampa };
+            (r, chelsa::escala_da_area(a, b, m == Medida::Mudanca, passo))
+        }
+        None => (rampa, escala),
+    };
+    cores_na_escala(&saida, rampa, reserva, escala)?;
+    let u = v.unidade();
+    let num = |x: f64| format!("{} {u}", formatar_decimal(x));
+    let mut medias = match (media_ref, media_fut) {
+        (Some(a), Some(b)) => {
+            let d = b - a;
+            let sinal = if d >= 0.0 { "+" } else { "−" };
+            let pct = if v.temperatura() || a.abs() < 1e-9 { String::new() } else { format!(", {sinal}{}%", formatar_decimal((d / a * 100.0).abs())) };
+            format!("; média na área: {} em 1981–2010 e {} em {} ({sinal}{}{pct})", num(a), num(b), p.texto(), num(d.abs()))
+        }
+        (Some(a), None) => format!("; média na área: {}", num(a)),
+        (None, Some(b)) => format!("; média na área: {} em {}", num(b), p.texto()),
+        (None, None) => String::new(),
+    };
+    if medias_dos_modelos.len() > 1 {
+        let min = medias_dos_modelos.iter().copied().fold(f64::INFINITY, f64::min);
+        let max = medias_dos_modelos.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        medias.push_str(&format!("; no retângulo da área, os 5 modelos dão de {} a {} em {}", num(min), num(max), p.texto()));
+    }
+    let texto = format!("{saida}: {} em {u}, {}{medias}", minuscula_inicial(v.nome()), texto_da_leitura(k, lido, resampling, &g));
+    avisar(&texto);
+    Ok(json!({
+        "layer": saida, "variable": v.codigo(), "scenario": s.codigo(), "period": p.codigo(),
+        "models": modelos.iter().map(|&i| chelsa::MODELOS[i].0).collect::<Vec<_>>(),
+        "reference": media_ref, "future": media_fut,
+        "level": k, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula, "report": texto.trim_start_matches(PREFIXO),
+    }))
 }
 
 /// As luzes noturnas de um ano ([`luzes`]): a janela da área no COG do Brasil, posta na grade do
@@ -9587,6 +9762,7 @@ fn olm_solo_na_area(req: &Request) -> Result<Value, String> {
         janela: &janela,
         saida: olm::camada(p, prof, per),
         divisor: p.divisor(),
+        soma: 0.0,
         faixa: p.faixa(),
         classes: false,
         dado: &dado,
@@ -9762,6 +9938,7 @@ fn gedtm_na_area(req: &Request) -> Result<Value, String> {
         janela: &janela,
         saida: gedtm::camada(v, escala),
         divisor: v.divisor(),
+        soma: 0.0,
         faixa: v.faixa(),
         classes: v.classes(),
         dado: &dado,
@@ -10138,6 +10315,7 @@ fn anadem_na_area(req: &Request) -> Result<Value, String> {
         janela: &anadem::janela_nome,
         saida: anadem::CAMADA.to_string(),
         divisor: 1.0,
+        soma: 0.0,
         faixa: anadem::FAIXA,
         classes: false,
         dado: "o terreno do ANADEM",

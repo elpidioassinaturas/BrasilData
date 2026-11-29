@@ -20,6 +20,7 @@ pub mod bdc;
 pub mod bdgex;
 mod catalogo;
 pub mod cemaden;
+pub mod chelsa;
 pub mod censo;
 pub mod chm;
 pub mod chm_amazonia;

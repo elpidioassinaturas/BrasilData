@@ -294,6 +294,47 @@ pub const ESCALAS_BDGEX: [(&str, &str); 5] = [
     ("1:250.000 (quase o Brasil todo)", "250"),
 ];
 
+/// As variáveis do clima futuro (CHELSA) e o valor de cada uma.
+pub const VARIAVEIS_CHELSA: [(&str, &str); 6] = [
+    ("Temperatura média anual (°C)", "temperatura"),
+    ("Temperatura máxima do mês mais quente (°C)", "temp-max"),
+    ("Temperatura mínima do mês mais frio (°C)", "temp-min"),
+    ("Chuva anual (mm)", "chuva"),
+    ("Chuva do mês mais seco (mm)", "chuva-mes-seco"),
+    ("Sazonalidade da chuva (%)", "sazonalidade-chuva"),
+];
+
+/// Os cenários do clima futuro e o valor de cada um.
+pub const CENARIOS_CHELSA: [(&str, &str); 3] = [
+    ("SSP1-2.6: emissões baixas", "ssp126"),
+    ("SSP3-7.0: emissões altas", "ssp370"),
+    ("SSP5-8.5: emissões muito altas", "ssp585"),
+];
+
+/// Os períodos do clima futuro e o valor de cada um.
+pub const PERIODOS_CHELSA: [(&str, &str); 3] = [
+    ("2011–2040", "2011-2040"),
+    ("2041–2070", "2041-2070"),
+    ("2071–2100", "2071-2100"),
+];
+
+/// Os modelos do clima futuro (ou a média deles) e o valor de cada um.
+pub const MODELOS_CHELSA: [(&str, &str); 6] = [
+    ("Média dos 5 modelos", "media"),
+    ("GFDL-ESM4", "gfdl-esm4"),
+    ("IPSL-CM6A-LR", "ipsl-cm6a-lr"),
+    ("MPI-ESM1-2-HR", "mpi-esm1-2-hr"),
+    ("MRI-ESM2-0", "mri-esm2-0"),
+    ("UKESM1-0-LL", "ukesm1-0-ll"),
+];
+
+/// O que o mapa do clima futuro mostra e o valor de cada um.
+pub const MEDIDAS_CHELSA: [(&str, &str); 3] = [
+    ("Mudança em relação a 1981–2010", "mudanca"),
+    ("Valor no futuro", "futuro"),
+    ("Valor em 1981–2010 (referência)", "referencia"),
+];
+
 /// As escolhas do mapa de geofísica do Brasil do SGB e o `mapa` de cada uma.
 pub const MAPAS_SGB: [(&str, &str); 2] =
     [("Ternário de gamaespectrometria (K, eTh, eU)", "ternario"), ("Amplitude do sinal analítico magnético", "magnetico")];
@@ -357,6 +398,11 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("sgb-gama-magneto", "mapa", &MAPAS_SGB),
     ("cartas-exercito", "produto", &PRODUTOS_BDGEX),
     ("cartas-exercito", "escala", &ESCALAS_BDGEX),
+    ("clima-futuro", "variavel", &VARIAVEIS_CHELSA),
+    ("clima-futuro", "cenario", &CENARIOS_CHELSA),
+    ("clima-futuro", "periodo", &PERIODOS_CHELSA),
+    ("clima-futuro", "modelo", &MODELOS_CHELSA),
+    ("clima-futuro", "medida", &MEDIDAS_CHELSA),
 ];
 
 /// O número do mês de nome `nome` (janeiro é 1).

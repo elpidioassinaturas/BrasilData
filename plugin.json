@@ -1987,6 +1987,86 @@
       ]
     },
     {
+      "id": "clima-futuro",
+      "label": "Clima futuro (CHELSA, CMIP6)",
+      "help": "O clima simulado pelos modelos do CMIP6 e posto a 1 km pelo CHELSA v2.1 (WSL, licença CC0): uma variável bioclimática em 2011–2040, 2041–2070 ou 2071–2100, num cenário de emissões (SSP1-2.6, SSP3-7.0 ou SSP5-8.5), e a mudança em relação a 1981–2010, do próprio CHELSA. Por padrão, a média de 5 modelos; o aviso diz quanto cada um dá na área, a incerteza entre eles. Só a área, lida dos arquivos mundiais, posta na grade do projeto e recortada pelo contorno. Mostra a tendência da região, não a previsão de um lugar. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área). Período: médias de 30 anos: 1981–2010 (referência), 2011–2040, 2041–2070 e 2071–2100; cenários SSP1-2.6, SSP3-7.0 e SSP5-8.5. Resolução ou escala: 30″ (cerca de 1 km), posta na grade do projeto. Unidades: °C (temperaturas), mm por ano (chuva anual), mm por mês (chuva do mês mais seco), % (sazonalidade: o coeficiente de variação da chuva dos meses). Licença: CC0 1.0 (domínio público), segundo o CHELSA; cite os autores. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/clima-futuro.md",
+      "icon": "time_next",
+      "params": "{\"variavel\"?: \"temperatura\" (padrão) | \"temp-max\" | \"temp-min\" | \"chuva\" | \"chuva-mes-seco\" | \"sazonalidade-chuva\", \"cenario\"?: \"ssp126\" | \"ssp370\" (padrão) | \"ssp585\", \"periodo\"?: \"2011-2040\" | \"2041-2070\" (padrão) | \"2071-2100\", \"modelo\"?: \"media\" (padrão) | \"gfdl-esm4\" | \"ipsl-cm6a-lr\" | \"mpi-esm1-2-hr\" | \"mri-esm2-0\" | \"ukesm1-0-ll\", \"medida\"?: \"mudanca\" (padrão) | \"futuro\" | \"referencia\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "variavel",
+          "label": "Variável",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Temperatura média anual (°C)",
+            "Temperatura máxima do mês mais quente (°C)",
+            "Temperatura mínima do mês mais frio (°C)",
+            "Chuva anual (mm)",
+            "Chuva do mês mais seco (mm)",
+            "Sazonalidade da chuva (%)"
+          ],
+          "default": "Temperatura média anual (°C)",
+          "help": "A temperatura ou a chuva: a média anual, os extremos do ano ou a sazonalidade da chuva (o coeficiente de variação dos meses)."
+        },
+        {
+          "name": "cenario",
+          "label": "Cenário",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "SSP1-2.6: emissões baixas",
+            "SSP3-7.0: emissões altas",
+            "SSP5-8.5: emissões muito altas"
+          ],
+          "default": "SSP3-7.0: emissões altas",
+          "help": "O caminho das emissões de gases de efeito estufa no século XXI, do CMIP6."
+        },
+        {
+          "name": "periodo",
+          "label": "Período",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "2011–2040",
+            "2041–2070",
+            "2071–2100"
+          ],
+          "default": "2041–2070",
+          "help": "A média de 30 anos do clima futuro."
+        },
+        {
+          "name": "modelo",
+          "label": "Modelo",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Média dos 5 modelos",
+            "GFDL-ESM4",
+            "IPSL-CM6A-LR",
+            "MPI-ESM1-2-HR",
+            "MRI-ESM2-0",
+            "UKESM1-0-LL"
+          ],
+          "default": "Média dos 5 modelos",
+          "help": "A média dos cinco modelos do ISIMIP3b, ou um deles."
+        },
+        {
+          "name": "medida",
+          "label": "Mostrar",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Mudança em relação a 1981–2010",
+            "Valor no futuro",
+            "Valor em 1981–2010 (referência)"
+          ],
+          "default": "Mudança em relação a 1981–2010",
+          "help": "A mudança (o futuro menos 1981–2010), o valor no futuro ou o valor em 1981–2010."
+        }
+      ]
+    },
+    {
       "id": "indicadores-seeg",
       "label": "Emissões de gases por município (SEEG)",
       "help": "As emissões de gases de efeito estufa por município, do SEEG (Observatório do Clima), num retrato de 2025 que vem com o plugin, em toneladas de cada gás no ano: o metano (CH4) total e o da agropecuária (sobretudo a fermentação no estômago do gado), dos resíduos (aterros e esgoto), da mudança de uso da terra (queimadas) e da energia; o CO2 emitido e o líquido (com as remoções pela floresta em pé e pela regeneração, que podem deixá-lo negativo); o óxido nitroso (N2O); e o CO2 equivalente líquido (AR5 do IPCC: CH4 × 28, N2O × 265). São estimativas a partir de dados de atividade (rebanhos, combustíveis, lixo, desmatamento), não medições. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem; o layout faz o mapa do metano. Período: 2025 (o ano mais recente do SEEG 14.0). Resolução ou escala: município. Unidades: toneladas do gás no ano; CO2e pelo GWP de 100 anos do AR5. Licença: dados abertos do SEEG, com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/indicadores-seeg.md",
@@ -3656,6 +3736,13 @@
               "era5-chuva",
               "era5-temperatura",
               "era5-umidade"
+            ]
+          },
+          {
+            "menu": "Clima futuro",
+            "icon": "time_next",
+            "items": [
+              "clima-futuro"
             ]
           },
           {

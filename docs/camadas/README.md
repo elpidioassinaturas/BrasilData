@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 214 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 215 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -144,6 +144,7 @@ A ficha de cada uma das 214 camadas que os botões da aba BrasilData trazem: o q
 | [Alertas vigentes (CEMADEN)](cemaden-alertas.md) | Tempo e clima › Desastres | Os alertas de risco geo-hidrológico vigentes que o CEMADEN emite para a Defesa Civil: risco hidrológico (enxurradas, inundações) e movimentos de massa (deslizamentos), por município. |
 | [Metano no ar (Sentinel-5P)](metano-tropomi.md) | Tempo e clima › Atmosfera | A coluna média de metano no ar (XCH4) medida pelo Sentinel-5P/TROPOMI, em média do ano ou do mês, numa grade de 0,1° calculada pelo BrasilData das órbitas do satélite. |
 | [Emissões de gases por município (SEEG)](indicadores-seeg.md) | Tempo e clima › Atmosfera | As emissões de gases de efeito estufa por município, do SEEG (Observatório do Clima): metano total e por setor, CO2 emitido e líquido, N2O e CO2 equivalente líquido. |
+| [Clima futuro (CHELSA, CMIP6)](clima-futuro.md) | Tempo e clima › Clima futuro | O clima futuro simulado pelos modelos do CMIP6 e posto a 1 km pelo CHELSA: temperatura e chuva em 2011–2040, 2041–2070 ou 2071–2100, num cenário de emissões, e a mudança em relação a 1981–2010. |
 
 ## Água
 

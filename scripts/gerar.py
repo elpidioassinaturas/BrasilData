@@ -122,6 +122,11 @@ PROFUNDIDADES_SOLO = ["5 cm", "10 cm", "30 cm", "50 cm", "100 cm"]
 DADOS_MBSOLO = ["Carbono orgânico: estoque de 0 a 30 cm (t/ha)", "Argila (g/kg)", "Areia (g/kg)", "Silte (g/kg)", "Fração grossa: cascalho e calhaus (g/kg)"]
 PROFUNDIDADES_MBSOLO = ["5 cm", "10 cm", "30 cm", "50 cm", "90 cm"]
 ESCALAS_SGB = ["1:1.000.000 (Brasil)", "Mapa do estado", "1:250.000", "1:100.000", "1:50.000", "1:25.000"]
+VARIAVEIS_CHELSA = ['Temperatura média anual (°C)', 'Temperatura máxima do mês mais quente (°C)', 'Temperatura mínima do mês mais frio (°C)', 'Chuva anual (mm)', 'Chuva do mês mais seco (mm)', 'Sazonalidade da chuva (%)']
+CENARIOS_CHELSA = ['SSP1-2.6: emissões baixas', 'SSP3-7.0: emissões altas', 'SSP5-8.5: emissões muito altas']
+PERIODOS_CHELSA = ['2011–2040', '2041–2070', '2071–2100']
+MODELOS_CHELSA = ['Média dos 5 modelos', 'GFDL-ESM4', 'IPSL-CM6A-LR', 'MPI-ESM1-2-HR', 'MRI-ESM2-0', 'UKESM1-0-LL']
+MEDIDAS_CHELSA = ['Mudança em relação a 1981–2010', 'Valor no futuro', 'Valor em 1981–2010 (referência)']
 PRODUTOS_BDGEX = ["Carta topográfica", "Curvas de nível", "Carta-imagem", "Imagem RapidEye de 2013 (5 m, o Brasil todo)"]
 ESCALAS_BDGEX = ["Automática: na carta, a mais detalhada que houver", "1:25.000", "1:50.000", "1:100.000", "1:250.000 (quase o Brasil todo)"]
 MAPAS_SGB = ["Ternário de gamaespectrometria (K, eTh, eU)", "Amplitude do sinal analítico magnético"]
@@ -1191,6 +1196,24 @@ EM_MENUS = [
     ),
     (
         "Tempo e clima",
+        "Clima futuro",
+        {
+            "id": "clima-futuro",
+            "label": "Clima futuro (CHELSA, CMIP6)",
+            "help": 'O clima simulado pelos modelos do CMIP6 e posto a 1 km pelo CHELSA v2.1 (WSL, licença CC0): uma variável bioclimática em 2011–2040, 2041–2070 ou 2071–2100, num cenário de emissões (SSP1-2.6, SSP3-7.0 ou SSP5-8.5), e a mudança em relação a 1981–2010, do próprio CHELSA. Por padrão, a média de 5 modelos; o aviso diz quanto cada um dá na área, a incerteza entre eles. Só a área, lida dos arquivos mundiais, posta na grade do projeto e recortada pelo contorno. Mostra a tendência da região, não a previsão de um lugar. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área).',
+            "icon": "time_next",
+            "params": "{\"variavel\"?: \"temperatura\" (padrão) | \"temp-max\" | \"temp-min\" | \"chuva\" | \"chuva-mes-seco\" | \"sazonalidade-chuva\", \"cenario\"?: \"ssp126\" | \"ssp370\" (padrão) | \"ssp585\", \"periodo\"?: \"2011-2040\" | \"2041-2070\" (padrão) | \"2071-2100\", \"modelo\"?: \"media\" (padrão) | \"gfdl-esm4\" | \"ipsl-cm6a-lr\" | \"mpi-esm1-2-hr\" | \"mri-esm2-0\" | \"ukesm1-0-ll\", \"medida\"?: \"mudanca\" (padrão) | \"futuro\" | \"referencia\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "variavel", "label": "Variável", "kind": "choice", "required": True, "choices": VARIAVEIS_CHELSA, "default": VARIAVEIS_CHELSA[0], "help": "A temperatura ou a chuva: a média anual, os extremos do ano ou a sazonalidade da chuva (o coeficiente de variação dos meses)."},
+                {"name": "cenario", "label": "Cenário", "kind": "choice", "required": True, "choices": CENARIOS_CHELSA, "default": CENARIOS_CHELSA[1], "help": "O caminho das emissões de gases de efeito estufa no século XXI, do CMIP6."},
+                {"name": "periodo", "label": "Período", "kind": "choice", "required": True, "choices": PERIODOS_CHELSA, "default": PERIODOS_CHELSA[1], "help": "A média de 30 anos do clima futuro."},
+                {"name": "modelo", "label": "Modelo", "kind": "choice", "required": True, "choices": MODELOS_CHELSA, "default": MODELOS_CHELSA[0], "help": "A média dos cinco modelos do ISIMIP3b, ou um deles."},
+                {"name": "medida", "label": "Mostrar", "kind": "choice", "required": True, "choices": MEDIDAS_CHELSA, "default": MEDIDAS_CHELSA[0], "help": "A mudança (o futuro menos 1981–2010), o valor no futuro ou o valor em 1981–2010."},
+            ],
+        },
+    ),
+    (
+        "Tempo e clima",
         "Atmosfera",
         {
             "id": "indicadores-seeg",
@@ -2012,7 +2035,7 @@ TOPICOS = {
     "Território": ["Limites", "Cartografia", "Recortes especiais", "Zoneamento ecológico-econômico", "Cadastro fundiário", "Terras indígenas"],
     "Sociedade e economia": ["População", "Economia", "Agricultura", "Eleições", "Saúde"],
     "Meio físico": ["Geologia e recursos minerais", "Geofísica", "Riscos geológicos", "Relevo", "Solos"],
-    "Tempo e clima": ["Previsão", "Chuva observada", "Desastres", "Clima", "Clima passado (ERA5)", "Satélites do JAXA", "Atmosfera"],
+    "Tempo e clima": ["Previsão", "Chuva observada", "Desastres", "Clima", "Clima passado (ERA5)", "Clima futuro", "Satélites do JAXA", "Atmosfera"],
     "Água": ["Hidrografia", "Vazão e nível", "Bacias", "Recursos hídricos"],
     "Vegetação e meio ambiente": ["Vegetação", "Cubo de dados do INPE", "Uso e cobertura", "Desmatamento", "Queimadas", "Áreas protegidas", "Fiscalização"],
     "Infraestrutura": ["Energia", "Petróleo e gás", "Transportes", "Edificações"],
@@ -2045,6 +2068,7 @@ MENU_ICONES = {
     "Chuva observada": "history",
     "Clima": "brightness",
     "Clima passado (ERA5)": "time_slider",
+    "Clima futuro": "time_next",
     "Satélites do JAXA": "globe_view",
     "Vazão e nível": "chart",
     "Bacias": "dissolve",
