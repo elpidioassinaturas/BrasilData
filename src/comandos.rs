@@ -1517,6 +1517,20 @@ fn tema_proprio(t: &Tema) -> Result<Value, String> {
             let _ = host::run("labels.placement", json!({"layer": nome, "position": "aboveRight", "otherPositions": true}));
         }
     }
+    // Sem área, a camada baixada chega com o nome final e o estilo de sempre, e o `handle` a guardou
+    // no começo deste clique (o que roda de novo quando o download chega) como se o estilo fosse
+    // do usuário: devolvê-lo no fim apagaria as cores do tema.
+    let com_cores = t.id == aptidao::ID
+        || sgb::estilo_do_tema(t.id).is_some()
+        || zee::estilo_do_tema(t.id).is_some()
+        || transportes::estilo_do_tema(t.id).is_some();
+    if com_cores
+        && r["clipped"] == json!(false)
+        && r.get("already").is_none()
+        && let Some(nome) = r["layer"].as_str()
+    {
+        let _ = host::run("style.remove", json!({"name": estilo::guardado(nome)}));
+    }
     if let (Some(campo), Some(nome)) = (zoom::campo(t), r["layer"].as_str()) {
         por_zoom(campo, nome, &r)?;
     }
