@@ -16,15 +16,13 @@
 //! contorno e posta na grade do projeto com a classe mais frequente (`mode`). O bucket oficial
 //! do MapBiomas recusa acesso anônimo desde outubro de 2026. Fora disso, o mapa de mosaicos.
 
+use std::sync::OnceLock;
+
 use serde_json::{Value, json};
 
 /// A API da plataforma, com a organização pública (`tenantId`), que ela exige.
 const API: &str = "https://prd.plataforma.mapbiomas.org/api/v1/brazil";
 const ORGANIZACAO: &str = "tenantId=mapbiomas";
-
-/// O subtema de cobertura de 30 m e a legenda de cobertura dele.
-const SUBTEMA: &str = "coverage_coverage-30m-droufo";
-const LEGENDA: &str = "coverage-bypu14";
 
 /// Os anos da coleção.
 pub const PRIMEIRO_ANO: i64 = 1985;
@@ -82,46 +80,342 @@ pub const CITACAO_RECORTE: &str = "Projeto MapBiomas, Coleção 10 da Série Anu
 /// A licença do recorte.
 pub const LICENCA_RECORTE: &str = "CC BY 4.0, pelos termos do MapBiomas (o espelho declara CC BY-SA 4.0)";
 
-/// As classes da legenda de cobertura que vão para o mapa (as folhas da legenda, pelo valor do
-/// pixel): pedir uma classe-mãe não pinta as filhas.
-const CLASSES: [u32; 33] =
-    [3, 6, 4, 7, 5, 49, 12, 77, 11, 84, 50, 32, 29, 15, 39, 20, 40, 62, 41, 46, 47, 35, 48, 9, 21, 23, 24, 30, 75, 91, 25, 33, 31];
-
 /// A citação, como o MapBiomas pede.
 pub const CITACAO: &str = "Projeto MapBiomas, Coleção 11 da Série Anual de Mapas de Cobertura e Uso da Terra do Brasil (1985 a 2025, 30 m), pela API da plataforma MapBiomas (brasil.mapbiomas.org). Mapa para visualização, com as cores da legenda oficial; não recortado pela área";
 
 /// A licença dos dados do MapBiomas.
 pub const LICENCA: &str = "CC BY 4.0, pelos termos do MapBiomas";
 
-/// O subtema e a legenda dos sistemas de irrigação (Agricultura), e os valores do pixel das três
-/// classes: 1, pivô central; 2, outros sistemas; 3, inundação (arroz).
-const SUBTEMA_IRRIGACAO: &str = "agricultura-copia-r3u4y8_irrigation-systems-msxpu0";
-const LEGENDA_IRRIGACAO: &str = "irrigation-systems-s5s934";
+/// O comando do uso e cobertura de 30 m, que tem o recorte pela área e as funções dele aqui.
+pub const COBERTURA: &str = "mapbiomas-cobertura";
 
-/// A citação do mapa de irrigação.
-pub const CITACAO_IRRIGACAO: &str = "Projeto MapBiomas, mapeamento anual dos sistemas de irrigação do Brasil (pivô central, inundação e outros sistemas; 1985 a 2025, 30 m, imagens Landsat), validado com o mapeamento da ANA e da Embrapa, pela API da plataforma MapBiomas (brasil.mapbiomas.org). Mapa para visualização, com as cores da legenda oficial; não recortado pela área";
-
-/// O endereço que pede o mapa dos sistemas de irrigação de `ano` à API.
-pub fn url_da_irrigacao(ano: i64) -> String {
-    format!(
-        "{API}/maps/map?subthemeKey={SUBTEMA_IRRIGACAO}&legendKey={LEGENDA_IRRIGACAO}&year={ano}&pixelValue=1&pixelValue=2&pixelValue=3&{ORGANIZACAO}"
-    )
+/// O que o pedido de um subtema leva de ano.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tipo {
+    /// Um ano.
+    Anual,
+    /// Nenhum: um mapa só.
+    Constante,
+    /// Dois anos, o início e o fim de um período (a frequência, o acumulado, o último ano...).
+    Intervalo,
+    /// Um ano e o mês, que vai no filtro.
+    Mensal,
 }
 
-/// O nome da camada de mosaicos da irrigação de `ano`.
-pub fn camada_da_irrigacao(ano: i64) -> String {
-    format!("{}Sistemas de irrigação {ano} (MapBiomas)", crate::PREFIXO)
+/// Um filtro da plataforma (a profundidade do solo, o mês, a estação...): a chave na API, o
+/// parâmetro do comando, o nome na janela, as opções (valor e rótulo) e a padrão.
+#[derive(Debug)]
+pub struct Filtro {
+    pub chave: String,
+    pub param: String,
+    pub rotulo: String,
+    pub opcoes: Vec<(String, String)>,
+    pub padrao: String,
 }
 
-/// Se a camada `nome` é a da irrigação do MapBiomas.
-pub fn eh_da_irrigacao(nome: &str) -> bool {
-    nome.strip_prefix(crate::PREFIXO).and_then(|n| n.strip_prefix("Sistemas de irrigação ")).is_some_and(|n| n.ends_with(" (MapBiomas)"))
+/// Um subtema da plataforma MapBiomas, como o `mapbiomas.json` (feito pelo
+/// `scripts/mapbiomas_tabela.py`) o descreve.
+#[derive(Debug)]
+pub struct Subtema {
+    /// O comando do plugin que o traz.
+    pub comando: String,
+    /// O valor do parâmetro `subtema` num script.
+    pub id: String,
+    /// O nome na janela, na camada e no layout.
+    pub nome: String,
+    /// A chave do subtema e a da legenda na API.
+    pub chave: String,
+    pub legenda: String,
+    pub tipo: Tipo,
+    /// O primeiro e o último ano (sem anos num mapa constante).
+    pub anos: Option<(i64, i64)>,
+    /// A resolução do dado ("30 m", "10 m", "11 km").
+    pub resolucao: String,
+    /// A unidade das classes, quando elas são faixas de um número.
+    pub unidade: String,
+    pub filtro: Option<Filtro>,
+    /// As classes que o mapa pinta (as folhas da legenda): o valor do pixel, o nome e a cor.
+    pub classes: Vec<(u32, String, String)>,
+    /// A citação, como o MapBiomas pede.
+    pub citacao: String,
+    /// A nota do layout: as cores da legenda oficial e que o mapa não é recortado.
+    pub nota: String,
 }
 
-/// O endereço que pede o mapa de `ano` à API.
+/// A tabela dos subtemas que o plugin traz.
+pub fn tabela() -> &'static [Subtema] {
+    static TABELA: OnceLock<Vec<Subtema>> = OnceLock::new();
+    TABELA.get_or_init(|| ler_tabela(include_str!("../mapbiomas.json")))
+}
+
+/// Os subtemas do texto do `mapbiomas.json`.
+fn ler_tabela(texto: &str) -> Vec<Subtema> {
+    let v: Value = serde_json::from_str(texto).unwrap_or(Value::Null);
+    let t = |s: &Value, k: &str| s[k].as_str().unwrap_or("").to_string();
+    let txt = |s: &Value| s.as_str().unwrap_or("").to_string();
+    v.as_array()
+        .into_iter()
+        .flatten()
+        .map(|s| {
+            let tipo = match s["tipo"].as_str() {
+                Some("constante") => Tipo::Constante,
+                Some("intervalo") => Tipo::Intervalo,
+                Some("mensal") => Tipo::Mensal,
+                _ => Tipo::Anual,
+            };
+            let anos = s["anos"].as_array().and_then(|a| Some((a.first()?.as_i64()?, a.get(1)?.as_i64()?)));
+            let filtro = s["filtro"].as_object().map(|f| Filtro {
+                chave: txt(&f["chave"]),
+                param: txt(&f["param"]),
+                rotulo: txt(&f["rotulo"]),
+                opcoes: f["opcoes"].as_array().into_iter().flatten().map(|o| (txt(&o[0]), txt(&o[1]))).collect(),
+                padrao: txt(&f["padrao"]),
+            });
+            let classes: Vec<(u32, String, String)> = s["classes"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|c| Some((u32::try_from(c[0].as_u64()?).ok()?, c[1].as_str()?.to_string(), c[2].as_str()?.to_string())))
+                .collect();
+            let (nome, resolucao) = (t(s, "nome"), t(s, "resolucao"));
+            let periodo = anos.map(|(a, b)| format!("{a} a {b}, ")).unwrap_or_default();
+            let citacao = format!(
+                "Projeto MapBiomas, {nome} ({periodo}{resolucao}), pela API da plataforma MapBiomas (brasil.mapbiomas.org). Mapa para visualização, com as cores da legenda oficial; não recortado pela área"
+            );
+            let nota = nota_das_cores(&classes);
+            Subtema {
+                comando: t(s, "comando"),
+                id: t(s, "id"),
+                nome,
+                chave: t(s, "chave"),
+                legenda: t(s, "legenda"),
+                tipo,
+                anos,
+                resolucao,
+                unidade: t(s, "unidade"),
+                filtro,
+                classes,
+                citacao,
+                nota,
+            }
+        })
+        .collect()
+}
+
+/// O nome em português da cor `hex` ("#1f8d49": "verde-escuro"), para dizer na nota do layout a
+/// cor de cada classe (o RustGIS não põe na legenda as classes de um mapa de mosaicos).
+pub fn nome_da_cor(hex: &str) -> String {
+    let c = |i: usize| hex.get(i..i + 2).and_then(|h| u8::from_str_radix(h, 16).ok()).map_or(0.0, |v| f64::from(v) / 255.0);
+    let (r, g, b) = (c(1), c(3), c(5));
+    let (max, min) = (r.max(g).max(b), r.min(g).min(b));
+    let l = (max + min) / 2.0;
+    let d = max - min;
+    let s = if d == 0.0 { 0.0 } else { d / (1.0 - (2.0 * l - 1.0).abs()) };
+    if s < 0.15 || d < 0.08 {
+        let cinza = if l > 0.93 {
+            "branco"
+        } else if l < 0.12 {
+            "preto"
+        } else if l > 0.65 {
+            "cinza-claro"
+        } else if l < 0.35 {
+            "cinza-escuro"
+        } else {
+            "cinza"
+        };
+        return cinza.into();
+    }
+    let h = if max == r {
+        60.0 * ((g - b) / d).rem_euclid(6.0)
+    } else if max == g {
+        60.0 * ((b - r) / d + 2.0)
+    } else {
+        60.0 * ((r - g) / d + 4.0)
+    };
+    let base = match h {
+        h if !(12.0..345.0).contains(&h) => "vermelho",
+        h if h < 45.0 && l < 0.42 => "marrom",
+        h if h < 42.0 => "laranja",
+        h if h < 50.0 && l < 0.5 => "marrom",
+        h if h < 68.0 => "amarelo",
+        h if h < 160.0 => "verde",
+        h if h < 195.0 => "azul-esverdeado",
+        h if h < 255.0 => "azul",
+        h if h < 290.0 => "roxo",
+        _ => "rosa",
+    };
+    if base == "marrom" || base == "azul-esverdeado" {
+        base.into()
+    } else if l > 0.78 {
+        format!("{base}-claro")
+    } else if l < 0.3 {
+        format!("{base}-escuro")
+    } else {
+        base.into()
+    }
+}
+
+/// A nota do layout de um mapa de `classes`: a cor de cada uma (até 8), ou a da primeira e a da
+/// última (uma escala), e que o mapa é do Brasil inteiro.
+fn nota_das_cores(classes: &[(u32, String, String)]) -> String {
+    let par = |(_, nome, cor): &(u32, String, String)| format!("{}, {nome}", nome_da_cor(cor));
+    let cores = match classes {
+        [] => String::new(),
+        [c] => format!("Cor da legenda oficial do MapBiomas: {}. ", par(c)),
+        cs if cs.len() <= 8 => format!("Cores da legenda oficial do MapBiomas: {}. ", cs.iter().map(par).collect::<Vec<_>>().join("; ")),
+        [p, .., u] => format!("Cores da legenda oficial do MapBiomas, em {} classes: de {} a {}. ", classes.len(), par(p), par(u)),
+    };
+    format!("{cores}Mapa do Brasil inteiro, não recortado pela área.")
+}
+
+/// Os subtemas do comando `comando`, na ordem da janela.
+pub fn do_comando(comando: &str) -> impl Iterator<Item = &'static Subtema> {
+    tabela().iter().filter(move |s| s.comando == comando)
+}
+
+/// Se `comando` traz um subtema da tabela como mapa para ver (todos menos o uso e cobertura de 30
+/// m, que tem o recorte pela área).
+pub fn eh_tema(comando: &str) -> bool {
+    comando != COBERTURA && tabela().iter().any(|s| s.comando == comando)
+}
+
+/// O subtema `texto` (o id ou o nome) do comando; sem ele, o primeiro.
+pub fn subtema(comando: &str, texto: Option<&str>) -> Result<&'static Subtema, String> {
+    let primeiro = do_comando(comando).next().ok_or_else(|| format!("{comando} não é um tema do MapBiomas"))?;
+    let Some(t) = texto.map(str::trim).filter(|t| !t.is_empty()) else { return Ok(primeiro) };
+    do_comando(comando).find(|s| s.id == t || s.nome.to_lowercase() == t.to_lowercase()).ok_or_else(|| {
+        let ids: Vec<&str> = do_comando(comando).map(|s| s.id.as_str()).collect();
+        format!("subtema '{t}': use {}", ids.join(", "))
+    })
+}
+
+/// O texto de um parâmetro (um número vira texto: o mês 3, o tamanho 500).
+fn texto(v: &Value) -> Option<String> {
+    match v {
+        Value::String(t) => Some(t.trim().to_string()).filter(|t| !t.is_empty()),
+        Value::Number(n) => n.as_f64().map(|x| if x.fract() == 0.0 { format!("{}", x as i64) } else { x.to_string() }),
+        _ => None,
+    }
+}
+
+/// Um pedido de mapa: o subtema, os anos (nenhum, o ano, ou o início e o fim do período) e a
+/// opção do filtro.
+#[derive(Debug)]
+pub struct Pedido {
+    pub subtema: &'static Subtema,
+    pub anos: Vec<i64>,
+    /// O valor e o rótulo da opção do filtro.
+    pub opcao: Option<&'static (String, String)>,
+}
+
+/// O pedido do comando `comando` com os parâmetros `params` (`subtema`, `ano`, `desde` e o do
+/// filtro). Sem o ano, vale `ano_do_painel` quando o subtema o tem, senão o último ano.
+pub fn pedido(comando: &str, params: &Value, ano_do_painel: Option<i64>) -> Result<Pedido, String> {
+    let s = subtema(comando, params.get("subtema").and_then(Value::as_str))?;
+    let ano =
+        |k: &str| params.get(k).and_then(texto).map(|t| t.parse::<f64>().map(|a| a as i64).map_err(|_| format!("{k} '{t}' não é um ano")));
+    let anos = match (s.tipo, s.anos) {
+        (Tipo::Constante, _) | (_, None) => Vec::new(),
+        (tipo, Some((a, b))) => {
+            let dentro = |x: i64| (a..=b).contains(&x);
+            let ate = ano("ano").transpose()?.or(ano_do_painel.filter(|x| dentro(*x))).unwrap_or(b);
+            if !dentro(ate) {
+                return Err(format!("{}: o ano vai de {a} a {b}", s.nome));
+            }
+            if tipo == Tipo::Intervalo {
+                let desde = ano("desde").transpose()?.unwrap_or(a);
+                if !dentro(desde) || desde > ate {
+                    return Err(format!("{}: o período vai de {a} a {b}, e o início (desde) não passa do ano", s.nome));
+                }
+                vec![desde, ate]
+            } else {
+                vec![ate]
+            }
+        }
+    };
+    let opcao = match &s.filtro {
+        None => None,
+        Some(f) => {
+            let pedida = params.get(&f.param).and_then(texto).unwrap_or_else(|| f.padrao.clone());
+            let achada = f.opcoes.iter().find(|(v, r)| *v == pedida || r.to_lowercase() == pedida.to_lowercase());
+            Some(achada.ok_or_else(|| {
+                let todas: Vec<&str> = f.opcoes.iter().map(|(_, r)| r.as_str()).collect();
+                format!("{}: {} '{pedida}' não existe; use {}", s.nome, f.rotulo.to_lowercase(), todas.join(", "))
+            })?)
+        }
+    };
+    Ok(Pedido { subtema: s, anos, opcao })
+}
+
+impl Pedido {
+    /// O endereço que pede o mapa à API: os anos, todas as classes da legenda e o filtro.
+    pub fn url(&self) -> String {
+        let s = self.subtema;
+        let mut u = format!("{API}/maps/map?subthemeKey={}&legendKey={}", s.chave, s.legenda);
+        for a in &self.anos {
+            u.push_str(&format!("&year={a}"));
+        }
+        for (v, ..) in &s.classes {
+            u.push_str(&format!("&pixelValue={v}"));
+        }
+        if let (Some(f), Some((v, _))) = (&s.filtro, self.opcao) {
+            // {"chave":"valor"}, com as chaves e os valores da plataforma (letras, números e _).
+            u.push_str(&format!("&filters=%7B%22{}%22%3A%22{v}%22%7D", f.chave));
+        }
+        format!("{u}&{ORGANIZACAO}")
+    }
+
+    /// O nome da camada: o subtema, a opção do filtro e o ano ou o período.
+    pub fn camada(&self) -> String {
+        let s = self.subtema;
+        let mut n = format!("{}{}", crate::PREFIXO, s.nome);
+        match (s.tipo, self.anos.as_slice(), self.opcao) {
+            (Tipo::Mensal, [a], Some((_, mes))) => n.push_str(&format!(", {} de {a}", mes.to_lowercase())),
+            (_, anos, opcao) => {
+                if let Some((_, r)) = opcao {
+                    n.push_str(&format!(", {r}"));
+                }
+                match anos {
+                    [a] => n.push_str(&format!(" {a}")),
+                    [a, b] => n.push_str(&format!(" {a}–{b}")),
+                    _ => {}
+                }
+            }
+        }
+        n + " (MapBiomas)"
+    }
+}
+
+/// O subtema da camada de mosaicos `nome` ([`Pedido::camada`]), menos o uso e cobertura de 30 m.
+pub fn da_camada(nome: &str) -> Option<&'static Subtema> {
+    let n = nome.strip_prefix(crate::PREFIXO)?.strip_suffix(" (MapBiomas)")?;
+    tabela()
+        .iter()
+        .filter(|s| s.comando != COBERTURA)
+        .filter(|s| n.strip_prefix(s.nome.as_str()).is_some_and(|r| r.is_empty() || r.starts_with([' ', ','])))
+        .max_by_key(|s| s.nome.len())
+}
+
+/// O endereço que pede o mapa de uso e cobertura de `ano` à API.
 pub fn url_do_mapa(ano: i64) -> String {
-    let classes: String = CLASSES.iter().map(|c| format!("&pixelValue={c}")).collect();
-    format!("{API}/maps/map?subthemeKey={SUBTEMA}&legendKey={LEGENDA}&year={ano}{classes}&{ORGANIZACAO}")
+    let s = do_comando(COBERTURA).next().expect("o uso e cobertura está no mapbiomas.json");
+    Pedido { subtema: s, anos: vec![ano], opcao: None }.url()
+}
+
+/// Os parâmetros da janela do comando `id` como um script os daria: o subtema pelo id, e cada
+/// opção de filtro pelo valor dela ([`crate::dialogos::normalizar`]).
+pub fn normalizar(id: &str, p: &mut serde_json::Map<String, Value>) {
+    if !eh_tema(id) {
+        return;
+    }
+    if let Some(s) = p.get("subtema").and_then(Value::as_str).and_then(|t| do_comando(id).find(|s| s.nome == t)) {
+        p.insert("subtema".into(), json!(s.id));
+    }
+    for f in do_comando(id).filter_map(|s| s.filtro.as_ref()) {
+        if let Some((v, _)) = p.get(&f.param).and_then(Value::as_str).and_then(|t| f.opcoes.iter().find(|(_, r)| r == t)) {
+            p.insert(f.param.clone(), json!(v));
+        }
+    }
 }
 
 /// As classes da Coleção 10 no COG do espelho, na ordem da legenda oficial: o código, o nome em
@@ -286,11 +580,115 @@ mod tests {
 
     #[test]
     fn a_irrigacao_pede_as_tres_classes() {
-        let u = url_da_irrigacao(2024);
+        let p = pedido("mapbiomas-irrigacao", &json!({"ano": 2024}), None).unwrap();
+        let u = p.url();
         assert!(u.contains("subthemeKey=agricultura-copia-r3u4y8_irrigation-systems-msxpu0&legendKey=irrigation-systems-s5s934&year=2024"));
-        assert!(u.ends_with("&pixelValue=1&pixelValue=2&pixelValue=3&tenantId=mapbiomas"));
-        assert!(eh_da_irrigacao(&camada_da_irrigacao(2024)));
-        assert!(!eh_da_irrigacao("BrasilData: Uso e cobertura 2024 (MapBiomas)"));
+        assert!(u.ends_with("&pixelValue=1&pixelValue=3&pixelValue=2&tenantId=mapbiomas"));
+        // O nome de antes da tabela: as camadas dos projetos salvos continuam reconhecidas.
+        assert_eq!(p.camada(), "BrasilData: Sistemas de irrigação 2024 (MapBiomas)");
+        assert_eq!(da_camada(&p.camada()).map(|s| s.id.as_str()), Some("irrigacao"));
+        assert!(da_camada("BrasilData: Uso e cobertura 2024 (MapBiomas)").is_none());
+    }
+
+    #[test]
+    fn a_tabela_tem_os_temas_com_anos_classes_e_cores() {
+        let t = tabela();
+        assert!(t.len() >= 90, "{} subtemas", t.len());
+        for s in t {
+            assert!(!s.classes.is_empty(), "{}: sem classes", s.chave);
+            assert!(s.classes.iter().all(|(_, n, c)| !n.is_empty() && c.len() == 7 && c.starts_with('#')), "{}", s.chave);
+            assert_eq!(s.anos.is_none(), s.tipo == Tipo::Constante, "{}", s.chave);
+            assert!(s.anos.is_none_or(|(a, b)| 1985 <= a && a <= b && b <= 2026), "{}", s.chave);
+            assert_eq!(s.tipo == Tipo::Mensal, s.filtro.as_ref().is_some_and(|f| f.param == "mes"), "{}", s.chave);
+            assert!(s.nota.ends_with("não recortado pela área.") && s.citacao.ends_with("não recortado pela área"));
+            // Cada camada volta ao seu subtema.
+            let p = pedido(&s.comando, &json!({"subtema": s.id}), None).unwrap();
+            assert_eq!(da_camada(&p.camada()).map(|x| &x.chave), (s.comando != COBERTURA).then_some(&s.chave), "{}", p.camada());
+        }
+        for c in [
+            "mapbiomas-solo",
+            "mapbiomas-fogo",
+            "mapbiomas-perda",
+            "mapbiomas-secundaria",
+            "mapbiomas-pastagem",
+            "mapbiomas-agricultura",
+            "mapbiomas-agua",
+            "mapbiomas-degradacao",
+            "mapbiomas-urbano",
+            "mapbiomas-risco",
+            "mapbiomas-atmosfera",
+            "mapbiomas-costeira",
+            "mapbiomas-fitofisionomia",
+            "mapbiomas-cobertura-10m",
+        ] {
+            assert!(eh_tema(c), "{c}");
+        }
+        assert!(!eh_tema(COBERTURA) && !eh_tema("mapbiomas-mineracao"));
+    }
+
+    #[test]
+    fn o_solo_pede_a_profundidade_no_filtro() {
+        let p = pedido("mapbiomas-solo", &json!({"subtema": "argila", "profundidade": "090_100"}), Some(2020)).unwrap();
+        assert!(p.anos.is_empty());
+        let u = p.url();
+        assert!(u.starts_with("https://prd.plataforma.mapbiomas.org/api/v1/brazil/maps/map?subthemeKey=soil_clay_fraction&legendKey="));
+        assert!(u.ends_with("&filters=%7B%22depth%22%3A%22090_100%22%7D&tenantId=mapbiomas"), "{u}");
+        assert_eq!(p.camada(), "BrasilData: Fração argila, 90 a 100 cm (MapBiomas)");
+        // Pelo rótulo também; sem profundidade, a de 0 a 10 cm.
+        let p = pedido("mapbiomas-solo", &json!({"subtema": "Classe textural", "profundidade": "0 a 30 cm"}), None).unwrap();
+        assert_eq!(p.opcao.map(|o| o.0.as_str()), Some("000_030"));
+        let p = pedido("mapbiomas-solo", &json!({"subtema": "areia"}), None).unwrap();
+        assert_eq!(p.opcao.map(|o| o.0.as_str()), Some("000_010"));
+        // A granulometria não tem a camada de 0 a 30 cm das classes texturais.
+        let e = pedido("mapbiomas-solo", &json!({"subtema": "argila", "profundidade": "000_030"}), None).unwrap_err();
+        assert!(e.contains("0 a 10 cm") && e.contains("profundidade"), "{e}");
+        // O carbono é anual: o ano do painel, se a série o tem; senão, o último.
+        let p = pedido("mapbiomas-solo", &json!({}), Some(2020)).unwrap();
+        assert_eq!((p.subtema.id.as_str(), p.anos.as_slice()), ("carbono", &[2020][..]));
+        let p = pedido("mapbiomas-solo", &json!({}), Some(2025)).unwrap();
+        assert_eq!(p.anos, [2024]);
+        assert!(pedido("mapbiomas-solo", &json!({"ano": 1980}), None).unwrap_err().contains("de 1985 a 2024"));
+        assert!(pedido("mapbiomas-solo", &json!({"subtema": "fosforo"}), None).unwrap_err().contains("argila"));
+    }
+
+    #[test]
+    fn um_periodo_pede_dois_anos_e_um_mes_vai_no_filtro() {
+        let p = pedido("mapbiomas-fogo", &json!({"subtema": "frequencia", "desde": 2000, "ano": 2024}), None).unwrap();
+        assert!(p.url().contains("&year=2000&year=2024&"));
+        assert_eq!(p.camada(), "BrasilData: Frequência do fogo 2000–2024 (MapBiomas)");
+        assert!(pedido("mapbiomas-fogo", &json!({"subtema": "frequencia", "desde": 2025, "ano": 2024}), None).is_err());
+        let p = pedido("mapbiomas-atmosfera", &json!({"subtema": "chuva-mes", "ano": 2024, "mes": 3}), None).unwrap();
+        assert!(p.url().contains("&year=2024&") && p.url().contains("&filters=%7B%22month%22%3A%223%22%7D"));
+        assert_eq!(p.camada(), "BrasilData: Precipitação mensal, março de 2024 (MapBiomas)");
+        assert_eq!(da_camada(&p.camada()).map(|s| s.id.as_str()), Some("chuva-mes"));
+        let p = pedido("mapbiomas-urbano", &json!({"subtema": "ilha-classe", "estacao": "inverno"}), None).unwrap();
+        assert_eq!(p.camada(), "BrasilData: Classificação da ilha de calor (beta), inverno (MapBiomas)");
+    }
+
+    #[test]
+    fn a_janela_manda_os_rotulos_e_o_script_os_valores() {
+        let mut p = json!({"subtema": "Fração argila", "profundidade": "20 a 30 cm", "ano": 2024});
+        normalizar("mapbiomas-solo", p.as_object_mut().unwrap());
+        assert_eq!(p, json!({"subtema": "argila", "profundidade": "020_030", "ano": 2024}));
+        let mut p = json!({"subtema": "Fração argila"});
+        normalizar(COBERTURA, p.as_object_mut().unwrap());
+        assert_eq!(p["subtema"], "Fração argila");
+    }
+
+    #[test]
+    fn as_cores_tem_nome_em_portugues() {
+        assert_eq!(nome_da_cor("#1f8d49"), "verde");
+        assert_eq!(nome_da_cor("#04381d"), "verde-escuro");
+        assert_eq!(nome_da_cor("#2532e4"), "azul");
+        assert_eq!(nome_da_cor("#ffffff"), "branco");
+        assert_eq!(nome_da_cor("#d4271e"), "vermelho");
+        assert_eq!(nome_da_cor("#ffefc3"), "amarelo-claro");
+        assert_eq!(nome_da_cor("#662506"), "marrom");
+        let s = subtema("mapbiomas-irrigacao", None).unwrap();
+        assert!(s.nota.starts_with("Cores da legenda oficial do MapBiomas: "), "{}", s.nota);
+        assert!(s.nota.contains(", Pivô central de Irrigação"), "{}", s.nota);
+        let s = subtema("mapbiomas-solo", Some("argila")).unwrap();
+        assert!(s.nota.contains("em 10 classes: de ") && s.nota.contains(", entre 0 e 10%"), "{}", s.nota);
     }
 
     #[test]
@@ -324,7 +722,9 @@ mod tests {
     fn o_mapa_de_um_ano_pede_as_classes_e_a_organizacao() {
         let u = url_do_mapa(2025);
         assert!(u.starts_with("https://prd.plataforma.mapbiomas.org/api/v1/brazil/maps/map?subthemeKey=coverage_coverage-30m-droufo&legendKey=coverage-bypu14&year=2025&pixelValue=3&"));
-        assert_eq!(u.matches("&pixelValue=").count(), CLASSES.len());
+        // As folhas da legenda: pedir uma classe-mãe não pinta as filhas.
+        assert_eq!(u.matches("&pixelValue=").count(), 33);
+        assert!(!u.contains("&pixelValue=14&") && !u.contains("&pixelValue=1&"));
         assert!(u.ends_with("&tenantId=mapbiomas"));
     }
 

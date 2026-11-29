@@ -3101,6 +3101,567 @@
       "params": "{}"
     },
     {
+      "id": "mapbiomas-solo",
+      "label": "Solo (MapBiomas)",
+      "help": "Os mapas do MapBiomas Solo (Coleção 3, beta), feitos com as amostras do SoilData e imagens de satélite: o estoque de carbono orgânico de 0 a 30 cm, ano a ano; a argila, a areia e o silte, de 10 em 10 cm até 1 m; as classes, os grupos e os subgrupos texturais; e a profundidade em que os fragmentos grossos passam de 50% ou 90% do volume (pedregosidade). A profundidade vale para a granulometria (0 a 10 cm até 90 a 100 cm) e para as texturas (0 a 10, 0 a 20, 0 a 30, 20 a 40, 30 a 60 e 60 a 100 cm). Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: carbono: um ano de 1985 a 2024; granulometria, texturas e pedregosidade: um mapa só. Resolução ou escala: 30 m (Landsat), previsto sobre as amostras do SoilData. Unidades: carbono em t/ha; argila, areia e silte em %; texturas em classes; pedregosidade em cm. Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-solo.md",
+      "icon": "web_map",
+      "params": "{\"subtema\"?: \"carbono\" (padrão) | \"argila\" | \"areia\" | \"silte\" | \"classe-textural\" | \"grupo-textural\" | \"subgrupo-textural\" | \"pedregosidade\", \"ano\"?: de 1985 a 2024, conforme o subtema (padrão: o último dele), \"profundidade\"?: \"000_010\" | \"010_020\" | \"020_030\" | \"030_040\" | \"040_050\" | \"050_060\" | \"060_070\" | \"070_080\" | \"080_090\" | \"090_100\" | \"000_020\" | \"000_030\" | \"020_040\" | \"030_060\" | \"060_100\" (padrão \"000_010\"), \"volume\"?: \"50\" | \"90\" (padrão \"50\")}",
+      "form": [
+        {
+          "name": "subtema",
+          "label": "Subtema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Estoque de carbono orgânico do solo, 0 a 30 cm",
+            "Fração argila",
+            "Fração areia",
+            "Fração silte",
+            "Classe textural",
+            "Grupo textural",
+            "Subgrupo textural",
+            "Profundidade da pedregosidade"
+          ],
+          "default": "Estoque de carbono orgânico do solo, 0 a 30 cm",
+          "help": "O mapa: Estoque de carbono orgânico do solo, 0 a 30 cm (1985 a 2024); Fração argila (mapa único); Fração areia (mapa único); Fração silte (mapa único); Classe textural (mapa único); Grupo textural (mapa único); Subgrupo textural (mapa único); Profundidade da pedregosidade (mapa único)."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2024 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+        },
+        {
+          "name": "profundidade",
+          "label": "Profundidade",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "0 a 10 cm",
+            "10 a 20 cm",
+            "20 a 30 cm",
+            "30 a 40 cm",
+            "40 a 50 cm",
+            "50 a 60 cm",
+            "60 a 70 cm",
+            "70 a 80 cm",
+            "80 a 90 cm",
+            "90 a 100 cm",
+            "0 a 20 cm",
+            "0 a 30 cm",
+            "20 a 40 cm",
+            "30 a 60 cm",
+            "60 a 100 cm"
+          ],
+          "default": "0 a 10 cm",
+          "help": "Vale para Fração argila, Fração areia, Fração silte, Classe textural, Grupo textural, Subgrupo textural; nos outros subtemas, não conta."
+        },
+        {
+          "name": "volume",
+          "label": "Volume de fragmentos grossos",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "50% do volume",
+            "90% do volume"
+          ],
+          "default": "50% do volume",
+          "help": "Vale para Profundidade da pedregosidade; nos outros subtemas, não conta."
+        }
+      ]
+    },
+    {
+      "id": "mapbiomas-fogo",
+      "label": "Fogo (MapBiomas)",
+      "help": "As cicatrizes de fogo do MapBiomas Fogo, mapeadas em imagens Landsat: a área queimada no ano, o mês da queimada, o tamanho da cicatriz, a severidade (beta) e os anos desde o fogo anterior; e, num período, a área queimada acumulada, a frequência, o ano do último fogo e o intervalo médio de retorno. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano, ou um período, de 1985 a 2025. Resolução ou escala: 30 m (Landsat). Unidades: classes (anos, vezes, ha ou o mês, conforme o subtema). Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-fogo.md",
+      "icon": "web_map",
+      "params": "{\"subtema\"?: \"anual\" (padrão) | \"mes\" | \"cicatriz\" | \"severidade\" | \"retorno\" | \"acumulado\" | \"frequencia\" | \"ultimo\" | \"intervalo\", \"ano\"?: de 1985 a 2025, conforme o subtema (padrão: o último dele), \"desde\"?: o início do período, nos subtemas de período (padrão: o primeiro ano)}",
+      "form": [
+        {
+          "name": "subtema",
+          "label": "Subtema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Área queimada no ano",
+            "Mês da queimada",
+            "Tamanho da cicatriz do fogo",
+            "Severidade do fogo (beta)",
+            "Anos desde o fogo anterior",
+            "Área queimada acumulada",
+            "Frequência do fogo",
+            "Ano do último fogo",
+            "Intervalo médio de retorno do fogo"
+          ],
+          "default": "Área queimada no ano",
+          "help": "O mapa: Área queimada no ano (1985 a 2025); Mês da queimada (1985 a 2025); Tamanho da cicatriz do fogo (1985 a 2025); Severidade do fogo (beta) (1985 a 2025); Anos desde o fogo anterior (1985 a 2025); Área queimada acumulada (período de 1985 a 2025); Frequência do fogo (período de 1985 a 2025); Ano do último fogo (período de 1985 a 2025); Intervalo médio de retorno do fogo (período de 1985 a 2025)."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+        },
+        {
+          "name": "desde",
+          "label": "Desde (períodos; vazio: o primeiro ano)",
+          "kind": "number",
+          "help": "O início do período, nos subtemas de período (a frequência, o acumulado, o último ano...). Vazio: o primeiro ano da série."
+        }
+      ]
+    },
+    {
+      "id": "mapbiomas-perda",
+      "label": "Perda de vegetação nativa (MapBiomas)",
+      "help": "A supressão da vegetação nativa mapeada pelo MapBiomas a partir da série de uso e cobertura: a perda no ano (primária ou secundária), a perda de vegetação primária por tipo de vegetação e, num período, a perda acumulada, o ano da última perda e a frequência. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano, ou um período, de 1987 a 2025. Resolução ou escala: 30 m (Landsat). Unidades: classes (sem unidade). Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-perda.md",
+      "icon": "web_map",
+      "params": "{\"subtema\"?: \"anual\" (padrão) | \"por-tipo\" | \"acumulada\" | \"ultimo\" | \"frequencia\", \"ano\"?: de 1987 a 2025, conforme o subtema (padrão: o último dele), \"desde\"?: o início do período, nos subtemas de período (padrão: o primeiro ano)}",
+      "form": [
+        {
+          "name": "subtema",
+          "label": "Subtema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Perda de vegetação nativa no ano",
+            "Perda de vegetação primária por tipo",
+            "Perda de vegetação nativa acumulada",
+            "Ano da última perda de vegetação nativa",
+            "Frequência da perda de vegetação nativa"
+          ],
+          "default": "Perda de vegetação nativa no ano",
+          "help": "O mapa: Perda de vegetação nativa no ano (1987 a 2025); Perda de vegetação primária por tipo (1987 a 2025); Perda de vegetação nativa acumulada (período de 1987 a 2025); Ano da última perda de vegetação nativa (período de 1987 a 2024); Frequência da perda de vegetação nativa (período de 1987 a 2025)."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "O ano do mapa, ou o fim do período, de 1987 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+        },
+        {
+          "name": "desde",
+          "label": "Desde (períodos; vazio: o primeiro ano)",
+          "kind": "number",
+          "help": "O início do período, nos subtemas de período (a frequência, o acumulado, o último ano...). Vazio: o primeiro ano da série."
+        }
+      ]
+    },
+    {
+      "id": "mapbiomas-secundaria",
+      "label": "Vegetação secundária (MapBiomas)",
+      "help": "A vegetação que voltou onde houve uso antrópico, pelo MapBiomas: a vegetação secundária consolidada, a recuperação no ano, a recuperação por tipo de vegetação e, num período, a idade da vegetação secundária. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano, ou um período, de 1985 a 2025. Resolução ou escala: 30 m (Landsat). Unidades: classes; a idade em anos. Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-secundaria.md",
+      "icon": "web_map",
+      "params": "{\"subtema\"?: \"consolidada\" (padrão) | \"anual\" | \"por-tipo\" | \"idade\", \"ano\"?: de 1985 a 2025, conforme o subtema (padrão: o último dele), \"desde\"?: o início do período, nos subtemas de período (padrão: o primeiro ano)}",
+      "form": [
+        {
+          "name": "subtema",
+          "label": "Subtema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Vegetação secundária consolidada",
+            "Recuperação anual para vegetação secundária",
+            "Recuperação para vegetação secundária por tipo",
+            "Idade da vegetação secundária"
+          ],
+          "default": "Vegetação secundária consolidada",
+          "help": "O mapa: Vegetação secundária consolidada (1987 a 2025); Recuperação anual para vegetação secundária (1987 a 2025); Recuperação para vegetação secundária por tipo (1987 a 2025); Idade da vegetação secundária (período de 1985 a 2025)."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+        },
+        {
+          "name": "desde",
+          "label": "Desde (períodos; vazio: o primeiro ano)",
+          "kind": "number",
+          "help": "O início do período, nos subtemas de período (a frequência, o acumulado, o último ano...). Vazio: o primeiro ano da série."
+        }
+      ]
+    },
+    {
+      "id": "mapbiomas-pastagem",
+      "label": "Pastagem (MapBiomas)",
+      "help": "As pastagens do MapBiomas: o vigor (baixo, médio e alto), a idade, a biomassa e, num período, as transições do vigor. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano, ou um período, de 1985 (idade) ou 2000 a 2025. Resolução ou escala: 30 m (Landsat). Unidades: vigor em classes; idade em anos; biomassa em t/ha/ano. Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-pastagem.md",
+      "icon": "web_map",
+      "params": "{\"subtema\"?: \"vigor\" (padrão) | \"idade\" | \"biomassa\" | \"transicoes\", \"ano\"?: de 1985 a 2025, conforme o subtema (padrão: o último dele), \"desde\"?: o início do período, nos subtemas de período (padrão: o primeiro ano)}",
+      "form": [
+        {
+          "name": "subtema",
+          "label": "Subtema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Vigor da pastagem",
+            "Idade da pastagem",
+            "Biomassa da pastagem",
+            "Transições do vigor da pastagem"
+          ],
+          "default": "Vigor da pastagem",
+          "help": "O mapa: Vigor da pastagem (2000 a 2025); Idade da pastagem (1985 a 2025); Biomassa da pastagem (2000 a 2025); Transições do vigor da pastagem (período de 2000 a 2025)."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+        },
+        {
+          "name": "desde",
+          "label": "Desde (períodos; vazio: o primeiro ano)",
+          "kind": "number",
+          "help": "O início do período, nos subtemas de período (a frequência, o acumulado, o último ano...). Vazio: o primeiro ano da série."
+        }
+      ]
+    },
+    {
+      "id": "mapbiomas-agricultura",
+      "label": "Agricultura (MapBiomas)",
+      "help": "A agricultura do MapBiomas: as lavouras do uso agrícola (soja, cana, arroz, algodão, café, citros...), a segunda safra (milho, algodão e outras), os ciclos de cultivo no ano e a média de ciclos por ano (a 10 m, com o Sentinel-2). Os sistemas de irrigação têm o comando deles. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano de 1985 a 2025 (segunda safra desde 2000; ciclos de 2017 a 2025); a média de ciclos, um mapa só. Resolução ou escala: 30 m (Landsat); os ciclos a 10 m (Sentinel-2). Unidades: classes; os ciclos em número de ciclos. Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-agricultura.md",
+      "icon": "web_map",
+      "params": "{\"subtema\"?: \"uso\" (padrão) | \"segunda-safra\" | \"ciclos\" | \"ciclos-media\", \"ano\"?: de 1985 a 2025, conforme o subtema (padrão: o último dele)}",
+      "form": [
+        {
+          "name": "subtema",
+          "label": "Subtema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Uso agrícola",
+            "Segunda safra",
+            "Ciclos de cultivo no ano",
+            "Média de ciclos de cultivo por ano"
+          ],
+          "default": "Uso agrícola",
+          "help": "O mapa: Uso agrícola (1985 a 2025); Segunda safra (2000 a 2025); Ciclos de cultivo no ano (2017 a 2025); Média de ciclos de cultivo por ano (mapa único)."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+        }
+      ]
+    },
+    {
+      "id": "mapbiomas-agua",
+      "label": "Água (MapBiomas)",
+      "help": "A superfície de água do MapBiomas Água, mapeada em imagens Landsat: a água no ano, os tipos de corpos d'água (naturais, hidrelétricas, reservatórios, aquicultura), os meses com água, a tendência e, num período, a frequência, o tempo de permanência e os anos desde a última ocorrência. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano, ou um período, de 1985 a 2025. Resolução ou escala: 30 m (Landsat). Unidades: classes; a frequência em vezes, a permanência em anos. Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-agua.md",
+      "icon": "web_map",
+      "params": "{\"subtema\"?: \"superficie\" (padrão) | \"corpos\" | \"meses\" | \"tendencia\" | \"frequencia\" | \"permanencia\" | \"desde\", \"ano\"?: de 1985 a 2025, conforme o subtema (padrão: o último dele), \"desde\"?: o início do período, nos subtemas de período (padrão: o primeiro ano)}",
+      "form": [
+        {
+          "name": "subtema",
+          "label": "Subtema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Superfície de água",
+            "Tipos de corpos d'água",
+            "Meses com superfície de água",
+            "Tendência da superfície de água",
+            "Frequência da superfície de água",
+            "Tempo de permanência da superfície de água",
+            "Anos desde a última superfície de água"
+          ],
+          "default": "Superfície de água",
+          "help": "O mapa: Superfície de água (1985 a 2025); Tipos de corpos d'água (1985 a 2025); Meses com superfície de água (1985 a 2025); Tendência da superfície de água (1989 a 2025); Frequência da superfície de água (período de 1985 a 2025); Tempo de permanência da superfície de água (período de 1985 a 2025); Anos desde a última superfície de água (período de 1985 a 2025)."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+        },
+        {
+          "name": "desde",
+          "label": "Desde (períodos; vazio: o primeiro ano)",
+          "kind": "number",
+          "help": "O início do período, nos subtemas de período (a frequência, o acumulado, o último ano...). Vazio: o primeiro ano da série."
+        }
+      ]
+    },
+    {
+      "id": "mapbiomas-degradacao",
+      "label": "Degradação (MapBiomas)",
+      "help": "Os vetores de degradação da vegetação nativa do MapBiomas: o tamanho, a morfologia e o isolamento dos fragmentos, a área de borda, a frequência do distúrbio de dossel, a frequência do fogo e o tempo desde o último, o corte seletivo e a idade da vegetação secundária. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano de 1985 a 2024 (o dossel e o corte desde 1988). Resolução ou escala: 30 m (Landsat). Unidades: classes (ha, m, vezes ou anos, conforme o subtema). Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-degradacao.md",
+      "icon": "web_map",
+      "params": "{\"subtema\"?: \"fragmento\" (padrão) | \"morfologia\" | \"isolamento\" | \"borda\" | \"dossel\" | \"fogo\" | \"desde-fogo\" | \"corte\" | \"secundaria\", \"ano\"?: de 1985 a 2024, conforme o subtema (padrão: o último dele), \"desde\"?: o início do período, nos subtemas de período (padrão: o primeiro ano), \"tamanho\"?: \"100\" | \"500\" | \"1000\" (padrão \"100\")}",
+      "form": [
+        {
+          "name": "subtema",
+          "label": "Subtema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Tamanho do fragmento de vegetação nativa",
+            "Morfologia dos fragmentos",
+            "Isolamento dos fragmentos",
+            "Área de borda",
+            "Frequência do distúrbio de dossel",
+            "Frequência do fogo na vegetação nativa",
+            "Tempo desde o último fogo",
+            "Corte seletivo",
+            "Idade da vegetação secundária (degradação)"
+          ],
+          "default": "Tamanho do fragmento de vegetação nativa",
+          "help": "O mapa: Tamanho do fragmento de vegetação nativa (1985 a 2024); Morfologia dos fragmentos (1985 a 2024); Isolamento dos fragmentos (1985 a 2024); Área de borda (1985 a 2024); Frequência do distúrbio de dossel (1988 a 2024); Frequência do fogo na vegetação nativa (1985 a 2024); Tempo desde o último fogo (1986 a 2024); Corte seletivo (1988 a 2024); Idade da vegetação secundária (degradação) (período de 1987 a 2024)."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2024 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+        },
+        {
+          "name": "desde",
+          "label": "Desde (períodos; vazio: o primeiro ano)",
+          "kind": "number",
+          "help": "O início do período, nos subtemas de período (a frequência, o acumulado, o último ano...). Vazio: o primeiro ano da série."
+        },
+        {
+          "name": "tamanho",
+          "label": "Tamanho da área fonte",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "100 ha",
+            "500 ha",
+            "1.000 ha"
+          ],
+          "default": "100 ha",
+          "help": "Vale para Isolamento dos fragmentos; nos outros subtemas, não conta."
+        }
+      ]
+    },
+    {
+      "id": "mapbiomas-urbano",
+      "label": "Urbano (MapBiomas)",
+      "help": "As áreas urbanizadas do MapBiomas: a área urbanizada no ano, a vegetação urbana, os períodos de urbanização, a declividade e a altura sobre a drenagem mais próxima na área urbana, a ilha de calor (intensidade e classes, no verão ou no inverno, beta) e a luz noturna (beta). Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano de 1985 a 2025 (a luz noturna desde 2013); os períodos e a ilha de calor, um mapa só. Resolução ou escala: 30 m (Landsat). Unidades: classes (%, m ou °C, conforme o subtema). Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-urbano.md",
+      "icon": "web_map",
+      "params": "{\"subtema\"?: \"area\" (padrão) | \"vegetacao\" | \"periodos\" | \"declividade\" | \"hand\" | \"ilha-intensidade\" | \"ilha-classe\" | \"luz\", \"ano\"?: de 1985 a 2025, conforme o subtema (padrão: o último dele), \"estacao\"?: \"summer\" | \"winter\" (padrão \"summer\")}",
+      "form": [
+        {
+          "name": "subtema",
+          "label": "Subtema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Área urbanizada",
+            "Vegetação urbana",
+            "Períodos de urbanização",
+            "Declividade urbana",
+            "Altura sobre a drenagem mais próxima (área urbana)",
+            "Intensidade da ilha de calor (beta)",
+            "Classificação da ilha de calor (beta)",
+            "Luz noturna (beta)"
+          ],
+          "default": "Área urbanizada",
+          "help": "O mapa: Área urbanizada (1985 a 2025); Vegetação urbana (1985 a 2025); Períodos de urbanização (mapa único); Declividade urbana (1985 a 2025); Altura sobre a drenagem mais próxima (área urbana) (1985 a 2025); Intensidade da ilha de calor (beta) (mapa único); Classificação da ilha de calor (beta) (mapa único); Luz noturna (beta) (2013 a 2025)."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+        },
+        {
+          "name": "estacao",
+          "label": "Estação",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "verão",
+            "inverno"
+          ],
+          "default": "verão",
+          "help": "Vale para Intensidade da ilha de calor (beta), Classificação da ilha de calor (beta); nos outros subtemas, não conta."
+        }
+      ]
+    },
+    {
+      "id": "mapbiomas-risco",
+      "label": "Risco climático (MapBiomas)",
+      "help": "O risco climático do MapBiomas: as áreas urbanizadas suscetíveis a deslizamentos e a inundação, alagamento ou enxurrada (médio, alto e muito alto) e o Índice de Segurança Hídrica. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano de 1985 a 2025 (as áreas suscetíveis); o índice, um mapa só. Resolução ou escala: 30 m. Unidades: classes (médio, alto e muito alto; mínimo a máximo). Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-risco.md",
+      "icon": "web_map",
+      "params": "{\"subtema\"?: \"deslizamento\" (padrão) | \"inundacao\" | \"seguranca-hidrica\", \"ano\"?: de 1985 a 2025, conforme o subtema (padrão: o último dele)}",
+      "form": [
+        {
+          "name": "subtema",
+          "label": "Subtema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Áreas urbanizadas suscetíveis a deslizamentos",
+            "Áreas urbanizadas suscetíveis a inundação, alagamento ou enxurrada",
+            "Índice de Segurança Hídrica"
+          ],
+          "default": "Áreas urbanizadas suscetíveis a deslizamentos",
+          "help": "O mapa: Áreas urbanizadas suscetíveis a deslizamentos (1985 a 2025); Áreas urbanizadas suscetíveis a inundação, alagamento ou enxurrada (1985 a 2025); Índice de Segurança Hídrica (mapa único)."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+        }
+      ]
+    },
+    {
+      "id": "mapbiomas-atmosfera",
+      "label": "Atmosfera (MapBiomas)",
+      "help": "O clima do MapBiomas Atmosfera, em células de cerca de 11 km: a precipitação, os dias sem chuva e com chuva persistente, as temperaturas do ar (mínima, média e máxima) e da superfície, as anomalias, as taxas de variação da temperatura por década, o déficit de pressão de vapor e o material particulado (MP10 e MP2,5), no ano ou num mês. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano, ou um mês, de 1985 a 2024 (o material particulado desde 2003); as taxas de variação, um mapa só. Resolução ou escala: cerca de 11 km. Unidades: mm, dias, °C, °C/década, kPa e µg/m³, conforme o subtema. Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-atmosfera.md",
+      "icon": "web_map",
+      "params": "{\"subtema\"?: \"chuva\" (padrão) | \"chuva-mes\" | \"chuva-anomalia\" | \"dias-sem-chuva\" | \"dias-sem-chuva-mes\" | \"chuva-persistente\" | \"chuva-persistente-mes\" | \"temperatura\" | \"temperatura-mes\" | \"minima\" | \"minima-mes\" | \"maxima\" | \"maxima-mes\" | \"superficie\" | \"superficie-mes\" | \"anomalia-mes\" | \"tendencia-media\" | \"tendencia-minima\" | \"tendencia-maxima\" | \"vpd\" | \"vpd-mes\" | \"mp10\" | \"mp10-mes\" | \"mp25\" | \"mp25-mes\", \"ano\"?: de 1985 a 2024, conforme o subtema (padrão: o último dele), \"mes\"?: \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"9\" | \"10\" | \"11\" | \"12\" (padrão \"1\")}",
+      "form": [
+        {
+          "name": "subtema",
+          "label": "Subtema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Precipitação anual",
+            "Precipitação mensal",
+            "Anomalia mensal de precipitação",
+            "Dias sem chuva no ano",
+            "Dias sem chuva no mês",
+            "Dias com chuva persistente no ano",
+            "Dias com chuva persistente no mês",
+            "Temperatura média anual do ar",
+            "Temperatura média mensal do ar",
+            "Temperatura mínima anual do ar",
+            "Temperatura mínima mensal do ar",
+            "Temperatura máxima anual do ar",
+            "Temperatura máxima mensal do ar",
+            "Temperatura média anual da superfície",
+            "Temperatura média mensal da superfície",
+            "Anomalia mensal de temperatura",
+            "Taxa de variação da temperatura média",
+            "Taxa de variação da temperatura mínima",
+            "Taxa de variação da temperatura máxima",
+            "Déficit de pressão de vapor anual",
+            "Déficit de pressão de vapor mensal",
+            "Material particulado inalável anual (MP10)",
+            "Material particulado inalável mensal (MP10)",
+            "Material particulado fino anual (MP2,5)",
+            "Material particulado fino mensal (MP2,5)"
+          ],
+          "default": "Precipitação anual",
+          "help": "O mapa: Precipitação anual (1985 a 2024); Precipitação mensal (1985 a 2024); Anomalia mensal de precipitação (1985 a 2024); Dias sem chuva no ano (1998 a 2024); Dias sem chuva no mês (1985 a 2024); Dias com chuva persistente no ano (1985 a 2024); Dias com chuva persistente no mês (1985 a 2024); Temperatura média anual do ar (1985 a 2024); Temperatura média mensal do ar (1985 a 2024); Temperatura mínima anual do ar (1985 a 2024); Temperatura mínima mensal do ar (1985 a 2024); Temperatura máxima anual do ar (1985 a 2024); Temperatura máxima mensal do ar (1985 a 2024); Temperatura média anual da superfície (1985 a 2024); Temperatura média mensal da superfície (1985 a 2024); Anomalia mensal de temperatura (1985 a 2024); Taxa de variação da temperatura média (mapa único); Taxa de variação da temperatura mínima (mapa único); Taxa de variação da temperatura máxima (mapa único); Déficit de pressão de vapor anual (1985 a 2024); Déficit de pressão de vapor mensal (1985 a 2024); Material particulado inalável anual (MP10) (2003 a 2024); Material particulado inalável mensal (MP10) (2003 a 2024); Material particulado fino anual (MP2,5) (2003 a 2024); Material particulado fino mensal (MP2,5) (2003 a 2024)."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2024 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+        },
+        {
+          "name": "mes",
+          "label": "Mês",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Janeiro",
+            "Fevereiro",
+            "Março",
+            "Abril",
+            "Maio",
+            "Junho",
+            "Julho",
+            "Agosto",
+            "Setembro",
+            "Outubro",
+            "Novembro",
+            "Dezembro"
+          ],
+          "default": "Janeiro",
+          "help": "Vale para Precipitação mensal, Anomalia mensal de precipitação, Dias sem chuva no mês, Dias com chuva persistente no mês, Temperatura média mensal do ar, Temperatura mínima mensal do ar, Temperatura máxima mensal do ar, Temperatura média mensal da superfície, Anomalia mensal de temperatura, Déficit de pressão de vapor mensal, Material particulado inalável mensal (MP10), Material particulado fino mensal (MP2,5); nos outros subtemas, não conta."
+        }
+      ]
+    },
+    {
+      "id": "mapbiomas-costeira",
+      "label": "Zona costeira (MapBiomas)",
+      "help": "A zona costeira do MapBiomas: as classes naturais costeiras (mangue, apicum, marisma, restinga, praia e duna...) e os recifes costeiros. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano de 1985 a 2025; os recifes, um mapa só. Resolução ou escala: 30 m (Landsat). Unidades: classes (sem unidade). Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-costeira.md",
+      "icon": "web_map",
+      "params": "{\"subtema\"?: \"ambientes\" (padrão) | \"recifes\", \"ano\"?: de 1985 a 2025, conforme o subtema (padrão: o último dele)}",
+      "form": [
+        {
+          "name": "subtema",
+          "label": "Subtema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Classes naturais costeiras",
+            "Recifes costeiros"
+          ],
+          "default": "Classes naturais costeiras",
+          "help": "O mapa: Classes naturais costeiras (1985 a 2025); Recifes costeiros (mapa único)."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+        }
+      ]
+    },
+    {
+      "id": "mapbiomas-fitofisionomia",
+      "label": "Fitofisionomia (MapBiomas)",
+      "help": "O módulo de fitofisionomia do MapBiomas: o uso e a cobertura dentro de cada fitofisionomia do mapa de vegetação do IBGE e a fitofisionomia da vegetação nativa de cada classe. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano de 1985 a 2025. Resolução ou escala: 30 m (Landsat), sobre o mapa de vegetação do IBGE. Unidades: classes (sem unidade). Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-fitofisionomia.md",
+      "icon": "web_map",
+      "params": "{\"subtema\"?: \"cobertura\" (padrão) | \"fitofisionomia\", \"ano\"?: de 1985 a 2025, conforme o subtema (padrão: o último dele)}",
+      "form": [
+        {
+          "name": "subtema",
+          "label": "Subtema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Cobertura e uso por fitofisionomia (IBGE)",
+            "Fitofisionomia da vegetação nativa"
+          ],
+          "default": "Cobertura e uso por fitofisionomia (IBGE)",
+          "help": "O mapa: Cobertura e uso por fitofisionomia (IBGE) (1985 a 2025); Fitofisionomia da vegetação nativa (1985 a 2025)."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+        }
+      ]
+    },
+    {
+      "id": "mapbiomas-cobertura-10m",
+      "label": "Uso e cobertura 10 m (MapBiomas)",
+      "help": "O uso e a cobertura da terra do MapBiomas a 10 m (Coleção 4 beta, 2017 em diante), feito com o Sentinel-2 e o Satellite Embedding (AlphaEarth Foundations, Google): mostra o que a de 30 m não vê, como as matas ciliares nas APPs dos rios. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano de 2017 a 2025. Resolução ou escala: 10 m (Sentinel-2). Unidades: classes (sem unidade). Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-cobertura-10m.md",
+      "icon": "web_map",
+      "params": "{\"subtema\"?: \"cobertura\" (padrão), \"ano\"?: de 2017 a 2025, conforme o subtema (padrão: o último dele)}",
+      "form": [
+        {
+          "name": "subtema",
+          "label": "Subtema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Cobertura e uso da terra"
+          ],
+          "default": "Cobertura e uso da terra",
+          "help": "O mapa: Cobertura e uso da terra (2017 a 2025)."
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: o último)",
+          "kind": "number",
+          "help": "O ano do mapa, ou o fim do período, de 2017 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+        }
+      ]
+    },
+    {
       "id": "amostra-aleatoria",
       "label": "Aleatória simples",
       "help": "Amostragem aleatória simples: pontos para ir a campo, sorteados dentro da área de trabalho, todos com a mesma chance, na camada BrasilData: amostragem aleatória (rótulo, método, sorteio, longitude e latitude SIRGAS 2000). O número de pontos, o sorteio e o arquivo de pontos vêm da janela do comando; num RustGIS sem janelas de plugin, do painel Área de trabalho.",
@@ -3587,6 +4148,8 @@
               "agroindustria",
               "censo-agro",
               "censo-agroecologia",
+              "mapbiomas-pastagem",
+              "mapbiomas-agricultura",
               "mapbiomas-irrigacao",
               "irrigacao-gmia"
             ]
@@ -3684,6 +4247,7 @@
               "soilgrids-solo",
               "solo-pontos",
               "mapbiomas-solo-pontos",
+              "mapbiomas-solo",
               "gdo-seca",
               "emit-cenas"
             ]
@@ -3716,7 +4280,8 @@
             "menu": "Desastres",
             "icon": "polygon_layer",
             "items": [
-              "cemaden-alertas"
+              "cemaden-alertas",
+              "mapbiomas-risco"
             ]
           },
           {
@@ -3758,7 +4323,8 @@
             "icon": "field",
             "items": [
               "indicadores-seeg",
-              "metano-tropomi"
+              "metano-tropomi",
+              "mapbiomas-atmosfera"
             ]
           }
         ]
@@ -3805,6 +4371,7 @@
               "inundacao-glofas",
               "mapbiomas-irrigacao",
               "irrigacao-gmia",
+              "mapbiomas-agua",
               "grace-seca"
             ]
           }
@@ -3825,7 +4392,10 @@
               "ctrees-biomassa",
               "gedi-altura",
               "gedi-biomassa",
-              "gedi-cobertura"
+              "gedi-cobertura",
+              "mapbiomas-secundaria",
+              "mapbiomas-costeira",
+              "mapbiomas-fitofisionomia"
             ]
           },
           {
@@ -3855,7 +4425,8 @@
               "nisar-tempo",
               "radar-10m",
               "radar-10m-cor",
-              "nisar-cor"
+              "nisar-cor",
+              "mapbiomas-cobertura-10m"
             ]
           },
           {
@@ -3874,7 +4445,9 @@
               "dist-situacao",
               "dist-data",
               "dist-confianca",
-              "dist-intensidade"
+              "dist-intensidade",
+              "mapbiomas-perda",
+              "mapbiomas-degradacao"
             ]
           },
           {
@@ -3886,7 +4459,8 @@
               "inpe-focos-mes",
               "inpe-focos-periodo",
               "area-queimada",
-              "risco-fogo"
+              "risco-fogo",
+              "mapbiomas-fogo"
             ]
           },
           {
@@ -3953,7 +4527,8 @@
             "icon": "unique",
             "items": [
               "gba-edificacoes",
-              "enderecos"
+              "enderecos",
+              "mapbiomas-urbano"
             ]
           }
         ]
