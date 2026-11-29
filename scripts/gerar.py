@@ -83,6 +83,9 @@ ORIENTACOES = ["Automática: a que der o mapa maior", "Retrato (em pé)", "Paisa
 ESTILOS = ["Clássico", "Faixa", "Painel", "Editorial", "Modular", "Pôster"]
 # As escolhas do limite de nuvem das cenas do EMIT (as mesmas de src/dialogos.rs).
 NUVENS_EMIT = ["até 10%", "até 30%", "até 50%", "todas as cenas"]
+# As escolhas da cobertura fracionada e do metano do EMIT (as mesmas de src/dialogos.rs).
+FRACOES_EMIT = ["Solo exposto", "Vegetação verde (fotossintética)", "Vegetação seca e palha (não fotossintética)", "As três em cores (solo, verde, seca)"]
+CAMADAS_METANO_EMIT = ["Plumas confirmadas (contornos, todas as datas)", "Realce do metano de uma passagem (ppm·m)"]
 # As escolhas da água superficial, do GloFAS, do GHSL, das pastagens e da agroindústria (as mesmas de
 # src/dialogos.rs).
 CAMADAS_AGUA = ["Ocorrência (% dos meses com água, 1984–2020)", "Recorrência (% dos anos em que a água voltou)", "Meses com água em 2020", "Mudança da ocorrência (1984–1999 a 2000–2020)", "Transições (permanente, sazonal, nova, perdida...)"]
@@ -532,6 +535,7 @@ LOGIN_EARTHDATA = {
     "radar",
     "nisar", "nisar-cor", "nisar-tempo",
     "dist",
+    "emit-cobertura", "emit-metano",
 }
 
 # Os que pedem o do Copernicus Data Space.
@@ -758,7 +762,7 @@ EM_MENUS = [
         },
     ),
     (
-        "Vegetação e meio ambiente",
+        "Imagens de satélite",
         "Cubo de dados do INPE",
         {
             "id": "bdc-indice",
@@ -772,7 +776,7 @@ EM_MENUS = [
         },
     ),
     (
-        "Vegetação e meio ambiente",
+        "Imagens de satélite",
         "Cubo de dados do INPE",
         {
             "id": "bdc-sem-nuvens",
@@ -789,7 +793,7 @@ EM_MENUS = [
         },
     ),
     (
-        "Vegetação e meio ambiente",
+        "Imagens de satélite",
         "Cubo de dados do INPE",
         {
             "id": "cenas-sem-nuvens",
@@ -892,7 +896,7 @@ EM_MENUS = [
         },
     ),
     (
-        "Infraestrutura",
+        "Território",
         "Edificações",
         {
             "id": "gba-edificacoes",
@@ -903,7 +907,7 @@ EM_MENUS = [
         },
     ),
     (
-        "Infraestrutura",
+        "Território",
         "Edificações",
         {
             "id": "enderecos",
@@ -914,7 +918,7 @@ EM_MENUS = [
         },
     ),
     (
-        "Infraestrutura",
+        "Território",
         "Transportes",
         {
             "id": "osm-vias",
@@ -1011,8 +1015,8 @@ EM_MENUS = [
         },
     ),
     (
-        "Vegetação e meio ambiente",
-        "Uso e cobertura",
+        "Imagens de satélite",
+        "Radar",
         {
             "id": "radar",
             "label": "Radar (Sentinel-1, OPERA)",
@@ -1026,8 +1030,8 @@ EM_MENUS = [
         },
     ),
     (
-        "Vegetação e meio ambiente",
-        "Uso e cobertura",
+        "Imagens de satélite",
+        "Hiperespectral",
         {
             "id": "emit-cenas",
             "label": "Cenas hiperespectrais do EMIT (NASA)",
@@ -1041,8 +1045,50 @@ EM_MENUS = [
         },
     ),
     (
-        "Vegetação e meio ambiente",
-        "Uso e cobertura",
+        "Imagens de satélite",
+        "Hiperespectral",
+        {
+            "id": "emit-cobertura",
+            "label": "Cobertura da superfície (EMIT)",
+            "help": "A cobertura fracionada da superfície do EMIT (NASA/JPL, na Estação Espacial), 60 m: em cada célula, a parte, em %, de solo exposto, de vegetação verde (fotossintética) ou de vegetação seca e palha (não fotossintética), estimada do espectro de 285 bandas por mistura espectral; ou as três em cores (solo no vermelho, verde no verde, seca no azul). Vem a passagem (as cenas de um dia) que cobre a área com menos nuvem, ou a do dia escolhido, sem as células que a máscara do EMIT marca como nuvem, área construída, água ou neve, posta na grade do projeto e recortada pela área. A incerteza de cada fração também pode vir. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. As três em cores precisam do GeoLibre",
+            "icon": "dra",
+            "params": "{\"fracao\"?: \"solo\" (padrão) | \"verde\" | \"seca\" | \"cores\", \"incerteza\"?: true para trazer também a incerteza da fração, \"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a que cobre a área com menos nuvem), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "fracao", "label": "Fração", "kind": "choice", "required": True, "choices": FRACOES_EMIT, "default": FRACOES_EMIT[0], "help": "O solo exposto, a vegetação verde, a vegetação seca e a palha (resteva, pasto seco, serapilheira), ou as três numa composição colorida."},
+                {"name": "incerteza", "label": "Trazer também a incerteza", "kind": "bool", "default": False, "help": "A incerteza da fração (desvio-padrão do modelo, em pontos de %), numa camada à parte. Não vale para as três em cores."},
+                {"name": "data", "label": "Data da passagem", "kind": "text", "help": "A passagem desse dia, dd/mm/aaaa, de 09/08/2022 em diante. Vazio: a que cobre a área com menos nuvem."},
+            ],
+        },
+    ),
+    (
+        "Imagens de satélite",
+        "Hiperespectral",
+        {
+            "id": "emit-metano",
+            "label": "Metano (EMIT)",
+            "help": "O metano visto pelo EMIT (NASA/JPL, na Estação Espacial), 60 m, na camada escolhida na janela do comando. As plumas confirmadas: o contorno de cada pluma de metano que a equipe do EMIT revisou e confirmou, de todas as datas, com a data, a hora e os endereços do GeoTIFF da pluma e do JSON com a taxa de emissão; vêm do catálogo da NASA, sem login. O realce do metano: a coluna de metano acima do normal, em ppm·m, de uma passagem (a que cobre a área com menos nuvem, ou a do dia escolhido), posta na grade do projeto e recortada pela área; pede o login Earthdata, que é grátis (Início › Dados web › NASA Earthaccess › Earthdata Login). O realce tem ruído: só acima de uns 500 ppm·m pode ser pluma",
+            "icon": "locate",
+            "params": "{\"camada\"?: \"plumas\" (padrão) | \"realce\", \"data\"?: \"dd/mm/aaaa\", no realce, a passagem desse dia (padrão: a que cobre a área com menos nuvem), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "camada", "label": "Camada", "kind": "choice", "required": True, "choices": CAMADAS_METANO_EMIT, "default": CAMADAS_METANO_EMIT[0], "help": "As plumas confirmadas (aterros, minas, poços, gasodutos), de todas as datas, sem login; ou o realce do metano de uma passagem, com o login Earthdata."},
+                {"name": "data", "label": "Data da passagem (só no realce)", "kind": "text", "help": "No realce: a passagem desse dia, dd/mm/aaaa, de 09/08/2022 em diante. Vazio: a que cobre a área com menos nuvem."},
+            ],
+        },
+    ),
+    (
+        "Imagens de satélite",
+        "Hiperespectral",
+        {
+            "id": "hiper-acesso",
+            "label": "Acesso aos hiperespectrais",
+            "help": "Quantas cenas de cada sensor hiperespectral há no retângulo da área (sem área, a vista) e como pedir cada um, numa tabela: o EMIT (refletância, cobertura fracionada e plumas de metano) e o PACE OCI pelo catálogo da NASA (CMR), e a amostra aberta da Tanager (Planet) pelo catálogo STAC dela; para o EnMAP, o PRISMA, o DESIS, o AVIRIS, o NEON e o Wyvern, que não têm catálogo aberto com o Brasil, o caminho do pedido. Sem login; só conta, não baixa nada",
+            "icon": "table",
+            "params": "{}",
+        },
+    ),
+    (
+        "Imagens de satélite",
+        "Radar",
         {
             "id": "nisar",
             "label": "Radar (NISAR, banda L)",
@@ -1056,8 +1102,8 @@ EM_MENUS = [
         },
     ),
     (
-        "Vegetação e meio ambiente",
-        "Uso e cobertura",
+        "Imagens de satélite",
+        "Radar",
         {
             "id": "nisar-tempo",
             "label": "Composição temporal (NISAR, banda L)",
@@ -1070,8 +1116,8 @@ EM_MENUS = [
         },
     ),
     (
-        "Vegetação e meio ambiente",
-        "Uso e cobertura",
+        "Imagens de satélite",
+        "Radar",
         {
             "id": "radar-10m",
             "label": "Radar 10 m, mediana no tempo (Sentinel-1)",
@@ -1085,8 +1131,8 @@ EM_MENUS = [
         },
     ),
     (
-        "Vegetação e meio ambiente",
-        "Uso e cobertura",
+        "Imagens de satélite",
+        "Radar",
         {
             "id": "radar-10m-cor",
             "label": "Radar 10 m, composição colorida (Sentinel-1)",
@@ -1099,8 +1145,8 @@ EM_MENUS = [
         },
     ),
     (
-        "Vegetação e meio ambiente",
-        "Uso e cobertura",
+        "Imagens de satélite",
+        "Radar",
         {
             "id": "radar-3-meses",
             "label": "Radar 10 m em 3 meses (Sentinel-1)",
@@ -1115,8 +1161,8 @@ EM_MENUS = [
         },
     ),
     (
-        "Vegetação e meio ambiente",
-        "Uso e cobertura",
+        "Imagens de satélite",
+        "Radar",
         {
             "id": "nisar-cor",
             "label": "Composição colorida (NISAR, banda L)",
@@ -1981,7 +2027,7 @@ TEMAS_MAPBIOMAS = [
     ("Sociedade e economia", "Agricultura", "mapbiomas-agricultura", "Agricultura (MapBiomas)", "A agricultura do MapBiomas: as lavouras do uso agrícola (soja, cana, arroz, algodão, café, citros...), a segunda safra (milho, algodão e outras), os ciclos de cultivo no ano e a média de ciclos por ano (a 10 m, com o Sentinel-2). Os sistemas de irrigação têm o comando deles."),
     ("Água", "Recursos hídricos", "mapbiomas-agua", "Água (MapBiomas)", "A superfície de água do MapBiomas Água, mapeada em imagens Landsat: a água no ano, os tipos de corpos d'água (naturais, hidrelétricas, reservatórios, aquicultura), os meses com água, a tendência e, num período, a frequência, o tempo de permanência e os anos desde a última ocorrência."),
     ("Vegetação e meio ambiente", "Desmatamento", "mapbiomas-degradacao", "Degradação (MapBiomas)", "Os vetores de degradação da vegetação nativa do MapBiomas: o tamanho, a morfologia e o isolamento dos fragmentos, a área de borda, a frequência do distúrbio de dossel, a frequência do fogo e o tempo desde o último, o corte seletivo e a idade da vegetação secundária."),
-    ("Infraestrutura", "Edificações", "mapbiomas-urbano", "Urbano (MapBiomas)", "As áreas urbanizadas do MapBiomas: a área urbanizada no ano, a vegetação urbana, os períodos de urbanização, a declividade e a altura sobre a drenagem mais próxima na área urbana, a ilha de calor (intensidade e classes, no verão ou no inverno, beta) e a luz noturna (beta)."),
+    ("Território", "Edificações", "mapbiomas-urbano", "Urbano (MapBiomas)", "As áreas urbanizadas do MapBiomas: a área urbanizada no ano, a vegetação urbana, os períodos de urbanização, a declividade e a altura sobre a drenagem mais próxima na área urbana, a ilha de calor (intensidade e classes, no verão ou no inverno, beta) e a luz noturna (beta)."),
     ("Tempo e clima", "Desastres", "mapbiomas-risco", "Risco climático (MapBiomas)", "O risco climático do MapBiomas: as áreas urbanizadas suscetíveis a deslizamentos e a inundação, alagamento ou enxurrada (médio, alto e muito alto) e o Índice de Segurança Hídrica."),
     ("Tempo e clima", "Atmosfera", "mapbiomas-atmosfera", "Atmosfera (MapBiomas)", "O clima do MapBiomas Atmosfera, em células de cerca de 11 km: a precipitação, os dias sem chuva e com chuva persistente, as temperaturas do ar (mínima, média e máxima) e da superfície, as anomalias, as taxas de variação da temperatura por década, o déficit de pressão de vapor e o material particulado (MP10 e MP2,5), no ano ou num mês."),
     ("Vegetação e meio ambiente", "Vegetação", "mapbiomas-costeira", "Zona costeira (MapBiomas)", "A zona costeira do MapBiomas: as classes naturais costeiras (mangue, apicum, marisma, restinga, praia e duna...) e os recifes costeiros."),
@@ -2319,13 +2365,13 @@ def texto_da_ficha(nome: str, fi: dict) -> str:
 # aqui, ou que ficou vazio, para o gerar.py.
 TOPICOS = {
     "Área": ["Amostragem"],
-    "Território": ["Limites", "Cartografia", "Recortes especiais", "Zoneamento ecológico-econômico", "Cadastro fundiário", "Terras indígenas"],
+    "Território": ["Limites", "Cartografia", "Recortes especiais", "Zoneamento ecológico-econômico", "Cadastro fundiário", "Terras indígenas", "Energia", "Petróleo e gás", "Transportes", "Edificações"],
     "Sociedade e economia": ["População", "Economia", "Agricultura", "Eleições", "Saúde"],
     "Meio físico": ["Geologia e recursos minerais", "Geofísica", "Riscos geológicos", "Relevo", "Solos", "Aptidão agrícola"],
     "Tempo e clima": ["Previsão", "Chuva observada", "Desastres", "Clima", "Clima passado (ERA5)", "Clima futuro", "Satélites do JAXA", "Atmosfera"],
     "Água": ["Hidrografia", "Vazão e nível", "Bacias", "Recursos hídricos"],
-    "Vegetação e meio ambiente": ["Vegetação", "Cubo de dados do INPE", "Uso e cobertura", "Desmatamento", "Queimadas", "Áreas protegidas", "Fiscalização"],
-    "Infraestrutura": ["Energia", "Petróleo e gás", "Transportes", "Edificações"],
+    "Vegetação e meio ambiente": ["Vegetação", "Uso e cobertura", "Desmatamento", "Queimadas", "Áreas protegidas", "Fiscalização"],
+    "Imagens de satélite": ["Cubo de dados do INPE", "Radar", "Hiperespectral"],
 }
 GRUPOS = list(TOPICOS)
 # Comandos que também aparecem num segundo subtópico: (tópico, subtópico, id). A Agricultura
@@ -2333,7 +2379,7 @@ GRUPOS = list(TOPICOS)
 # irrigação do GMIA fica na Água e também na Agricultura, ao lado do Censo Agropecuário. Os mapas de
 # seca do GDO ficam no Clima e também nos Solos (a umidade do solo), e as cenas do EMIT também. Os do GRACE
 # ficam no Clima e também na Água (a água subterrânea).
-TAMBEM = [("Sociedade e economia", "Agricultura", "mapbiomas-irrigacao"), ("Sociedade e economia", "Agricultura", "irrigacao-gmia"), ("Tempo e clima", "Clima", "risco-fogo"), ("Meio físico", "Solos", "gdo-seca"), ("Meio físico", "Solos", "emit-cenas"), ("Água", "Recursos hídricos", "grace-seca"), ("Meio físico", "Solos", "wapor-umidade"), ("Meio físico", "Aptidão agrícola", "gaez-qualidade-solo"), ("Meio físico", "Aptidão agrícola", "mg-aptidao"), ("Sociedade e economia", "Agricultura", "gaez-aptidao")]
+TAMBEM = [("Sociedade e economia", "Agricultura", "mapbiomas-irrigacao"), ("Sociedade e economia", "Agricultura", "irrigacao-gmia"), ("Tempo e clima", "Clima", "risco-fogo"), ("Meio físico", "Solos", "gdo-seca"), ("Meio físico", "Solos", "emit-cenas"), ("Meio físico", "Solos", "emit-cobertura"), ("Água", "Recursos hídricos", "grace-seca"), ("Meio físico", "Solos", "wapor-umidade"), ("Meio físico", "Aptidão agrícola", "gaez-qualidade-solo"), ("Meio físico", "Aptidão agrícola", "mg-aptidao"), ("Sociedade e economia", "Agricultura", "gaez-aptidao")]
 
 # O ícone de um subtópico, quando um dos ícones do RustGIS diz mais que a geometria da primeira
 # camada (o plugin só pode usar os ícones do RustGIS, pelo nome).
@@ -2369,6 +2415,8 @@ MENU_ICONES = {
     "Áreas protegidas": "buffer",
     "Fiscalização": "clear_sel",
     "Transportes": "directions",
+    "Radar": "stretch",
+    "Hiperespectral": "bands",
 }
 
 # Os ícones do RustGIS que um plugin pode usar: a lista `icons::ALL` do RustGIS 0.5.0 e da 0.6.0

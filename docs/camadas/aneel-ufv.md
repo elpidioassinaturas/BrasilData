@@ -10,7 +10,7 @@ As usinas solares fotovoltaicas (UFV) de geração centralizada do Sistema de In
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Energia |
+| **Onde na aba** | Território › Energia |
 | **Fonte** | ANEEL |
 | **Período** | base do SIGEL na data do pedido |
 | **Resolução ou escala** | pontos |

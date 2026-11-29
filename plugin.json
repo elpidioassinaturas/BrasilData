@@ -1706,6 +1706,78 @@
       ]
     },
     {
+      "id": "emit-cobertura",
+      "label": "Cobertura da superfície (EMIT)",
+      "help": "A cobertura fracionada da superfície do EMIT (NASA/JPL, na Estação Espacial), 60 m: em cada célula, a parte, em %, de solo exposto, de vegetação verde (fotossintética) ou de vegetação seca e palha (não fotossintética), estimada do espectro de 285 bandas por mistura espectral; ou as três em cores (solo no vermelho, verde no verde, seca no azul). Vem a passagem (as cenas de um dia) que cobre a área com menos nuvem, ou a do dia escolhido, sem as células que a máscara do EMIT marca como nuvem, área construída, água ou neve, posta na grade do projeto e recortada pela área. A incerteza de cada fração também pode vir. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. As três em cores precisam do GeoLibre. Período: uma passagem (as cenas de um dia), de agosto de 2022 em diante: a que cobre a área com menos nuvem, ou a do dia escolhido. Resolução ou escala: 60 m (cenas de cerca de 75 km), posta na grade do projeto. Unidades: % da célula (0 a 100); a incerteza, em pontos de %. Licença: dados da NASA de uso livre e aberto, com citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/emit-cobertura.md",
+      "icon": "dra",
+      "params": "{\"fracao\"?: \"solo\" (padrão) | \"verde\" | \"seca\" | \"cores\", \"incerteza\"?: true para trazer também a incerteza da fração, \"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a que cobre a área com menos nuvem), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "fracao",
+          "label": "Fração",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Solo exposto",
+            "Vegetação verde (fotossintética)",
+            "Vegetação seca e palha (não fotossintética)",
+            "As três em cores (solo, verde, seca)"
+          ],
+          "default": "Solo exposto",
+          "help": "O solo exposto, a vegetação verde, a vegetação seca e a palha (resteva, pasto seco, serapilheira), ou as três numa composição colorida."
+        },
+        {
+          "name": "incerteza",
+          "label": "Trazer também a incerteza",
+          "kind": "bool",
+          "default": false,
+          "help": "A incerteza da fração (desvio-padrão do modelo, em pontos de %), numa camada à parte. Não vale para as três em cores."
+        },
+        {
+          "name": "data",
+          "label": "Data da passagem",
+          "kind": "text",
+          "help": "A passagem desse dia, dd/mm/aaaa, de 09/08/2022 em diante. Vazio: a que cobre a área com menos nuvem."
+        }
+      ],
+      "login": "earthdata"
+    },
+    {
+      "id": "emit-metano",
+      "label": "Metano (EMIT)",
+      "help": "O metano visto pelo EMIT (NASA/JPL, na Estação Espacial), 60 m, na camada escolhida na janela do comando. As plumas confirmadas: o contorno de cada pluma de metano que a equipe do EMIT revisou e confirmou, de todas as datas, com a data, a hora e os endereços do GeoTIFF da pluma e do JSON com a taxa de emissão; vêm do catálogo da NASA, sem login. O realce do metano: a coluna de metano acima do normal, em ppm·m, de uma passagem (a que cobre a área com menos nuvem, ou a do dia escolhido), posta na grade do projeto e recortada pela área; pede o login Earthdata, que é grátis (Início › Dados web › NASA Earthaccess › Earthdata Login). O realce tem ruído: só acima de uns 500 ppm·m pode ser pluma. Período: plumas de agosto de 2022 em diante, todas as datas; o realce, de uma passagem (a que cobre a área com menos nuvem, ou a do dia escolhido). Resolução ou escala: 60 m; as plumas, como polígonos. Unidades: realce em ppm·m (partes por milhão vezes metro); as plumas, sem unidade (polígonos). Licença: dados da NASA de uso livre e aberto, com citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/emit-metano.md",
+      "icon": "locate",
+      "params": "{\"camada\"?: \"plumas\" (padrão) | \"realce\", \"data\"?: \"dd/mm/aaaa\", no realce, a passagem desse dia (padrão: a que cobre a área com menos nuvem), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "camada",
+          "label": "Camada",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Plumas confirmadas (contornos, todas as datas)",
+            "Realce do metano de uma passagem (ppm·m)"
+          ],
+          "default": "Plumas confirmadas (contornos, todas as datas)",
+          "help": "As plumas confirmadas (aterros, minas, poços, gasodutos), de todas as datas, sem login; ou o realce do metano de uma passagem, com o login Earthdata."
+        },
+        {
+          "name": "data",
+          "label": "Data da passagem (só no realce)",
+          "kind": "text",
+          "help": "No realce: a passagem desse dia, dd/mm/aaaa, de 09/08/2022 em diante. Vazio: a que cobre a área com menos nuvem."
+        }
+      ],
+      "login": "earthdata"
+    },
+    {
+      "id": "hiper-acesso",
+      "label": "Acesso aos hiperespectrais",
+      "help": "Quantas cenas de cada sensor hiperespectral há no retângulo da área (sem área, a vista) e como pedir cada um, numa tabela: o EMIT (refletância, cobertura fracionada e plumas de metano) e o PACE OCI pelo catálogo da NASA (CMR), e a amostra aberta da Tanager (Planet) pelo catálogo STAC dela; para o EnMAP, o PRISMA, o DESIS, o AVIRIS, o NEON e o Wyvern, que não têm catálogo aberto com o Brasil, o caminho do pedido. Sem login; só conta, não baixa nada. Período: o que os catálogos têm no dia do clique. Resolução ou escala: sem resolução (uma tabela); a dos sensores vai de 1 m (aviões) a cerca de 1 km (PACE). Unidades: número de cenas no retângulo da área. Licença: a tabela não tem licença própria; cada dado, a do seu sensor. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/hiper-acesso.md",
+      "icon": "table",
+      "params": "{}"
+    },
+    {
       "id": "nisar",
       "label": "Radar (NISAR, banda L)",
       "help": "O radar de banda L do NISAR (NASA e ISRO) na polarização escolhida na janela do comando: HH responde mais aos troncos, ao solo e às construções; HV, ao volume da vegetação (galhos e copas); a razão HV/HH separa vegetação de solo exposto e de cidade (as camadas HH e HV da mesma passagem também ficam no mapa). O GCOV corrigido do relevo, 20 m, em dB e com o filtro sigma de Lee contra o granulado: as cenas da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, tiradas do HDF5 e recortadas pelo retângulo da área pelo Harmony da NASA, juntadas, recortadas pela área e postas na grade do projeto. A banda L (24 cm) atravessa mais as copas que a banda C do Sentinel-1. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 110 km; cerca de 40 s por cena. Antes eram os comandos nisar-hh, nisar-hv e nisar-razao. Período: a passagem mais recente, ou a do dia escolhido. Resolução ou escala: 20 m. Unidades: dB; na razão, HV − HH em dB. Licença: dados da NASA de uso livre e aberto, com citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/nisar.md",
@@ -4645,6 +4717,51 @@
             "items": [
               "terras-indigenas"
             ]
+          },
+          {
+            "menu": "Energia",
+            "icon": "point_layer",
+            "items": [
+              "aneel-uhe",
+              "aneel-pch",
+              "aneel-cgh",
+              "aneel-eol",
+              "aneel-ufv",
+              "aneel-ute"
+            ]
+          },
+          {
+            "menu": "Petróleo e gás",
+            "icon": "polygon_layer",
+            "items": [
+              "anp-bacias",
+              "anp-blocos",
+              "anp-campos",
+              "anp-pocos",
+              "anp-gasodutos",
+              "anp-oleodutos",
+              "anp-postos"
+            ]
+          },
+          {
+            "menu": "Transportes",
+            "icon": "directions",
+            "items": [
+              "rodovias",
+              "dnit-snv",
+              "aeroportos",
+              "portos",
+              "osm-vias"
+            ]
+          },
+          {
+            "menu": "Edificações",
+            "icon": "unique",
+            "items": [
+              "gba-edificacoes",
+              "enderecos",
+              "mapbiomas-urbano"
+            ]
           }
         ]
       },
@@ -4788,6 +4905,7 @@
               "mapbiomas-solo",
               "gdo-seca",
               "emit-cenas",
+              "emit-cobertura",
               "wapor-umidade"
             ]
           },
@@ -4966,15 +5084,6 @@
             ]
           },
           {
-            "menu": "Cubo de dados do INPE",
-            "icon": "bands",
-            "items": [
-              "bdc-indice",
-              "bdc-sem-nuvens",
-              "cenas-sem-nuvens"
-            ]
-          },
-          {
             "menu": "Uso e cobertura",
             "icon": "catalog",
             "items": [
@@ -4982,14 +5091,6 @@
               "clms-cobertura",
               "pastagens-gpw",
               "worldcover",
-              "radar",
-              "emit-cenas",
-              "nisar",
-              "nisar-tempo",
-              "radar-10m",
-              "radar-10m-cor",
-              "radar-3-meses",
-              "nisar-cor",
               "mapbiomas-cobertura-10m"
             ]
           },
@@ -5040,51 +5141,38 @@
         ]
       },
       {
-        "label": "Infraestrutura",
+        "label": "Imagens de satélite",
         "items": [
           {
-            "menu": "Energia",
-            "icon": "point_layer",
+            "menu": "Cubo de dados do INPE",
+            "icon": "bands",
             "items": [
-              "aneel-uhe",
-              "aneel-pch",
-              "aneel-cgh",
-              "aneel-eol",
-              "aneel-ufv",
-              "aneel-ute"
+              "bdc-indice",
+              "bdc-sem-nuvens",
+              "cenas-sem-nuvens"
             ]
           },
           {
-            "menu": "Petróleo e gás",
-            "icon": "polygon_layer",
+            "menu": "Radar",
+            "icon": "stretch",
             "items": [
-              "anp-bacias",
-              "anp-blocos",
-              "anp-campos",
-              "anp-pocos",
-              "anp-gasodutos",
-              "anp-oleodutos",
-              "anp-postos"
+              "radar",
+              "nisar",
+              "nisar-tempo",
+              "radar-10m",
+              "radar-10m-cor",
+              "radar-3-meses",
+              "nisar-cor"
             ]
           },
           {
-            "menu": "Transportes",
-            "icon": "directions",
+            "menu": "Hiperespectral",
+            "icon": "bands",
             "items": [
-              "rodovias",
-              "dnit-snv",
-              "aeroportos",
-              "portos",
-              "osm-vias"
-            ]
-          },
-          {
-            "menu": "Edificações",
-            "icon": "unique",
-            "items": [
-              "gba-edificacoes",
-              "enderecos",
-              "mapbiomas-urbano"
+              "emit-cenas",
+              "emit-cobertura",
+              "emit-metano",
+              "hiper-acesso"
             ]
           }
         ]

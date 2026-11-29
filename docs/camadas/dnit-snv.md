@@ -10,7 +10,7 @@ As rodovias federais do Sistema Nacional de Viação.
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Transportes |
+| **Onde na aba** | Território › Transportes |
 | **Fonte** | DNIT |
 | **Período** | versão do SNV vigente |
 | **Resolução ou escala** | escala regional (eixo das rodovias) |

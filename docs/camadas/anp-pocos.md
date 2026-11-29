@@ -10,7 +10,7 @@ Os poços de petróleo e gás perfurados (exploratórios e de produção).
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Petróleo e gás |
+| **Onde na aba** | Território › Petróleo e gás |
 | **Fonte** | ANP |
 | **Período** | base do GeoMaps da ANP na data do pedido |
 | **Resolução ou escala** | pontos (cabeça do poço) |

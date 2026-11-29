@@ -10,7 +10,7 @@ O retroespalhamento do radar Sentinel-1 (banda C) em 10 m, corrigido do relevo: 
 
 | | |
 |---|---|
-| **Onde na aba** | Vegetação e meio ambiente › Uso e cobertura. |
+| **Onde na aba** | Imagens de satélite › Radar |
 | **Fonte** | Microsoft Planetary Computer (Catalyst; ESA Copernicus). |
 | **Período** | as passagens mais recentes da mesma órbita (de 2 a 30, uma a cada 12 dias). |
 | **Resolução ou escala** | 10 m |

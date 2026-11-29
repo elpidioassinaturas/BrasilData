@@ -10,7 +10,7 @@ O polígono de cada edificação com a altura estimada, do GlobalBuildingAtlas (
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Edificações |
+| **Onde na aba** | Território › Edificações |
 | **Fonte** | Universidade Técnica de Munique (GlobalBuildingAtlas). |
 | **Período** | 2019 (imagens PlanetScope; 2018 onde faltou imagem sem nuvem). |
 | **Resolução ou escala** | o polígono de cada edificação; alturas de imagens de 3 m. |

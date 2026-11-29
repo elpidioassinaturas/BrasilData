@@ -371,6 +371,18 @@ pub const PERIODOS_METANO: [(&str, &str); 13] = [
 /// As escolhas do limite de nuvem das cenas do EMIT, em %.
 pub const NUVENS_EMIT: [(&str, &str); 4] = [("até 10%", "10"), ("até 30%", "30"), ("até 50%", "50"), ("todas as cenas", "100")];
 
+/// As frações da cobertura do EMIT (o comando `emit-cobertura`) e a `fracao` de cada uma.
+pub const FRACOES_EMIT: [(&str, &str); 4] = [
+    ("Solo exposto", "solo"),
+    ("Vegetação verde (fotossintética)", "verde"),
+    ("Vegetação seca e palha (não fotossintética)", "seca"),
+    ("As três em cores (solo, verde, seca)", "cores"),
+];
+
+/// As camadas do metano do EMIT (o comando `emit-metano`) e a `camada` de cada uma.
+pub const CAMADAS_METANO_EMIT: [(&str, &str); 2] =
+    [("Plumas confirmadas (contornos, todas as datas)", "plumas"), ("Realce do metano de uma passagem (ppm·m)", "realce")];
+
 /// As escolhas da camada da água superficial do JRC e o `camada` de cada uma.
 pub const CAMADAS_AGUA: [(&str, &str); 5] = [
     ("Ocorrência (% dos meses com água, 1984–2020)", "ocorrencia"),
@@ -613,6 +625,8 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("chuva-ensemble", "medida", &ESCOLHAS_MEDIDAS),
     ("metano-tropomi", "periodo", &PERIODOS_METANO),
     ("emit-cenas", "nuvem", &NUVENS_EMIT),
+    ("emit-cobertura", "fracao", &FRACOES_EMIT),
+    ("emit-metano", "camada", &CAMADAS_METANO_EMIT),
     ("worldcover", "ano", &ANOS_WORLDCOVER),
     ("agua-superficial", "camada", &CAMADAS_AGUA),
     ("ghsl", "camada", &CAMADAS_GHSL),

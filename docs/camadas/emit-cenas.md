@@ -10,7 +10,7 @@ Onde há cena do EMIT, o espectrômetro de imagem da NASA na Estação Espacial 
 
 | | |
 |---|---|
-| **Onde na aba** | Vegetação e meio ambiente › Uso e cobertura. |
+| **Onde na aba** | Imagens de satélite › Hiperespectral |
 | **Fonte** | NASA/JPL e LP DAAC |
 | **Período** | de agosto de 2022 em diante, todos os anos ou um só. |
 | **Resolução ou escala** | contornos das cenas (cerca de 80 km de lado); a imagem tem 60 m e 285 bandas, de 381 a 2.493 nm. |

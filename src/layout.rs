@@ -31,6 +31,10 @@ const NOTA_SOL: &str =
     "Células de 1° (cerca de 110 km) do NASA POWER interpoladas para a grade: mostram a variação regional, não detalhes locais.";
 const NOTA_VENTO: &str = "Células de 0,625° × 0,5° (cerca de 55 × 65 km) da reanálise MERRA-2, interpoladas para a grade: mostram a variação regional, não o vento de cada lugar.";
 const NOTA_EMIT: &str = "Contornos das cenas da refletância hiperespectral (60 m) do EMIT, na Estação Espacial Internacional; onde elas se sobrepõem, aparece a menos nublada. A nuvem é a fração da cena inteira, não de cada lugar dela.";
+const NOTA_EMIT_COBERTURA: &str = "Fração da célula estimada do espectro do EMIT (285 bandas, 60 m) por mistura espectral; as três somam perto de 100%. Sem as células que a máscara do EMIT marca como nuvem, área construída, água ou neve. Uma passagem só: o solo exposto muda com a época do ano.";
+const NOTA_EMIT_CORES: &str = "Vermelho: solo exposto; verde: vegetação verde; azul: vegetação seca e palha; tons misturados, mistura das três. Frações estimadas do espectro do EMIT (60 m), sem nuvem, área construída e água.";
+const NOTA_EMIT_REALCE: &str = "Coluna de metano acima do normal, de um filtro casado no infravermelho de ondas curtas; abaixo de 0, transparente. Abaixo de uns 500 ppm·m é quase sempre ruído, e superfícies muito claras ou escuras imitam metano.";
+const NOTA_EMIT_PLUMAS: &str = "Plumas de metano revisadas e confirmadas pela equipe do EMIT, de todas as passagens desde 2022. O EMIT só vê plumas fortes e só nos dias sem nuvem: a falta de pluma não quer dizer falta de emissão.";
 const NOTA_POWER: &str = "Células de 0,625° × 0,5° (cerca de 55 × 65 km) da reanálise MERRA-2, interpoladas para a grade: mostram a variação regional, não o valor de cada lugar.";
 const NOTA_IRRIGACAO: &str =
     "Porcentagem de cada célula de 5′ (cerca de 9 km) equipada para irrigação por volta de 2005; a área de fato irrigada pode ser menor.";
@@ -177,6 +181,42 @@ pub fn receita(nome: &str) -> Option<Receita> {
             // Sem título: ele tiraria da caixa as linhas das classes.
             legenda: None,
             nota: Some(NOTA_EMIT),
+        });
+    }
+    if crate::emit_l2b::eh_da_cobertura(nome) {
+        let quando = crate::emit_l2b::data_da_camada(nome).map(|d| format!(", passagem de {d}")).unwrap_or_default();
+        let qual = n.split(" (EMIT").next().unwrap_or(n);
+        if let Some(resto) = qual.strip_prefix("Cobertura da superfície: ") {
+            return Some(Receita {
+                subtitulo: format!("Cobertura da superfície ({resto}){quando} (EMIT, NASA/JPL)"),
+                barra: None,
+                legenda: None,
+                nota: Some(NOTA_EMIT_CORES),
+            });
+        }
+        let titulo = qual.trim_end_matches(", %");
+        return Some(Receita {
+            subtitulo: format!("{titulo}{quando} (EMIT, cobertura fracionada)"),
+            barra: Some((format!("{titulo} (% da célula)"), if titulo.starts_with("Incerteza") { 4 } else { 6 })),
+            legenda: None,
+            nota: Some(NOTA_EMIT_COBERTURA),
+        });
+    }
+    if nome == crate::emit_l2b::PLUMAS {
+        return Some(Receita {
+            subtitulo: "Plumas de metano confirmadas (EMIT, NASA/JPL)".into(),
+            barra: None,
+            legenda: None,
+            nota: Some(NOTA_EMIT_PLUMAS),
+        });
+    }
+    if crate::emit_l2b::eh_do_metano(nome) {
+        let quando = crate::emit_l2b::data_da_camada(nome).map(|d| format!(", passagem de {d}")).unwrap_or_default();
+        return Some(Receita {
+            subtitulo: format!("Realce do metano{quando} (EMIT, NASA/JPL)"),
+            barra: Some(("Realce do metano (ppm·m)".into(), 4)),
+            legenda: None,
+            nota: Some(NOTA_EMIT_REALCE),
         });
     }
     if crate::vento::eh_do_vento(nome) {
@@ -695,11 +735,12 @@ pub fn receita(nome: &str) -> Option<Receita> {
     Some(Receita { subtitulo: n.to_string(), barra: None, legenda: None, nota: None })
 }
 
-/// Se a camada `nome` é uma composição colorida de três canais (o radar de 10 m, o NISAR): ela não
-/// tem o que listar na legenda, e o que cada cor é vai na nota.
+/// Se a camada `nome` é uma composição colorida de três canais (o radar de 10 m, o NISAR, a cobertura
+/// do EMIT em cores): ela não tem o que listar na legenda, e o que cada cor é vai na nota.
 pub fn composicao(nome: &str) -> bool {
-    nome.strip_prefix(crate::PREFIXO).is_some_and(|n| n.starts_with("Composição"))
-        && (crate::radar_pc::eh_daqui(nome) || crate::nisar::eh_do_nisar(nome))
+    let n = nome.strip_prefix(crate::PREFIXO).unwrap_or_default();
+    (n.starts_with("Composição") && (crate::radar_pc::eh_daqui(nome) || crate::nisar::eh_do_nisar(nome)))
+        || (n.starts_with("Cobertura da superfície: ") && crate::emit_l2b::eh_da_cobertura(nome))
 }
 
 /// Os mapas coropléticos das camadas de indicadores e de setores: o campo, o que ele é (vai no

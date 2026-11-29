@@ -10,7 +10,7 @@ A composição colorida do NISAR: HH no vermelho, HV no verde e HH − HV no azu
 
 | | |
 |---|---|
-| **Onde na aba** | Vegetação e meio ambiente › Uso e cobertura. |
+| **Onde na aba** | Imagens de satélite › Radar |
 | **Fonte** | NASA/JPL e ISRO (ASF DAAC) |
 | **Período** | a passagem mais recente, ou a do dia escolhido. |
 | **Resolução ou escala** | 20 m |

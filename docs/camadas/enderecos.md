@@ -10,7 +10,7 @@ Um ponto por endereço do Censo 2022 (o Cadastro Nacional de Endereços para Fin
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Edificações |
+| **Onde na aba** | Território › Edificações |
 | **Fonte** | IBGE (CNEFE do Censo 2022), pelo Overture Maps Foundation. |
 | **Período** | Censo Demográfico 2022, na versão mais recente do tema de endereços do Overture Maps (as versões saem todo mês). |
 | **Resolução ou escala** | um ponto por endereço (coordenada do CNEFE). |

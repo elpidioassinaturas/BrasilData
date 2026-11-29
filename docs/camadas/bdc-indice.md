@@ -10,7 +10,7 @@ O NDVI ou o EVI do cubo de dados do INPE (Brazil Data Cube), resumido num perío
 
 | | |
 |---|---|
-| **Onde na aba** | Vegetação e meio ambiente › Cubo de dados do INPE. |
+| **Onde na aba** | Imagens de satélite › Cubo de dados do INPE. |
 | **Fonte** | INPE (Brazil Data Cube) |
 | **Período** | Sentinel-2 desde 2017, Landsat desde 1990, CBERS-4 desde 2016, MODIS desde 2000, até a data mais recente. |
 | **Resolução ou escala** | 10 m (Sentinel-2), 30 m (Landsat), 64 m (CBERS-4 WFI) ou 232 m (MODIS). |

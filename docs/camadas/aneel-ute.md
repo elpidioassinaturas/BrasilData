@@ -10,7 +10,7 @@ As usinas termelétricas (UTE) do Sistema de Informações Georreferenciadas do 
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Energia |
+| **Onde na aba** | Território › Energia |
 | **Fonte** | ANEEL |
 | **Período** | base do SIGEL na data do pedido |
 | **Resolução ou escala** | pontos |
