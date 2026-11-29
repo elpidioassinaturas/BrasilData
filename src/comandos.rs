@@ -5127,7 +5127,8 @@ fn propriedades_hidricas(req: &Request) -> Result<Value, String> {
         return Err(hybras::SEM_RUSTGIS.into());
     }
     let nome = hybras::camada(p, d);
-    // O aviso conta os horizontes no baricentro do município ou do estado, depois do recorte.
+    // O aviso conta, depois do recorte, os lugares (muitos perfis de um estudo dividem a coordenada
+    // do estudo) e os horizontes no baricentro do município ou do estado.
     let ficaram = |n: u64| {
         let estimadas = host::run("select.byAttributes", json!({"layer": nome, "where": hybras::onde_baricentro()}))
             .ok()
@@ -5135,11 +5136,17 @@ fn propriedades_hidricas(req: &Request) -> Result<Value, String> {
             .unwrap_or(0);
         let _ = host::run("select.clear", json!({"layer": nome}));
         let horizontes = if n == 1 { "1 horizonte".to_string() } else { format!("{n} horizontes") };
+        let lugares = lugares_distintos(&nome, hybras::CAMPO_LUGAR).filter(|&l| l < n);
+        let onde = match lugares {
+            Some(1) => " num lugar só (campo lugar)".to_string(),
+            Some(l) => format!(" em {l} lugares (campo lugar)"),
+            None => String::new(),
+        };
         match estimadas {
-            0 => format!("{horizontes} de solo a {d} cm"),
-            e => {
-                format!("{horizontes} de solo a {d} cm, {e} com a coordenada no baricentro do município ou do estado (campo coord_origem)")
-            }
+            0 => format!("{horizontes} de solo a {d} cm{onde}"),
+            e => format!(
+                "{horizontes} de solo a {d} cm{onde}, {e} com a coordenada no baricentro do município ou do estado (campo coord_origem)"
+            ),
         }
     };
     let fica = hybras::fica_o_campo;
@@ -5165,6 +5172,18 @@ fn propriedades_hidricas(req: &Request) -> Result<Value, String> {
         fonte: "HYBRAS, Ottoni et al. (2018), SGB; licença não declarada, use com a citação",
     })
     .map_err(|e| hybras::erro_do_rigeo(&e).unwrap_or(e))
+}
+
+/// Quantos valores distintos o campo `campo` tem na camada: um dissolve por ele, que sai logo
+/// depois (o plugin não lê os pontos). Nada quando o dissolve falha.
+fn lugares_distintos(camada: &str, campo: &str) -> Option<u64> {
+    let r = host::run("gp.run", json!({"tool": "dissolve", "params": {"input": camada, "field": campo}})).ok()?;
+    let id = r.get("layer").or_else(|| r["layers"].get(0)).cloned()?;
+    let provisoria = format!("{camada} (lugares)");
+    host::run("layer.rename", json!({"layer": id, "name": provisoria})).ok()?;
+    let n = feicoes_da_camada(&provisoria).ok().flatten();
+    let _ = remover(&[&provisoria]);
+    n
 }
 
 /// Mais UFs que isto no retângulo é área grande demais para a chuva do CEMADEN: cada UF é um
