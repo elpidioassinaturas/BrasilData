@@ -11998,8 +11998,8 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
         .flatten()
         .filter(|l| l["visible"].as_bool() != Some(false))
         .filter_map(|l| l["name"].as_str())
-        // A tabela do botão Fontes, que vem para cima, não é dado.
-        .filter(|n| n.starts_with(PREFIXO) && ![AREA, GRADE, DESENHO, FONTES].contains(n))
+        // A tabela do botão Fontes, que vem para cima, não é dado; nem a do acesso aos hiperespectrais.
+        .filter(|n| n.starts_with(PREFIXO) && ![AREA, GRADE, DESENHO, FONTES, emit_l2b::TABELA_ACESSO].contains(n))
         .map(str::to_string)
         .collect();
     // Os mapas do BrasilData para ver: os desenhados por cima de uma camada (`over`: as cartas do

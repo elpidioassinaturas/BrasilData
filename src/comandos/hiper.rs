@@ -694,6 +694,9 @@ pub fn acesso_hiperespectral() -> Result<Value, String> {
     let linhas: Vec<Value> = linhas.into_iter().map(|p| json!({"type": "Feature", "geometry": null, "properties": p})).collect();
     remover(&[emit_l2b::TABELA_ACESSO])?;
     host::add_layer(emit_l2b::TABELA_ACESSO, json!({"type": "FeatureCollection", "features": linhas}))?;
+    // Sem geometria, ela não tem o que desenhar: fica escondida no mapa (e fora da legenda do layout), e a
+    // tabela de atributos dela abre embaixo do mapa.
+    let _ = host::run("layer.visibility", json!({"layer": emit_l2b::TABELA_ACESSO, "visible": false}));
     let _ = host::run("table.open", json!({"layer": emit_l2b::TABELA_ACESSO}));
     let onde = if area { "no retângulo da área" } else { "no retângulo da vista" };
     let t = format!(
