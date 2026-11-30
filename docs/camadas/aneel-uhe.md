@@ -10,7 +10,7 @@ As usinas hidrelétricas (UHE, acima de 50 MW) do Sistema de Informações Georr
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Energia |
+| **Onde na aba** | Território › Energia |
 | **Fonte** | ANEEL |
 | **Período** | base do SIGEL na data do pedido |
 | **Resolução ou escala** | pontos |

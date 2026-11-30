@@ -10,7 +10,7 @@ O retroespalhamento do radar Sentinel-1 na polarização escolhida na janela do 
 
 | | |
 |---|---|
-| **Onde na aba** | Vegetação e meio ambiente › Uso e cobertura. |
+| **Onde na aba** | Imagens de satélite › Radar |
 | **Fonte** | NASA/JPL OPERA (ASF DAAC); Sentinel-1 da ESA. |
 | **Período** | a passagem mais recente, ou a do dia escolhido (desde 2016). |
 | **Resolução ou escala** | 30 m |

@@ -1110,7 +1110,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "aneel-uhe",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Usinas hidrelétricas (ANEEL)",
         servico: "https://sigel.aneel.gov.br/arcgis/rest/services/PORTAL/Camadas_Downloads/FeatureServer",
         tipo: "arcgis",
@@ -1127,7 +1127,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "aneel-pch",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Pequenas centrais hidrelétricas (ANEEL)",
         servico: "https://sigel.aneel.gov.br/arcgis/rest/services/PORTAL/Camadas_Downloads/FeatureServer",
         tipo: "arcgis",
@@ -1144,7 +1144,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "aneel-cgh",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Centrais geradoras hidrelétricas (ANEEL)",
         servico: "https://sigel.aneel.gov.br/arcgis/rest/services/PORTAL/Camadas_Downloads/FeatureServer",
         tipo: "arcgis",
@@ -1161,7 +1161,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "aneel-eol",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Centrais geradoras eólicas (ANEEL)",
         servico: "https://sigel.aneel.gov.br/arcgis/rest/services/PORTAL/Camadas_Downloads/FeatureServer",
         tipo: "arcgis",
@@ -1178,7 +1178,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "aneel-ufv",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Centrais solares fotovoltaicas (ANEEL)",
         servico: "https://sigel.aneel.gov.br/arcgis/rest/services/PORTAL/Camadas_Downloads/FeatureServer",
         tipo: "arcgis",
@@ -1195,7 +1195,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "aneel-ute",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Usinas termelétricas (ANEEL)",
         servico: "https://sigel.aneel.gov.br/arcgis/rest/services/PORTAL/Camadas_Downloads/FeatureServer",
         tipo: "arcgis",
@@ -1212,7 +1212,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "anp-bacias",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Bacias sedimentares (ANP)",
         servico: "https://geomaps.anp.gov.br/geoserver/ows",
         tipo: "wfs",
@@ -1229,7 +1229,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "anp-blocos",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Blocos exploratórios (ANP)",
         servico: "https://geomaps.anp.gov.br/geoserver/ows",
         tipo: "wfs",
@@ -1246,7 +1246,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "anp-campos",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Campos de produção (ANP)",
         servico: "https://geomaps.anp.gov.br/geoserver/ows",
         tipo: "wfs",
@@ -1263,7 +1263,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "anp-pocos",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Poços de petróleo e gás (ANP)",
         servico: "https://geomaps.anp.gov.br/geoserver/ows",
         tipo: "wfs",
@@ -1280,7 +1280,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "anp-gasodutos",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Gasodutos de transporte (ANP)",
         servico: "https://geomaps.anp.gov.br/geoserver/ows",
         tipo: "wfs",
@@ -1297,7 +1297,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "anp-oleodutos",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Oleodutos de transporte (ANP)",
         servico: "https://geomaps.anp.gov.br/geoserver/ows",
         tipo: "wfs",
@@ -1314,7 +1314,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "anp-postos",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Postos de combustível (ANP)",
         servico: "https://geomaps.anp.gov.br/geoserver/ows",
         tipo: "wfs",
@@ -1416,7 +1416,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "rodovias",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Rodovias e estradas (BC250 2025)",
         servico: "https://geoservicos.ibge.gov.br/geoserver/wfs",
         tipo: "wfs",
@@ -1433,7 +1433,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "dnit-snv",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Rodovias federais (SNV vigente, DNIT)",
         servico: "https://servicos.dnit.gov.br/dnitgeo/geoserver/ows",
         tipo: "wfs",
@@ -1450,7 +1450,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "aeroportos",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Aeroportos e aeródromos públicos (ANAC)",
         servico: "https://geo.infrasa.gov.br/server/rest/services/Aeroportos/FeatureServer",
         tipo: "arcgis",
@@ -1467,7 +1467,7 @@ pub const TEMAS: &[Tema] = &[
     },
     Tema {
         id: "portos",
-        grupo: "Infraestrutura",
+        grupo: "Território",
         nome: "Portos e terminais (ANTAQ)",
         servico: "https://geo.infrasa.gov.br/server/rest/services/Terminais_Portu%C3%A1rias/FeatureServer",
         tipo: "arcgis",
@@ -3772,6 +3772,42 @@ pub const FICHAS: &[Ficha] = &[
         web: "No app web: o catálogo da NASA aceita pedidos do app web; ainda não testado no web.",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/emit-cenas.md",
         texto: "Cenas hiperespectrais do EMIT (NASA)\nOnde há cena do EMIT, o espectrômetro de imagem da NASA na Estação Espacial Internacional: o contorno, a data, a nuvem e os endereços de cada cena da refletância hiperespectral da superfície.\nFonte: NASA/JPL e LP DAAC.\nPeríodo: de agosto de 2022 em diante, todos os anos ou um só.\nResolução ou escala: contornos das cenas (cerca de 80 km de lado); a imagem tem 60 m e 285 bandas, de 381 a 2.493 nm.\nUnidades: nuvem da cena, em %.\nLegenda: Azul-escuro, até 10% de nuvem; azul, de 11 a 30%; azul-claro, de 31 a 50%; cinza, mais de 50%. Campos: cena, data, hora (UTC), ano, nuvem, classe, versão, prévia e arquivo.\nCuidados: É a lista das cenas, não a imagem: cada arquivo é um netCDF de quase 2 GB, que pede o login Earthdata e o plugin não lê. A nuvem é a fração da cena inteira, não da área, e as máscaras das versões 001 e 002 discordam: em cada cena vale a 002, se houver. O contorno é o do catálogo, simplificado. A órbita da Estação não repete a passagem em intervalos fixos.\nLicença: dados da NASA de uso livre e aberto, com citação.\nCitação: EMIT L2A Surface Reflectance and Uncertainty and Masks 60 m V002, doi:10.5067/EMIT/EMITL2ARFL.002, e V001, doi:10.5067/EMIT/EMITL2ARFL.001, NASA LP DAAC.\nApp web: No app web: o catálogo da NASA aceita pedidos do app web; ainda não testado no web.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/emit-cenas.md",
+    },
+    Ficha {
+        id: "emit-cobertura",
+        o_que_e: "A cobertura fracionada da superfície do EMIT, o espectrômetro de imagem da NASA na Estação Espacial Internacional: em cada célula, a parte de solo exposto, de vegetação verde (fotossintética) e de vegetação seca e palha (não fotossintética), estimada do espectro de 285 bandas por mistura espectral (E(MC)², Ochoa et al., 2025); ou as três numa composição colorida.",
+        periodo: "uma passagem (as cenas de um dia), de agosto de 2022 em diante: a que cobre a área com menos nuvem, ou a do dia escolhido",
+        resolucao: "60 m (cenas de cerca de 75 km), posta na grade do projeto",
+        unidades: "% da célula (0 a 100); a incerteza, em pontos de %",
+        legenda: "Solo exposto em laranja e marrom; vegetação verde em verde; vegetação seca e palha em bege e marrom; mais escuro, mais da fração. Nas três em cores: vermelho é solo, verde é vegetação verde, azul é vegetação seca; branco e cinza, mistura.",
+        cuidados: "As três frações somam perto de 100% e saem de um modelo de mistura com uma biblioteca de espectros mundial: em solos escuros, sombras de relevo e cultivos jovens o erro cresce; confira com a incerteza. A máscara do EMIT tira nuvem, área construída, água e neve, mas deixa bordas de nuvem e sombras. Cada passagem é de um dia: o solo exposto depende da época (preparo, colheita, seca). A nuvem do catálogo é a da cena inteira. Pede o login Earthdata.",
+        web: "No app web: depende do login Earthdata, que o RustGIS guarda no desktop; ainda não testado no web.",
+        pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/emit-cobertura.md",
+        texto: "Cobertura da superfície (EMIT)\nA cobertura fracionada da superfície do EMIT, o espectrômetro de imagem da NASA na Estação Espacial Internacional: em cada célula, a parte de solo exposto, de vegetação verde (fotossintética) e de vegetação seca e palha (não fotossintética), estimada do espectro de 285 bandas por mistura espectral (E(MC)², Ochoa et al., 2025); ou as três numa composição colorida.\nFonte: NASA/JPL e LP DAAC.\nPeríodo: uma passagem (as cenas de um dia), de agosto de 2022 em diante: a que cobre a área com menos nuvem, ou a do dia escolhido.\nResolução ou escala: 60 m (cenas de cerca de 75 km), posta na grade do projeto.\nUnidades: % da célula (0 a 100); a incerteza, em pontos de %.\nLegenda: Solo exposto em laranja e marrom; vegetação verde em verde; vegetação seca e palha em bege e marrom; mais escuro, mais da fração. Nas três em cores: vermelho é solo, verde é vegetação verde, azul é vegetação seca; branco e cinza, mistura.\nCuidados: As três frações somam perto de 100% e saem de um modelo de mistura com uma biblioteca de espectros mundial: em solos escuros, sombras de relevo e cultivos jovens o erro cresce; confira com a incerteza. A máscara do EMIT tira nuvem, área construída, água e neve, mas deixa bordas de nuvem e sombras. Cada passagem é de um dia: o solo exposto depende da época (preparo, colheita, seca). A nuvem do catálogo é a da cena inteira. Pede o login Earthdata.\nLicença: dados da NASA de uso livre e aberto, com citação.\nCitação: EMIT L2B Fractional Cover and Uncertainty 60 m V002, doi:10.5067/EMIT/EMITL2BFRCOV.002, e V001, doi:10.5067/EMIT/EMITL2BFRCOV.001, NASA LP DAAC.\nApp web: No app web: depende do login Earthdata, que o RustGIS guarda no desktop; ainda não testado no web.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/emit-cobertura.md",
+    },
+    Ficha {
+        id: "emit-metano",
+        o_que_e: "O metano visto pelo EMIT, o espectrômetro de imagem da NASA na Estação Espacial Internacional: as plumas confirmadas (o contorno de cada pluma que a equipe do EMIT revisou) ou o realce do metano de uma passagem, a coluna acima do normal estimada por um filtro casado no infravermelho de ondas curtas.",
+        periodo: "plumas de agosto de 2022 em diante, todas as datas; o realce, de uma passagem (a que cobre a área com menos nuvem, ou a do dia escolhido)",
+        resolucao: "60 m; as plumas, como polígonos",
+        unidades: "realce em ppm·m (partes por milhão vezes metro); as plumas, sem unidade (polígonos)",
+        legenda: "Plumas em vermelho, com os campos pluma, data, hora (UTC), ano, arquivo (o GeoTIFF da pluma) e metadados (o JSON com a taxa de emissão). No realce, do amarelo-claro (0) ao vinho (1.500 ppm·m ou mais); abaixo de 0, transparente.",
+        cuidados: "O EMIT só vê plumas fortes (aterros, minas de carvão, poços e gasodutos com vazamento) e só nos dias em que passou sem nuvem: não há pluma não quer dizer que não há emissão. O realce de uma passagem tem ruído, e superfícies muito claras ou escuras imitam metano: só acima de uns 500 ppm·m, numa forma de pluma, vale olhar. Para o metano regional, use o do Sentinel-5P. O realce pede o login Earthdata; as plumas, não.",
+        web: "No app web: as plumas vêm do catálogo da NASA, que aceita pedidos do app web; o realce depende do login Earthdata. Ainda não testado no web.",
+        pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/emit-metano.md",
+        texto: "Metano (EMIT)\nO metano visto pelo EMIT, o espectrômetro de imagem da NASA na Estação Espacial Internacional: as plumas confirmadas (o contorno de cada pluma que a equipe do EMIT revisou) ou o realce do metano de uma passagem, a coluna acima do normal estimada por um filtro casado no infravermelho de ondas curtas.\nFonte: NASA/JPL e LP DAAC.\nPeríodo: plumas de agosto de 2022 em diante, todas as datas; o realce, de uma passagem (a que cobre a área com menos nuvem, ou a do dia escolhido).\nResolução ou escala: 60 m; as plumas, como polígonos.\nUnidades: realce em ppm·m (partes por milhão vezes metro); as plumas, sem unidade (polígonos).\nLegenda: Plumas em vermelho, com os campos pluma, data, hora (UTC), ano, arquivo (o GeoTIFF da pluma) e metadados (o JSON com a taxa de emissão). No realce, do amarelo-claro (0) ao vinho (1.500 ppm·m ou mais); abaixo de 0, transparente.\nCuidados: O EMIT só vê plumas fortes (aterros, minas de carvão, poços e gasodutos com vazamento) e só nos dias em que passou sem nuvem: não há pluma não quer dizer que não há emissão. O realce de uma passagem tem ruído, e superfícies muito claras ou escuras imitam metano: só acima de uns 500 ppm·m, numa forma de pluma, vale olhar. Para o metano regional, use o do Sentinel-5P. O realce pede o login Earthdata; as plumas, não.\nLicença: dados da NASA de uso livre e aberto, com citação.\nCitação: EMIT L2B Estimated Methane Plume Complexes 60 m V002, doi:10.5067/EMIT/EMITL2BCH4PLM.002, e EMIT L2B Methane Enhancement Data 60 m V003, doi:10.5067/EMIT/EMITL2BCH4ENH.003, NASA LP DAAC.\nApp web: No app web: as plumas vêm do catálogo da NASA, que aceita pedidos do app web; o realce depende do login Earthdata. Ainda não testado no web.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/emit-metano.md",
+    },
+    Ficha {
+        id: "hiper-acesso",
+        o_que_e: "Quantas cenas de cada sensor hiperespectral há no retângulo da área e como pedir cada um: o EMIT e o PACE OCI (NASA), a amostra aberta da Tanager (Planet) e o caminho de pedido do EnMAP, do PRISMA, do DESIS, do AVIRIS, do NEON e do Wyvern.",
+        periodo: "o que os catálogos têm no dia do clique",
+        resolucao: "sem resolução (uma tabela); a dos sensores vai de 1 m (aviões) a cerca de 1 km (PACE)",
+        unidades: "número de cenas no retângulo da área",
+        legenda: "Uma tabela, uma linha por sensor e produto: sensor, produto, cenas, como pedir e o comando do BrasilData que lê o dado.",
+        cuidados: "Conta as cenas que cruzam o retângulo da área, não o contorno, e com qualquer nuvem: muitas não servem. O EMIT tem duas versões da refletância, e parte das cenas da 001 repete a 002. Os catálogos dos sensores europeus (EnMAP, PRISMA, DESIS) pedem cadastro e não são consultados; o texto é o de 29/11/2026.",
+        web: "No app web: o CMR e o catálogo da Planet aceitam pedidos do app web; ainda não testado no web.",
+        pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/hiper-acesso.md",
+        texto: "Acesso aos hiperespectrais\nQuantas cenas de cada sensor hiperespectral há no retângulo da área e como pedir cada um: o EMIT e o PACE OCI (NASA), a amostra aberta da Tanager (Planet) e o caminho de pedido do EnMAP, do PRISMA, do DESIS, do AVIRIS, do NEON e do Wyvern.\nFonte: NASA (CMR), Planet.\nPeríodo: o que os catálogos têm no dia do clique.\nResolução ou escala: sem resolução (uma tabela); a dos sensores vai de 1 m (aviões) a cerca de 1 km (PACE).\nUnidades: número de cenas no retângulo da área.\nLegenda: Uma tabela, uma linha por sensor e produto: sensor, produto, cenas, como pedir e o comando do BrasilData que lê o dado.\nCuidados: Conta as cenas que cruzam o retângulo da área, não o contorno, e com qualquer nuvem: muitas não servem. O EMIT tem duas versões da refletância, e parte das cenas da 001 repete a 002. Os catálogos dos sensores europeus (EnMAP, PRISMA, DESIS) pedem cadastro e não são consultados; o texto é o de 29/11/2026.\nLicença: a tabela não tem licença própria; cada dado, a do seu sensor.\nCitação: Catálogo CMR da NASA (EMIT e PACE OCI); Tanager STAC Data, www.planet.com/data/stac, Planet Labs PBC, CC BY 4.0.\nApp web: No app web: o CMR e o catálogo da Planet aceitam pedidos do app web; ainda não testado no web.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/hiper-acesso.md",
     },
     Ficha {
         id: "nisar",

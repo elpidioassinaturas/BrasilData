@@ -10,7 +10,7 @@ Uma imagem de satélite sem nuvens da área, em cor verdadeira ou em falsa-cor, 
 
 | | |
 |---|---|
-| **Onde na aba** | Vegetação e meio ambiente › Cubo de dados do INPE. |
+| **Onde na aba** | Imagens de satélite › Cubo de dados do INPE. |
 | **Fonte** | INPE (Brazil Data Cube); ESA e USGS |
 | **Período** | Sentinel-2 desde 2018, Landsat desde 1985, até a cena mais recente; até 4 meses por imagem. |
 | **Resolução ou escala** | 10 m (Sentinel-2) ou 30 m (Landsat) |

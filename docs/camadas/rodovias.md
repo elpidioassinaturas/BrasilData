@@ -10,7 +10,7 @@ Os trechos rodoviários da Base Cartográfica Contínua do IBGE: rodovias federa
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Transportes |
+| **Onde na aba** | Território › Transportes |
 | **Fonte** | IBGE |
 | **Período** | BC250, edição 2025 |
 | **Resolução ou escala** | escala 1:250.000 (eixo das rodovias) |

@@ -10,7 +10,7 @@ As áreas urbanizadas do MapBiomas: a área no ano, a vegetação urbana, os per
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Edificações |
+| **Onde na aba** | Território › Edificações |
 | **Fonte** | MapBiomas |
 | **Período** | um ano de 1985 a 2025 (a luz noturna desde 2013); os períodos e a ilha de calor, um mapa só. |
 | **Resolução ou escala** | 30 m (Landsat) |

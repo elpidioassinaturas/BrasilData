@@ -10,7 +10,7 @@ As centrais geradoras hidrelétricas (CGH, até 5 MW) do Sistema de Informaçõe
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Energia |
+| **Onde na aba** | Território › Energia |
 | **Fonte** | ANEEL |
 | **Período** | base do SIGEL na data do pedido |
 | **Resolução ou escala** | pontos |

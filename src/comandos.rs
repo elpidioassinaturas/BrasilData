@@ -26,6 +26,7 @@ use crate::dialogos;
 use crate::dist;
 use crate::drenagem;
 use crate::emit;
+use crate::emit_l2b;
 use crate::enderecos;
 use crate::era5;
 use crate::estilo;
@@ -77,6 +78,7 @@ use crate::zoom;
 use crate::{agro, blocos, fbds, ghsl, glofas, gpw, gsw, modis};
 // A Chuva agora (PARDIG) fica em comandos/agora.rs.
 mod agora;
+mod hiper;
 use crate::{AREA, PREFIXO, TEMAS, Tema, falha_passageira, pedido_de_feicoes, tema_da_camada, tile_inexistente};
 
 /// Os nomes das camadas dos censos, depois de [`PREFIXO`].
@@ -268,6 +270,9 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "sol-radiacao" => sol_na_area(&req),
         "vento-50m" => vento_na_area(&req),
         "emit-cenas" => cenas_do_emit(&req),
+        "emit-cobertura" => hiper::cobertura_do_emit(&req),
+        "emit-metano" => hiper::metano_do_emit(&req),
+        "hiper-acesso" => hiper::acesso_hiperespectral(),
         "power-umidade" => power_na_area(&req, power::Variavel::Umidade),
         "power-evapotranspiracao" => power_na_area(&req, power::Variavel::Evapotranspiracao),
         "chuva-prevista" => chuva_prevista(&req),
@@ -2464,6 +2469,12 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": sol::CITACAO, "license": sol::LICENCA}));
         } else if emit::eh_do_emit(&n) {
             lista.push(json!({"layer": n, "source": emit::CITACAO, "license": nisar::LICENCA}));
+        } else if emit_l2b::eh_da_cobertura(&n) {
+            lista.push(json!({"layer": n, "source": emit_l2b::CITACAO_COBERTURA, "license": emit_l2b::LICENCA}));
+        } else if n == emit_l2b::PLUMAS {
+            lista.push(json!({"layer": n, "source": emit_l2b::CITACAO_PLUMAS, "license": emit_l2b::LICENCA}));
+        } else if emit_l2b::eh_do_metano(&n) {
+            lista.push(json!({"layer": n, "source": emit_l2b::CITACAO_REALCE, "license": emit_l2b::LICENCA}));
         } else if vento::eh_do_vento(&n) {
             lista.push(json!({"layer": n, "source": vento::CITACAO, "license": sol::LICENCA}));
         } else if let Some((v, _, _)) = power::ler_camada(&n) {
@@ -3292,7 +3303,7 @@ fn baixar_inteiros(pedidos: &[(&str, &str)], ha: &[String]) -> Result<usize, Str
                 if e.starts_with("o RustGIS acabou de ler") {
                     e
                 } else if e.contains("token") || e.contains("401") || e.contains("Earthdata") {
-                    format!("{e}. Os dados do ASF pedem o login Earthdata: Início › Dados web › NASA Earthaccess › Earthdata Login")
+                    format!("{e}. Os dados da NASA pedem o login Earthdata: Início › Dados web › NASA Earthaccess › Earthdata Login")
                 } else {
                     e
                 }
@@ -3308,6 +3319,11 @@ fn baixar_inteiros(pedidos: &[(&str, &str)], ha: &[String]) -> Result<usize, Str
 /// por script), a área (que tem de existir e caber, `o_que` diz de quem é o limite) e o login
 /// Earthdata.
 fn area_do_asf(req: &Request, o_que: &str) -> Result<PedidoAsf, String> {
+    area_com_login(req, o_que, "do ASF")
+}
+
+/// [`area_do_asf`] para os arquivos de outro centro de dados da NASA (`daac`, como "do LP DAAC").
+fn area_com_login(req: &Request, o_que: &str, daac: &str) -> Result<PedidoAsf, String> {
     let celula = req.f64("celula");
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
@@ -3331,7 +3347,7 @@ fn area_do_asf(req: &Request, o_que: &str) -> Result<PedidoAsf, String> {
         && s["token"].as_bool() == Some(false)
     {
         return Err(format!(
-            "{o_que} do ASF pede o login Earthdata, que é grátis: crie um token em urs.earthdata.nasa.gov (Generate Token) e cole-o no RustGIS, em Início › Dados web › NASA Earthaccess › Earthdata Login"
+            "{o_que} {daac} pede o login Earthdata, que é grátis: crie um token em urs.earthdata.nasa.gov (Generate Token) e cole-o no RustGIS, em Início › Dados web › NASA Earthaccess › Earthdata Login"
         ));
     }
     Ok(PedidoAsf { c, celula, dia })
@@ -11982,8 +11998,8 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
         .flatten()
         .filter(|l| l["visible"].as_bool() != Some(false))
         .filter_map(|l| l["name"].as_str())
-        // A tabela do botão Fontes, que vem para cima, não é dado.
-        .filter(|n| n.starts_with(PREFIXO) && ![AREA, GRADE, DESENHO, FONTES].contains(n))
+        // A tabela do botão Fontes, que vem para cima, não é dado; nem a do acesso aos hiperespectrais.
+        .filter(|n| n.starts_with(PREFIXO) && ![AREA, GRADE, DESENHO, FONTES, emit_l2b::TABELA_ACESSO].contains(n))
         .map(str::to_string)
         .collect();
     // Os mapas do BrasilData para ver: os desenhados por cima de uma camada (`over`: as cartas do
@@ -12100,8 +12116,10 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
         let _ = host::run("style.new", json!({"layer": principal, "name": estilo::guardado(&principal)}));
     }
     // Um polígono de referência maior que a área (municípios, regiões, bacias...) pintaria a folha
-    // inteira de uma cor: fica com um véu claro, o contorno e o nome de cada feição.
+    // inteira de uma cor: fica com um véu claro, o contorno e o nome de cada feição. As plumas de
+    // metano passam da área, mas são o dado: ficam com a cor delas.
     else if let Some(l) = dados
+        && principal != emit_l2b::PLUMAS
         && layout::referencia_maior(l, c)
     {
         host::run("layer.color", json!({"layer": principal, "color": "#B07AA133"}))?;

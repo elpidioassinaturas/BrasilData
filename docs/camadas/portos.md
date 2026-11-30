@@ -10,7 +10,7 @@ As instalações portuárias do Brasil cadastradas na ANTAQ: os portos organizad
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Transportes |
+| **Onde na aba** | Território › Transportes |
 | **Fonte** | ANTAQ |
 | **Período** | a base da ANTAQ (atualizada a cada trimestre) na cópia da Infra S.A. (consultada em 27/11/2026). |
 | **Resolução ou escala** | pontos (a posição da instalação) |

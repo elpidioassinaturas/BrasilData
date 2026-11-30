@@ -10,7 +10,7 @@ A composição temporal do NISAR: a mediana do HH no vermelho, a mediana do HV n
 
 | | |
 |---|---|
-| **Onde na aba** | Vegetação e meio ambiente › Uso e cobertura. |
+| **Onde na aba** | Imagens de satélite › Radar |
 | **Fonte** | NASA/JPL e ISRO (ASF DAAC) |
 | **Período** | as passagens mais recentes da mesma trilha (de 2 a 8, uma a cada 12 dias). |
 | **Resolução ou escala** | 20 m |

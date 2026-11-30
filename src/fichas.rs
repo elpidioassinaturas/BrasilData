@@ -64,6 +64,12 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "vento-50m"
     } else if crate::emit::eh_do_emit(nome) {
         "emit-cenas"
+    } else if crate::emit_l2b::eh_da_cobertura(nome) {
+        "emit-cobertura"
+    } else if crate::emit_l2b::eh_do_metano(nome) {
+        "emit-metano"
+    } else if nome == crate::emit_l2b::TABELA_ACESSO {
+        "hiper-acesso"
     } else if let Some((v, _, _)) = crate::power::ler_camada(nome) {
         v.comando()
     } else if risco_fogo::mes_da_camada(nome).is_some() {
@@ -193,6 +199,12 @@ mod tests {
             ("BrasilData: Radar VV em dB (Sentinel-1, 26/10/2026)", "radar"),
             ("BrasilData: Vento a 50 m (NASA POWER)", "vento-50m"),
             ("BrasilData: Cenas do EMIT de 2024 com até 30% de nuvem (NASA)", "emit-cenas"),
+            ("BrasilData: Solo exposto, % (EMIT, 04/07/2024)", "emit-cobertura"),
+            ("BrasilData: Incerteza da fração de vegetação verde, % (EMIT, 04/07/2024)", "emit-cobertura"),
+            ("BrasilData: Cobertura da superfície: solo, verde e seca (EMIT, 04/07/2024)", "emit-cobertura"),
+            ("BrasilData: Realce do metano, ppm·m (EMIT, 04/07/2024)", "emit-metano"),
+            (crate::emit_l2b::PLUMAS, "emit-metano"),
+            (crate::emit_l2b::TABELA_ACESSO, "hiper-acesso"),
             ("BrasilData: Vento a 50 m em março (NASA POWER)", "vento-50m"),
             ("BrasilData: Anomalia da umidade do solo nas raízes, setembro de 2024 (NASA POWER)", "power-umidade"),
             ("BrasilData: Evapotranspiração, média do ano (NASA POWER)", "power-evapotranspiracao"),

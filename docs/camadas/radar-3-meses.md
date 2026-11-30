@@ -10,7 +10,7 @@ Uma composição colorida multitemporal do radar Sentinel-1 em 10 m: a mediana d
 
 | | |
 |---|---|
-| **Onde na aba** | Vegetação e meio ambiente › Uso e cobertura. |
+| **Onde na aba** | Imagens de satélite › Radar |
 | **Fonte** | Microsoft Planetary Computer (Catalyst; ESA Copernicus). |
 | **Período** | 3 meses desde 10/2014, em até 2 anos; cada mês, 2 a 4 passagens da mesma órbita. |
 | **Resolução ou escala** | 10 m |

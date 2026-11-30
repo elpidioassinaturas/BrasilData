@@ -10,7 +10,7 @@ O retroespalhamento do radar de banda L do NISAR na polarização escolhida na j
 
 | | |
 |---|---|
-| **Onde na aba** | Vegetação e meio ambiente › Uso e cobertura. |
+| **Onde na aba** | Imagens de satélite › Radar |
 | **Fonte** | NASA/JPL e ISRO (ASF DAAC) |
 | **Período** | a passagem mais recente, ou a do dia escolhido. |
 | **Resolução ou escala** | 20 m |

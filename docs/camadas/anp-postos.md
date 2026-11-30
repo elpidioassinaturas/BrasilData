@@ -10,7 +10,7 @@ Os postos revendedores de combustível autorizados pela ANP.
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Petróleo e gás |
+| **Onde na aba** | Território › Petróleo e gás |
 | **Fonte** | ANP |
 | **Período** | cadastro da ANP na data do pedido |
 | **Resolução ou escala** | pontos (coordenada do endereço) |

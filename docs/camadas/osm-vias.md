@@ -10,7 +10,7 @@ As ruas e estradas do OpenStreetMap, pela classe da via (o highway do OSM): auto
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Transportes |
+| **Onde na aba** | Território › Transportes |
 | **Fonte** | OpenStreetMap (pelo Overture Maps Foundation). |
 | **Período** | a versão mais recente do tema de transportes do Overture Maps (atualizado todo mês com o OSM). |
 | **Resolução ou escala** | o eixo de cada via mapeada pelos colaboradores do OSM (detalhe de rua). |

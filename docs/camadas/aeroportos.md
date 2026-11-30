@@ -10,7 +10,7 @@ Os aeroportos e aeródromos públicos do Brasil, do Cadastro de Aeródromos da A
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Transportes |
+| **Onde na aba** | Território › Transportes |
 | **Fonte** | ANAC |
 | **Período** | o cadastro na cópia da Infra S.A. (consultada em 27/11/2026). |
 | **Resolução ou escala** | pontos (a posição do aeródromo) |

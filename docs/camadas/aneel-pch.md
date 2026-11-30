@@ -10,7 +10,7 @@ As pequenas centrais hidrelétricas (PCH, de 5 a 50 MW) do Sistema de Informaç�
 
 | | |
 |---|---|
-| **Onde na aba** | Infraestrutura › Energia |
+| **Onde na aba** | Território › Energia |
 | **Fonte** | ANEEL |
 | **Período** | base do SIGEL na data do pedido |
 | **Resolução ou escala** | pontos |
