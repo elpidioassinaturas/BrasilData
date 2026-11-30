@@ -1050,6 +1050,32 @@
       ]
     },
     {
+      "id": "fbds-hidrografia",
+      "label": "Hidrografia em alta resolução (FBDS)",
+      "help": "A hidrografia do Mapeamento em Alta Resolução dos Biomas Brasileiros da FBDS (Fundação Brasileira para o Desenvolvimento Sustentável), na escala 1:25.000, vetorizada de imagens de satélite de alta resolução: os rios de margem simples (linhas) e de margem dupla (polígonos dos rios com mais de 10 m), as massas d'água naturais e artificiais, as nascentes e, à escolha, a APP ripária (faixas de 30, 50 ou 100 m) e o uso do solo dentro dela. Os shapefiles de cada município da área (até 20), lidos do repositório geo.fbds.org.br, juntados e recortados pelo contorno. Todo o país, menos o Pampa (RS) e parte do Pantanal. Em Minas Gerais, com o servidor da FBDS fora do ar ou no app web (que ele recusa), as camadas de água vêm da cópia da IDE-Sisema (sem as APPs); fora de MG, só no app desktop. Uso irrestrito, com a citação da FBDS. Período: imagens de 2013 em diante; arquivos atualizados até 2023 (os metadados da FBDS dão o período de 2013 a 30/04/2023). Resolução ou escala: escala 1:25.000. Unidades: sem unidade (linhas, polígonos e pontos); comprimento dos rios em km (COMP_KM), áreas em ha (AREA_HA), largura da APP em m (APP_M). Licença: uso irrestrito (metadados da FBDS: restrições legais irrestrito), com a citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/fbds-hidrografia.md",
+      "icon": "line_layer",
+      "params": "{\"camada\"?: \"hidrografia\" (padrão: rios, massas d'água e nascentes) | \"rios-simples\" | \"rios-duplos\" | \"massas\" | \"nascentes\" | \"app\" | \"app-uso\"}",
+      "form": [
+        {
+          "name": "camada",
+          "label": "Camada",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Hidrografia: rios, massas d'água e nascentes",
+            "Rios de margem simples (linhas)",
+            "Rios de margem dupla (polígonos)",
+            "Massas d'água",
+            "Nascentes",
+            "APP dos cursos d'água e nascentes",
+            "Uso do solo na APP"
+          ],
+          "default": "Hidrografia: rios, massas d'água e nascentes",
+          "help": "A hidrografia traz as quatro camadas de água; a APP e o uso do solo na APP vêm à parte."
+        }
+      ]
+    },
+    {
       "id": "censo-agro",
       "label": "Censo Agropecuário 2017 (IBGE)",
       "help": "Do Censo Agropecuário de 2017 (IBGE): estabelecimentos e agricultura familiar, utilização das terras (lavouras, pastagens e matas, ha), bovinos, pessoal ocupado, tratores, irrigação, uso de agrotóxicos, energia elétrica, orientação técnica e valor da produção (mil R$). Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem; o painel Fontes diz o que é cada campo. Período: 2017 (período de referência de 01/10/2016 a 30/09/2017). Resolução ou escala: município. Unidades: número de estabelecimentos; ha; cabeças; pessoas; mil R$. Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/censo-agro.md",
@@ -4897,7 +4923,8 @@
             "items": [
               "drenagem",
               "massas-dagua",
-              "ana-bho"
+              "ana-bho",
+              "fbds-hidrografia"
             ]
           },
           {
