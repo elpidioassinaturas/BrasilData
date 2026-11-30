@@ -195,7 +195,13 @@ pub struct Cena<'a> {
 /// O instante inicial de uma cena (`20240318T165039`, aqui 20240318165039), do nome: o mesmo nas duas
 /// versões.
 fn instante(nome: &str) -> Option<u64> {
-    let t = nome.as_bytes().get(17..32)?;
+    instante_em(nome, 17)
+}
+
+/// [`instante`] de um nome em que ele começa no byte `inicio` (o tamanho do prefixo, como
+/// `EMIT_L2B_FRCOV_002_`): o do nível 2B ([`crate::emit_l2b`]).
+pub(crate) fn instante_em(nome: &str, inicio: usize) -> Option<u64> {
+    let t = nome.as_bytes().get(inicio..inicio + 15)?;
     let mut v = 0;
     for (i, b) in t.iter().enumerate() {
         match b {
@@ -209,7 +215,7 @@ fn instante(nome: &str) -> Option<u64> {
 
 /// As linhas do CSV na resposta crua (com as quebras escapadas, `\n`). A procura é pela barra, que
 /// quase não aparece no texto, e não por `"\\n"`: esta, byte a byte, custaria a cota do comando.
-fn linhas(texto: &str) -> impl Iterator<Item = &str> {
+pub(crate) fn linhas(texto: &str) -> impl Iterator<Item = &str> {
     let mut resto = texto;
     std::iter::from_fn(move || {
         if resto.is_empty() {
@@ -236,7 +242,7 @@ fn linhas(texto: &str) -> impl Iterator<Item = &str> {
 /// O que se usa de uma linha do CSV: o nome, que é o primeiro campo, e a nuvem (%), que é o
 /// antepenúltimo. Lidos pelas pontas: no meio há uns 500 bytes de endereços, e separar todos os campos
 /// passava da cota de instruções do comando no Brasil.
-fn da_linha(linha: &str) -> Option<(&str, u32)> {
+pub(crate) fn da_linha(linha: &str) -> Option<(&str, u32)> {
     let b = linha.as_bytes();
     let antes = |ate: usize| b[..ate].iter().rposition(|c| *c == b',');
     let nome = linha.get(..b.iter().position(|c| *c == b',')?)?;
@@ -279,6 +285,11 @@ fn depois<'a>(texto: &'a str, marca: &str, salto: usize) -> Option<&'a str> {
 
 /// O instante inicial e o contorno de cada cena das páginas do KML, em ordem de instante.
 fn placas<'a>(paginas: &[&'a str]) -> Vec<(u64, &'a str)> {
+    placas_em(paginas, 17)
+}
+
+/// [`placas`] de nomes em que o instante começa no byte `inicio` ([`instante_em`]).
+pub(crate) fn placas_em<'a>(paginas: &[&'a str], inicio: usize) -> Vec<(u64, &'a str)> {
     let mut v = Vec::with_capacity(paginas.len() * POR_PAGINA);
     for pagina in paginas {
         let mut resto = *pagina;
@@ -287,7 +298,7 @@ fn placas<'a>(paginas: &[&'a str]) -> Vec<(u64, &'a str)> {
             let Some(fim) = t.find('<') else { break };
             let Some(c) = depois(&t[fim..], "<coordinates>", ENTRE[0].len()) else { break };
             let Some(fim_c) = c.find('<') else { break };
-            if let Some(quando) = instante(&t[..fim]) {
+            if let Some(quando) = instante_em(&t[..fim], inicio) {
                 v.push((quando, &c[..fim_c]));
             }
             resto = &c[fim_c..];
@@ -299,7 +310,7 @@ fn placas<'a>(paginas: &[&'a str]) -> Vec<(u64, &'a str)> {
 }
 
 /// O lugar da cena que começa em `quando` entre as `placas`.
-fn lugar(placas: &[(u64, &str)], quando: u64) -> Option<usize> {
+pub(crate) fn lugar(placas: &[(u64, &str)], quando: u64) -> Option<usize> {
     placas.binary_search_by_key(&quando, |p| p.0).ok()
 }
 

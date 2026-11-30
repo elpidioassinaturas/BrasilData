@@ -3,16 +3,22 @@
 //! de cada cena (EMITL2BCH4ENH) e as plumas confirmadas (EMITL2BCH4PLM).
 //!
 //! - **De onde:** a busca do CMR (`cmr.earthdata.nasa.gov`, aberta e com CORS), pelo retângulo da
-//!   área, em JSON: o contorno, a data, a nuvem e os endereços dos arquivos de cada cena. Os arquivos
-//!   ficam no LP DAAC e pedem o login Earthdata, que o RustGIS guarda e manda (`*.earthdatacloud`).
+//!   área, como no [`crate::emit`]: o CSV dá o nome, a nuvem e a pasta dos arquivos (uns 2 KB por
+//!   cena), e o KML o contorno (uns 360 bytes). O JSON, com tudo, passa de 7 KB por cena: numa
+//!   mesorregião seriam uns 10 MB lidos pelo plugin, acima da cota de instruções do comando. Os
+//!   endereços dos GeoTIFFs saem do nome da cena ([`Cena::arquivo`]). Os arquivos ficam no LP DAAC e
+//!   pedem o login Earthdata, que o RustGIS guarda e manda (`*.earthdatacloud`).
 //! - **As versões:** a cobertura tem a V002 (2026) e a V001; o realce, a V003 e a V002. Uma cena que
-//!   tem as duas (o mesmo instante inicial) entra uma vez, com a versão nova; a velha só completa.
+//!   a versão nova tem (o mesmo instante inicial, qualquer que seja a nuvem dela) não entra pela
+//!   velha: o KML da versão nova vem sem o limite de nuvem, para dizer o que ela tem. As versões
+//!   discordam da nuvem, e uma cena que a nova dá por nublada não volta pela velha.
 //! - **A passagem:** as cenas do mesmo dia (UTC), que a Estação faz em faixas de uns 75 km. Vale a
 //!   que cobre a área ([`COBRE`]) com menos nuvem, e, na mesma nuvem, a mais recente; ou a do dia
 //!   pedido. A nuvem é a da cena inteira, do catálogo; a máscara de qualidade tira a da área.
 //! - **A máscara da cobertura** (`FRCOVQC`): 0 é célula válida; 1 nuvem, 2 área construída, 3 água,
 //!   4 neve ou gelo, -9999 sem dado (o ATBD do `emit-sds-frcov`). O plugin deixa só o 0.
-//! - **As plumas** vêm como contornos, do próprio catálogo (sem login): o JSON de cada uma, com a
+//! - **As plumas** vêm como contornos, do próprio catálogo (sem login), em JSON: são poucas (umas
+//!   150 no Brasil), e várias têm o mesmo instante, que o KML não separa. O JSON de cada uma, com a
 //!   taxa de emissão, e o GeoTIFF dela ficam nos campos.
 
 use serde_json::{Value, json};
@@ -23,11 +29,18 @@ use crate::datas::Data;
 /// A busca de cenas do CMR.
 const BUSCA: &str = "https://cmr.earthdata.nasa.gov/search/granules.json";
 
-/// Cenas por página: o JSON tem uns 6,6 KB por cena, e o `host.fetch` aceita até 2 MB.
-pub const POR_PAGINA: usize = 250;
+/// Plumas por página no JSON: uns 8 KB cada uma (o contorno é detalhado), e o `host.fetch` aceita
+/// até 2 MB.
+pub const POR_PAGINA: usize = 100;
 
-/// O máximo de páginas de cada versão: numa mesorregião, umas 1.500 cenas.
-pub const MAX_PAGINAS: usize = 6;
+/// Cenas por página do CSV (uns 2 KB cada) e do KML (uns 360 bytes).
+pub fn por_pagina(formato: &str) -> usize {
+    if formato == "csv" { 400 } else { 2000 }
+}
+
+/// O máximo de páginas de cada lista: 3.200 cenas de uma versão no CSV, numa área de até uns
+/// 400 km, onde o comando para antes (o limite do [`crate::radar::cabe`]).
+pub const MAX_PAGINAS: usize = 8;
 
 /// O limite de nuvem da busca sem dia pedido, em %: as passagens mais nubladas quase nunca cobrem a
 /// área, e a lista fica menor. Sem nenhuma abaixo dele, o comando pede de novo sem o limite.
@@ -210,9 +223,101 @@ pub fn url_busca(colecao: (&str, &str), c: [f64; 4], nuvem: Option<u32>, dia: Op
     u
 }
 
-/// Se a página `r` da busca veio cheia (pode haver outra).
+/// Se a página `r` da busca em JSON veio cheia (pode haver outra).
 pub fn cheia(r: &Value) -> bool {
     r["feed"]["entry"].as_array().is_some_and(|e| e.len() >= POR_PAGINA)
+}
+
+/// Uma página da lista da coleção `colecao` em `formato` (`csv` ou `kml`) no retângulo `c`: só as
+/// cenas de até `nuvem`% de nuvem, se dado, e só as do dia `dia`, se dado.
+pub fn url_lista(colecao: (&str, &str), formato: &str, c: [f64; 4], nuvem: Option<u32>, dia: Option<Data>, pagina: usize) -> String {
+    let base = url_busca(colecao, c, nuvem, dia, pagina).replacen("granules.json", &format!("granules.{formato}"), 1);
+    base.replacen(&format!("page_size={POR_PAGINA}"), &format!("page_size={}", por_pagina(formato)), 1)
+}
+
+/// O começo do nome das cenas da coleção, até o instante: `EMIT_L2B_FRCOV_002_`.
+pub fn prefixo(colecao: (&str, &str)) -> String {
+    format!("EMIT_L2B_{}_{}_", colecao.0.trim_start_matches("EMITL2B"), colecao.1)
+}
+
+/// Quantas cenas uma página da lista tem: as linhas do CSV com o `prefixo`, ou os lugares do KML.
+pub fn quantas(formato: &str, texto: &str, prefixo: &str) -> usize {
+    match formato {
+        "csv" => crate::emit::linhas(texto).filter(|l| l.starts_with(prefixo)).count(),
+        _ => texto.matches("<Placemark>").count(),
+    }
+}
+
+/// As listas de uma versão: as páginas do CSV (com o limite de nuvem) e as do KML (na versão mais
+/// nova, sem ele).
+pub struct Listas<'a> {
+    pub colecao: (&'static str, &'static str),
+    pub csv: Vec<&'a str>,
+    pub kml: Vec<&'a str>,
+}
+
+/// A data e a hora de um instante `aaaammddhhmmss`.
+fn do_instante(q: u64) -> (Data, String) {
+    let d = |div: u64, m: u64| (q / div) % m;
+    let data = Data { ano: (q / 10_000_000_000) as i64, mes: d(100_000_000, 100) as u32, dia: d(1_000_000, 100) as u32 };
+    (data, format!("{:02}:{:02}", d(10_000, 100), d(100, 100)))
+}
+
+/// O contorno do KML (`lon,lat lon,lat …`) como um anel.
+fn anel_do_kml(contorno: &str) -> Vec<(f64, f64)> {
+    contorno
+        .split_ascii_whitespace()
+        .filter_map(|p| {
+            let mut q = p.split(',');
+            Some((q.next()?.parse().ok()?, q.next()?.parse().ok()?))
+        })
+        .collect()
+}
+
+/// A pasta dos arquivos da cena numa linha do CSV: `lp-prod-protected/EMITL2BFRCOV.002` (a V001
+/// da cobertura fica em `lp-prod-public`).
+fn pasta(linha: &str) -> Option<&str> {
+    let k = linha.find("/lp-prod-")? + 1;
+    let fim = linha[k..].find("/EMIT_L2B_")?;
+    Some(&linha[k..k + fim])
+}
+
+/// As cenas das listas de cada versão (`versoes`, da nova para a velha): uma cena cujo instante uma
+/// versão mais nova tem (no KML dela, sem limite de nuvem) não entra.
+pub fn cenas_das_listas(versoes: &[Listas]) -> Vec<Cena> {
+    let mut lista: Vec<Cena> = Vec::new();
+    let mut novas: Vec<Vec<(u64, &str)>> = Vec::new();
+    for v in versoes {
+        let pre = prefixo(v.colecao);
+        let placas = crate::emit::placas_em(&v.kml, pre.len());
+        let versao = v.colecao.1.parse::<u32>().unwrap_or(0);
+        let mut vistos = vec![false; placas.len()];
+        for t in &v.csv {
+            for linha in crate::emit::linhas(t).filter(|l| l.starts_with(&pre)) {
+                let Some((nome, nuvem)) = crate::emit::da_linha(linha) else { continue };
+                let Some(quando) = crate::emit::instante_em(nome, pre.len()) else { continue };
+                let Some(i) = crate::emit::lugar(&placas, quando) else { continue };
+                if std::mem::replace(&mut vistos[i], true) || novas.iter().any(|p| crate::emit::lugar(p, quando).is_some()) {
+                    continue;
+                }
+                let Some(pasta) = pasta(linha) else { continue };
+                let (data, hora) = do_instante(quando);
+                lista.push(Cena {
+                    titulo: nome.to_string(),
+                    versao,
+                    instante: quando,
+                    data,
+                    hora,
+                    nuvem: f64::from(nuvem),
+                    aneis: vec![anel_do_kml(placas[i].1)],
+                    arquivos: Vec::new(),
+                    pasta: pasta.to_string(),
+                });
+            }
+        }
+        novas.push(placas);
+    }
+    lista
 }
 
 /// Uma cena do catálogo.
@@ -231,16 +336,25 @@ pub struct Cena {
     pub nuvem: f64,
     /// Os anéis do contorno, em (longitude, latitude).
     pub aneis: Vec<Vec<(f64, f64)>>,
-    /// Os endereços dos arquivos (https).
+    /// Os endereços dos arquivos (https), quando vêm no JSON (as plumas).
     pub arquivos: Vec<String>,
+    /// A pasta dos arquivos no LP DAAC, quando vem do CSV ([`cenas_das_listas`]).
+    pub pasta: String,
 }
 
 impl Cena {
     /// O endereço do GeoTIFF de meio de nome `meio` (`FRCOVPV`, `CH4ENH`…). O `_` depois do meio
-    /// separa o `FRCOVPV` do `FRCOVPVUNC`, e o `CH4ENH` do `CH4ENHD1`.
-    pub fn arquivo(&self, meio: &str) -> Option<&str> {
+    /// separa o `FRCOVPV` do `FRCOVPVUNC`, e o `CH4ENH` do `CH4ENHD1`. Das listas, ele sai do nome da
+    /// cena com o meio no lugar do produto (`EMIT_L2B_FRCOV_002_…` dá `EMIT_L2B_FRCOVPV_002_….tif`),
+    /// na pasta dela.
+    pub fn arquivo(&self, meio: &str) -> Option<String> {
+        if self.arquivos.is_empty() && !self.pasta.is_empty() {
+            let produto = self.titulo.split('_').nth(2)?;
+            let nome = self.titulo.replacen(&format!("_{produto}_"), &format!("_{meio}_"), 1);
+            return Some(format!("https://data.lpdaac.earthdatacloud.nasa.gov/{}/{}/{nome}.tif", self.pasta, self.titulo));
+        }
         let marca = format!("/EMIT_L2B_{meio}_");
-        self.arquivos.iter().map(String::as_str).find(|u| u.contains(&marca) && u.ends_with(".tif"))
+        self.arquivos.iter().find(|u| u.contains(&marca) && u.ends_with(".tif")).cloned()
     }
 
     /// O endereço do JSON de metadados da pluma (com a taxa de emissão).
@@ -314,6 +428,7 @@ pub fn cenas(respostas: &[(u32, &Value)]) -> Vec<Cena> {
                 nuvem,
                 aneis: poligonos,
                 arquivos,
+                pasta: String::new(),
             });
         }
     }
@@ -423,9 +538,14 @@ pub fn escolher(passagens: &[Passagem], dia: Option<Data>) -> Option<&Passagem> 
     passagens.iter().max_by(|a, b| a.cobertura.total_cmp(&b.cobertura).then(b.nuvem.total_cmp(&a.nuvem)))
 }
 
-/// As outras passagens boas, para o aviso: até `n` das que cobrem a área, as menos nubladas.
+/// O limite de nuvem das outras passagens que o aviso lista, em %.
+pub const NUVEM_LIMPA: f64 = 20.0;
+
+/// As outras passagens boas, para o aviso: até `n` das que cobrem a área com até [`NUVEM_LIMPA`]% de
+/// nuvem, as menos nubladas.
 pub fn outras(passagens: &[Passagem], escolhida: Data, n: usize) -> Vec<String> {
-    let mut v: Vec<&Passagem> = passagens.iter().filter(|p| p.cobertura >= COBRE && p.data != escolhida).collect();
+    let mut v: Vec<&Passagem> =
+        passagens.iter().filter(|p| p.cobertura >= COBRE && p.nuvem <= NUVEM_LIMPA && p.data != escolhida).collect();
     v.sort_by(|a, b| a.nuvem.total_cmp(&b.nuvem).then(b.data.cmp(&a.data)));
     v.into_iter().take(n).map(|p| format!("{} ({:.0}% de nuvem)", p.data.texto(), p.nuvem)).collect()
 }
@@ -494,6 +614,78 @@ mod tests {
     fn quadrado(lon: f64, lat: f64) -> String {
         let p = [(lon, lat), (lon + 1.0, lat), (lon + 1.0, lat + 1.0), (lon, lat + 1.0), (lon, lat)];
         p.iter().map(|(x, y)| format!("{y} {x}")).collect::<Vec<_>>().join(" ")
+    }
+
+    /// Uma página de CSV como a resposta crua a traz (as quebras escapadas), com as cenas
+    /// (nome, pasta, nuvem).
+    fn csv(cenas: &[(&str, &str, u32)]) -> String {
+        let mut t =
+            String::from("Granule UR,Producer Granule ID,Start Time,End Time,Online Access URLs,Browse URLs,Cloud Cover,Day/Night,Size\\n");
+        for (n, pasta, nuvem) in cenas {
+            t.push_str(&format!(
+                "{n},,2024-07-04T12:27:02.000Z,2024-07-04T12:27:14.000Z,\\\"https://data.lpdaac.earthdatacloud.nasa.gov/{pasta}/{n}/x.tif\\\",\\\"https://d/{n}.png\\\",{nuvem},DAY,120.6\\n"
+            ));
+        }
+        t
+    }
+
+    /// Uma página de KML com o contorno (um quadrado de 1°) de cada nome.
+    fn kml(nomes: &[&str]) -> String {
+        let mut t = String::from("<?xml version=\\\"1.0\\\"?><kml><Document>");
+        for n in nomes {
+            t.push_str(&format!(
+                "<Placemark><name>{n}</name><styleUrl>#geodetic_style</styleUrl><Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing><coordinates>-43.0,-21.0 -42.0,-21.0 -42.0,-20.0 -43.0,-20.0 -43.0,-21.0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>"
+            ));
+        }
+        t.push_str("</Document></kml>");
+        t
+    }
+
+    #[test]
+    fn as_listas_csv_e_kml_e_a_versao_nova_mesmo_nublada() {
+        let (a2, b2) = ("EMIT_L2B_FRCOV_002_20240704T122714", "EMIT_L2B_FRCOV_002_20240912T181913");
+        let (a1, c1) = ("EMIT_L2B_FRCOV_001_20240704T122714_2418608_052", "EMIT_L2B_FRCOV_001_20251120T143026_2532409_037");
+        let p2 = "lp-prod-protected/EMITL2BFRCOV.002";
+        let p1 = "lp-prod-public/EMITL2BFRCOV.001";
+        // A V002 tem a cena A com 70% de nuvem: fora do CSV (limite de 60%), mas no KML sem limite.
+        let (csv2, kml2) = (csv(&[(b2, p2, 10)]), kml(&[a2, b2]));
+        // A V001 dá a mesma cena A com 50%: não entra, porque a V002 a tem.
+        let (csv1, kml1) = (csv(&[(a1, p1, 50), (c1, p1, 5)]), kml(&[a1, c1]));
+        let l = cenas_das_listas(&[
+            Listas { colecao: ("EMITL2BFRCOV", "002"), csv: vec![&csv2], kml: vec![&kml2] },
+            Listas { colecao: ("EMITL2BFRCOV", "001"), csv: vec![&csv1], kml: vec![&kml1] },
+        ]);
+        let nomes: Vec<&str> = l.iter().map(|c| c.titulo.as_str()).collect();
+        assert_eq!(nomes, [b2, c1]);
+        assert_eq!((l[0].versao, l[0].nuvem, l[0].hora.as_str()), (2, 10.0, "18:19"));
+        assert_eq!(l[1].data, Data { ano: 2025, mes: 11, dia: 20 });
+        assert_eq!(l[0].aneis[0][1], (-42.0, -21.0));
+        assert_eq!(
+            l[0].arquivo("FRCOVBARE").as_deref(),
+            Some(
+                "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/EMITL2BFRCOV.002/EMIT_L2B_FRCOV_002_20240912T181913/EMIT_L2B_FRCOVBARE_002_20240912T181913.tif"
+            )
+        );
+        assert_eq!(
+            l[1].arquivo("FRCOVQC").as_deref(),
+            Some(
+                "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-public/EMITL2BFRCOV.001/EMIT_L2B_FRCOV_001_20251120T143026_2532409_037/EMIT_L2B_FRCOVQC_001_20251120T143026_2532409_037.tif"
+            )
+        );
+        assert_eq!(quantas("csv", &csv1, &prefixo(("EMITL2BFRCOV", "001"))), 2);
+        assert_eq!(quantas("kml", &kml2, ""), 2);
+        // O realce: o meio é o próprio produto.
+        let r = Cena {
+            titulo: "EMIT_L2B_CH4ENH_003_20240201T110845".into(),
+            pasta: "lp-prod-protected/EMITL2BCH4ENH.003".into(),
+            ..l[0].clone()
+        };
+        assert!(
+            r.arquivo("CH4ENH")
+                .is_some_and(|u| u.ends_with("/EMIT_L2B_CH4ENH_003_20240201T110845/EMIT_L2B_CH4ENH_003_20240201T110845.tif"))
+        );
+        assert!(url_lista(("EMITL2BFRCOV", "002"), "csv", [-43.0, -21.0, -42.5, -20.5], Some(60), None, 1).contains("granules.csv?"));
+        assert!(url_lista(("EMITL2BFRCOV", "002"), "kml", [0.0; 4], None, None, 1).contains("page_size=2000"));
     }
 
     #[test]

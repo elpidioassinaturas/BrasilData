@@ -535,7 +535,8 @@ LOGIN_EARTHDATA = {
     "radar",
     "nisar", "nisar-cor", "nisar-tempo",
     "dist",
-    "emit-cobertura", "emit-metano",
+    # O metano pede o login só no realce (as plumas vêm do catálogo, sem ele): fica de fora.
+    "emit-cobertura",
 }
 
 # Os que pedem o do Copernicus Data Space.
@@ -1050,7 +1051,7 @@ EM_MENUS = [
         {
             "id": "emit-cobertura",
             "label": "Cobertura da superfície (EMIT)",
-            "help": "A cobertura fracionada da superfície do EMIT (NASA/JPL, na Estação Espacial), 60 m: em cada célula, a parte, em %, de solo exposto, de vegetação verde (fotossintética) ou de vegetação seca e palha (não fotossintética), estimada do espectro de 285 bandas por mistura espectral; ou as três em cores (solo no vermelho, verde no verde, seca no azul). Vem a passagem (as cenas de um dia) que cobre a área com menos nuvem, ou a do dia escolhido, sem as células que a máscara do EMIT marca como nuvem, área construída, água ou neve, posta na grade do projeto e recortada pela área. A incerteza de cada fração também pode vir. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. As três em cores precisam do GeoLibre",
+            "help": "A cobertura fracionada do EMIT (NASA), 60 m: a parte de cada célula, em %, de solo exposto, de vegetação verde ou de vegetação seca e palha, ou as três em cores. Da passagem que cobre a área com menos nuvem (ou a do dia escolhido), sem nuvem, área construída e água, recortada pela área. Pede o login Earthdata (Início › Dados web › NASA Earthaccess); as três em cores, o GeoLibre",
             "icon": "dra",
             "params": "{\"fracao\"?: \"solo\" (padrão) | \"verde\" | \"seca\" | \"cores\", \"incerteza\"?: true para trazer também a incerteza da fração, \"data\"?: \"dd/mm/aaaa\", a passagem desse dia (padrão: a que cobre a área com menos nuvem), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
             "form": [
@@ -1066,7 +1067,7 @@ EM_MENUS = [
         {
             "id": "emit-metano",
             "label": "Metano (EMIT)",
-            "help": "O metano visto pelo EMIT (NASA/JPL, na Estação Espacial), 60 m, na camada escolhida na janela do comando. As plumas confirmadas: o contorno de cada pluma de metano que a equipe do EMIT revisou e confirmou, de todas as datas, com a data, a hora e os endereços do GeoTIFF da pluma e do JSON com a taxa de emissão; vêm do catálogo da NASA, sem login. O realce do metano: a coluna de metano acima do normal, em ppm·m, de uma passagem (a que cobre a área com menos nuvem, ou a do dia escolhido), posta na grade do projeto e recortada pela área; pede o login Earthdata, que é grátis (Início › Dados web › NASA Earthaccess › Earthdata Login). O realce tem ruído: só acima de uns 500 ppm·m pode ser pluma",
+            "help": "O metano visto pelo EMIT (NASA), 60 m. Plumas confirmadas: os contornos das plumas revisadas pela equipe do EMIT, de todas as datas, sem login. Realce: a coluna de metano acima do normal, em ppm·m, de uma passagem, recortada pela área; pede o login Earthdata (Início › Dados web › NASA Earthaccess). No realce, só acima de uns 500 ppm·m pode ser pluma",
             "icon": "locate",
             "params": "{\"camada\"?: \"plumas\" (padrão) | \"realce\", \"data\"?: \"dd/mm/aaaa\", no realce, a passagem desse dia (padrão: a que cobre a área com menos nuvem), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
             "form": [

@@ -6,8 +6,8 @@
 use rustgis_plugin::{Request, Value, host, json};
 
 use super::{
-    PedidoAsf, area_com_login, area_simplificada, avisar, baixar_inteiros, buscar_varios, ferramenta, grade_para, mosaicar, nomes,
-    recortar, remover, retangulo, sob_as_linhas,
+    PedidoAsf, area_com_login, area_simplificada, avisar, baixar_inteiros, buscar_bytes, buscar_varios, ferramenta, grade_para, mosaicar,
+    nomes, recortar, remover, retangulo, sob_as_linhas,
 };
 use crate::datas::Data;
 use crate::emit_l2b::{self, Cena, Fracao, Passagem, Produto};
@@ -23,43 +23,94 @@ fn erro_do_cmr(e: String) -> String {
     }
 }
 
-/// As cenas do produto `p` no retângulo `c`, das versões novas para as velhas; só as do dia `dia`,
-/// se dado. Sem dia, a cobertura e o realce pedem antes só as cenas de até
-/// [`emit_l2b::NUVEM_DA_BUSCA`]% de nuvem e, se não há nenhuma, todas. Ou o pedido pendente (app web).
-fn cenas_do_l2b(p: Produto, c: [f64; 4], dia: Option<Data>) -> Result<Result<Vec<Cena>, Value>, String> {
-    let limites: &[Option<u32>] = if dia.is_some() || p == Produto::Plumas { &[None] } else { &[Some(emit_l2b::NUVEM_DA_BUSCA), None] };
-    for limite in limites {
-        let mut paginas: Vec<(u32, Value)> = Vec::new();
-        for col in p.colecoes() {
-            let versao = col.1.parse::<u32>().unwrap_or(0);
-            for pagina in 1..=emit_l2b::MAX_PAGINAS {
-                let r = match buscar_varios(&[emit_l2b::url_busca(*col, c, *limite, dia, pagina)]).map_err(erro_do_cmr)? {
-                    Ok(mut r) => r.remove(0),
-                    Err(pendente) => return Ok(Err(pendente)),
-                };
-                if !r["feed"]["entry"].is_array() {
-                    return Err("o catálogo da NASA (CMR) não devolveu a lista das cenas: tente de novo daqui a pouco".into());
-                }
-                let cheia = emit_l2b::cheia(&r);
-                paginas.push((versao, r));
-                if !cheia {
-                    break;
-                }
-                if pagina == emit_l2b::MAX_PAGINAS {
-                    return Err(format!(
-                        "há mais de {} cenas do EMIT em volta da área: escolha uma área menor",
-                        emit_l2b::MAX_PAGINAS * emit_l2b::POR_PAGINA
-                    ));
-                }
-            }
+/// As plumas de metano no retângulo `c`, do JSON do CMR (poucas: o JSON serve), ou o pedido pendente.
+fn plumas_no_cmr(c: [f64; 4]) -> Result<Result<Vec<Cena>, Value>, String> {
+    let col = Produto::Plumas.colecoes()[0];
+    let mut paginas: Vec<Value> = Vec::new();
+    for pagina in 1..=emit_l2b::MAX_PAGINAS {
+        let r = match buscar_varios(&[emit_l2b::url_busca(col, c, None, None, pagina)]).map_err(erro_do_cmr)? {
+            Ok(mut r) => r.remove(0),
+            Err(pendente) => return Ok(Err(pendente)),
+        };
+        if !r["feed"]["entry"].is_array() {
+            return Err("o catálogo da NASA (CMR) não devolveu a lista das plumas: tente de novo daqui a pouco".into());
         }
-        let refs: Vec<(u32, &Value)> = paginas.iter().map(|(v, r)| (*v, r)).collect();
-        let lista = emit_l2b::cenas(&refs);
-        if !lista.is_empty() {
-            return Ok(Ok(lista));
+        let cheia = emit_l2b::cheia(&r);
+        paginas.push(r);
+        if !cheia {
+            break;
+        }
+        if pagina == emit_l2b::MAX_PAGINAS {
+            return Err(format!(
+                "há mais de {} plumas em volta da área: escolha uma área menor",
+                emit_l2b::MAX_PAGINAS * emit_l2b::POR_PAGINA
+            ));
         }
     }
-    Ok(Ok(Vec::new()))
+    let refs: Vec<(u32, &Value)> = paginas.iter().map(|r| (2, r)).collect();
+    Ok(Ok(emit_l2b::cenas(&refs)))
+}
+
+/// Uma lista do CMR em `formato` (csv ou kml) da coleção `col`, página a página até a que não vem
+/// cheia: as respostas cruas, ou o pedido pendente (app web).
+fn lista_do_l2b(
+    col: (&'static str, &'static str),
+    formato: &str,
+    c: [f64; 4],
+    nuvem: Option<u32>,
+    dia: Option<Data>,
+) -> Result<Result<Vec<String>, Value>, String> {
+    let prefixo = emit_l2b::prefixo(col);
+    let mut paginas = Vec::new();
+    for pagina in 1..=emit_l2b::MAX_PAGINAS {
+        let r = match buscar_bytes(&[emit_l2b::url_lista(col, formato, c, nuvem, dia, pagina)]).map_err(erro_do_cmr)? {
+            Ok(mut r) => r.remove(0),
+            Err(pendente) => return Ok(Err(pendente)),
+        };
+        let t = String::from_utf8(r).unwrap_or_default();
+        if !crate::emit::eh_lista(formato, &t) {
+            return Err("o catálogo da NASA (CMR) não devolveu a lista das cenas: tente de novo daqui a pouco".into());
+        }
+        let cheia = emit_l2b::quantas(formato, &t, &prefixo) >= emit_l2b::por_pagina(formato);
+        paginas.push(t);
+        if !cheia {
+            return Ok(Ok(paginas));
+        }
+    }
+    Err(format!(
+        "há mais de {} cenas do EMIT em volta da área: escolha uma área menor",
+        emit_l2b::MAX_PAGINAS * emit_l2b::por_pagina(formato)
+    ))
+}
+
+/// As cenas do produto `p` (a cobertura ou o realce) no retângulo `c`, das versões novas para as
+/// velhas, com até `nuvem`% de nuvem (se dado) e só do dia `dia` (se dado); ou o pedido pendente.
+/// O KML da versão mais nova vem sem o limite de nuvem: ele diz o que ela tem, e a velha só completa
+/// ([`emit_l2b::cenas_das_listas`]).
+fn cenas_do_l2b(p: Produto, c: [f64; 4], nuvem: Option<u32>, dia: Option<Data>) -> Result<Result<Vec<Cena>, Value>, String> {
+    let mut textos: Vec<(Vec<String>, Vec<String>)> = Vec::new();
+    for (k, col) in p.colecoes().iter().enumerate() {
+        let csv = match lista_do_l2b(*col, "csv", c, nuvem, dia)? {
+            Ok(l) => l,
+            Err(pendente) => return Ok(Err(pendente)),
+        };
+        let kml = match lista_do_l2b(*col, "kml", c, if k == 0 { None } else { nuvem }, dia)? {
+            Ok(l) => l,
+            Err(pendente) => return Ok(Err(pendente)),
+        };
+        textos.push((csv, kml));
+    }
+    let listas: Vec<emit_l2b::Listas> = p
+        .colecoes()
+        .iter()
+        .zip(&textos)
+        .map(|(col, (csv, kml))| emit_l2b::Listas {
+            colecao: *col,
+            csv: csv.iter().map(String::as_str).collect(),
+            kml: kml.iter().map(String::as_str).collect(),
+        })
+        .collect();
+    Ok(Ok(emit_l2b::cenas_das_listas(&listas)))
 }
 
 /// As cenas, a passagem escolhida e as outras boas (para o aviso).
@@ -67,20 +118,38 @@ type Escolha = (Vec<Cena>, Passagem, Vec<String>);
 
 /// A passagem do produto `p` (a cobertura ou o realce) para a área de retângulo `c`: as cenas, a
 /// passagem escolhida ([`emit_l2b::escolher`]) e as outras boas, para o aviso; ou o pedido pendente.
+/// Sem dia, pede antes só as cenas de até [`emit_l2b::NUVEM_DA_BUSCA`]% de nuvem (a lista fica
+/// menor); se nenhuma passagem delas cobre a área ([`emit_l2b::COBRE`]), como num município estreito
+/// entre duas faixas, pede de novo sem o limite e fica com a melhor das duas buscas.
 fn passagem_do_emit(p: Produto, c: [f64; 4], dia: Option<Data>) -> Result<Result<Escolha, Value>, String> {
-    let cenas = match cenas_do_l2b(p, c, dia)? {
-        Ok(l) => l,
-        Err(pendente) => return Ok(Err(pendente)),
-    };
     let quando = dia.map(|d| format!(" de {}", d.texto())).unwrap_or_default();
-    if cenas.is_empty() {
-        return Err(format!("o EMIT não tem cena{quando} em volta da área"));
-    }
+    let limites: &[Option<u32>] = if dia.is_some() { &[None] } else { &[Some(emit_l2b::NUVEM_DA_BUSCA), None] };
     let pontos = emit_l2b::pontos_da_area(&emit_l2b::aneis_da_area(&area_simplificada(c)?), c);
-    let ps = emit_l2b::passagens(&cenas, &pontos);
-    let escolhida = emit_l2b::escolher(&ps, dia)
-        .cloned()
-        .ok_or(format!("nenhuma cena do EMIT{quando} cobre a área ({} cenas em volta dela)", cenas.len()))?;
+    let mut melhor: Option<(Vec<Cena>, Vec<Passagem>, Passagem)> = None;
+    let mut em_volta = 0;
+    for limite in limites {
+        let cenas = match cenas_do_l2b(p, c, *limite, dia)? {
+            Ok(l) => l,
+            Err(pendente) => return Ok(Err(pendente)),
+        };
+        em_volta = em_volta.max(cenas.len());
+        let ps = emit_l2b::passagens(&cenas, &pontos);
+        let Some(escolhida) = emit_l2b::escolher(&ps, dia).cloned() else { continue };
+        let cobre = escolhida.cobertura >= emit_l2b::COBRE;
+        if melhor.as_ref().is_none_or(|m| escolhida.cobertura > m.2.cobertura) {
+            melhor = Some((cenas, ps, escolhida));
+        }
+        if cobre {
+            break;
+        }
+    }
+    let Some((cenas, ps, escolhida)) = melhor else {
+        return Err(if em_volta == 0 {
+            format!("o EMIT não tem cena{quando} em volta da área")
+        } else {
+            format!("nenhuma cena do EMIT{quando} cobre a área ({em_volta} cenas em volta dela)")
+        });
+    };
     if escolhida.cenas.len() > emit_l2b::MAX_CENAS {
         return Err(format!(
             "a passagem de {} tem {} cenas na área; o limite é {}: escolha uma área menor",
@@ -290,22 +359,34 @@ pub fn cobertura_do_emit(req: &Request) -> Result<Value, String> {
     if let Some(n) = emit_na_grade(&escolhidas, &saidas, true, &g)? {
         return Ok(aviso_de_download("Cobertura da superfície do EMIT", n, &format!("{PREFIXO}EMIT FRCOV")));
     }
-    let principal = if fracao == Fracao::Cores {
+    // As três em cores; se a composição não sai (sem o GeoLibre), as três frações ficam no mapa, cada
+    // uma com a sua rampa, e o aviso diz por quê.
+    let mut sem_cores = String::new();
+    let composicao = if fracao == Fracao::Cores {
         let nome = emit_l2b::camada_das_cores(d);
         let partes: Vec<String> = saidas.iter().map(|s| s.nome.clone()).collect();
         remover(&[&nome])?;
-        let feito = ferramenta("geolibre:composite_bands", json!({"inputs": partes}), &nome);
-        remover(&partes.iter().map(String::as_str).collect::<Vec<_>>())?;
-        feito.map_err(|e| {
-            if crate::sem_nuvens::ferramenta_ausente(&e) {
-                "as três frações em cores precisam do GeoLibre (a Composite Bands; instale-o no painel Ferramentas), ou escolha uma fração só"
-                    .to_string()
-            } else {
-                e
+        match ferramenta("geolibre:composite_bands", json!({"inputs": partes}), &nome) {
+            Ok(()) => {
+                remover(&partes.iter().map(String::as_str).collect::<Vec<_>>())?;
+                host::run("raster.symbology", json!({"layer": nome, "type": "rgb", "red": 1, "green": 2, "blue": 3}))?;
+                host::run("raster.stretch", json!({"layer": nome, "type": "custom", "min": [0, 0, 0], "max": [100, 100, 100]}))?;
+                Some(nome)
             }
-        })?;
-        host::run("raster.symbology", json!({"layer": nome, "type": "rgb", "red": 1, "green": 2, "blue": 3}))?;
-        host::run("raster.stretch", json!({"layer": nome, "type": "custom", "min": [0, 0, 0], "max": [100, 100, 100]}))?;
+            Err(e) => {
+                host::log(&format!("emit-cobertura: composição: {e}"));
+                sem_cores = if crate::sem_nuvens::ferramenta_ausente(&e) {
+                    ". A composição em cores precisa do GeoLibre (a Composite Bands; instale-o no painel Ferramentas): ficaram as três frações, cada uma numa camada".to_string()
+                } else {
+                    format!(". A composição em cores não saiu ({e}): ficaram as três frações, cada uma numa camada")
+                };
+                None
+            }
+        }
+    } else {
+        None
+    };
+    let principal = if let Some(nome) = composicao {
         nome
     } else {
         for s in &saidas {
@@ -319,12 +400,16 @@ pub fn cobertura_do_emit(req: &Request) -> Result<Value, String> {
     };
     sob_as_linhas(&principal)?;
     let na_media = if fracao == Fracao::Cores {
-        String::new()
+        sem_cores
     } else {
         media(&principal).map(|m| format!("; média: {} %", dec(m, 0))).unwrap_or_default()
     };
     let versoes = if passagem.velha { " (da versão 001 do produto)" } else { "" };
-    let mais = if outras.is_empty() { String::new() } else { format!(". Outras passagens limpas: {}", outras.join(", ")) };
+    let mais = if outras.is_empty() {
+        String::new()
+    } else {
+        format!(". Outras passagens com até {:.0}% de nuvem: {}", emit_l2b::NUVEM_LIMPA, outras.join(", "))
+    };
     let ressalva = if passagem.cobertura < emit_l2b::COBRE {
         format!(". A passagem cobre só {:.0}% da área; nenhuma a cobre inteira", passagem.cobertura * 100.0)
     } else {
@@ -357,7 +442,7 @@ pub fn metano_do_emit(req: &Request) -> Result<Value, String> {
 /// login.
 fn plumas_do_emit() -> Result<Value, String> {
     let (c, area) = retangulo()?;
-    let cenas = match cenas_do_l2b(Produto::Plumas, c, None)? {
+    let cenas = match plumas_no_cmr(c)? {
         Ok(l) => l,
         Err(pendente) => return Ok(pendente),
     };
@@ -444,7 +529,11 @@ fn realce_do_emit(req: &Request) -> Result<Value, String> {
     sob_as_linhas(&nome)?;
     let maximo = host::run("raster.info", json!({"layer": nome})).ok().and_then(|i| i["bands"][0]["max"].as_f64());
     let pico = maximo.map(|m| format!("; o maior valor: {} ppm·m", dec(m, 0))).unwrap_or_default();
-    let mais = if outras.is_empty() { String::new() } else { format!(". Outras passagens limpas: {}", outras.join(", ")) };
+    let mais = if outras.is_empty() {
+        String::new()
+    } else {
+        format!(". Outras passagens com até {:.0}% de nuvem: {}", emit_l2b::NUVEM_LIMPA, outras.join(", "))
+    };
     let texto = format!(
         "{}: a passagem de {}, {} cena(s) com {:.0}% de nuvem, na grade do projeto, {}{pico}. Acima de uns 500 ppm·m pode ser uma pluma; abaixo, quase sempre ruído do filtro, de superfícies claras ou escuras{mais}",
         nome.trim_start_matches(PREFIXO),
@@ -537,36 +626,44 @@ const SEM_CATALOGO: [(&str, &str, &str); 6] = [
 pub fn acesso_hiperespectral() -> Result<Value, String> {
     let (c, area) = retangulo()?;
     let caixa = format!("{:.4},{:.4},{:.4},{:.4}", c[0], c[1], c[2], c[3]);
-    let mut urls: Vec<String> = NO_CMR
+    let urls: Vec<String> = NO_CMR
         .iter()
         .map(|(_, _, s, v, _, _)| {
             format!("https://cmr.earthdata.nasa.gov/search/granules.umm_json?short_name={s}&version={v}&bounding_box={caixa}&page_size=0")
         })
         .collect();
-    urls.push(TANAGER.to_string());
     let r = match buscar_varios(&urls).map_err(erro_do_cmr)? {
         Ok(r) => r,
         Err(pendente) => return Ok(pendente),
     };
-    // As coleções da Tanager: cada uma diz o retângulo de cada cena (extent.spatial.bbox, depois do
-    // da coleção inteira).
-    let colecoes: Vec<String> = r[NO_CMR.len()]["links"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter(|l| l["rel"] == "child")
-        .filter_map(|l| l["href"].as_str().map(str::to_string))
-        .collect();
-    let tanager = if colecoes.is_empty() {
-        None
-    } else {
-        match buscar_varios(&colecoes) {
-            Ok(Ok(cols)) => Some(emit_l2b::cenas_da_tanager(&cols, c)),
-            Ok(Err(pendente)) => return Ok(pendente),
-            Err(e) => {
-                host::log(&format!("tanager: {e}"));
+    // A Tanager à parte: se o catálogo da Planet falha, só a linha dela fica sem a conta. Cada coleção
+    // diz o retângulo de cada cena (extent.spatial.bbox, depois do da coleção inteira).
+    let tanager = match buscar_varios(&[TANAGER.to_string()]) {
+        Ok(Ok(cat)) => {
+            let colecoes: Vec<String> = cat[0]["links"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|l| l["rel"] == "child")
+                .filter_map(|l| l["href"].as_str().map(str::to_string))
+                .collect();
+            if colecoes.is_empty() {
                 None
+            } else {
+                match buscar_varios(&colecoes) {
+                    Ok(Ok(cols)) => Some(emit_l2b::cenas_da_tanager(&cols, c)),
+                    Ok(Err(pendente)) => return Ok(pendente),
+                    Err(e) => {
+                        host::log(&format!("tanager: {e}"));
+                        None
+                    }
+                }
             }
+        }
+        Ok(Err(pendente)) => return Ok(pendente),
+        Err(e) => {
+            host::log(&format!("tanager: {e}"));
+            None
         }
     };
     let mut linhas: Vec<Value> = Vec::new();
