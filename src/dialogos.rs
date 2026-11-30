@@ -426,6 +426,17 @@ pub const TIPOS_AGRO: [(&str, &str); 4] = [
     ("Usinas de açúcar e etanol (ANP)", "usinas"),
 ];
 
+/// As escolhas da camada da hidrografia da FBDS e o `camada` de cada uma.
+pub const CAMADAS_FBDS: [(&str, &str); 7] = [
+    ("Hidrografia: rios, massas d'água e nascentes", "hidrografia"),
+    ("Rios de margem simples (linhas)", "rios-simples"),
+    ("Rios de margem dupla (polígonos)", "rios-duplos"),
+    ("Massas d'água", "massas"),
+    ("Nascentes", "nascentes"),
+    ("APP dos cursos d'água e nascentes", "app"),
+    ("Uso do solo na APP", "app-uso"),
+];
+
 /// As escolhas do ano do WorldCover e o `ano` de cada uma.
 pub const ANOS_WORLDCOVER: [(&str, &str); 2] = [("2021 (o mais recente)", "2021"), ("2020 (algoritmo anterior)", "2020")];
 
@@ -631,6 +642,7 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("agua-superficial", "camada", &CAMADAS_AGUA),
     ("ghsl", "camada", &CAMADAS_GHSL),
     ("agroindustria", "tipo", &TIPOS_AGRO),
+    ("fbds-hidrografia", "camada", &CAMADAS_FBDS),
     ("pastagens-gpw", "camada", &CAMADAS_GPW),
     ("inundacao-glofas", "retorno", &RETORNOS_GLOFAS),
     ("solo-pontos", "atributo", &ATRIBUTOS_SOLO),

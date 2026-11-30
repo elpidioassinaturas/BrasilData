@@ -93,6 +93,7 @@ RETORNOS_GLOFAS = ["10 anos", "20 anos", "50 anos", "75 anos", "100 anos", "200 
 CAMADAS_GHSL = ["População (habitantes por km²)", "Área construída (% da célula)", "Altura das construções (2018)", "Grau de urbanização (classes da ONU)"]
 CAMADAS_GPW = ["Classe dominante (cultivada, natural, arbustiva)", "Probabilidade de pastagem cultivada", "Probabilidade de pastagem natural ou seminatural"]
 TIPOS_AGRO = ["Silos e armazéns de grãos (CONAB)", "Frigoríficos e laticínios federais (SIF)", "Frigoríficos e laticínios estaduais e municipais (SISBI)", "Usinas de açúcar e etanol (ANP)"]
+CAMADAS_FBDS = ["Hidrografia: rios, massas d'água e nascentes", "Rios de margem simples (linhas)", "Rios de margem dupla (polígonos)", "Massas d'água", "Nascentes", "APP dos cursos d'água e nascentes", "Uso do solo na APP"]
 # As escolhas do ano do WorldCover (as mesmas de src/dialogos.rs).
 ANOS_WORLDCOVER = ["2021 (o mais recente)", "2020 (algoritmo anterior)"]
 PALETAS = ["A do BrasilData: etapa e confiança", "A oficial da OPERA"]
@@ -624,6 +625,20 @@ EM_MENUS = [
             "params": "{\"tipo\"?: \"silos\" (padrão) | \"frigorificos-sif\" | \"frigorificos-sisbi\" | \"usinas\"}",
             "form": [
                 {"name": "tipo", "label": "Estabelecimentos", "kind": "choice", "required": True, "choices": TIPOS_AGRO, "default": TIPOS_AGRO[0], "help": "As usinas ficam no centro do município, sem a coordenada da usina."},
+            ],
+        },
+    ),
+    (
+        "Água",
+        "Hidrografia",
+        {
+            "id": "fbds-hidrografia",
+            "label": "Hidrografia em alta resolução (FBDS)",
+            "help": "A hidrografia do Mapeamento em Alta Resolução dos Biomas Brasileiros da FBDS (Fundação Brasileira para o Desenvolvimento Sustentável), na escala 1:25.000, vetorizada de imagens de satélite de alta resolução: os rios de margem simples (linhas) e de margem dupla (polígonos dos rios com mais de 10 m), as massas d'água naturais e artificiais, as nascentes e, à escolha, a APP ripária (faixas de 30, 50 ou 100 m) e o uso do solo dentro dela. Os shapefiles de cada município da área (até 20), lidos do repositório geo.fbds.org.br, juntados e recortados pelo contorno. Todo o país, menos o Pampa (RS) e parte do Pantanal. Em Minas Gerais, com o servidor da FBDS fora do ar ou no app web (que ele recusa), as camadas de água vêm da cópia da IDE-Sisema (sem as APPs); fora de MG, só no app desktop. Uso irrestrito, com a citação da FBDS.",
+            "icon": "line_layer",
+            "params": "{\"camada\"?: \"hidrografia\" (padrão: rios, massas d'água e nascentes) | \"rios-simples\" | \"rios-duplos\" | \"massas\" | \"nascentes\" | \"app\" | \"app-uso\"}",
+            "form": [
+                {"name": "camada", "label": "Camada", "kind": "choice", "required": True, "choices": CAMADAS_FBDS, "default": CAMADAS_FBDS[0], "help": "A hidrografia traz as quatro camadas de água; a APP e o uso do solo na APP vêm à parte."},
             ],
         },
     ),
