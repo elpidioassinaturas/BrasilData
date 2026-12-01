@@ -279,7 +279,7 @@ DO_PAINEL = [
         "params": "{\"no\": \"br\" | \"reg:2\" | \"uf:PI\" | \"meso:2204\" | \"micro:22010\" | \"mun:2211001\"} (por script), ou o nó escolhido na árvore limites do painel",
     },
 ]
-ARVORE = "Clique no Brasil, numa grande região, estado, mesorregião, microrregião ou município (divisão do IBGE de 1989): ele vira a área de trabalho. O triângulo abre o ramo, e a caixa busca pelo nome. Os municípios aparecem quando você escolhe a grande região deles, ou qualquer lugar dentro dela: o RustGIS guarda até 5.000 nós por árvore, e o Brasil tem 5.570 municípios. Os limites vêm no plugin (IBGE), sem depender da rede; para o contorno exato, traga a camada de Limites e use Área: seleção."
+ARVORE = "Clique no Brasil, numa grande região, estado, mesorregião, microrregião ou município (divisão do IBGE de 1989): ele vira a área de trabalho. O triângulo abre o ramo, e a caixa busca pelo nome. A busca acha qualquer um dos 5.570 municípios (num RustGIS 0.5.0 ou 0.6.0, que guarda só 5.000 nós por árvore, parte do Sul e o Centro-Oeste ficam de fora). Os limites vêm no plugin (IBGE), sem depender da rede; para o contorno exato, traga a camada de Limites e use Área: seleção."
 PAINEL = {
     "title": "Área de trabalho",
     "icon": "map",
