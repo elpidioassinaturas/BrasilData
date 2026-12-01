@@ -243,6 +243,9 @@ fn executar_comando(req: Request) -> Result<Value, String> {
     // agrupado só vem pelo comando que o agrupa.
     let id_do_tema = if req.id == "prodes" { prodes_do_bioma(&req)? } else { req.id.as_str() };
     if let Some(t) = TEMAS.iter().find(|t| t.id == id_do_tema && crate::comando_do_tema(t.id) == req.id) {
+        if t.id == FOCOS_7_DIAS {
+            return focos_7_dias(t);
+        }
         let r = tema(t)?;
         if t.id == aqueduct::TEMA && !estilo::esperando(&r) {
             aqueduct_em_portugues(t)?;
@@ -1543,8 +1546,53 @@ fn focos_no_periodo(req: &Request) -> Result<Value, String> {
 }
 
 /// Os temas cuja data o ArcGIS manda em milissegundos desde 1970 (UTC), pelo começo do id, e o
-/// campo dela: a camada ganha `data_hora_utc`, a data e a hora em texto ("2026-11-01 20:00").
-const DATAS: &[(&str, &str)] = &[("inpe-focos-", "datetime_gmt")];
+/// campo dela: a camada ganha `data_hora_utc`, a data e a hora em texto ("2026-11-01 20:00"). Os
+/// focos de 48 horas e de 7 dias vêm do WFS do INPE, que já manda a data em texto.
+const DATAS: &[(&str, &str)] = &[("inpe-focos-mes", "datetime_gmt"), ("inpe-focos-periodo", "datetime_gmt")];
+
+/// O tema dos focos dos últimos 7 dias.
+const FOCOS_7_DIAS: &str = "inpe-focos-7d";
+
+/// Os focos de calor dos últimos 7 dias, pelo WFS do INPE (a camada do ano corrente): os 7 dias
+/// que terminam no último foco que o INPE guarda (o plugin não tem relógio), passando da virada do
+/// mês. O serviço do Sisfogo, usado antes, só guarda o mês corrente, e no dia 1º não tinha nada.
+/// A camada do ano corrente começa em 1º de janeiro: nos primeiros dias do ano, os de dezembro
+/// ficam de fora, com um aviso.
+fn focos_7_dias(t: &Tema) -> Result<Value, String> {
+    let url = format!(
+        "{}?service=WFS&version=2.0.0&request=GetFeature&typeNames={}&count=1&sortBy={}&propertyName=data_hora_gmt&outputFormat=application/json",
+        t.servico,
+        t.camada,
+        crate::escapar("data_hora_gmt D")
+    );
+    let r = match buscar(&[url])? {
+        Ok(r) => r,
+        Err(p) => return Ok(p),
+    };
+    let json = r.first().and_then(|r| r.get("json")).filter(|j| j["features"].is_array());
+    let Some(json) = json else {
+        return Err(format!("{}: o serviço não respondeu com os focos; tente de novo daqui a pouco", t.fonte));
+    };
+    let nome = t.camada_no_mapa();
+    let Some(ultimo) = json["features"][0]["properties"]["data_hora_gmt"].as_str() else {
+        avisar(&format!("{nome}: o INPE ainda não tem focos neste ano ({})", t.fonte));
+        return Ok(json!({"layer": null, "features": 0}));
+    };
+    let (de, inicio, fim) =
+        datas::janela_ate(ultimo, 7).ok_or_else(|| format!("{}: o último foco tem uma data que o plugin não lê ({ultimo})", t.fonte))?;
+    if inicio.ano < fim.ano {
+        avisar(&format!(
+            "{nome}: a camada do INPE do ano corrente começa em 01/01/{}; os focos de {} a 31/12/{} ficam de fora",
+            fim.ano,
+            inicio.texto(),
+            inicio.ano
+        ));
+    }
+    // Os textos de um tema são estáticos; o filtro desta janela fica na memória do plugin, que é
+    // pequena e é refeita com ele.
+    let filtro: &'static str = Box::leak(format!("data_hora_gmt >= '{de}'").into_boxed_str());
+    tema(&Tema { filtro, ..*t })
+}
 
 /// A expressão do RustGIS que escreve os milissegundos de `campo` como "AAAA-MM-DD HH:MM" (UTC).
 /// As expressões não têm datas: o dia vem do número de dias desde 1º de março de 2000, pelo

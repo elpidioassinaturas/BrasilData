@@ -69,6 +69,25 @@ impl Data {
     }
 }
 
+/// O começo da janela de `dias` dias que termina no instante `ultimo`, um "aaaa-mm-ddThh:mm:ssZ" (o
+/// `data_hora_gmt` do WFS do INPE): o mesmo instante, `dias` dias antes, no mesmo formato, e as
+/// datas do começo e do fim.
+pub fn janela_ate(ultimo: &str, dias: i64) -> Option<(String, Data, Data)> {
+    let (data, hora) = ultimo.trim().trim_end_matches('Z').split_once('T')?;
+    let mut p = data.split('-');
+    let (ano, mes, dia) = (p.next()?.parse::<i64>().ok()?, p.next()?.parse::<u32>().ok()?, p.next()?.parse::<u32>().ok()?);
+    if p.next().is_some() || !(1..=12).contains(&mes) || dia == 0 || dia > dias_no_mes(ano, mes) {
+        return None;
+    }
+    let hora = hora.split('.').next()?;
+    if hora.len() < 5 || !hora.bytes().all(|b| b.is_ascii_digit() || b == b':') {
+        return None;
+    }
+    let fim = Data { ano, mes, dia };
+    let inicio = Data::de_milissegundos((fim.dias() - dias) * 86_400_000);
+    Some((format!("{}T{hora}Z", inicio.iso()), inicio, fim))
+}
+
 /// Quantos dias tem o mês `mes` (1 a 12) de `ano`.
 pub fn dias_no_mes(ano: i64, mes: u32) -> u32 {
     match mes {
@@ -103,5 +122,17 @@ mod tests {
         }
         let d = |t| Data::ler(t).unwrap().dias();
         assert_eq!(d("28/02/2026") - d("31/12/2020"), 1885, "o dia do DIST-S1 de 28/02/2026");
+    }
+
+    #[test]
+    fn a_janela_dos_focos_passa_da_virada_do_mes_e_do_ano() {
+        let (de, inicio, fim) = janela_ate("2026-12-01T02:20:00Z", 7).unwrap();
+        assert_eq!((de.as_str(), inicio.texto(), fim.texto()), ("2026-11-24T02:20:00Z", "24/11/2026".into(), "01/12/2026".into()));
+        let (de, inicio, _) = janela_ate("2027-01-03T10:05:00Z", 7).unwrap();
+        assert_eq!((de.as_str(), inicio.ano), ("2026-12-27T10:05:00Z", 2026));
+        assert_eq!(janela_ate("2024-03-01T00:00:00.000Z", 2).unwrap().0, "2024-02-28T00:00:00Z");
+        for errado in ["2026-12-01", "2026-13-01T00:00:00Z", "2026-02-30T00:00:00Z", "ontem", "2026-12-01Tx"] {
+            assert_eq!(janela_ate(errado, 7), None, "{errado}");
+        }
     }
 }

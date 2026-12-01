@@ -12,13 +12,13 @@ Os focos de calor detectados por satélite nas últimas 48 horas (Programa Queim
 |---|---|
 | **Onde na aba** | Vegetação e meio ambiente › Queimadas |
 | **Fonte** | INPE |
-| **Período** | as últimas 48 horas, dentro do mês corrente. |
+| **Período** | as últimas 48 horas corridas, mesmo na virada do mês. |
 | **Resolução ou escala** | pontos (o centro do pixel do satélite: 375 m a 4 km, conforme o sensor). |
 | **Unidades** | sem unidade (cada ponto é um foco); data e hora em UTC. |
-| **Legenda** | Pontos com a data e a hora, o satélite, o bioma e o município. |
+| **Legenda** | Pontos com a data e a hora em UTC (data_hora_gmt), o satélite, o bioma, o município, os dias sem chuva, o risco de fogo e a potência radiativa (frp). |
 | **Cuidados de uso** | Um foco é um pixel quente, não um incêndio: um fogo grande dá vários focos, e um pequeno ou sob nuvem pode não aparecer. A posição tem erro de até centenas de metros. |
-| **Licença** | dados abertos; licença não declarada no serviço. |
-| **Citação** | INPE, Programa Queimadas, focos de calor do mês corrente (Sisfogo, IBAMA/PAMGIA). |
+| **Licença** | dados abertos do INPE, com citação da fonte. |
+| **Citação** | INPE, Programa Queimadas, focos de calor de todos os satélites (BDQueimadas, TerraBrasilis). |
 | **App desktop** | sim |
 | **App web** | sim |
 
