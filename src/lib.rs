@@ -19,6 +19,7 @@ pub mod aqueduct;
 pub mod bam;
 pub mod bdc;
 pub mod bdgex;
+pub mod bdia;
 pub mod car;
 mod catalogo;
 pub mod cemaden;

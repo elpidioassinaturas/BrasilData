@@ -11,6 +11,7 @@ use crate::aptidao;
 use crate::aqueduct;
 use crate::bam;
 use crate::bdc;
+use crate::bdia;
 use crate::car;
 use crate::cemaden;
 use crate::censo;
@@ -1318,7 +1319,23 @@ fn tema(t: &Tema) -> Result<Value, String> {
         });
         return Ok(r);
     }
-    concluir(t, r["features"].as_u64().unwrap_or(0), area, na_area)
+    let r = concluir(t, r["features"].as_u64().unwrap_or(0), area, na_area)?;
+    cores_do_bdia(t, &r);
+    Ok(r)
+}
+
+/// Os solos e a geologia do BDiA, que chegam numa cor só, ganham as cores por classe
+/// ([`bdia`]): a geologia antes calcula o período. Se o usuário tinha dado outro estilo à camada
+/// anterior, [`devolver_estilos`] o põe de volta depois. Uma falha aqui só deixa a cor única.
+fn cores_do_bdia(t: &Tema, r: &Value) {
+    let (Some((estilo, texto)), Some(nome)) = (bdia::estilo_do_tema(t.id), r["layer"].as_str()) else { return };
+    if let Some((campo, expressao)) = bdia::campo_calculado(t.id) {
+        let _ = host::run("edit.addField", json!({"layer": nome, "name": campo, "type": "text"}));
+        if host::run("edit.calculateField", json!({"layer": nome, "field": campo, "expression": expressao})).is_err() {
+            return;
+        }
+    }
+    estilo_padrao(nome, &estilo, &texto);
 }
 
 /// O aviso, em português, de um `service.add` que trouxe só parte das feições (o RustGIS lê no
