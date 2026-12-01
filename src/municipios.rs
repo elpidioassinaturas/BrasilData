@@ -172,12 +172,7 @@ pub fn arvore() -> Value {
                             if meso[0].meso.is_empty() {
                                 nos_da_meso(meso)
                             } else {
-                                vec![ramo(
-                                    format!("meso:{}", meso[0].meso),
-                                    meso[0].meso_nome,
-                                    meso.len(),
-                                    nos_da_meso(meso),
-                                )]
+                                vec![ramo(format!("meso:{}", meso[0].meso), meso[0].meso_nome, meso.len(), nos_da_meso(meso))]
                             }
                         })
                         .collect();
