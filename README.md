@@ -81,9 +81,9 @@ A área de trabalho pode ser:
 
 - **um limite político**, clicando no nome na árvore **Limites políticos** do painel **Área de
   trabalho**: o Brasil, uma grande região, um estado, uma mesorregião, uma microrregião ou um
-  município. O triângulo abre o ramo, e a caixa busca pelo nome. O RustGIS guarda até 5.000 nós
-  por árvore, e o Brasil tem 5.570 municípios: os municípios aparecem (e entram na busca) quando
-  você escolhe a grande região deles ou qualquer lugar dentro dela. Os limites vêm dentro do plugin
+  município. O triângulo abre o ramo, e a caixa busca pelo nome e acha qualquer um dos 5.570
+  municípios (num RustGIS 0.5.0 ou 0.6.0, que guarda só 5.000 nós por árvore, parte do Sul e o
+  Centro-Oeste ficam de fora). Os limites vêm dentro do plugin
   (`malhas.bin`, da API de malhas do IBGE), e a escolha funciona com o site do IBGE fora do ar ou
   sem internet. Meso e microrregiões são as da divisão do IBGE de 1989. Uma grande região é o
   conjunto dos seus estados; o Brasil é o contorno do país do IBGE, mais simples (cerca de 4.000

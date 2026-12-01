@@ -255,7 +255,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "area-municipio" => area_municipio(&req),
         "area-selecao" => area_selecao(),
         "area-desenho" => area_desenho(),
-        "painel" => painel(&req),
+        "painel" => painel(),
         "escolher-area" => escolher_area(&req),
         "elevacao" => elevacao(&req),
         "hand" => hand(&req),
@@ -4668,7 +4668,7 @@ fn area_de_estados(camada: &Value) -> bool {
 }
 
 /// O estado do painel, quando ele abre.
-fn painel(req: &Request) -> Result<Value, String> {
+fn painel() -> Result<Value, String> {
     let mut r = json!({"panel": {"items": {
         "area": {"text": area_no_mapa()?},
     }}});
@@ -4689,10 +4689,8 @@ fn painel(req: &Request) -> Result<Value, String> {
     if let Some(g) = g {
         grade_no_painel(&mut r, &g);
     }
-    // A árvore, com os municípios da grande região do nó escolhido (a busca só procura nos nós
-    // que recebeu).
-    let regiao = req.panel.get(ARVORE).and_then(Value::as_str).and_then(municipios::regiao_do_no);
-    r["panel"]["items"][ARVORE]["nodes"] = municipios::arvore(regiao);
+    // A árvore, com todos os municípios: a busca do painel só procura nos nós que recebeu.
+    r["panel"]["items"][ARVORE]["nodes"] = municipios::arvore();
     // O botão do desenho volta a dizer o que faz quando o painel é reaberto no meio de um desenho.
     let desenhando = feicoes_da_camada(DESENHO)?.is_some();
     r["panel"]["items"]["area-desenho"] = json!({"label": if desenhando { json!("Usar o desenho") } else { Value::Null }});
@@ -4708,8 +4706,7 @@ fn sem_grade() -> String {
 }
 
 /// Um nó escolhido na árvore Limites políticos vira a área: o Brasil, uma grande região, um
-/// estado, uma mesorregião, uma microrregião ou um município. A árvore volta com os municípios da
-/// grande região dele, que passam a aparecer na busca. Por script, o nó vem em `no`.
+/// estado, uma mesorregião, uma microrregião ou um município. Por script, o nó vem em `no`.
 fn escolher_area(req: &Request) -> Result<Value, String> {
     let no = match req.str("no") {
         Some(no) => no,
@@ -4724,7 +4721,6 @@ fn escolher_area(req: &Request) -> Result<Value, String> {
         return Ok(r);
     }
     desistir_do_desenho(&mut r)?;
-    r["panel"]["items"][ARVORE]["nodes"] = municipios::arvore(municipios::regiao_do_no(no));
     Ok(r)
 }
 

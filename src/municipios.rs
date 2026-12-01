@@ -78,11 +78,6 @@ pub fn da_malha(codigo: &str) -> Option<Vec<&'static str>> {
     (!v.is_empty()).then_some(v)
 }
 
-/// A grande região de um código do IBGE (estado, meso, micro ou município): o primeiro dígito.
-pub fn regiao_de(codigo: &str) -> Option<char> {
-    codigo.chars().next().filter(|c| REGIOES.iter().any(|(r, _)| r == c))
-}
-
 /// Um território que pode virar a área: os códigos das malhas que o compõem (uma só, ou os
 /// estados de uma grande região, que vêm com o contorno detalhado), o nome e a sigla da UF (vazia
 /// numa região e no Brasil). O Brasil é a malha 0, a do país (ver `scripts/baixar_malhas.py`).
@@ -132,16 +127,6 @@ pub fn territorio(no: &str) -> Option<Territorio> {
     }
 }
 
-/// A grande região de um nó da árvore (`None` no Brasil e num nó que não é da árvore).
-pub fn regiao_do_no(no: &str) -> Option<char> {
-    let (nivel, valor) = no.split_once(':')?;
-    match nivel {
-        "reg" | "meso" | "micro" | "mun" => regiao_de(valor),
-        "uf" => todos().iter().find(|m| m.uf == valor).and_then(|m| regiao_de(m.codigo)),
-        _ => None,
-    }
-}
-
 /// Um ramo da árvore: `count` é quantos municípios ele tem. Os filhos entram sem passar pelo
 /// `json!`, que copia o valor: a cada nível da árvore, a cópia de tudo o que há abaixo dele
 /// estourava a cota de instruções do plugin.
@@ -151,17 +136,12 @@ fn ramo(id: String, nome: &str, municipios: usize, filhos: Vec<Value>) -> Value 
     r
 }
 
-/// As microrregiões de uma mesorregião (ou, sem elas, os municípios soltos), com os municípios
-/// só quando `com_municipios`.
-fn nos_da_meso(lista: &'static [Municipio], com_municipios: bool) -> Vec<Value> {
+/// As microrregiões de uma mesorregião (ou, sem elas, os municípios soltos), com os municípios.
+fn nos_da_meso(lista: &'static [Municipio]) -> Vec<Value> {
     lista
         .chunk_by(|a, b| a.micro == b.micro)
         .flat_map(|micro| {
-            let nos: Vec<Value> = if com_municipios {
-                micro.iter().map(|m| json!({"id": format!("mun:{}", m.codigo), "label": m.nome})).collect()
-            } else {
-                Vec::new()
-            };
+            let nos: Vec<Value> = micro.iter().map(|m| json!({"id": format!("mun:{}", m.codigo), "label": m.nome})).collect();
             if micro[0].micro.is_empty() {
                 nos
             } else {
@@ -174,14 +154,14 @@ fn nos_da_meso(lista: &'static [Municipio], com_municipios: bool) -> Vec<Value> 
 /// A árvore Limites políticos do painel: Brasil, grandes regiões, estados, mesorregiões,
 /// microrregiões e municípios, cada um uma área que se pode escolher.
 ///
-/// O RustGIS guarda até 5.000 nós por árvore (`MAX_TREE_NODES`) e descarta o resto sem avisar; com
-/// os 5.570 municípios, a árvore inteira teria 6.298. Por isso os municípios vêm só para a grande
-/// região `aberta` (a do nó escolhido): no máximo 728 + 1.794 nós, no Nordeste.
-pub fn arvore(aberta: Option<char>) -> Value {
+/// A árvore inteira tem 6.298 nós, com os 5.570 municípios, e a busca do painel acha qualquer um
+/// deles. O RustGIS guarda até 20.000 nós por árvore desde a 0.7.0 (`MAX_TREE_NODES`,
+/// opengeos/RustGIS#1738); a 0.5.0 e a 0.6.0 guardavam 5.000 e cortavam o fim (parte do Sul e o
+/// Centro-Oeste).
+pub fn arvore() -> Value {
     let regioes: Vec<Value> = REGIOES
         .iter()
         .map(|(r, nome)| {
-            let com_municipios = aberta == Some(*r);
             let ufs: Vec<Value> = todos()
                 .chunk_by(|a, b| a.uf == b.uf)
                 .filter(|uf| uf[0].codigo.starts_with(*r))
@@ -190,14 +170,9 @@ pub fn arvore(aberta: Option<char>) -> Value {
                         .chunk_by(|a, b| a.meso == b.meso)
                         .flat_map(|meso| {
                             if meso[0].meso.is_empty() {
-                                nos_da_meso(meso, com_municipios)
+                                nos_da_meso(meso)
                             } else {
-                                vec![ramo(
-                                    format!("meso:{}", meso[0].meso),
-                                    meso[0].meso_nome,
-                                    meso.len(),
-                                    nos_da_meso(meso, com_municipios),
-                                )]
+                                vec![ramo(format!("meso:{}", meso[0].meso), meso[0].meso_nome, meso.len(), nos_da_meso(meso))]
                             }
                         })
                         .collect();
@@ -308,17 +283,11 @@ mod tests {
     }
 
     #[test]
-    fn a_arvore_cabe_no_limite_do_rustgis_em_qualquer_regiao() {
-        // O RustGIS guarda até 5.000 nós por árvore e descarta o resto sem avisar (MAX_TREE_NODES).
-        let (n, m) = contar(&arvore(None));
-        assert_eq!((n, m), (1 + 5 + 27 + 137 + 558, 0));
-        let mut todos_os_municipios = 0;
-        for (r, _) in REGIOES {
-            let (n, m) = contar(&arvore(Some(r)));
-            assert!(n <= 5_000, "região {r}: {n} nós");
-            todos_os_municipios += m;
-        }
-        assert_eq!(todos_os_municipios, todos().len());
+    fn a_arvore_traz_todos_os_municipios_e_cabe_no_limite_do_rustgis() {
+        // O RustGIS guarda até 20.000 nós por árvore desde a 0.7.0 (MAX_TREE_NODES).
+        let (n, m) = contar(&arvore());
+        assert_eq!((n, m), (1 + 5 + 27 + 137 + 558 + todos().len(), todos().len()));
+        assert!(n <= 20_000, "{n} nós");
         // As mesorregiões e as microrregiões do IBGE.
         let (mesos, micros): (std::collections::HashSet<_>, std::collections::HashSet<_>) =
             todos().iter().filter(|m| !m.meso.is_empty()).map(|m| (m.meso, m.micro)).unzip();
@@ -327,7 +296,7 @@ mod tests {
 
     #[test]
     fn a_hierarquia_vai_do_brasil_ao_municipio() {
-        let a = arvore(Some('2'));
+        let a = arvore();
         let br = achar(&a, "br").unwrap();
         assert_eq!((br["label"].as_str(), br["count"].as_u64()), (Some("Brasil"), Some(todos().len() as u64)));
         let ne = achar(&a, "reg:2").unwrap();
@@ -340,11 +309,15 @@ mod tests {
         let micro = achar(&meso["children"], "micro:22003").unwrap();
         assert_eq!(micro["label"], "Teresina");
         assert!(achar(&micro["children"], "mun:2211001").is_some());
-        // Fora da região aberta, a microrregião fica sem os municípios.
-        assert!(achar(&a, "micro:35061").is_some() && achar(&a, "mun:3550308").is_none());
+        // Os municípios de todas as regiões, para a busca do painel: Águas de São Pedro e
+        // Holambra (SP), com outra região aberta, davam «Nada corresponde».
+        let sp = achar(&a, "uf:SP").unwrap();
+        for nome in ["Águas de São Pedro", "Holambra", "São Paulo"] {
+            let m = todos().iter().find(|m| m.nome == nome && m.uf == "SP").unwrap();
+            assert!(achar(&sp["children"], &format!("mun:{}", m.codigo)).is_some(), "{nome}");
+        }
         // Um município sem micro nem mesorregião fica direto no estado.
-        let co = arvore(Some('5'));
-        let mt = achar(&co, "uf:MT").unwrap();
+        let mt = achar(&a, "uf:MT").unwrap();
         assert!(mt["children"].as_array().unwrap().iter().any(|n| n["id"] == "mun:5101837"));
     }
 
@@ -361,10 +334,6 @@ mod tests {
         assert_eq!((t("br").nome.as_str(), t("br").codigos), ("Brasil", vec!["0"]));
         assert!(territorio("uf:XX").is_none() && territorio("meso:").is_none() && territorio("reg:9").is_none());
         assert!(territorio("reg:").is_none() && territorio("outro").is_none());
-        assert_eq!(regiao_do_no("mun:2211001"), Some('2'));
-        assert_eq!(regiao_do_no("uf:SP"), Some('3'));
-        assert_eq!(regiao_do_no("reg:4"), Some('4'));
-        assert_eq!(regiao_do_no("br"), None);
     }
 
     #[test]
