@@ -226,6 +226,13 @@
       "params": "{}"
     },
     {
+      "id": "macrocompartimentos",
+      "label": "Macrocompartimentos do relevo (IBGE)",
+      "help": "Macrocompartimentos de Relevo (IBGE 1:1.000.000): os grandes conjuntos do relevo do Brasil em cinco macrocompartimentos: planícies, tabuleiros, superfícies rebaixadas, planaltos e montanhas. Fonte: IBGE, Macrocompartimentos de Relevo do Brasil, 1ª aproximação. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Escala de síntese nacional (1:1.000.000): mostra o quadro regional do relevo, não as formas de uma propriedade; para mais detalhe, a Geomorfologia (BDiA 1:250.000). É uma primeira aproximação e pode mudar em versões seguintes. Período: 1ª aproximação do IBGE, publicada no geoserviço da Coordenação de Recursos Naturais (CREN). Resolução ou escala: escala 1:1.000.000. Unidades: sem unidade; área do polígono em km² (area_km2). Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/macrocompartimentos.md",
+      "icon": "polygon_layer",
+      "params": "{}"
+    },
+    {
       "id": "solos",
       "label": "Solos (IBGE)",
       "help": "Solos (BDiA 1:250.000): o mapa de solos do Brasil: as unidades de mapeamento com a classe do Sistema Brasileiro de Classificação de Solos (SiBCS) até o 4º nível, a textura, o relevo e as inclusões. Fonte: IBGE, Banco de Dados de Informações Ambientais (BDiA). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Escala regional: não substitui um levantamento detalhado da propriedade (1:10.000 a 1:50.000). Cada polígono é uma unidade de mapeamento, que pode ter inclusões de outras classes. As classes seguem a revisão do SiBCS usada pelo IBGE na época de cada folha. Período: mapeamento do Projeto RADAMBRASIL revisto pelo IBGE (anos 1970 a 2010), publicado no BDiA. Resolução ou escala: escala 1:250.000 (área mínima mapeável de cerca de 2,5 km²). Unidades: sem unidade; área do polígono em km² (ar_poli_km). Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/solos.md",
@@ -4902,6 +4909,7 @@
             "icon": "relief",
             "items": [
               "geomorfologia",
+              "macrocompartimentos",
               "elevacao",
               "hand",
               "gem15",

@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 237 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 238 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -98,6 +98,7 @@ A ficha de cada uma das 237 camadas que os botões da aba BrasilData trazem: o q
 |---|---|---|
 | [Geologia (BDiA 1:250.000)](geologia.md) | Meio físico › Geologia e recursos minerais | As unidades geológicas (litoestratigráficas): as rochas que afloram, com a idade e a província estrutural. |
 | [Geomorfologia (BDiA 1:250.000)](geomorfologia.md) | Meio físico › Relevo | As unidades geomorfológicas: domínios, regiões e unidades do relevo, com a forma, a densidade de drenagem e o aprofundamento das incisões. |
+| [Macrocompartimentos de Relevo (IBGE 1:1.000.000)](macrocompartimentos.md) | Meio físico › Relevo | Os grandes conjuntos do relevo do Brasil em cinco macrocompartimentos: planícies, tabuleiros, superfícies rebaixadas, planaltos e montanhas. |
 | [Solos (BDiA 1:250.000)](solos.md) | Meio físico › Solos | O mapa de solos do Brasil: as unidades de mapeamento com a classe do Sistema Brasileiro de Classificação de Solos (SiBCS) até o 4º nível, a textura, o relevo e as inclusões. |
 | [Mapa de solos de Minas Gerais (UFV, Cetec, UFLA e Feam, 2010)](mg-solos.md) | Meio físico › Solos | O mapa de solos de Minas Gerais: as unidades de mapeamento com a classe de solo dominante, do levantamento da UFV, do Cetec, da UFLA e da Feam. |
 | [Aptidão agrícola das terras de MG (Embrapa, 1:500.000)](mg-aptidao.md) | Meio físico › Solos | A aptidão agrícola das terras de Minas Gerais: para que uso cada terra serve (lavoura, pastagem plantada, silvicultura, pastagem natural ou preservação), em três níveis de manejo. |

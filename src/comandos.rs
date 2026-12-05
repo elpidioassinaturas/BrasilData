@@ -1327,8 +1327,9 @@ fn tema(t: &Tema) -> Result<Value, String> {
     Ok(r)
 }
 
-/// Os solos e a geologia do BDiA, que chegam numa cor só, ganham as cores por classe
-/// ([`bdia`]): a geologia antes calcula o período. Se o usuário tinha dado outro estilo à camada
+/// Os solos e a geologia do BDiA e os macrocompartimentos do relevo, que chegam numa cor só,
+/// ganham as cores por classe ([`bdia`]): a geologia antes calcula o período, e os
+/// macrocompartimentos, o rótulo. Se o usuário tinha dado outro estilo à camada
 /// anterior, [`devolver_estilos`] o põe de volta depois. Uma falha aqui só deixa a cor única.
 fn cores_do_bdia(t: &Tema, r: &Value) {
     let (Some((estilo, texto)), Some(nome)) = (bdia::estilo_do_tema(t.id), r["layer"].as_str()) else { return };

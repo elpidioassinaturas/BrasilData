@@ -1,6 +1,7 @@
 //! As cores por classe dos mapas do BDiA do IBGE (1:250.000): os solos pela ordem do SiBCS, a
-//! geologia pela idade, nas cores da tabela cronoestratigráfica internacional (ICS/CGMW). Sem
-//! elas, as duas camadas chegam numa cor só.
+//! geologia pela idade, nas cores da tabela cronoestratigráfica internacional (ICS/CGMW). Também
+//! os Macrocompartimentos de Relevo do IBGE (1:1.000.000), pelo compartimento. Sem elas, essas
+//! camadas chegam numa cor só.
 
 use serde_json::{Value, json};
 
@@ -13,6 +14,24 @@ const CAMPO_SOLOS: &str = "leg_ordem";
 /// como "Fanerozoico Cenozoica Quaternário Holoceno").
 pub const GEOLOGIA: &str = "geologia";
 pub const CAMPO_PERIODO: &str = "periodo";
+
+/// Os Macrocompartimentos de Relevo do IBGE e o campo do compartimento.
+pub const MACROCOMPARTIMENTOS: &str = "macrocompartimentos";
+const CAMPO_MACRO: &str = "compartime";
+/// O rótulo dos macrocompartimentos: o nome da classe, vazio nos corpos d'água (muitos e
+/// pequenos, encheriam o mapa com o mesmo nome).
+const ROTULO_MACRO: &str = "rotulo";
+
+/// Os macrocompartimentos, do mais baixo ao mais alto, nas cores hipsométricas de costume (verde
+/// nas planícies, marrom nas montanhas). São todos os valores do serviço.
+const COMPARTIMENTOS: &[(&str, [u8; 3])] = &[
+    ("Planícies", [170, 210, 140]),
+    ("Tabuleiros", [235, 225, 150]),
+    ("Superfícies Rebaixadas", [245, 200, 120]),
+    ("Planaltos", [210, 150, 90]),
+    ("Montanhas", [140, 85, 55]),
+    ("Corpo d'água continental", [166, 206, 227]),
+];
 
 /// As ordens de solo, na ordem da legenda, com as cores próximas das dos mapas de solos do IBGE e
 /// da Embrapa.
@@ -68,12 +87,13 @@ const PERIODOS: &[(&str, &str, [u8; 3])] = &[
 /// O valor do período quando nenhum padrão casa.
 const OUTRO: &str = "Outro";
 
-/// O estilo por classe de um tema do BDiA (`solos`, `geologia`): o nome e o texto do
-/// `style.add`.
+/// O estilo por classe de um tema do IBGE (`solos`, `geologia`, `macrocompartimentos`): o nome e
+/// o texto do `style.add`. Os macrocompartimentos levam o nome da classe no rótulo, menos nos corpos d'água.
 pub fn estilo_do_tema(id: &str) -> Option<(String, String)> {
     let (campo, rotulo, classes): (&str, &str, Vec<(&str, [u8; 3])>) = match id {
         SOLOS => (CAMPO_SOLOS, "cod_simbol", ORDENS.to_vec()),
         GEOLOGIA => (CAMPO_PERIODO, "letra_simb", PERIODOS.iter().map(|(n, _, c)| (*n, *c)).collect()),
+        MACROCOMPARTIMENTOS => (CAMPO_MACRO, ROTULO_MACRO, COMPARTIMENTOS.to_vec()),
         _ => return None,
     };
     let nome = format!("BrasilData: {id} (cores por classe)");
@@ -94,6 +114,9 @@ pub fn estilo_do_tema(id: &str) -> Option<(String, String)> {
 /// O campo que o tema `id` precisa calcular antes do estilo: o nome e a expressão do
 /// `edit.calculateField`.
 pub fn campo_calculado(id: &str) -> Option<(&'static str, String)> {
+    if id == MACROCOMPARTIMENTOS {
+        return Some((ROTULO_MACRO, format!("CASE WHEN {CAMPO_MACRO} LIKE 'Corpo d%' THEN '' ELSE {CAMPO_MACRO} END")));
+    }
     (id == GEOLOGIA).then(|| {
         let mut e = String::from("CASE");
         for (nome, padrao, _) in PERIODOS {
@@ -170,6 +193,15 @@ mod testes {
         }
         let (_, texto) = estilo_do_tema(SOLOS).unwrap();
         assert!(texto.contains("CORPO D'ÁGUA CONTINENTAL"));
+        let (_, texto) = estilo_do_tema(MACROCOMPARTIMENTOS).unwrap();
+        let v: Value = serde_json::from_str(&texto).unwrap();
+        assert_eq!(v[0]["renderer"]["Unique"]["field"], CAMPO_MACRO);
+        assert_eq!(v[0]["renderer"]["Unique"]["classes"].as_array().unwrap().len(), 6);
+        assert_eq!(v[0]["labels"]["field"], ROTULO_MACRO);
+        assert!(texto.contains("Superfícies Rebaixadas"));
+        let (campo, e) = campo_calculado(MACROCOMPARTIMENTOS).unwrap();
+        assert_eq!(campo, ROTULO_MACRO);
+        assert_eq!(e, "CASE WHEN compartime LIKE 'Corpo d%' THEN '' ELSE compartime END");
         assert!(estilo_do_tema("geomorfologia").is_none());
     }
 }
