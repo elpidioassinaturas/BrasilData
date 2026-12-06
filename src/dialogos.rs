@@ -59,6 +59,10 @@ pub const INDICADORES_GDO: [(&str, &str); 6] = [
 /// As escolhas do que a previsão do BAM traz e a `variavel` de cada uma.
 pub const VARIAVEIS_BAM: [(&str, &str); 2] = [("Chuva somada (mm)", "chuva"), ("Temperatura média (°C)", "temperatura")];
 
+/// Os modelos da previsão em GRIB e o `modelo` de cada um.
+pub const MODELOS_GRIB: [(&str, &str); 2] =
+    [("BAM, do CPTEC/INPE (20 km, até 10 dias)", "bam"), ("GFS, da NOAA (28 km, até 16 dias)", "gfs")];
+
 /// As escolhas do indicador de seca do GRACE e o `indicador` de cada uma.
 pub const INDICADORES_GRACE: [(&str, &str); 3] =
     [("Umidade na zona das raízes (1 m)", "raizes"), ("Água subterrânea", "subterranea"), ("Umidade na superfície do solo", "superficie")];
@@ -603,6 +607,7 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("ctrees-biomassa", "camada", &CAMADAS_CTREES),
     ("gdo-seca", "indicador", &INDICADORES_GDO),
     ("grace-seca", "indicador", &INDICADORES_GRACE),
+    ("bam-previsao", "modelo", &MODELOS_GRIB),
     ("bam-previsao", "variavel", &VARIAVEIS_BAM),
     ("radar", "polarizacao", &POLARIZACOES_OPERA),
     ("nisar", "polarizacao", &POLARIZACOES_NISAR),

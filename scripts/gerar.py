@@ -77,6 +77,7 @@ PERFIS = [
 ]
 CAMADAS_CTREES = ["Biomassa (Mg/ha)", "Incerteza: erro-padrão (Mg/ha)"]
 VARIAVEIS_BAM = ["Chuva somada (mm)", "Temperatura média (°C)"]
+MODELOS_GRIB = ["BAM, do CPTEC/INPE (20 km, até 10 dias)", "GFS, da NOAA (28 km, até 16 dias)"]
 INDICADORES_GRACE = ["Umidade na zona das raízes (1 m)", "Água subterrânea", "Umidade na superfície do solo"]
 INDICADORES_GDO = ["Anomalia da umidade do solo", "Anomalia da vegetação (fAPAR)", "SPI de 1 mês (CHIRPS)", "SPI de 3 meses (CHIRPS)", "SPI de 6 meses (CHIRPS)", "SPI de 12 meses (CHIRPS)"]
 ORIENTACOES = ["Automática: a que der o mapa maior", "Retrato (em pé)", "Paisagem (deitada)"]
@@ -894,13 +895,14 @@ EM_MENUS = [
         "Previsão",
         {
             "id": "bam-previsao",
-            "label": "Previsão do BAM (CPTEC/INPE)",
-            "help": "A chuva somada ou a temperatura média prevista pelo BAM, o modelo global do CPTEC/INPE, de 1 a 10 dias da rodada mais recente das 00 UTC (21h de Brasília) ou de uma data passada. Cada registro de 6 horas (cerca de 4 MB) vem sozinho do servidor do CPTEC e é cortado em volta da área, posto na grade do projeto e recortado. A temperatura é a média das 03h, 09h, 15h e 21h. Precisa do RustGIS 0.8.0, no desktop. No 0.8.0, a janela só volta ao comando uns 10 minutos depois que os registros chegam: quando eles aparecerem no mapa, rode o comando de novo",
+            "label": "Previsão do BAM (CPTEC/INPE) ou do GFS (NOAA)",
+            "help": "A chuva somada ou a temperatura média prevista pelo BAM, o modelo global do CPTEC/INPE (de 1 a 10 dias), ou pelo GFS, o da NOAA (de 1 a 16 dias, do balde aberto da NOAA na AWS), da rodada mais recente das 00 UTC (21h de Brasília) ou de uma data passada. Cada registro vem sozinho do arquivo GRIB da rodada (no BAM, um de 6 em 6 horas, de cerca de 4 MB; no GFS, menos de 1 MB, e a chuva é um registro só) e é cortado em volta da área, posto na grade do projeto e recortado. A temperatura é a média das 03h, 09h, 15h e 21h. Precisa do RustGIS 0.8.0, no desktop. No 0.8.0, a janela só volta ao comando uns 10 minutos depois que os registros chegam: quando eles aparecerem no mapa, rode o comando de novo",
             "icon": "time_next",
-            "params": "{\"variavel\"?: \"chuva\" (padrão) | \"temperatura\", \"dias\"?: de 1 a 10 (padrão 3), \"rodada\"?: dd/mm/aaaa, a rodada das 00 UTC desse dia (padrão: a mais recente), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "params": "{\"modelo\"?: \"bam\" (padrão) | \"gfs\", \"variavel\"?: \"chuva\" (padrão) | \"temperatura\", \"dias\"?: de 1 a 10 no BAM e a 16 no GFS (padrão 3), \"rodada\"?: dd/mm/aaaa, a rodada das 00 UTC desse dia (padrão: a mais recente), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
             "form": [
+                {"name": "modelo", "label": "Modelo", "kind": "choice", "required": True, "choices": MODELOS_GRIB, "default": MODELOS_GRIB[0], "help": "O BAM, do INPE, tem células de 20 km; o GFS, da NOAA, de 28 km, e vai a 16 dias. Compare os dois."},
                 {"name": "variavel", "label": "O que", "kind": "choice", "required": True, "choices": VARIAVEIS_BAM, "default": VARIAVEIS_BAM[0], "help": "A chuva somada nos dias, em mm, ou a temperatura média do ar a 2 m, em °C."},
-                {"name": "dias", "label": "Dias", "kind": "number", "required": True, "default": 3, "help": "De 1 a 10. Cada dia baixa 4 registros de cerca de 4 MB."},
+                {"name": "dias", "label": "Dias", "kind": "number", "required": True, "default": 3, "help": "De 1 a 10 no BAM (cada dia baixa 4 registros de cerca de 4 MB) e de 1 a 16 no GFS."},
                 {"name": "rodada", "label": "Rodada (dd/mm/aaaa)", "kind": "text", "help": "Vazio: a mais recente completa. Numa data, a rodada das 00 UTC dela, para comparar a previsão com o que aconteceu."},
             ],
         },
