@@ -42,6 +42,7 @@ use crate::gem15;
 use crate::grace;
 use crate::grade::{self, Escolha, GRADE, Grade};
 use crate::hybras;
+use crate::imerg;
 use crate::indicadores::{self, Fonte};
 use crate::irrigacao;
 use crate::jaxa;
@@ -2593,6 +2594,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": tempo::citacao_da_camada(&n), "license": tempo::LICENCA}));
         } else if era5::eh_do_era5(&n) {
             lista.push(json!({"layer": n, "source": era5::CITACAO, "license": era5::LICENCA}));
+        } else if imerg::ler_camada(&n).is_some() {
+            lista.push(json!({"layer": n, "source": imerg::CITACAO, "license": imerg::LICENCA}));
         } else if tempo::eh_do_chirps(&n) {
             lista.push(json!({"layer": n, "source": tempo::CITACAO_CHIRPS, "license": tempo::LICENCA_CHIRPS}));
         } else if crate::pardig::eh_do_pardig(&n) {
@@ -7619,6 +7622,15 @@ fn mes_do_chirps(req: &Request) -> Result<Result<(i64, u32), Value>, String> {
 /// A chuva de um mês do CHIRPS v3 ([`tempo`]): a janela da área no COG mundial do mês, posta na
 /// grade do projeto e recortada pela área.
 fn chuva_do_mes(req: &Request) -> Result<Value, String> {
+    match req.str("fonte").map(str::trim).unwrap_or("") {
+        "" | "chirps" => {
+            if !matches!(req.str("medida").map(str::trim), None | Some("" | "valor")) {
+                return Err("a média e a anomalia da chuva só vêm do IMERG: escolha a fonte IMERG".into());
+            }
+        }
+        "imerg" => return chuva_imerg(req),
+        f => return Err(format!("a fonte da chuva do mês é chirps ou imerg, não '{f}'")),
+    }
     let celula = req.f64("celula");
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
@@ -7685,6 +7697,168 @@ fn chuva_do_mes(req: &Request) -> Result<Value, String> {
         media_na_area(&saida, "mm")
     ));
     Ok(json!({"layer": saida, "month": format!("{mes:02}/{ano}"), "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula}))
+}
+
+/// As janelas da área no Zarr do IMERG, já em mm (a taxa vezes os dias): o nome de cada uma, na
+/// ordem das [`imerg::Escolha::leituras`]. `Ok(None)` quando o período não tem dado; o pedido
+/// pendente (app web) em `Err`.
+fn janelas_do_imerg(e: imerg::Escolha, c: [f64; 4]) -> Result<Result<Option<Vec<String>>, Value>, String> {
+    let mut lidas = Vec::new();
+    for l in e.leituras() {
+        if !extensao(&l.nome)?.is_some_and(|x| retangulo_cabe(c, x)) {
+            remover(&[&l.nome])?;
+            let pedido =
+                json!({"url": l.url, "variable": imerg::VARIAVEL, "index": {"time": l.passo}, "bbox": imerg::janela(c), "name": l.nome});
+            match host::run("layer.addZarr", pedido) {
+                Ok(r) if r.get("pending").and_then(Value::as_bool) == Some(true) => {
+                    avisar(&format!("Chuva do IMERG ({}): lendo a área no Zarr do NASA POWER; a camada vem quando chegar", e.periodo()));
+                    return Ok(Err(json!({"pending": 1})));
+                }
+                Ok(_) => {}
+                Err(erro) if power::zarr_sem_dado(&erro) => {
+                    remover(&[&l.nome])?;
+                    return Ok(Ok(None));
+                }
+                Err(erro) => {
+                    remover(&[&l.nome])?;
+                    return Err(if erro.contains("fixedscaleoffset") {
+                        "a chuva do IMERG precisa do RustGIS 0.10.0 ou mais novo, que lê os stores Zarr do NASA POWER".into()
+                    } else {
+                        format!("o Zarr do IMERG no NASA POWER não abriu: {erro}")
+                    });
+                }
+            }
+        }
+        lidas.push(l);
+    }
+    // A taxa (mm/dia) vira o total do período; os negativos (sem dado) saem antes.
+    let mut nomes = Vec::new();
+    for l in lidas {
+        host::run("raster.mask", json!({"layer": l.nome, "min": 0.0, "max": 2000.0}))?;
+        let mm = format!("{} (mm)", l.nome);
+        remover(&[&mm])?;
+        host::run(
+            "raster.function",
+            json!({"layer": l.nome, "function": "bandMath", "expression": format!("b1 * {}", l.dias), "name": mm}),
+        )?;
+        nomes.push(mm);
+    }
+    Ok(Ok(Some(nomes)))
+}
+
+/// A chuva do IMERG pelo Zarr do NASA POWER ([`imerg`]): o total de um mês ou ano, a média de 2001
+/// a 2020 ou a anomalia, posta na grade do projeto e recortada pela área. É a fonte "imerg" do
+/// `chirps-mes`.
+fn chuva_imerg(req: &Request) -> Result<Value, String> {
+    let celula = req.f64("celula");
+    if let Some(m) = celula {
+        grade::conferir_celula(m)?;
+    }
+    let c = area_exigida(None)?;
+    if !tem_comando("layer.addZarr")? {
+        return Err("a chuva do IMERG precisa do RustGIS 0.10.0 ou mais novo, que lê os stores Zarr do NASA POWER".into());
+    }
+    let medida = imerg::Medida::ler(req.str("medida"))?;
+    let (ano, mes) = imerg::ler_periodo(req.str("mes"))?;
+    // O último ano dos stores; um período que ainda não saiu dá "sem dado".
+    const ATE: i64 = 2029;
+    let candidatos: Vec<imerg::Escolha> = if medida == imerg::Medida::Media || ano.is_some() {
+        vec![imerg::Escolha::nova(medida, ano, mes, ATE)?]
+    } else if mes.is_some() {
+        return Err("diga o ano do mês do IMERG: mm/aaaa (por exemplo 07/2021)".into());
+    } else {
+        // Sem período, o mês mais recente: o plugin não tem relógio, então o dia de hoje vem de um
+        // pedido mínimo à previsão, e os meses voltam dele até achar um com dado.
+        let hoje = match buscar(&[era5::HOJE.to_string()])? {
+            Ok(r) => r
+                .first()
+                .and_then(|r| r.get("json"))
+                .and_then(era5::hoje)
+                .ok_or("o Open-Meteo não disse o dia de hoje: diga o mês (mm/aaaa)")?,
+            Err(p) => return Ok(p),
+        };
+        let (mut a, mut m) = (i64::from(hoje.ano), u32::from(hoje.mes));
+        let mut v = Vec::new();
+        for _ in 0..6 {
+            if m == 1 {
+                (a, m) = (a - 1, 12);
+            } else {
+                m -= 1;
+            }
+            v.push(imerg::Escolha::nova(medida, Some(a), Some(m), ATE)?);
+        }
+        v
+    };
+    let mut achado = None;
+    for e in &candidatos {
+        match janelas_do_imerg(*e, c)? {
+            Err(p) => return Ok(p),
+            Ok(Some(nomes)) => {
+                achado = Some((*e, nomes));
+                break;
+            }
+            Ok(None) => {}
+        }
+    }
+    let Some((e, nomes)) = achado else {
+        return Err(match candidatos.as_slice() {
+            [e] if e.ano_todo() => format!("o IMERG do NASA POWER ainda não tem {}: o ano só sai completo", e.periodo()),
+            [e] => format!("o IMERG do NASA POWER ainda não tem {}: o mês sai no começo do mês seguinte", e.periodo()),
+            _ => "o IMERG do NASA POWER não tem nenhum dos últimos 6 meses: diga o mês (mm/aaaa)".into(),
+        });
+    };
+    let janelas: Vec<String> = e.leituras().into_iter().map(|l| l.nome).collect();
+    let celulas = host::run("raster.info", json!({"layer": janelas[0]}))
+        .ok()
+        .map(|i| i["width"].as_u64().unwrap_or(0) * i["height"].as_u64().unwrap_or(0))
+        .unwrap_or(0);
+    let g = grade_para(c, celula)?;
+    let saida = e.camada();
+    const ANOMALIA: &str = "BrasilData: IMERG anomalia";
+    let mut temporarias: Vec<&str> = janelas.iter().chain(nomes.iter()).map(String::as_str).collect();
+    temporarias.extend([ANOMALIA, imerg::NA_GRADE]);
+    remover(&[ANOMALIA, imerg::NA_GRADE, &saida])?;
+    let (min, max) = e.aceitos();
+    let (rn, rt) = if e.anomalia() { imerg::rampa_anomalia(e.escala().1) } else { tempo::rampa_chuva(e.escala().1) };
+    let pintura =
+        Pintura { rampa: (&rn, &rt), reserva: if e.anomalia() { "BrBG" } else { "YlGnBu" }, escala: e.escala(), aceitos: (min, max) };
+    let feito = (|| -> Result<(), String> {
+        let total = match nomes.as_slice() {
+            [valor, media] => {
+                diferenca(media, valor, ANOMALIA)?;
+                ANOMALIA
+            }
+            [um] => um.as_str(),
+            _ => return Err("o IMERG não deu as janelas esperadas".into()),
+        };
+        host::run(
+            "raster.project",
+            json!({"layer": total, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": imerg::reamostragem(g.celula), "name": imerg::NA_GRADE}),
+        )?;
+        recortar(imerg::NA_GRADE, AREA, &saida)?;
+        host::run("raster.mask", json!({"layer": saida, "min": min, "max": max}))?;
+        pintar(&saida, &pintura);
+        Ok(())
+    })();
+    remover(&temporarias)?;
+    feito?;
+    let media = host::run("raster.info", json!({"layer": saida})).ok().and_then(|i| i["bands"][0]["mean"].as_f64());
+    let na_media = media.map(|m| format!("; média na área: {} mm", decimal(m, 0))).unwrap_or_default();
+    let o_que = match e.medida {
+        imerg::Medida::Valor => format!("a chuva total de {}", e.periodo()),
+        imerg::Medida::Media if e.ano_todo() => format!("a chuva média do ano, de {}", imerg::CLIMATOLOGIA),
+        imerg::Medida::Media => format!("a chuva média de {}, de {}", e.periodo(), imerg::CLIMATOLOGIA),
+        imerg::Medida::Anomalia => format!("a chuva de {} menos a média de {}", e.periodo(), imerg::CLIMATOLOGIA),
+    };
+    let texto = format!(
+        "{}: {o_que} (NASA GPM IMERG, pelo NASA POWER), lida no Zarr numa janela de {celulas} células de 0,1° em volta da área, na grade do projeto, {}{na_media}",
+        saida.trim_start_matches(PREFIXO),
+        g.texto()
+    );
+    avisar(&texto);
+    Ok(
+        json!({"layer": saida, "period": e.periodo(), "cells": celulas, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula, "mean": media, "report": texto}),
+    )
 }
 
 /// A área equipada para irrigação do GMIA v5 na área ([`irrigacao`]): a janela da área no COG da

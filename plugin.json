@@ -1,7 +1,7 @@
 {
   "id": "brasildata",
   "name": "BrasilData",
-  "version": "0.1.89",
+  "version": "0.1.90",
   "description": "Dados públicos do Brasil para a área do usuário (IBGE, MMA, ICMBio, INPE, CEMADEN, ANA, ANEEL, ANP, SFB/CAR, INCRA, FUNAI, IBAMA, ANM, DNIT, Ministério da Saúde, Copernicus, NASA/ASF, FAO, WRI, Open-Meteo, CHIRPS, Google DeepMind): só o que cruza a área, recortado por ela, com a fonte e a licença de cada camada.",
   "author": "Elpídio Filho",
   "homepage": "https://github.com/elpidioassinaturas/BrasilData",
@@ -2687,16 +2687,41 @@
     },
     {
       "id": "chirps-mes",
-      "label": "Chuva do mês (CHIRPS v3)",
-      "help": "A chuva total de um mês, estimada por satélite e corrigida com estações (CHIRPS v3.0, do Climate Hazards Center da Universidade da Califórnia em Santa Bárbara), a 0,05° (cerca de 5,5 km), de 1981 até o último mês fechado: o total sai na terceira semana do mês seguinte. Só a área, lida do arquivo mundial do mês, posta na grade do projeto e recortada pelo contorno. O mês vem da janela do comando; vazio, o mais recente. Só no app desktop: o servidor não aceita pedidos do app web. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área). Período: um mês, de janeiro de 1981 até o último mês fechado (o total sai na terceira semana do mês seguinte). Resolução ou escala: 0,05° (cerca de 5,5 km). Unidades: mm no mês. Licença: licença não declarada no README da v3; o Climate Hazards Center distribui o CHIRPS como domínio público (CC0), com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/chirps-mes.md",
+      "label": "Chuva do mês (CHIRPS v3 ou IMERG)",
+      "help": "A chuva total de um mês, de uma de duas fontes. CHIRPS v3.0 (Climate Hazards Center, Universidade da Califórnia em Santa Bárbara): satélite e estações, a 0,05° (cerca de 5,5 km), só em terra, de 1981 até o último mês fechado (sai na terceira semana do mês seguinte); só no app desktop. IMERG (GPM, NASA), pelos stores Zarr do NASA POWER: satélites de micro-ondas e infravermelho calibrados com pluviômetros, a 0,1° (cerca de 11 km), na terra e no mar, desde 1998 (o mês sai no começo do mês seguinte; os meses recentes podem ser regravados quando sai o IMERG Final, uns 3,5 meses depois), com o ano inteiro, a média de 2001 a 2020 e a anomalia; precisa do RustGIS 0.10.0. Período: mm/aaaa (um mês) ou, no IMERG, aaaa (o ano); na média, mm (um mês) ou vazio (o ano). Vazio no total: o mês mais recente. Só a área, posta na grade do projeto e recortada pelo contorno. Período: CHIRPS: um mês, de janeiro de 1981 até o último mês fechado (o total sai na terceira semana do mês seguinte). IMERG: um mês ou ano desde 1998 (o mês sai no começo do mês seguinte, e os meses recentes podem ser regravados quando sai o IMERG Final, uns 3,5 meses depois), e a média de 2001 a 2020 de um mês ou do ano. Resolução ou escala: CHIRPS: 0,05° (cerca de 5,5 km); IMERG: 0,1° (cerca de 11 km). Unidades: mm no mês ou no ano. Licença: licença não declarada no README da v3; o Climate Hazards Center distribui o CHIRPS como domínio público (CC0), com a citação; IMERG: dados da NASA, de uso livre, com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/chirps-mes.md",
       "icon": "history",
-      "params": "{\"mes\"?: \"mm/aaaa\" (padrão: o mais recente), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "params": "{\"fonte\"?: \"chirps\" (padrão) | \"imerg\", \"medida\"?: \"valor\" (padrão) | \"media\" | \"anomalia\" (só no IMERG), \"mes\"?: \"mm/aaaa\", ou no IMERG \"aaaa\" (o ano) e, na média, \"mm\" (padrão: o mês mais recente; na média, o ano), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
       "form": [
         {
+          "name": "fonte",
+          "label": "Fonte",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "CHIRPS v3 (só terra, 0,05°, desde 1981)",
+            "IMERG (terra e mar, 0,1°, desde 1998)"
+          ],
+          "default": "CHIRPS v3 (só terra, 0,05°, desde 1981)",
+          "help": "O CHIRPS tem mais detalhe em terra; o IMERG cobre o mar e tem a média e a anomalia."
+        },
+        {
+          "name": "medida",
+          "label": "O que mostrar",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "O total de um mês ou ano",
+            "Média de 2001 a 2020 (IMERG)",
+            "Anomalia de um mês ou ano (IMERG)"
+          ],
+          "default": "O total de um mês ou ano",
+          "help": "O total do período; a média de 2001 a 2020 e a anomalia (o total menos a média) só no IMERG."
+        },
+        {
           "name": "mes",
-          "label": "Mês",
+          "label": "Período",
           "kind": "text",
-          "help": "O mês, mm/aaaa (por exemplo 10/2026), de 01/1981 até o último fechado. Vazio: o mais recente."
+          "help": "mm/aaaa (por exemplo 10/2026) para um mês; no IMERG, aaaa para o ano todo e, na média, mm para um mês ou vazio para o ano. Vazio no total: o mês mais recente."
         }
       ]
     },
@@ -4544,7 +4569,7 @@
     {
       "id": "sobre",
       "label": "Sobre",
-      "help": "BrasilData 0.1.89, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData\n\nAs fontes dos dados e como contribuir estão nas abas do fim do painel Área de trabalho: basta clicar nelas. Para lê-las aqui, marque a caixa e clique em Executar. A janela fica aberta até o X do canto de cima.",
+      "help": "BrasilData 0.1.90, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData\n\nAs fontes dos dados e como contribuir estão nas abas do fim do painel Área de trabalho: basta clicar nelas. Para lê-las aqui, marque a caixa e clique em Executar. A janela fica aberta até o X do canto de cima.",
       "icon": "about",
       "params": "{\"completo\"?: true para as fontes e como contribuir | \"parte\"?: \"tudo\" (padrão) | \"autoria\" | \"fontes\" | \"contribuir\"}",
       "form": [
@@ -4712,7 +4737,7 @@
         "kind": "text",
         "id": "sobre",
         "label": "Sobre o BrasilData: Autoria",
-        "text": "BrasilData 0.1.89, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData"
+        "text": "BrasilData 0.1.90, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData"
       }
     ]
   },
