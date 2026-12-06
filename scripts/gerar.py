@@ -117,6 +117,9 @@ PARAMS_ERA5 = "\"inicio\"?, \"fim\"?: dd/mm/aaaa ou aaaa-mm-dd, desde 01/01/1940
 FIM_ERA5 = " Da reanálise ERA5 do ECMWF (Copernicus Climate Change Service), a 0,25° (cerca de 28 km), desde 1940, pela API histórica do Open-Meteo (sem login): os valores diários vêm nos nós da grade que cercam a área e viram um raster, interpolado (bilinear) para a grade do projeto e recortado pela área. O mapa mostra o clima regional, não o de cada encosta. Num período longo ou numa área grande, a grade de pontos fica mais aberta, até 1°: a API gratuita do Open-Meteo pesa cada ponto pelos dias pedidos (30 anos cabem num município; Minas Gerais inteira, uns 500 dias). Acima disso, o comando diz o período que cabe. O ERA5 sai com uns 5 dias de atraso. Sem período, o ano passado inteiro. A reanálise é um modelo ajustado às observações, não a medida de uma estação. Precisa de um RustGIS com o Polígonos para raster (raster.rasterize, desde a 0.6.0)."
 # A umidade do solo nas raízes e a evapotranspiração do NASA POWER (as mesmas escolhas de src/power.rs).
 MEDIDAS_POWER = ["Média de 2001 a 2025", "O valor de um mês ou ano", "Anomalia de um mês ou ano"]
+# As fontes e as medidas da chuva do mês (as mesmas de src/imerg.rs).
+FONTES_CHUVA = ["CHIRPS v3 (só terra, 0,05°, desde 1981)", "IMERG (terra e mar, 0,1°, desde 1998)"]
+MEDIDAS_CHUVA = ["O total de um mês ou ano", "Média de 2001 a 2020 (IMERG)", "Anomalia de um mês ou ano (IMERG)"]
 # As variáveis do power-agro (as mesmas de src/power.rs).
 VARIAVEIS_AGRO = ["Dias de geada", "Temperatura do solo", "Graus-dia acima de 10 °C"]
 CAMPOS_POWER = [
@@ -1563,16 +1566,18 @@ EM_MENUS = [
         "Chuva observada",
         {
             "id": "chirps-mes",
-            "label": "Chuva do mês (CHIRPS v3)",
-            "help": "A chuva total de um mês, estimada por satélite e corrigida com estações (CHIRPS v3.0, do Climate Hazards Center da Universidade da Califórnia em Santa Bárbara), a 0,05° (cerca de 5,5 km), de 1981 até o último mês fechado: o total sai na terceira semana do mês seguinte. Só a área, lida do arquivo mundial do mês, posta na grade do projeto e recortada pelo contorno. O mês vem da janela do comando; vazio, o mais recente. Só no app desktop: o servidor não aceita pedidos do app web. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área).",
+            "label": "Chuva do mês (CHIRPS v3 ou IMERG)",
+            "help": "A chuva total de um mês, de uma de duas fontes. CHIRPS v3.0 (Climate Hazards Center, Universidade da Califórnia em Santa Bárbara): satélite e estações, a 0,05° (cerca de 5,5 km), só em terra, de 1981 até o último mês fechado (sai na terceira semana do mês seguinte); só no app desktop. IMERG (GPM, NASA), pelos stores Zarr do NASA POWER: satélites de micro-ondas e infravermelho calibrados com pluviômetros, a 0,1° (cerca de 11 km), na terra e no mar, desde 1998 (o mês sai no começo do mês seguinte; os meses recentes podem ser regravados quando sai o IMERG Final, uns 3,5 meses depois), com o ano inteiro, a média de 2001 a 2020 e a anomalia; precisa do RustGIS 0.10.0. Período: mm/aaaa (um mês) ou, no IMERG, aaaa (o ano); na média, mm (um mês) ou vazio (o ano). Vazio no total: o mês mais recente. Só a área, posta na grade do projeto e recortada pelo contorno.",
             "icon": "history",
-            "params": "{\"mes\"?: \"mm/aaaa\" (padrão: o mais recente), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "params": "{\"fonte\"?: \"chirps\" (padrão) | \"imerg\", \"medida\"?: \"valor\" (padrão) | \"media\" | \"anomalia\" (só no IMERG), \"mes\"?: \"mm/aaaa\", ou no IMERG \"aaaa\" (o ano) e, na média, \"mm\" (padrão: o mês mais recente; na média, o ano), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
             "form": [
+                {"name": "fonte", "label": "Fonte", "kind": "choice", "required": True, "choices": FONTES_CHUVA, "default": FONTES_CHUVA[0], "help": "O CHIRPS tem mais detalhe em terra; o IMERG cobre o mar e tem a média e a anomalia."},
+                {"name": "medida", "label": "O que mostrar", "kind": "choice", "required": True, "choices": MEDIDAS_CHUVA, "default": MEDIDAS_CHUVA[0], "help": "O total do período; a média de 2001 a 2020 e a anomalia (o total menos a média) só no IMERG."},
                 {
                     "name": "mes",
-                    "label": "Mês",
+                    "label": "Período",
                     "kind": "text",
-                    "help": "O mês, mm/aaaa (por exemplo 10/2026), de 01/1981 até o último fechado. Vazio: o mais recente."
+                    "help": "mm/aaaa (por exemplo 10/2026) para um mês; no IMERG, aaaa para o ano todo e, na média, mm para um mês ou vazio para o ano. Vazio no total: o mês mais recente."
                 }
             ]
         },

@@ -46,6 +46,7 @@ pub mod forty;
 mod forty_grade;
 pub mod gaez;
 pub mod grade;
+pub mod imerg;
 pub mod indicadores;
 pub mod irrigacao;
 pub mod jaxa;

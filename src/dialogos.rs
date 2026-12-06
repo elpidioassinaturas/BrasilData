@@ -629,6 +629,8 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("power-evapotranspiracao", "medida", &crate::power::ESCOLHAS_MEDIDAS),
     ("power-agro", "variavel", &crate::power::ESCOLHAS_AGRO),
     ("power-agro", "medida", &crate::power::ESCOLHAS_MEDIDAS),
+    ("chirps-mes", "fonte", &crate::imerg::ESCOLHAS_FONTES),
+    ("chirps-mes", "medida", &crate::imerg::ESCOLHAS_MEDIDAS),
     ("era5-chuva", "resumo", &crate::era5::ESCOLHAS_RESUMOS),
     ("era5-temperatura", "tipo", &ESCOLHAS_TEMPERATURAS),
     ("chuva-prevista", "modelo", &ESCOLHAS_DETERMINISTICOS),
