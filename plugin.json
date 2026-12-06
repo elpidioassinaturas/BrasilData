@@ -1332,10 +1332,10 @@
     },
     {
       "id": "cenas-sem-nuvens",
-      "label": "Imagem sem nuvens das cenas (Sentinel-2 e Landsat)",
-      "help": "Imagem sem nuvens em resolução cheia, das cenas do Sentinel-2 L2A ou do Landsat do INPE: cada célula vem da primeira cena limpa, pela máscara de cada cena, recortada pela área. Até 4 meses; uns 5 minutos num município. Precisa do RustGIS 0.8.0 e do GeoLibre. Período: Sentinel-2 desde 2018, Landsat desde 1985, até a cena mais recente; até 4 meses por imagem. Resolução ou escala: 10 m (Sentinel-2) ou 30 m (Landsat). Unidades: reflectância de superfície, de 0 a 1. Licença: Copernicus (Sentinel) e domínio público do USGS (Landsat). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/cenas-sem-nuvens.md",
+      "label": "Imagem sem nuvens das cenas (Sentinel-2, Landsat ou HLS)",
+      "help": "Imagem sem nuvens em resolução cheia, das cenas do Sentinel-2 L2A ou do Landsat do INPE, ou do HLS da NASA (Landsat e Sentinel-2 harmonizados, 30 m, com o login Earthdata e o RustGIS 0.10.0): cada célula vem da primeira cena limpa, pela máscara de cada cena, recortada pela área. Até 4 meses; uns 5 minutos num município. Precisa do RustGIS 0.8.0 e do GeoLibre. Período: Sentinel-2 desde 2018, Landsat desde 1985, HLS desde 2013 (o Sentinel-2 dele desde o fim de 2015), até a cena mais recente; até 4 meses por imagem. Resolução ou escala: 10 m (Sentinel-2) ou 30 m (Landsat e HLS). Unidades: reflectância de superfície, de 0 a 1. Licença: Copernicus (Sentinel) e domínio público do USGS (Landsat); HLS: dados da NASA, sem restrições de uso, com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/cenas-sem-nuvens.md",
       "icon": "rgb",
-      "params": "{\"satelite\"?: \"sentinel-2\" (padrão) | \"landsat\", \"composicao\"?: \"natural\" (padrão: cor verdadeira) | \"falsa-cor\", \"inicio\"?, \"fim\"?: dd/mm/aaaa ou aaaa-mm-dd (padrão: os 3 meses até a cena mais recente; até 4 meses)}",
+      "params": "{\"satelite\"?: \"sentinel-2\" (padrão) | \"landsat\" | \"hls\", \"composicao\"?: \"natural\" (padrão: cor verdadeira) | \"falsa-cor\", \"inicio\"?, \"fim\"?: dd/mm/aaaa ou aaaa-mm-dd (padrão: os 3 meses até a cena mais recente; no HLS, até hoje; até 4 meses)}",
       "form": [
         {
           "name": "satelite",
@@ -1344,10 +1344,11 @@
           "required": true,
           "choices": [
             "Sentinel-2 L2A (10 m, desde 2018)",
-            "Landsat Coleção 2 (30 m, desde 1985)"
+            "Landsat Coleção 2 (30 m, desde 1985)",
+            "HLS: Landsat e Sentinel-2 da NASA (30 m, login Earthdata)"
           ],
           "default": "Sentinel-2 L2A (10 m, desde 2018)",
-          "help": "O Sentinel-2 tem o detalhe (10 m) e passa a cada 5 dias; o Landsat volta até 1985, a 30 m."
+          "help": "O Sentinel-2 tem o detalhe (10 m) e passa a cada 5 dias; o Landsat volta até 1985, a 30 m. O HLS junta os dois a 30 m, com a reflectância harmonizada (uma cena a cada 2 ou 3 dias), e pede o login Earthdata."
         },
         {
           "name": "composicao",

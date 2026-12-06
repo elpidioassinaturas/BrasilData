@@ -2657,6 +2657,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": anadem::CITACAO, "license": anadem::LICENCA}));
         } else if let Some((v, e)) = gedtm::da_camada(&n) {
             lista.push(json!({"layer": n, "source": gedtm::citacao(v, e), "license": gedtm::LICENCA}));
+        } else if sem_nuvens::eh_hls(&n) {
+            lista.push(json!({"layer": n, "source": sem_nuvens::CITACAO_HLS, "license": sem_nuvens::LICENCA_HLS}));
         } else if let Some(sat) = bdc::satelite_da_camada(&n).filter(|_| sem_nuvens::eh_das_cenas(&n)) {
             lista.push(json!({"layer": n, "source": sem_nuvens::citacao_das_cenas(sat), "license": sat.licenca()}));
         } else if let Some(sat) = bdc::satelite_da_camada(&n) {
@@ -9478,10 +9480,13 @@ fn cenas_sem_nuvens(req: &Request) -> Result<Value, String> {
     if sem_nuvens::caminho(&parametros, false) != Some(Caminho::PeloCubeReduce) {
         return Err("a imagem sem nuvens das cenas precisa do RustGIS 0.8.0 ou mais novo (o cube.reduce com máscara de qualidade e a primeira data limpa)".into());
     }
+    if req.str("satelite").map(str::trim) == Some(sem_nuvens::ID_HLS) {
+        return cenas_hls(req, c, &parametros);
+    }
     let s = match req.str("satelite") {
         Some(t) => bdc::Satelite::ler(t)
             .filter(|s| sem_nuvens::SATELITES_DAS_CENAS.contains(s))
-            .ok_or(format!("satélite '{t}': use sentinel-2 ou landsat"))?,
+            .ok_or(format!("satélite '{t}': use sentinel-2, landsat ou hls"))?,
         None => bdc::Satelite::Sentinel2,
     };
     let comp = match req.str("composicao") {
@@ -9595,6 +9600,183 @@ fn cenas_sem_nuvens(req: &Request) -> Result<Value, String> {
     avisar(&texto);
     Ok(json!({
         "layer": nome, "satellite": s.id(), "collection": colecao, "composition": comp.id(), "scenes": datas,
+        "start": inicio.iso(), "end": fim.iso(), "crs": format!("EPSG:{}", g.epsg), "cellSize": celula,
+        "dateLayer": matches!(data, Some(Ok(_))).then_some(nome_da_data),
+    }))
+}
+
+/// A imagem sem nuvens das cenas do HLS ([`sem_nuvens::STAC_HLS`]): as três bandas da primeira
+/// cena limpa de cada célula no HLSS30 (Sentinel-2) e no HLSL30 (Landsat), um `cube.reduce` com
+/// `assets` cada; o Sentinel-2 onde ele tem cena limpa, o Landsat no resto. Pede o login Earthdata.
+fn cenas_hls(req: &Request, c: [f64; 4], parametros: &str) -> Result<Value, String> {
+    if !parametros.contains("\"assets\"") {
+        return Err("a imagem sem nuvens do HLS precisa do RustGIS 0.10.0 ou mais novo (o cube.reduce com várias bandas, assets)".into());
+    }
+    // Sem pré-conferir o token: o `earthdata.status` visto pelo plugin diz "sem token" até o
+    // RustGIS ler o guardado, e o 401 dos arquivos já vira o aviso do login (abaixo).
+    let comp = match req.str("composicao") {
+        Some(t) => Composicao::ler(t).ok_or(format!("composição '{t}': use natural ou falsa-cor"))?,
+        None => Composicao::Natural,
+    };
+    let data = |k: &str| -> Result<Option<Data>, String> {
+        req.str(k).map(|t| bdc::ler_data(t).ok_or(format!("a data '{t}' não é dd/mm/aaaa"))).transpose()
+    };
+    let (inicio, fim) = match (data("inicio")?, data("fim")?) {
+        (Some(a), Some(b)) => (a, b),
+        (a, b) => {
+            // Sem as duas datas, os 90 dias até hoje (ou até o fim pedido): o plugin não tem
+            // relógio, e o dia de hoje vem de um pedido mínimo à previsão.
+            let fim = match b {
+                Some(b) => b,
+                None => match buscar(&[era5::HOJE.to_string()])? {
+                    Ok(r) => r
+                        .first()
+                        .and_then(|r| r.get("json"))
+                        .and_then(era5::hoje)
+                        .ok_or("o Open-Meteo não disse o dia de hoje: diga o início e o fim")?,
+                    Err(p) => return Ok(p),
+                },
+            };
+            match a {
+                Some(a) => (a, fim),
+                None => bdc::periodo_padrao(fim),
+            }
+        }
+    };
+    sem_nuvens::conferir_periodo_hls(inicio, fim)?;
+    let g = grade_para(c, None)?;
+    let ha = nomes()?;
+    let com_data = sem_nuvens::tem_data_de_origem(parametros);
+    // As leituras: a imagem e, com o firstDate, a data, de cada metade.
+    let metades: Vec<(&str, &str, String, String)> = sem_nuvens::COLECOES_HLS
+        .iter()
+        .map(|&(col, sat)| {
+            (
+                col,
+                sat,
+                sem_nuvens::passo_hls(&format!("{sat} cor"), inicio, fim),
+                sem_nuvens::passo_hls(&format!("{sat} data"), inicio, fim),
+            )
+        })
+        .collect();
+    let mut lendo = 0;
+    let mut cenas: Vec<(&str, u64)> = Vec::new();
+    for (col, sat, cor, dia) in &metades {
+        let mut pedidos = vec![(cor, "first")];
+        if com_data {
+            pedidos.push((dia, "firstDate"));
+        }
+        for (canal, stat) in pedidos {
+            if ha.contains(canal) {
+                continue;
+            }
+            let r = host::run("cube.reduce", sem_nuvens::cube_reduce_hls(col, comp, c, inicio, fim, stat, canal))
+                .map_err(token_recem_lido)
+                .map_err(|e| {
+                    if e.starts_with("o RustGIS acabou de ler") {
+                        e
+                    } else if e.contains("401") || e.contains("403") || e.contains("Earthdata") {
+                        format!("{e}. O HLS pede o login Earthdata: Início › Dados web › NASA Earthaccess › Earthdata Login")
+                    } else if falha_passageira(&e) || e.contains("timeout") || e.contains("502") || e.contains("503") {
+                        format!("o STAC ou os arquivos do LP DAAC da NASA não responderam agora: tente de novo daqui a pouco ({e})")
+                    } else {
+                        e
+                    }
+                })?;
+            if pendente(&r) {
+                lendo += 1;
+            } else if stat == "first" {
+                cenas.push((sat, r["dates"].as_u64().unwrap_or(0)));
+            }
+        }
+    }
+    if lendo > 0 {
+        avisar("Imagem sem nuvens das cenas do HLS: lendo a área no LP DAAC da NASA; a imagem vem quando chegar");
+        return Ok(json!({"pending": lendo}));
+    }
+    // As metades com imagem (uma metade sem cenas no período não cria a camada).
+    let ha = nomes()?;
+    let com_imagem: Vec<&(&str, &str, String, String)> = metades.iter().filter(|m| ha.contains(&m.2)).collect();
+    if com_imagem.is_empty() {
+        return Err(format!("não há cenas do HLS na área de {} a {}", inicio.texto(), fim.texto()));
+    }
+    let nome = sem_nuvens::camada_hls(comp, inicio, fim);
+    let celula = sem_nuvens::celula_hls(c);
+    let junto = sem_nuvens::passo_hls("juntas", inicio, fim);
+    let junto_na_grade = format!("{junto} na grade");
+    let data_junta = sem_nuvens::passo_hls("data junta", inicio, fim);
+    let mut temporarias: Vec<String> = vec![junto.clone(), junto_na_grade.clone(), data_junta.clone()];
+    let feito = (|| -> Result<(), String> {
+        remover(&[&junto, &junto_na_grade, &nome])?;
+        let mut canais = Vec::new();
+        for k in 1..=3 {
+            // A banda k de cada metade, já em reflectância; o Sentinel-2 primeiro.
+            let mut partes = Vec::new();
+            for m in &com_imagem {
+                let parte = format!("{} b{k}", m.2);
+                remover(&[&parte])?;
+                host::run(
+                    "raster.function",
+                    json!({"layer": m.2, "function": "bandMath", "expression": format!("b{k} * 0.0001"), "name": parte}),
+                )?;
+                temporarias.push(parte.clone());
+                partes.push(parte);
+            }
+            let canal = sem_nuvens::passo_hls(&format!("canal {k}"), inicio, fim);
+            remover(&[&canal])?;
+            temporarias.push(canal.clone());
+            match partes.as_slice() {
+                [uma] => {
+                    host::run("raster.function", recorte::declarar_sem_dado(uma, &canal))?;
+                }
+                _ => juntar_na_grade(&partes, &canal, "first")?,
+            }
+            canais.push(canal);
+        }
+        ferramenta("geolibre:composite_bands", json!({"inputs": canais}), &junto)?;
+        no_sistema_da_grade(&junto, &g, celula, &junto_na_grade)?;
+        recortar(&junto_na_grade, AREA, &nome)?;
+        simbolizar_sem_nuvens(&nome, bdc::Satelite::Landsat, comp)
+    })();
+    // A data de origem: a da metade que deu a célula, juntada na mesma ordem.
+    let nome_da_data = sem_nuvens::camada_da_data_hls(inicio, fim);
+    let dias: Vec<String> = com_imagem.iter().map(|m| m.3.clone()).filter(|d| ha.contains(d)).collect();
+    let data = match (&feito, com_data, dias.as_slice()) {
+        (Ok(()), true, [um]) => Some(data_de_origem_das_cenas(um, &g, celula, &nome_da_data)),
+        (Ok(()), true, [_, _]) => Some(
+            juntar_na_grade(&dias, &data_junta, "first").and_then(|_| data_de_origem_das_cenas(&data_junta, &g, celula, &nome_da_data)),
+        ),
+        _ => None,
+    };
+    let mut fora: Vec<&str> = temporarias.iter().map(String::as_str).collect();
+    for m in &metades {
+        fora.extend([m.2.as_str(), m.3.as_str()]);
+    }
+    remover(&fora)?;
+    feito.map_err(|e| if sem_nuvens::ferramenta_ausente(&e) { sem_nuvens::PRECISA_DO_GEOLIBRE.to_string() } else { e })?;
+    let sobre_a_data = match &data {
+        Some(Ok(n)) => {
+            format!(". A camada {} diz de que cena veio cada célula ({n} data(s) na área)", nome_da_data.trim_start_matches(PREFIXO))
+        }
+        Some(Err(e)) => {
+            host::log(&format!("data de origem do HLS: {e}"));
+            let _ = remover(&[&nome_da_data]);
+            format!(". A data de origem não saiu ({e})")
+        }
+        None => String::new(),
+    };
+    let contagem: Vec<String> = cenas.iter().map(|(sat, n)| format!("{n} do {sat}")).collect();
+    let texto = format!(
+        "{}: a primeira cena limpa de cada célula, da menos nublada na área para a mais nublada, do HLS v2.0 da NASA ({} no período), o Sentinel-2 onde ele tem cena limpa e o Landsat no resto, a {} m, no sistema da grade do projeto, {}. A nuvem vem do Fmask de cada cena (nuvem, vizinho de nuvem e sombra){sobre_a_data}",
+        nome.trim_start_matches(PREFIXO),
+        if contagem.is_empty() { "cenas lidas antes".to_string() } else { contagem.join(" e ") },
+        decimal(celula, 0),
+        grade::nome_do_sistema(g.epsg),
+    );
+    avisar(&texto);
+    Ok(json!({
+        "layer": nome, "satellite": sem_nuvens::ID_HLS, "composition": comp.id(),
+        "scenes": cenas.iter().map(|(sat, n)| json!({"satellite": sat, "count": n})).collect::<Vec<_>>(),
         "start": inicio.iso(), "end": fim.iso(), "crs": format!("EPSG:{}", g.epsg), "cellSize": celula,
         "dateLayer": matches!(data, Some(Ok(_))).then_some(nome_da_data),
     }))

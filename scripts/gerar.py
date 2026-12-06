@@ -203,7 +203,7 @@ ESTATISTICAS_BDC = ["Média das datas", "Máxima", "Mínima", "Desvio-padrão"]
 SATELITES_SEM_NUVENS = SATELITES_BDC[:3]
 COMPOSICOES = ["Cor verdadeira (vermelho, verde e azul)", "Falsa-cor (infravermelho, vermelho e verde)"]
 PERIODOS_DO_RADAR = ["Safra de verão: out, dez e fev", "Safra e safrinha: nov, jan e abr", "Seca e chuva: ago, dez e abr", "Os 3 últimos meses completos", "Os meses do campo Meses"]
-SATELITES_DAS_CENAS = ["Sentinel-2 L2A (10 m, desde 2018)", "Landsat Coleção 2 (30 m, desde 1985)"]
+SATELITES_DAS_CENAS = ["Sentinel-2 L2A (10 m, desde 2018)", "Landsat Coleção 2 (30 m, desde 1985)", "HLS: Landsat e Sentinel-2 da NASA (30 m, login Earthdata)"]
 # As partes do texto Sobre (as mesmas de src/dialogos.rs).
 # As abas Sobre do fim do painel: o comando de cada uma e o rótulo (os mesmos de src/lib.rs, ABAS_SOBRE).
 ABAS_SOBRE = [("sobre-autoria", "Autoria"), ("sobre-fontes", "Fontes dos dados"), ("sobre-contribuir", "Como contribuir")]
@@ -818,12 +818,12 @@ EM_MENUS = [
         "Cubo de dados do INPE",
         {
             "id": "cenas-sem-nuvens",
-            "label": "Imagem sem nuvens das cenas (Sentinel-2 e Landsat)",
-            "help": "Imagem sem nuvens em resolução cheia, das cenas do Sentinel-2 L2A ou do Landsat do INPE: cada célula vem da primeira cena limpa, pela máscara de cada cena, recortada pela área. Até 4 meses; uns 5 minutos num município. Precisa do RustGIS 0.8.0 e do GeoLibre",
+            "label": "Imagem sem nuvens das cenas (Sentinel-2, Landsat ou HLS)",
+            "help": "Imagem sem nuvens em resolução cheia, das cenas do Sentinel-2 L2A ou do Landsat do INPE, ou do HLS da NASA (Landsat e Sentinel-2 harmonizados, 30 m, com o login Earthdata e o RustGIS 0.10.0): cada célula vem da primeira cena limpa, pela máscara de cada cena, recortada pela área. Até 4 meses; uns 5 minutos num município. Precisa do RustGIS 0.8.0 e do GeoLibre",
             "icon": "rgb",
-            "params": "{\"satelite\"?: \"sentinel-2\" (padrão) | \"landsat\", \"composicao\"?: \"natural\" (padrão: cor verdadeira) | \"falsa-cor\", \"inicio\"?, \"fim\"?: dd/mm/aaaa ou aaaa-mm-dd (padrão: os 3 meses até a cena mais recente; até 4 meses)}",
+            "params": "{\"satelite\"?: \"sentinel-2\" (padrão) | \"landsat\" | \"hls\", \"composicao\"?: \"natural\" (padrão: cor verdadeira) | \"falsa-cor\", \"inicio\"?, \"fim\"?: dd/mm/aaaa ou aaaa-mm-dd (padrão: os 3 meses até a cena mais recente; no HLS, até hoje; até 4 meses)}",
             "form": [
-                {"name": "satelite", "label": "Satélite", "kind": "choice", "required": True, "choices": SATELITES_DAS_CENAS, "default": SATELITES_DAS_CENAS[0], "help": "O Sentinel-2 tem o detalhe (10 m) e passa a cada 5 dias; o Landsat volta até 1985, a 30 m."},
+                {"name": "satelite", "label": "Satélite", "kind": "choice", "required": True, "choices": SATELITES_DAS_CENAS, "default": SATELITES_DAS_CENAS[0], "help": "O Sentinel-2 tem o detalhe (10 m) e passa a cada 5 dias; o Landsat volta até 1985, a 30 m. O HLS junta os dois a 30 m, com a reflectância harmonizada (uma cena a cada 2 ou 3 dias), e pede o login Earthdata."},
                 {"name": "composicao", "label": "Composição", "kind": "choice", "required": True, "choices": COMPOSICOES, "default": COMPOSICOES[0], "help": "A cor verdadeira mostra a área como o olho a veria; a falsa-cor põe a vegetação viva em vermelho."},
                 {"name": "inicio", "label": "Início (dd/mm/aaaa)", "kind": "text", "help": "A primeira data. Vazio: 3 meses antes do fim."},
                 {"name": "fim", "label": "Fim (dd/mm/aaaa)", "kind": "text", "help": "A última data. Vazio: a cena mais recente. Até 4 meses; no Sentinel-2, sem cruzar 25/01/2022, quando mudou o processamento."},

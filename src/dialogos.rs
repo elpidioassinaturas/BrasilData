@@ -142,8 +142,11 @@ pub const SATELITES_SEM_NUVENS: [(&str, &str); 3] = [
 ];
 
 /// As escolhas do satélite da imagem sem nuvens das cenas e o `satelite` de cada uma.
-pub const SATELITES_DAS_CENAS: [(&str, &str); 2] =
-    [("Sentinel-2 L2A (10 m, desde 2018)", "sentinel-2"), ("Landsat Coleção 2 (30 m, desde 1985)", "landsat")];
+pub const SATELITES_DAS_CENAS: [(&str, &str); 3] = [
+    ("Sentinel-2 L2A (10 m, desde 2018)", "sentinel-2"),
+    ("Landsat Coleção 2 (30 m, desde 1985)", "landsat"),
+    ("HLS: Landsat e Sentinel-2 da NASA (30 m, login Earthdata)", "hls"),
+];
 
 /// As escolhas da composição da imagem sem nuvens e a `composicao` de cada uma.
 pub const COMPOSICOES: [(&str, &str); 2] =

@@ -290,7 +290,7 @@ estilo.
 | Tempo e clima | Previsão (pelo Open-Meteo: a chuva prevista do ECMWF IFS, do AIFS, do GFS e do ICON, a chance e a faixa provável de chuva dos ensembles ECMWF ENS, AIFS-ENS e GEFS, e a temperatura prevista), Chuva observada (o total do mês do CHIRPS v3 ou do IMERG da NASA, este também com o ano, a média e a anomalia; a taxa de chuva de agora do PARDIG, Google DeepMind; a chuva medida nas estações do CEMADEN), Desastres (alertas vigentes do CEMADEN), Clima (seca do Copernicus GDO; radiação solar, umidade do solo nas raízes, evapotranspiração, geada, temperatura do solo e graus-dia do NASA POWER; climatologia do Risco de Fogo do INPE), Clima passado (chuva, temperatura e umidade do solo da reanálise ERA5, desde 1940), Satélites do JAXA (chuva do GSMaP, umidade do solo do AMSR2, temperatura da superfície e evapotranspiração do GCOM-C, SPI) |
 | Água | Hidrografia (IBGE, ANA), Bacias (IBGE, ANA, IGAM), Recursos hídricos (ANA; poços tubulares do SIAGAS, SGB; estresse hídrico do Aqueduct 4.0, WRI; outorgas e usos insignificantes de MG, IGAM; sistemas de irrigação do MapBiomas; área equipada para irrigação do GMIA v5, FAO) |
 | Vegetação e meio ambiente | Vegetação (IBGE; altura do dossel do GEDI, NASA, do CHMv2 a 1 m, Meta e WRI, e da Amazônia a 4,78 m, CTrees; biomassa do GEDI e da CTrees por ano; tipologia florestal 2020 a 10 m do ForTy), Uso e cobertura (MapBiomas; cobertura da terra 100 m do Copernicus), Desmatamento (INPE: PRODES e DETER; supressões autorizadas em MG, IEF; alertas de perturbação OPERA DIST-S1 do ASF/NASA), Queimadas (INPE: focos de calor das últimas 48 horas, dos últimos 7 dias, do mês corrente e de um período, e a climatologia mensal do Risco de Fogo), Áreas protegidas (MMA, ICMBio, IEF), Fiscalização (IBAMA; licenças ambientais de MG, Semad) |
-| Imagens de satélite | Cubo de dados do INPE (NDVI e EVI do Sentinel-2, Landsat, CBERS-4 e MODIS; imagem sem nuvens), Radar (Sentinel-1, OPERA, do ASF/NASA e do Planetary Computer; NISAR, banda L), Hiperespectral (EMIT, NASA: cenas, cobertura fracionada da superfície e metano; acesso aos hiperespectrais: EMIT, PACE, Tanager e como pedir os outros) |
+| Imagens de satélite | Cubo de dados do INPE (NDVI e EVI do Sentinel-2, Landsat, CBERS-4 e MODIS; imagem sem nuvens, também das cenas do HLS da NASA), Radar (Sentinel-1, OPERA, do ASF/NASA e do Planetary Computer; NISAR, banda L), Hiperespectral (EMIT, NASA: cenas, cobertura fracionada da superfície e metano; acesso aos hiperespectrais: EMIT, PACE, Tanager e como pedir os outros) |
 
 As camadas vetoriais estão listadas em [`fontes.csv`](fontes.csv) e na tabela [Fontes](#fontes),
 abaixo: serviço, camada, fonte, licença e se a camada abre no app web. O comando **Fontes**
@@ -666,6 +666,12 @@ Fora da tabela, com a citação no comando **Fontes**:
 - **Índice de vegetação (cubo do INPE):** Brazil Data Cube, cubos de 16 dias do Sentinel-2, do
   Landsat, do CBERS-4 WFI e do MODIS; Ferreira et al. 2020, Remote Sensing 12(24), 4033. Só no
   app desktop;
+- **Imagem sem nuvens do HLS:** NASA, Harmonized Landsat Sentinel-2 v2.0 (HLSS30 e HLSL30; Masek
+  et al. 2021, doi:10.5067/HLS/HLSS30.002 e doi:10.5067/HLS/HLSL30.002), do LP DAAC pelo STAC do
+  CMR: o Landsat 8/9 e o Sentinel-2 na mesma grade de 30 m, com a reflectância harmonizada e a
+  máscara Fmask. É o satélite `hls` da Imagem sem nuvens das cenas: o Sentinel-2 onde ele tem
+  cena limpa, o Landsat no resto. Pede o login Earthdata e o RustGIS 0.10.0. Por script:
+  `plugin:brasildata/cenas-sem-nuvens={"satelite": "hls", "inicio": "01/09/2026", "fim": "30/11/2026"}`;
 - **Seca (Copernicus GDO):** Copernicus Emergency Management Service, Global Drought Observatory,
   do Centro Comum de Investigação da Comissão Europeia (CC BY 4.0). O mapa é a imagem do serviço
   WMS, sem recorte pela área (opengeos/RustGIS#2530);

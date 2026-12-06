@@ -66,6 +66,7 @@ const NOTA_CHM: &str = "Altura estimada por um modelo de IA (DINOv3) sobre image
 const NOTA_GEM15: &str = "De imagens estéreo de satélite adquiridas até 2024; alturas no geoide EGM96. Água e superfícies sem textura ficam sem dado; sob mata densa, o terreno é estimado.";
 const NOTA_PREVISAO: &str = "Previsão de uma rodada de um modelo global, em nós de uma grade de 0,25° (cerca de 28 km) interpolados para a grade: mostra a tendência regional, não a chuva de cada lugar, e muda a cada rodada.";
 const NOTA_ENSEMBLE: &str = "Resumo dos membros de um ensemble (o mesmo modelo rodado com pequenas diferenças) em nós de uma grade de 0,25° a 1° interpolados: a chance é a fração dos membros que passa do limiar, não uma probabilidade calibrada.";
+const NOTA_HLS: &str = "Cenas do Landsat 8/9 e do Sentinel-2 harmonizadas pela NASA (HLS v2.0, 30 m): cada célula vem da cena menos nublada na área que estava limpa nela (Fmask), o Sentinel-2 antes do Landsat; as emendas entre cenas de datas diferentes podem aparecer.";
 const NOTA_CHIRPS: &str = "Estimativa por satélite (infravermelho) corrigida com estações (CHIRPS v3, 0,05°, cerca de 5,5 km); onde há poucas estações, erra mais nas chuvas fortes e no relevo.";
 const NOTA_PARDIG: &str = "Taxa de chuva instantânea estimada por IA a partir de satélites (PARDIG, Google DeepMind, 0,1°, cerca de 10 km, a cada 15 minutos); dado experimental, satura em 75 mm/h e erra mais no relevo e na garoa.";
 const NOTA_DIST: &str = "Alertas acumulados desde o início do monitoramento (04/01/2026). A primeira detecção ainda não foi confirmada e inclui mudanças sazonais.";
@@ -331,6 +332,16 @@ pub fn receita(nome: &str) -> Option<Receita> {
             barra: Some((format!("{}{unidade}", resumo), 8)),
             legenda: None,
             nota: Some(NOTA_JAXA),
+        });
+    }
+    if crate::sem_nuvens::eh_hls(nome) {
+        let resumo = resumo_e_periodo(n).0.replacen(" das cenas", "", 1);
+        let origem = resumo.starts_with("Data de origem");
+        return Some(Receita {
+            subtitulo: format!("{resumo} das cenas do HLS (Landsat e Sentinel-2 harmonizados, NASA){}", periodo_no_nome(n)),
+            barra: None,
+            legenda: origem.then_some("Data de origem"),
+            nota: Some(NOTA_HLS),
         });
     }
     if let Some(s) = crate::bdc::satelite_da_camada(nome)
