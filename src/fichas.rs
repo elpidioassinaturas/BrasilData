@@ -29,7 +29,7 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
     }
     let id = if n.starts_with("Focos de calor d") && n.ends_with(" (INPE)") {
         "inpe-focos-periodo"
-    } else if crate::bam::da_camada(nome).is_some() {
+    } else if crate::bam::da_camada(nome).is_some() || crate::gfs::da_camada(nome).is_some() {
         "bam-previsao"
     } else if let Some(s) = mapbiomas::da_camada(nome) {
         s.comando.as_str()
