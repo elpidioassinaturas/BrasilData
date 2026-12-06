@@ -6820,34 +6820,29 @@ fn power_na_area(req: &Request, v: power::Variavel) -> Result<Value, String> {
     // O valor de um mês ou ano, pela janela da área no Zarr; o porquê de não ter vindo, se não veio.
     let mut do_zarr: Option<String> = None;
     let mut sem_zarr = String::new();
-    if let Some((url, passo)) = power::no_zarr(e) {
-        if tem_comando("layer.addZarr")? {
-            let nome = power::janela_lida(v, passo);
-            if extensao(&nome)?.is_some_and(|x| retangulo_cabe(c, x)) {
-                do_zarr = Some(nome);
-            } else {
-                remover(&[&nome])?;
-                let pedido =
-                    json!({"url": url, "variable": v.parametro(), "index": {"time": passo}, "bbox": power::janela(c), "name": nome});
-                match host::run("layer.addZarr", pedido) {
-                    Ok(r) if r.get("pending").and_then(Value::as_bool) == Some(true) => {
-                        avisar(&format!(
-                            "{} ({}): lendo a área no Zarr do NASA POWER; a camada vem quando chegar",
-                            v.nome(false),
-                            e.periodo()
-                        ));
-                        return Ok(json!({"pending": 1}));
-                    }
-                    Ok(_) => do_zarr = Some(nome),
-                    Err(erro) if power::zarr_sem_dado(&erro) => return Err(power::sem_dado(v, e)),
-                    Err(erro) => {
-                        remover(&[&nome])?;
-                        sem_zarr = if erro.contains("fixedscaleoffset") {
-                            " (pela API: este RustGIS ainda não lê o Zarr do POWER, que pede a 0.10.0)".into()
-                        } else {
-                            format!(" (pela API: o Zarr do POWER não abriu: {erro})")
-                        };
-                    }
+    if let Some((url, passo)) = power::no_zarr(e)
+        && tem_comando("layer.addZarr")?
+    {
+        let nome = power::janela_lida(v, passo);
+        if extensao(&nome)?.is_some_and(|x| retangulo_cabe(c, x)) {
+            do_zarr = Some(nome);
+        } else {
+            remover(&[&nome])?;
+            let pedido = json!({"url": url, "variable": v.parametro(), "index": {"time": passo}, "bbox": power::janela(c), "name": nome});
+            match host::run("layer.addZarr", pedido) {
+                Ok(r) if r.get("pending").and_then(Value::as_bool) == Some(true) => {
+                    avisar(&format!("{} ({}): lendo a área no Zarr do NASA POWER; a camada vem quando chegar", v.nome(false), e.periodo()));
+                    return Ok(json!({"pending": 1}));
+                }
+                Ok(_) => do_zarr = Some(nome),
+                Err(erro) if power::zarr_sem_dado(&erro) => return Err(power::sem_dado(v, e)),
+                Err(erro) => {
+                    remover(&[&nome])?;
+                    sem_zarr = if erro.contains("fixedscaleoffset") {
+                        " (pela API: este RustGIS ainda não lê o Zarr do POWER, que pede a 0.10.0)".into()
+                    } else {
+                        format!(" (pela API: o Zarr do POWER não abriu: {erro})")
+                    };
                 }
             }
         }
@@ -7978,7 +7973,7 @@ fn chuva_imerg(req: &Request) -> Result<Value, String> {
                 .ok_or("o Open-Meteo não disse o dia de hoje: diga o mês (mm/aaaa)")?,
             Err(p) => return Ok(p),
         };
-        let (mut a, mut m) = (i64::from(hoje.ano), u32::from(hoje.mes));
+        let (mut a, mut m) = (hoje.ano, hoje.mes);
         let mut v = Vec::new();
         for _ in 0..6 {
             if m == 1 {
