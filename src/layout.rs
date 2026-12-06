@@ -53,6 +53,8 @@ const NOTA_BDC: &str = "Compostos de 16 dias do cubo de dados do INPE (Brazil Da
 const NOTA_CTREES: &str = "Biomassa estimada por um modelo de IA calibrado com lidar aéreo e parcelas de campo, a partir do Landsat, do radar ALOS PALSAR-2 e das alturas do GEDI; a série da CTrees ainda está em pré-publicação, sem revisão por pares.";
 const NOTA_FORTY: &str = "Códigos da legenda: 1 floresta primária, 2 em regeneração natural, 3 plantada, 4 plantio florestal comercial, 5 culturas arbóreas e agrofloresta, 6 outros usos. Classes de um modelo de IA sobre imagens de 2020, alinhadas à FAO e ao EUDR.";
 const NOTA_WORLDCOVER: &str = "Códigos da legenda: 10 árvores, 20 arbustos, 30 campo e pastagem, 40 cultivos anuais, 50 área construída, 60 solo exposto ou vegetação esparsa, 80 água, 90 área úmida herbácea, 95 manguezal. Mapa mundial feito com o Sentinel-1 e o Sentinel-2; os de 2020 e 2021 usam versões diferentes do algoritmo e não se subtraem.";
+const NOTA_GFW: &str = "O ano em que as árvores com mais de 5 m foram derrubadas ou morreram (Hansen et al., Universidade de Maryland, mapeado no Landsat a 30 m). Inclui o corte de silvicultura (eucalipto, pínus) e as árvores mortas pelo fogo ou pela seca: não é só desmatamento, e não é o dado oficial (PRODES).";
+const NOTA_ESRI: &str = "Códigos da legenda: 1 água, 2 árvores, 4 vegetação alagada, 5 cultivos, 7 área construída, 8 solo exposto, 10 nuvens, 11 campo e pastagem. Mapa mundial feito com o Sentinel-2 por aprendizado profundo (Impact Observatory, para a Esri); serve para comparar anos da mesma série, com cuidado: parte da mudança é erro do modelo.";
 const NOTA_OLM: &str = "Propriedade do solo prevista a 30 m por aprendizado de máquina sobre amostras de solo do mundo inteiro (OpenLandMap-soildb): mostra padrões, não substitui a análise de laboratório; o Brasil tem menos amostras que a Europa e os Estados Unidos.";
 const NOTA_SOILGRIDS: &str = "Propriedade do solo prevista a 250 m pelo SoilGrids 2.0 (ISRIC) sobre os perfis do WoSIS: mostra padrões regionais, não substitui a análise de laboratório; no Brasil há poucos perfis por área, quase todos dos anos 1970 e 1980. Sem valor nas cidades e na água.";
 const NOTA_GEDTM: &str = "Derivada do GEDTM30, um modelo do terreno a 30 m feito por aprendizado de máquina com os pontos de laser do ICESat-2 e do GEDI: sob a mata o terreno é estimado, não medido.";
@@ -489,6 +491,22 @@ pub fn receita(nome: &str) -> Option<Receita> {
             barra: None,
             legenda: Some("Tipo de floresta (código)"),
             nota: Some(NOTA_FORTY),
+        });
+    }
+    if crate::gfw::eh_daqui(nome) {
+        return Some(Receita {
+            subtitulo: nome.trim_start_matches(crate::PREFIXO).to_string(),
+            barra: Some(("Ano da perda".into(), 5)),
+            legenda: None,
+            nota: Some(NOTA_GFW),
+        });
+    }
+    if let Some(ano) = crate::esri_lulc::ano_da_camada(nome) {
+        return Some(Receita {
+            subtitulo: format!("Cobertura da terra em {ano} a 10 m (Esri, Impact Observatory)"),
+            barra: None,
+            legenda: None,
+            nota: Some(NOTA_ESRI),
         });
     }
     if let Some(ano) = crate::worldcover::ano_da_camada(nome) {

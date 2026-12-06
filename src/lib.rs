@@ -37,6 +37,7 @@ pub mod dist;
 pub mod emit;
 pub mod emit_l2b;
 pub mod enderecos;
+pub mod lugares;
 pub mod era5;
 pub mod estilo;
 pub mod extensoes;
@@ -100,6 +101,8 @@ pub mod versao;
 pub mod vista;
 pub mod wapor;
 pub mod worldcover;
+pub mod esri_lulc;
+pub mod gfw;
 pub mod zee;
 pub mod zoom;
 

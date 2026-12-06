@@ -9,6 +9,8 @@ use crate::ana;
 use crate::anadem;
 use crate::aptidao;
 use crate::aqueduct;
+use crate::esri_lulc;
+use crate::gfw;
 use crate::bam;
 use crate::bdc;
 use crate::bdia;
@@ -29,6 +31,7 @@ use crate::drenagem;
 use crate::emit;
 use crate::emit_l2b;
 use crate::enderecos;
+use crate::lugares;
 use crate::era5;
 use crate::estilo;
 use crate::extensoes;
@@ -251,6 +254,13 @@ fn executar_comando(req: Request) -> Result<Value, String> {
     }
     // O PRODES do bioma escolhido é um tema do catálogo, pelo mesmo caminho dos outros; um tema
     // agrupado só vem pelo comando que o agrupa.
+    if req.id == "prodes" {
+        match req.str("fonte").map(str::trim).unwrap_or_default() {
+            "" | "prodes" | "inpe" => {}
+            "gfw" => return perda_do_gfw(&req),
+            f => return Err(format!("fonte '{f}': use prodes ou gfw")),
+        }
+    }
     let id_do_tema = if req.id == "prodes" { prodes_do_bioma(&req)? } else { req.id.as_str() };
     if let Some(t) = TEMAS.iter().find(|t| t.id == id_do_tema && crate::comando_do_tema(t.id) == req.id) {
         if t.id == FOCOS_7_DIAS {
@@ -303,7 +313,11 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "chm-amazonia" => chm_amazonia_na_area(&req),
         "gba-edificacoes" => gba_na_area(),
         "osm-vias" => osm_vias(),
-        "enderecos" => enderecos_na_area(),
+        "enderecos" => match req.str("tipo").map(str::trim).unwrap_or_default() {
+            "" | "enderecos" => enderecos_na_area(),
+            "lugares" => lugares_na_area(),
+            t => Err(format!("tipo '{t}': use enderecos ou lugares")),
+        },
         "gdo-seca" => gdo_seca(&req),
         "grace-seca" => grace_na_area(&req),
         "forty-tipologia" => forty_na_area(&req),
@@ -2130,6 +2144,44 @@ fn osm_vias() -> Result<Value, String> {
     Ok(json!({"layers": camadas, "files": camadas.len(), "report": texto}))
 }
 
+/// Os lugares do Overture ([`lugares`]): os pontos do tema de lugares nos arquivos que cobrem a área
+/// (ou a vista), lidos no lugar, coloridos pelo grupo da categoria, visíveis só de perto e
+/// mascarados pela área.
+fn lugares_na_area() -> Result<Value, String> {
+    let (c, na_area) = retangulo()?;
+    let (versao, arquivos) = match arquivos_do_overture(c, lugares::COLECAO, "lugares", lugares::MAX_ARQUIVOS, "")? {
+        Ok(a) => a,
+        Err(p) => return Ok(p),
+    };
+    let camadas = match camadas_do_overture(&arquivos, lugares::camadas(arquivos.len()), lugares::eh_daqui)? {
+        Ok(c) => c,
+        Err(p) => return Ok(p),
+    };
+    for nome in &camadas {
+        // Uma camada que o usuário já estilizou fica como ele a deixou (`com_estilo`).
+        let simples = camada_no_projeto(nome)?.is_none_or(|l| l["renderer"].as_str() == Some("Single Symbol"));
+        let _ = host::run("style.remove", json!({"name": lugares::ESTILO}));
+        host::run("style.add", json!({"text": lugares::estilo()}))?;
+        host::run("style.apply", json!({"layer": nome, "name": lugares::ESTILO}))?;
+        host::run("layer.scaleRange", json!({"layer": nome, "min": lugares::MAIS_LONGE}))?;
+        if na_area {
+            let _ = host::run("layer.mask", json!({"layer": nome, "mask": AREA}));
+        }
+        if simples {
+            let _ = host::run("style.remove", json!({"name": estilo::guardado(nome)}));
+        }
+    }
+    let texto = format!(
+        "{}: comércio, serviços, saúde, escolas, igrejas e outros pontos de interesse do Overture Maps ({} arquivo(s), versão {versao}), lidos no lugar, só o que a vista mostra; {}; coloridos pelo grupo da categoria (o campo basic_category, em inglês). Sem símbolo, os de confiança abaixo de {}. O nome e o endereço ainda não vêm: o RustGIS deixa de fora as colunas de estrutura do arquivo. Aparecem de 1:100.000 para perto",
+        camadas[0].trim_start_matches(PREFIXO),
+        camadas.len(),
+        if na_area { "mascarados pelo contorno da área, sem recorte" } else { "sem área, os da vista" },
+        formatar_decimal(lugares::CONFIANCA_MINIMA)
+    );
+    avisar(&texto);
+    Ok(json!({"layers": camadas, "files": camadas.len(), "report": texto}))
+}
+
 /// Os endereços do CNEFE ([`enderecos`]): os pontos do tema de endereços do Overture nos arquivos que
 /// cobrem a área (ou a vista), lidos no lugar, com e sem número, visíveis só de perto, com o número
 /// como rótulo e mascarados pela área.
@@ -2614,6 +2666,12 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": dist::CITACAO, "license": radar::LICENCA}));
         } else if let Some(ano) = clms::ano_da_camada(&n) {
             lista.push(json!({"layer": n, "source": clms::citacao(ano), "license": clms::LICENCA}));
+        } else if gfw::eh_daqui(&n) {
+            let anos: Vec<i64> = n.split(' ').filter_map(|p| p.parse().ok()).collect();
+            let (i, f) = (anos.first().copied().unwrap_or(gfw::PRIMEIRO), anos.get(1).copied().unwrap_or(gfw::ULTIMO));
+            lista.push(json!({"layer": n, "source": gfw::citacao(i, f), "license": gfw::LICENCA}));
+        } else if let Some(ano) = esri_lulc::ano_da_camada(&n) {
+            lista.push(json!({"layer": n, "source": esri_lulc::citacao(ano), "license": esri_lulc::LICENCA}));
         } else if let Some(ano) = worldcover::ano_da_camada(&n) {
             lista.push(json!({"layer": n, "source": worldcover::citacao(ano), "license": worldcover::LICENCA}));
         } else if n == chm::CAMADA {
@@ -2622,6 +2680,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": chm_amazonia::CITACAO, "license": chm_amazonia::LICENCA}));
         } else if gba::eh_do_gba(&n) {
             lista.push(json!({"layer": n, "source": gba::CITACAO, "license": gba::LICENCA}));
+        } else if lugares::eh_daqui(&n) {
+            lista.push(json!({"layer": n, "source": lugares::CITACAO, "license": lugares::LICENCA}));
         } else if enderecos::eh_daqui(&n) {
             lista.push(json!({"layer": n, "source": enderecos::CITACAO, "license": enderecos::LICENCA}));
         } else if rodovias::eh_do_osm(&n) {
@@ -6817,8 +6877,8 @@ fn power_na_area(req: &Request, v: power::Variavel) -> Result<Value, String> {
     // O valor de um mês ou ano, pela janela da área no Zarr; o porquê de não ter vindo, se não veio.
     let mut do_zarr: Option<String> = None;
     let mut sem_zarr = String::new();
-    if let Some((url, passo)) = power::no_zarr(e) {
-        if tem_comando("layer.addZarr")? {
+    if let Some((url, passo)) = power::no_zarr(e)
+        && tem_comando("layer.addZarr")? {
             let nome = power::janela_lida(v, passo);
             if extensao(&nome)?.is_some_and(|x| retangulo_cabe(c, x)) {
                 do_zarr = Some(nome);
@@ -6848,7 +6908,6 @@ fn power_na_area(req: &Request, v: power::Variavel) -> Result<Value, String> {
                 }
             }
         }
-    }
     let g = grade_para(c, celula)?;
     let saida = e.camada(v);
     let ano_todo = e.ano_todo();
@@ -7779,7 +7838,7 @@ fn chuva_imerg(req: &Request) -> Result<Value, String> {
                 .ok_or("o Open-Meteo não disse o dia de hoje: diga o mês (mm/aaaa)")?,
             Err(p) => return Ok(p),
         };
-        let (mut a, mut m) = (i64::from(hoje.ano), u32::from(hoje.mes));
+        let (mut a, mut m) = (hoje.ano, hoje.mes);
         let mut v = Vec::new();
         for _ in 0..6 {
             if m == 1 {
@@ -8347,6 +8406,11 @@ fn cobertura_clms(req: &Request) -> Result<Value, String> {
 /// da área em cada bloco de 3° que ela toca, lida do Planetary Computer, posta na grade do projeto
 /// com a classe mais frequente; as janelas se juntam e o mosaico é recortado pela área.
 fn worldcover_na_area(req: &Request) -> Result<Value, String> {
+    match req.str("fonte").map(str::trim).unwrap_or_default() {
+        "" | "esa" => {}
+        "esri" => return esri_na_area(req),
+        f => return Err(format!("fonte '{f}': use esa ou esri")),
+    }
     let ano = req.f64("ano").map(worldcover::conferir_ano).transpose()?.unwrap_or(worldcover::ANOS[0]);
     let celula = req.f64("celula");
     if let Some(m) = celula {
@@ -8473,6 +8537,244 @@ fn worldcover_na_area(req: &Request) -> Result<Value, String> {
     }
     Ok(json!({
         "layer": saida, "year": ano, "tiles": bs.len(), "level": k, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula,
+        "report": texto.trim_start_matches(PREFIXO),
+    }))
+}
+
+/// A perda de cobertura arbórea do Global Forest Watch ([`gfw`]): o ano da perda, de `inicio` a
+/// `fim`, lido de cada bloco de 10° que a área toca, posto na grade do projeto e recortado pela área.
+fn perda_do_gfw(req: &Request) -> Result<Value, String> {
+    let (inicio, fim) = gfw::periodo(req.f64("inicio"), req.f64("fim"))?;
+    let celula = req.f64("celula");
+    if let Some(m) = celula {
+        grade::conferir_celula(m)?;
+    }
+    let c = area_exigida(None)?;
+    let sem_janela = "a perda do Global Forest Watch precisa de um RustGIS que leia só a janela da área de um arquivo remoto (desktop ou linha de comando, depois da 0.5.0)";
+    if !le_janela_remota()? {
+        return Err(sem_janela.into());
+    }
+    let lista = match buscar(&[gfw::LISTA.to_string()])? {
+        Ok(r) => r,
+        Err(p) => return Ok(p),
+    };
+    let bs = gfw::existentes(gfw::blocos(c), lista.first().and_then(|r| r["text"].as_str()).unwrap_or_default());
+    if bs.is_empty() {
+        return Err("o Global Forest Change não tem blocos nesta área (no mar não há)".into());
+    }
+    if bs.len() > gfw::MAX_BLOCOS {
+        return Err(format!(
+            "a área toca {} blocos de 10° do Global Forest Watch; o limite de um clique é {} (um estado médio): escolha uma área menor",
+            bs.len(),
+            gfw::MAX_BLOCOS
+        ));
+    }
+    let celula = match (celula, grade_no_mapa()?) {
+        (None, None) => Some(celula_que_cabe(c, 30.0)),
+        (m, _) => m,
+    };
+    let g = grade_para(c, celula)?;
+    conferir_grade_fina(c, g.celula, "a perda do Global Forest Watch")?;
+    let lat = (c[1] + c[3]) / 2.0;
+    let passo = gfw::passo(&bs, g.celula, lat);
+    // As janelas que já chegaram ficam (no desktop, o comando roda de novo quando cada uma chega).
+    let ha = nomes()?;
+    let mut lendo = 0;
+    let mut lidas: Vec<String> = Vec::new();
+    for b in &bs {
+        let nome = b.nome_da_janela();
+        if ha.contains(&nome) {
+            lidas.push(nome);
+            continue;
+        }
+        if lendo >= crate::FILA_DO_APP {
+            break;
+        }
+        let mut p = json!({"url": b.url(), "name": nome, "bbox": b.parte, "zoom": false});
+        if passo > 1 {
+            p["cellSize"] = json!(gfw::celula_pedida(passo));
+        }
+        let r = match host::run("layer.addUrl", p) {
+            Ok(r) => r,
+            Err(e) if falha_passageira(&e) || e.contains("timeout") => {
+                return Err(format!("o servidor do Global Forest Change não respondeu agora: tente de novo daqui a pouco ({e})"));
+            }
+            Err(e) => return Err(e),
+        };
+        if pendente(&r) {
+            lendo += 1;
+            continue;
+        }
+        if r.get("inPlace").and_then(Value::as_bool) == Some(true) || r.get("window").is_none() {
+            tirar_janela(&nome)?;
+            return Err(sem_janela.into());
+        }
+        lidas.push(nome);
+    }
+    if lendo > 0 {
+        avisar(&format!("Perda de cobertura arbórea (Global Forest Watch): lendo a área em {lendo} bloco(s); a camada vem quando chegarem"));
+        return Ok(json!({"pending": lendo, "tiles": bs.len()}));
+    }
+    let saida = gfw::camada(inicio, fim);
+    let lido = gfw::METROS * passo as f64 * lat.to_radians().cos();
+    let resampling = forty::reamostragem(g.celula, lido);
+    let na_grade: Vec<String> = (0..lidas.len()).map(|i| format!("{PREFIXO}GFW na grade {i}")).collect();
+    let junto = format!("{PREFIXO}GFW junto");
+    let anos = format!("{PREFIXO}GFW anos");
+    let mut temporarias: Vec<&str> = lidas.iter().chain(&na_grade).map(String::as_str).collect();
+    temporarias.extend([junto.as_str(), anos.as_str()]);
+    remover(&[&saida])?;
+    let (de, ate) = ((inicio - 2000) as f64, (fim - 2000) as f64);
+    let feito = (|| -> Result<(), String> {
+        for (j, n) in lidas.iter().zip(&na_grade) {
+            // Só os anos pedidos: o 0 (sem perda) e os de fora somem antes, para não cobrir o
+            // bloco vizinho no mosaico nem ganhar a classe mais frequente.
+            host::run("raster.mask", json!({"layer": j, "min": de, "max": ate}))?;
+            host::run(
+                "raster.project",
+                json!({"layer": j, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": resampling, "name": n}),
+            )?;
+        }
+        let mosaico = if na_grade.len() == 1 {
+            na_grade[0].clone()
+        } else {
+            mosaicar(&na_grade, &junto)?;
+            junto.clone()
+        };
+        host::run("raster.function", json!({"layer": mosaico, "function": "bandMath", "expression": "b1 + 2000", "name": anos}))?;
+        recortar(&anos, AREA, &saida)?;
+        host::run("raster.mask", json!({"layer": saida, "min": inicio as f64, "max": fim as f64}))?;
+        let (rampa, cores) = gfw::RAMPA;
+        pintar(&saida, &Pintura { rampa: (rampa, cores), reserva: "YlOrRd", escala: (inicio as f64, fim as f64), aceitos: (inicio as f64, fim as f64) });
+        Ok(())
+    })();
+    remover(&temporarias)?;
+    feito?;
+    let leitura = if passo > 1 { format!(", lida uma linha e uma coluna em {passo} (cerca de {} m)", lido.round()) } else { String::new() };
+    let texto = format!(
+        "{}: o ano em que as árvores foram derrubadas ou morreram, de {inicio} a {fim}, de {} bloco(s) de 10°, na grade do projeto, {}{leitura}. Cores do amarelo (mais antigo) ao vermelho-escuro (mais recente); sem cor, sem perda no período. Inclui o corte de eucalipto e pínus e as árvores mortas pelo fogo: não é só desmatamento",
+        saida.trim_start_matches(PREFIXO),
+        lidas.len(),
+        g.texto()
+    );
+    avisar(&texto);
+    Ok(json!({
+        "layer": saida, "from": inicio, "to": fim, "tiles": lidas.len(), "step": passo, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula,
+        "report": texto.trim_start_matches(PREFIXO),
+    }))
+}
+
+/// A cobertura da terra da Esri ([`esri_lulc`]) num ano: a janela da área em cada zona MGRS que
+/// ela toca, posta na grade do projeto com a classe mais frequente, juntada e recortada pela área.
+fn esri_na_area(req: &Request) -> Result<Value, String> {
+    let ano = req.f64("ano").map(esri_lulc::conferir_ano).transpose()?.unwrap_or(esri_lulc::ULTIMO);
+    let celula = req.f64("celula");
+    if let Some(m) = celula {
+        grade::conferir_celula(m)?;
+    }
+    let c = area_exigida(None)?;
+    let sem_janela = "a cobertura da Esri precisa de um RustGIS que leia só a janela da área de um arquivo remoto (desktop ou linha de comando, depois da 0.5.0)";
+    if !le_janela_remota()? {
+        return Err(sem_janela.into());
+    }
+    let celula = match (celula, grade_no_mapa()?) {
+        (None, None) => Some(celula_que_cabe(c, 10.0)),
+        (m, _) => m,
+    };
+    let g = grade_para(c, celula)?;
+    conferir_grade_fina(c, g.celula, "a cobertura da terra da Esri")?;
+    let r = match buscar_varios(&[esri_lulc::url_busca(c, ano), esri_lulc::URL_DO_TOKEN.to_string()])? {
+        Ok(r) => r,
+        Err(p) => return Ok(p),
+    };
+    let zs = esri_lulc::zonas(&r[0], ano, c);
+    if zs.is_empty() {
+        return Err(format!("o Planetary Computer não tem a cobertura da Esri de {ano} nesta área (no mar não há)"));
+    }
+    if zs.len() > esri_lulc::MAX_ZONAS {
+        return Err(format!(
+            "a área toca {} zonas de 6° × 8° da cobertura da Esri; o limite de um clique é {} (um estado médio): escolha uma área menor",
+            zs.len(),
+            esri_lulc::MAX_ZONAS
+        ));
+    }
+    let leitura = esri_lulc::leitura(&zs, g.celula).ok_or("a área é grande demais para a cobertura da Esri: escolha uma área menor")?;
+    let token = radar_pc::token(&r[1]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
+    // As janelas que já chegaram ficam (no desktop, o comando roda de novo quando cada uma chega).
+    let ha = nomes()?;
+    let mut lendo = 0;
+    for z in &zs {
+        let nome = z.nome_da_janela(ano);
+        if ha.contains(&nome) {
+            continue;
+        }
+        if lendo >= crate::FILA_DO_APP {
+            break;
+        }
+        // Com folga: o RustGIS escolhe a visão mais grossa cujas células não passam do pedido.
+        let p = json!({"url": radar_pc::assinar(&z.href, &token), "name": nome, "bbox": z.parte, "cellSize": leitura * 1.05, "zoom": false});
+        let r = host::run("layer.addUrl", p).map_err(|e| {
+            if falha_passageira(&e) || e.contains("timeout") || e.contains("403") {
+                format!("o Planetary Computer não respondeu agora: tente de novo daqui a pouco ({e})")
+            } else {
+                e
+            }
+        })?;
+        if pendente(&r) {
+            lendo += 1;
+            continue;
+        }
+        if r.get("inPlace").and_then(Value::as_bool) == Some(true) || r.get("window").is_none() {
+            tirar_janela(&nome)?;
+            return Err(sem_janela.into());
+        }
+    }
+    if lendo > 0 {
+        avisar(&format!("Cobertura da terra {ano} (Esri): lendo a área em {lendo} zona(s); a camada vem quando chegarem"));
+        return Ok(json!({"pending": lendo, "zones": zs.len()}));
+    }
+    let saida = esri_lulc::camada(ano);
+    let resampling = forty::reamostragem(g.celula, leitura);
+    let lidas: Vec<String> = zs.iter().map(|z| z.nome_da_janela(ano)).collect();
+    let na_grade: Vec<String> = (0..lidas.len()).map(|i| format!("{PREFIXO}Esri na grade {i}")).collect();
+    let junto = format!("{PREFIXO}Esri junto");
+    let mut temporarias: Vec<&str> = lidas.iter().chain(&na_grade).map(String::as_str).collect();
+    temporarias.push(junto.as_str());
+    remover(&[&saida])?;
+    let feito = (|| -> Result<(), String> {
+        for (j, n) in lidas.iter().zip(&na_grade) {
+            // O 0 (sem dado) some antes, para não cobrir a zona vizinha no mosaico.
+            host::run("raster.mask", json!({"layer": j, "min": 1.0, "max": 11.0}))?;
+            host::run(
+                "raster.project",
+                json!({"layer": j, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": resampling, "name": n}),
+            )?;
+            host::run("raster.mask", json!({"layer": n, "min": 1.0, "max": 11.0}))?;
+        }
+        let mosaico = if na_grade.len() == 1 {
+            na_grade[0].clone()
+        } else {
+            mosaicar(&na_grade, &junto)?;
+            junto.clone()
+        };
+        recortar(&mosaico, AREA, &saida)?;
+        host::run("style.importQgis", json!({"layer": saida, "text": esri_lulc::qml()}))?;
+        Ok(())
+    })();
+    remover(&temporarias)?;
+    feito?;
+    let piramide = if leitura > 10.0 { format!(", lida da visão de {leitura} m do arquivo") } else { String::new() };
+    let texto = format!(
+        "{}: {} zona(s), na grade do projeto, {} ({}){piramide}. Códigos: {}",
+        saida.trim_start_matches(PREFIXO),
+        zs.len(),
+        g.texto(),
+        if resampling == "mode" { "a classe mais frequente" } else { "a célula mais próxima" },
+        esri_lulc::CHAVE
+    );
+    avisar(&texto);
+    Ok(json!({
+        "layer": saida, "year": ano, "zones": zs.len(), "readCell": leitura, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula,
         "report": texto.trim_start_matches(PREFIXO),
     }))
 }

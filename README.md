@@ -53,7 +53,7 @@ comando e mostra embaixo o que ele fez. São eles:
 | Amostragem (aleatória, estratificada, sistemática) | o número de pontos ou o espaçamento, o sorteio, os estratos e o arquivo de pontos (mais abaixo) |
 | Uso e cobertura e Sistemas de irrigação (MapBiomas) | o ano, e no uso e cobertura, se vem só a área |
 | Cobertura da terra 100 m (Copernicus) | o ano, de 2015 a 2019 |
-| Cobertura da terra a 10 m (ESA WorldCover) | o ano, 2020 ou 2021 |
+| Cobertura da terra a 10 m (ESA WorldCover ou Esri) | o mapa e o ano: 2020 ou 2021 no ESA, de 2017 a 2023 na Esri |
 | Luzes noturnas | o ano, de 1992 a 2024 |
 | Mudança das luzes noturnas | o primeiro e o último ano |
 | Cenas hiperespectrais do EMIT (NASA) | o limite de nuvem da cena e o ano |
@@ -284,12 +284,12 @@ estilo.
 
 | Tópico | Subtópicos |
 |---|---|
-| Território | Limites (IBGE: Brasil, Grandes Regiões, estados, regiões intermediárias e imediatas, meso e microrregiões, municípios, distritos, subdistritos, bairros e localidades), Recortes especiais (IBGE: Amazônia Legal, Semiárido, MATOPIBA, SUDENE, municípios costeiros, regiões metropolitanas, aglomerações, concentrações e arranjos urbanos, hierarquia urbana; zonas do ZEE-MG), Cadastro fundiário (SFB, INCRA), Terras indígenas (FUNAI), Energia (ANEEL), Petróleo e gás (ANP), Transportes (DNIT), Edificações (polígonos e alturas do GlobalBuildingAtlas) |
+| Território | Limites (IBGE: Brasil, Grandes Regiões, estados, regiões intermediárias e imediatas, meso e microrregiões, municípios, distritos, subdistritos, bairros e localidades), Recortes especiais (IBGE: Amazônia Legal, Semiárido, MATOPIBA, SUDENE, municípios costeiros, regiões metropolitanas, aglomerações, concentrações e arranjos urbanos, hierarquia urbana; zonas do ZEE-MG), Cadastro fundiário (SFB, INCRA), Terras indígenas (FUNAI), Energia (ANEEL), Petróleo e gás (ANP), Transportes (DNIT), Edificações (polígonos e alturas do GlobalBuildingAtlas; endereços do CNEFE e lugares do Overture Maps) |
 | Sociedade e economia | População (IBGE: setores censitários, censos, áreas de ponderação, área urbana e rural, favelas e comunidades urbanas), Economia (Pix do Banco Central, Novo CAGED), Agricultura (crédito rural do Banco Central, Censo Agropecuário e agroecologia do IBGE; sistemas de irrigação do MapBiomas; área equipada para irrigação do GMIA v5, FAO), Eleições (TSE), Saúde (estabelecimentos do CNES; indicadores do SIM, do SINASC e do CNES, DATASUS) e Todos os indicadores |
 | Meio físico | Geologia e recursos minerais (IBGE, ANM, Feam, MapBiomas; geologia do SGB em seis escalas, nas cores do SGB, ocorrências minerais, afloramentos, geocronologia, petrografia, fósseis, bacias sedimentares e geodiversidade), Riscos geológicos (setores de risco e suscetibilidade a inundação, movimento de massa, enxurrada e corrida de massa, do SGB), Relevo (geomorfologia e macrocompartimentos do relevo do IBGE; elevação do Copernicus GLO-30; GEM-15 do Google a 15 m; terreno da América do Sul do ANADEM, ANA e IPH/UFRGS; GEDTM30 da OpenGeoHub, com a elevação e 15 derivadas, como declividade, TWI, curvaturas, aberturas e geomorfons), Solos (IBGE; solos, aptidão, infiltração, água disponível e erosão de MG, Sisema e ZEE-MG; propriedades do solo a 30 m do OpenLandMap-soildb; pontos de solo com as análises de laboratório do SoilData, UTFPR e MapBiomas, e os pontos de treino do MapBiomas Solo; seca do Copernicus GDO) |
 | Tempo e clima | Previsão (pelo Open-Meteo: a chuva prevista do ECMWF IFS, do AIFS, do GFS e do ICON, a chance e a faixa provável de chuva dos ensembles ECMWF ENS, AIFS-ENS e GEFS, e a temperatura prevista), Chuva observada (o total do mês do CHIRPS v3 ou do IMERG da NASA, este também com o ano, a média e a anomalia; a taxa de chuva de agora do PARDIG, Google DeepMind; a chuva medida nas estações do CEMADEN), Desastres (alertas vigentes do CEMADEN), Clima (seca do Copernicus GDO; radiação solar, umidade do solo nas raízes, evapotranspiração, geada, temperatura do solo e graus-dia do NASA POWER; climatologia do Risco de Fogo do INPE), Clima passado (chuva, temperatura e umidade do solo da reanálise ERA5, desde 1940), Satélites do JAXA (chuva do GSMaP, umidade do solo do AMSR2, temperatura da superfície e evapotranspiração do GCOM-C, SPI) |
 | Água | Hidrografia (IBGE, ANA), Bacias (IBGE, ANA, IGAM), Recursos hídricos (ANA; poços tubulares do SIAGAS, SGB; estresse hídrico do Aqueduct 4.0, WRI; outorgas e usos insignificantes de MG, IGAM; sistemas de irrigação do MapBiomas; área equipada para irrigação do GMIA v5, FAO) |
-| Vegetação e meio ambiente | Vegetação (IBGE; altura do dossel do GEDI, NASA, do CHMv2 a 1 m, Meta e WRI, e da Amazônia a 4,78 m, CTrees; biomassa do GEDI e da CTrees por ano; tipologia florestal 2020 a 10 m do ForTy), Uso e cobertura (MapBiomas; cobertura da terra 100 m do Copernicus), Desmatamento (INPE: PRODES e DETER; supressões autorizadas em MG, IEF; alertas de perturbação OPERA DIST-S1 do ASF/NASA), Queimadas (INPE: focos de calor das últimas 48 horas, dos últimos 7 dias, do mês corrente e de um período, e a climatologia mensal do Risco de Fogo), Áreas protegidas (MMA, ICMBio, IEF), Fiscalização (IBAMA; licenças ambientais de MG, Semad) |
+| Vegetação e meio ambiente | Vegetação (IBGE; altura do dossel do GEDI, NASA, do CHMv2 a 1 m, Meta e WRI, e da Amazônia a 4,78 m, CTrees; biomassa do GEDI e da CTrees por ano; tipologia florestal 2020 a 10 m do ForTy), Uso e cobertura (MapBiomas; cobertura da terra 100 m do Copernicus; a 10 m do ESA WorldCover e da Esri), Desmatamento (INPE: PRODES e DETER; perda de cobertura arbórea do Global Forest Watch; supressões autorizadas em MG, IEF; alertas de perturbação OPERA DIST-S1 do ASF/NASA), Queimadas (INPE: focos de calor das últimas 48 horas, dos últimos 7 dias, do mês corrente e de um período, e a climatologia mensal do Risco de Fogo), Áreas protegidas (MMA, ICMBio, IEF), Fiscalização (IBAMA; licenças ambientais de MG, Semad) |
 | Imagens de satélite | Cubo de dados do INPE (NDVI e EVI do Sentinel-2, Landsat, CBERS-4 e MODIS; imagem sem nuvens, também das cenas do HLS da NASA), Radar (Sentinel-1, OPERA, do ASF/NASA e do Planetary Computer; NISAR, banda L), Hiperespectral (EMIT, NASA: cenas, cobertura fracionada da superfície e metano; acesso aos hiperespectrais: EMIT, PACE, Tanager e como pedir os outros) |
 
 As camadas vetoriais estão listadas em [`fontes.csv`](fontes.csv) e na tabela [Fontes](#fontes),
@@ -658,6 +658,15 @@ Fora da tabela, com a citação no comando **Fontes**:
   doi:10.5281/zenodo.5571936 (2020) e doi:10.5281/zenodo.7254221 (2021), CC BY 4.0, pelo Planetary
   Computer da Microsoft, sem login. Os dois anos usam versões diferentes do algoritmo e não se
   subtraem;
+- **Cobertura da terra a 10 m (Esri):** Esri Land Cover, produzido pela Impact Observatory para a
+  Esri (© 2024 Esri, CC BY 4.0; Karra, K. et al. 2021, doi:10.1109/IGARSS47720.2021.9553499), de
+  2017 a 2023, pela coleção `io-lulc-annual-v02` do Planetary Computer, sem login. É a opção Esri
+  do botão do WorldCover. Por script: `plugin:brasildata/worldcover={"fonte": "esri", "ano": 2023}`;
+- **Perda de cobertura arbórea (Global Forest Watch):** Hansen, M. C. et al. 2013, Science 342:
+  850–53 (doi:10.1126/science.1244693), Global Forest Change 2000–2025 v1.13, da Universidade de
+  Maryland, pelos GeoTIFF do Google Cloud Storage, sem login (CC BY 4.0). O ano da perda, a 30 m;
+  inclui o corte de eucalipto e pínus, e não é o dado oficial. É a fonte `gfw` do botão do PRODES.
+  Por script: `plugin:brasildata/prodes={"fonte": "gfw", "inicio": 2016}`;
 - **Cenas hiperespectrais do EMIT:** EMIT L2A Surface Reflectance and Uncertainty and Masks 60 m V002
   (doi:10.5067/EMIT/EMITL2ARFL.002) e V001 (doi:10.5067/EMIT/EMITL2ARFL.001), NASA LP DAAC; contornos
   e nuvem do catálogo CMR da NASA, sem login (as imagens pedem o Earthdata Login);
@@ -689,6 +698,10 @@ Fora da tabela, com a citação no comando **Fontes**:
   seguem a ODbL;
 - **Endereços:** IBGE, Censo 2022, CNEFE, processado pelo AddressForAll e pelo OpenAddresses, pelo tema
   de endereços do [Overture Maps](https://overturemaps.org) (dados abertos do IBGE, com citação);
+- **Lugares:** tema de lugares do [Overture Maps](https://overturemaps.org), com dados da Meta, da
+  Microsoft, da Foursquare (Open Source Places) e de outros (CDLA Permissive 2.0). Coloridos pelo
+  grupo da categoria; o nome ainda não vem, porque o RustGIS 0.10 deixa de fora as colunas de
+  estrutura do GeoParquet. Por script: `plugin:brasildata/enderecos={"tipo": "lugares"}`;
 - **Radar NISAR:** NISAR Geocoded Polarimetric Covariance Product, versão 1, da NASA/JPL e da ISRO,
   pelo ASF DAAC (doi:10.5067/NIL2GCOV-V1). Banda L a 20 m, nas polarizações HH e HV, com a razão e
   a composição colorida. Pede o login Earthdata, como o Sentinel-1;
