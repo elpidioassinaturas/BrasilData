@@ -522,6 +522,100 @@ pub fn citacao_das_cenas(s: Satelite) -> String {
     )
 }
 
+// ---------------------------------------------------------------- HLS
+// O Harmonized Landsat Sentinel-2 v2.0 da NASA (LP DAAC): as cenas do Landsat 8/9 (HLSL30) e do
+// Sentinel-2A/B/C (HLSS30) na mesma grade de 30 m dos tiles MGRS, com a reflectância corrigida
+// entre os sensores e a máscara Fmask. O STAC do CMR é público, mas os arquivos pedem o login
+// Earthdata (o RustGIS manda o token guardado). O do Planetary Computer, com endereços assinados que
+// expiram, o `cube.reduce` recusa. Cada metade lê as três bandas num `cube.reduce` (`assets`), com
+// a primeira cena limpa; a imagem é o Sentinel-2 onde ele tem uma cena limpa, e o Landsat no resto.
+
+/// O STAC do LP DAAC no CMR.
+pub const STAC_HLS: &str = "https://cmr.earthdata.nasa.gov/stac/LPCLOUD";
+
+/// As duas metades do HLS, na ordem em que valem: a coleção e o satélite.
+pub const COLECOES_HLS: [(&str, &str); 2] = [("HLSS30_2.0", "Sentinel-2"), ("HLSL30_2.0", "Landsat")];
+
+/// O primeiro dia do HLS (o HLSL30; o HLSS30 começa em 28/11/2015).
+pub const INICIO_HLS: Data = Data { ano: 2013, mes: 4, dia: 11 };
+
+/// O valor de `satelite` do HLS.
+pub const ID_HLS: &str = "hls";
+
+/// O fim do nome das camadas do HLS.
+pub const FIM_HLS: &str = " (HLS, NASA)";
+
+/// As bandas de cada metade (vermelho, verde, azul): no Sentinel-2, o infravermelho é o B8A, o
+/// estreito, que o HLS harmoniza com o B05 do Landsat.
+pub fn bandas_hls(colecao: &str, c: Composicao) -> [&'static str; 3] {
+    match (colecao.starts_with("HLSS30"), c) {
+        (_, Composicao::Natural) => ["B04", "B03", "B02"],
+        (true, Composicao::FalsaCor) => ["B8A", "B04", "B03"],
+        (false, Composicao::FalsaCor) => ["B05", "B04", "B03"],
+    }
+}
+
+/// A máscara do HLS: o Fmask sem os bits de nuvem (1), de vizinho de nuvem ou sombra (2) e de
+/// sombra de nuvem (3). O 255 de sem dado tem todos os bits: fica de fora.
+pub fn mascara_hls() -> Value {
+    json!({"asset": "Fmask", "bits": {"unset": [1, 2, 3]}})
+}
+
+/// O `cube.reduce` de uma metade do HLS: as três bandas da primeira cena limpa de cada célula
+/// (`stat: "first"`), ou a data dela (`"firstDate"`), na ordem da parte limpa na área.
+pub fn cube_reduce_hls(colecao: &str, comp: Composicao, c: [f64; 4], inicio: Data, fim: Data, stat: &str, nome: &str) -> Value {
+    json!({
+        "url": STAC_HLS, "collection": colecao, "assets": bandas_hls(colecao, comp), "bbox": c, "start": inicio.iso(), "end": fim.iso(),
+        "cellSize": celula_hls(c), "mask": mascara_hls(), "stat": stat, "order": "clear", "name": nome,
+    })
+}
+
+/// O lado das células do HLS na área `c`: 30 m, ou mais, para não passar de [`MAX_CELULAS`].
+pub fn celula_hls(c: [f64; 4]) -> f64 {
+    celula_de_leitura(Satelite::Landsat, c)
+}
+
+/// A conta que passa o número lido à reflectância (o HLS guarda reflectância × 10 000).
+pub const CONTA_HLS: &str = "b1 * 0.0001";
+
+/// Confere o período pedido ao HLS.
+pub fn conferir_periodo_hls(inicio: Data, fim: Data) -> Result<(), String> {
+    if fim < inicio {
+        return Err(format!("o fim ({}) vem antes do início ({})", fim.texto(), inicio.texto()));
+    }
+    if inicio < INICIO_HLS {
+        return Err(format!("o HLS começa em {}", INICIO_HLS.texto()));
+    }
+    if fim.dias() - inicio.dias() > MAX_DIAS_CENAS {
+        return Err("o período passa de 4 meses: escolha um mais curto (cada banda lê todas as cenas do período)".into());
+    }
+    Ok(())
+}
+
+/// A camada da imagem do HLS: "BrasilData: Imagem sem nuvens das cenas em cor verdadeira de
+/// 01/09/2026 a 30/11/2026 (HLS, NASA)".
+pub fn camada_hls(c: Composicao, inicio: Data, fim: Data) -> String {
+    format!("{PREFIXO}Imagem sem nuvens das cenas em {} de {} a {}{FIM_HLS}", c.nome(), inicio.texto(), fim.texto())
+}
+
+/// A camada da data de origem da imagem do HLS.
+pub fn camada_da_data_hls(inicio: Data, fim: Data) -> String {
+    format!("{PREFIXO}Data de origem da imagem sem nuvens das cenas de {} a {}{FIM_HLS}", inicio.texto(), fim.texto())
+}
+
+/// Se a camada é uma imagem do HLS ou a data de origem dela.
+pub fn eh_hls(nome: &str) -> bool {
+    eh_das_cenas(nome) && nome.ends_with(FIM_HLS)
+}
+
+/// O nome de uma camada de passagem do HLS.
+pub fn passo_hls(o_que: &str, inicio: Data, fim: Data) -> String {
+    format!("{PREFIXO}sem nuvens HLS {o_que} {} a {}", inicio.iso(), fim.iso())
+}
+
+pub const CITACAO_HLS: &str = "NASA, Harmonized Landsat Sentinel-2 (HLS) v2.0: HLSS30 (Sentinel-2A/B/C MSI) e HLSL30 (Landsat 8/9 OLI), reflectância de superfície a 30 m (Masek, J. et al. 2021, HLS Sentinel-2 MSI Surface Reflectance Daily Global 30m v2.0, doi:10.5067/HLS/HLSS30.002; HLS Operational Land Imager Surface Reflectance and TOA Brightness Daily Global 30m v2.0, doi:10.5067/HLS/HLSL30.002), do LP DAAC da NASA pelo STAC do CMR; a primeira cena limpa (Fmask) de cada célula";
+pub const LICENCA_HLS: &str = "dados da NASA, sem restrições de uso, com a citação";
+
 #[cfg(test)]
 mod testes {
     use super::*;
@@ -551,6 +645,25 @@ mod testes {
         // O mesmo teste do gerar_expressao_melhor_pixel.py: 2, ou de 4 a 7.
         let e = mascara(Satelite::Sentinel2).unwrap().limpo("SCL_0712");
         assert_eq!(e, r#"(("SCL_0712" == 2) || (("SCL_0712" >= 4) && ("SCL_0712" <= 7)))"#);
+    }
+
+    #[test]
+    fn o_hls() {
+        assert_eq!(bandas_hls("HLSS30_2.0", Composicao::FalsaCor), ["B8A", "B04", "B03"]);
+        assert_eq!(bandas_hls("HLSL30_2.0", Composicao::FalsaCor), ["B05", "B04", "B03"]);
+        assert_eq!(bandas_hls("HLSL30_2.0", Composicao::Natural), ["B04", "B03", "B02"]);
+        let (i, f) = (d(2026, 9, 1), d(2026, 11, 30));
+        let p = cube_reduce_hls("HLSS30_2.0", Composicao::Natural, [-43.0, -21.0, -42.9, -20.9], i, f, "first", "x");
+        assert_eq!(p["mask"]["bits"]["unset"], json!([1, 2, 3]));
+        assert_eq!(p["cellSize"], json!(30.0));
+        assert_eq!(p["start"], json!("2026-09-01"));
+        let n = camada_hls(Composicao::Natural, i, f);
+        assert_eq!(n, "BrasilData: Imagem sem nuvens das cenas em cor verdadeira de 01/09/2026 a 30/11/2026 (HLS, NASA)");
+        assert!(eh_hls(&n) && eh_das_cenas(&n));
+        assert!(eh_hls(&camada_da_data_hls(i, f)));
+        assert!(conferir_periodo_hls(d(2012, 1, 1), d(2012, 2, 1)).is_err());
+        assert!(conferir_periodo_hls(d(2026, 1, 1), d(2026, 6, 1)).is_err());
+        assert!(conferir_periodo_hls(i, f).is_ok());
     }
 
     #[test]
