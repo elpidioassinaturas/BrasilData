@@ -67,6 +67,7 @@ const NOTA_GEM15: &str = "De imagens estéreo de satélite adquiridas até 2024;
 const NOTA_PREVISAO: &str = "Previsão de uma rodada de um modelo global, em nós de uma grade de 0,25° (cerca de 28 km) interpolados para a grade: mostra a tendência regional, não a chuva de cada lugar, e muda a cada rodada.";
 const NOTA_ENSEMBLE: &str = "Resumo dos membros de um ensemble (o mesmo modelo rodado com pequenas diferenças) em nós de uma grade de 0,25° a 1° interpolados: a chance é a fração dos membros que passa do limiar, não uma probabilidade calibrada.";
 const NOTA_HLS: &str = "Cenas do Landsat 8/9 e do Sentinel-2 harmonizadas pela NASA (HLS v2.0, 30 m): cada célula vem da cena menos nublada na área que estava limpa nela (Fmask), o Sentinel-2 antes do Landsat; as emendas entre cenas de datas diferentes podem aparecer.";
+const NOTA_GFS: &str = "Previsão do modelo global GFS da NOAA (0,25°, cerca de 28 km), rodada das 00 UTC; é uma previsão, não uma medida, e erra mais quanto mais longe no tempo e nas chuvas fortes e localizadas.";
 const NOTA_CHIRPS: &str = "Estimativa por satélite (infravermelho) corrigida com estações (CHIRPS v3, 0,05°, cerca de 5,5 km); onde há poucas estações, erra mais nas chuvas fortes e no relevo.";
 const NOTA_PARDIG: &str = "Taxa de chuva instantânea estimada por IA a partir de satélites (PARDIG, Google DeepMind, 0,1°, cerca de 10 km, a cada 15 minutos); dado experimental, satura em 75 mm/h e erra mais no relevo e na garoa.";
 const NOTA_DIST: &str = "Alertas acumulados desde o início do monitoramento (04/01/2026). A primeira detecção ainda não foi confirmada e inclui mudanças sazonais.";
@@ -243,7 +244,8 @@ pub fn receita(nome: &str) -> Option<Receita> {
             nota: Some(NOTA_POWER),
         });
     }
-    if let Some(v) = crate::bam::da_camada(nome) {
+    let gfs = crate::gfs::da_camada(nome);
+    if let Some(v) = crate::bam::da_camada(nome).or(gfs) {
         let barra = match v {
             crate::bam::Variavel::Chuva => (
                 "Chuva (mm)".to_string(),
@@ -251,7 +253,8 @@ pub fn receita(nome: &str) -> Option<Receita> {
             ),
             crate::bam::Variavel::Temperatura => ("Temperatura (°C)".to_string(), 5),
         };
-        return Some(Receita { subtitulo: n.to_string(), barra: Some(barra), legenda: None, nota: Some(NOTA_BAM) });
+        let nota = if gfs.is_some() { NOTA_GFS } else { NOTA_BAM };
+        return Some(Receita { subtitulo: n.to_string(), barra: Some(barra), legenda: None, nota: Some(nota) });
     }
     if crate::tempo::eh_da_previsao(nome) {
         let ensemble = n.starts_with("Chance de chuva") || n.starts_with("Chuva do ensemble");

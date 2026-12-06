@@ -1482,11 +1482,23 @@
     },
     {
       "id": "bam-previsao",
-      "label": "Previsão do BAM (CPTEC/INPE)",
-      "help": "A chuva somada ou a temperatura média prevista pelo BAM, o modelo global do CPTEC/INPE, de 1 a 10 dias da rodada mais recente das 00 UTC (21h de Brasília) ou de uma data passada. Cada registro de 6 horas (cerca de 4 MB) vem sozinho do servidor do CPTEC e é cortado em volta da área, posto na grade do projeto e recortado. A temperatura é a média das 03h, 09h, 15h e 21h. Precisa do RustGIS 0.8.0, no desktop. No 0.8.0, a janela só volta ao comando uns 10 minutos depois que os registros chegam: quando eles aparecerem no mapa, rode o comando de novo. Período: de 1 a 10 dias a partir das 00 UTC (21h de Brasília) da rodada mais recente, ou de uma rodada passada (o servidor guarda desde 2025). Resolução ou escala: cerca de 20 km (0,18°, TQ0666), interpolada para a grade do projeto. Unidades: mm (chuva somada) ou °C (temperatura média). Licença: dados públicos do INPE, com a citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/bam-previsao.md",
+      "label": "Previsão do BAM (CPTEC/INPE) ou do GFS (NOAA)",
+      "help": "A chuva somada ou a temperatura média prevista pelo BAM, o modelo global do CPTEC/INPE (de 1 a 10 dias), ou pelo GFS, o da NOAA (de 1 a 16 dias, do balde aberto da NOAA na AWS), da rodada mais recente das 00 UTC (21h de Brasília) ou de uma data passada. Cada registro vem sozinho do arquivo GRIB da rodada (no BAM, um de 6 em 6 horas, de cerca de 4 MB; no GFS, menos de 1 MB, e a chuva é um registro só) e é cortado em volta da área, posto na grade do projeto e recortado. A temperatura é a média das 03h, 09h, 15h e 21h. Precisa do RustGIS 0.8.0, no desktop. No 0.8.0, a janela só volta ao comando uns 10 minutos depois que os registros chegam: quando eles aparecerem no mapa, rode o comando de novo. Período: BAM: de 1 a 10 dias; GFS: de 1 a 16 dias; a partir das 00 UTC (21h de Brasília) da rodada mais recente, ou de uma rodada passada (o servidor do CPTEC guarda desde 2025; o balde da NOAA, desde 2021). Resolução ou escala: BAM: cerca de 20 km (0,18°, TQ0666); GFS: cerca de 28 km (0,25°); interpolada para a grade do projeto. Unidades: mm (chuva somada) ou °C (temperatura média). Licença: dados públicos do INPE, com a citação da fonte; GFS: domínio público (NOAA). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/bam-previsao.md",
       "icon": "time_next",
-      "params": "{\"variavel\"?: \"chuva\" (padrão) | \"temperatura\", \"dias\"?: de 1 a 10 (padrão 3), \"rodada\"?: dd/mm/aaaa, a rodada das 00 UTC desse dia (padrão: a mais recente), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "params": "{\"modelo\"?: \"bam\" (padrão) | \"gfs\", \"variavel\"?: \"chuva\" (padrão) | \"temperatura\", \"dias\"?: de 1 a 10 no BAM e a 16 no GFS (padrão 3), \"rodada\"?: dd/mm/aaaa, a rodada das 00 UTC desse dia (padrão: a mais recente), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
       "form": [
+        {
+          "name": "modelo",
+          "label": "Modelo",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "BAM, do CPTEC/INPE (20 km, até 10 dias)",
+            "GFS, da NOAA (28 km, até 16 dias)"
+          ],
+          "default": "BAM, do CPTEC/INPE (20 km, até 10 dias)",
+          "help": "O BAM, do INPE, tem células de 20 km; o GFS, da NOAA, de 28 km, e vai a 16 dias. Compare os dois."
+        },
         {
           "name": "variavel",
           "label": "O que",
@@ -1505,7 +1517,7 @@
           "kind": "number",
           "required": true,
           "default": 3,
-          "help": "De 1 a 10. Cada dia baixa 4 registros de cerca de 4 MB."
+          "help": "De 1 a 10 no BAM (cada dia baixa 4 registros de cerca de 4 MB) e de 1 a 16 no GFS."
         },
         {
           "name": "rodada",

@@ -539,6 +539,13 @@ Fora da tabela, com a citação no comando **Fontes**:
   0.8.0, o comando só termina uns 10 minutos depois de os registros chegarem (a correção foi enviada ao
   RustGIS). Por script:
   `plugin:brasildata/bam-previsao={"variavel": "chuva", "dias": 5}`;
+- **Previsão do GFS:** NOAA/NCEP, Global Forecast System (GFS, grade de 0,25°, cerca de 28 km), do
+  balde aberto da NOAA na AWS ([noaa-gfs-bdp-pds](https://noaa-gfs-bdp-pds.s3.amazonaws.com/index.html),
+  NOAA Open Data Dissemination), em domínio público. A chuva somada (de 1 a 16 dias) vem de um registro
+  só, o acumulado desde o início da rodada das 00 UTC; a temperatura média, dos registros a 2 m de 6
+  em 6 horas, em °C. Cada registro (cerca de 0,5 a 0,9 MB) é cortado na área. É uma opção do mesmo
+  botão do BAM. Por script:
+  `plugin:brasildata/bam-previsao={"modelo": "gfs", "dias": 7}`;
 - **Seca (GRACE):** NASA Goddard Space Flight Center, GRACE-DA-DM Global 3.0, distribuído pelo
   National Drought Mitigation Center da [Universidade de Nebraska](https://nasagrace.unl.edu) (Li et
   al. 2019, doi:10.1029/2018WR024618). O percentil semanal, desde 2003, da umidade do primeiro metro do
