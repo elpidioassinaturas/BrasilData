@@ -63,6 +63,7 @@ pub mod gdo;
 pub mod gedi;
 pub mod gedtm;
 pub mod gem15;
+pub mod gfs;
 pub mod gfw;
 pub mod ghsl;
 pub mod glofas;

@@ -40,6 +40,7 @@ use crate::gdo;
 use crate::gedi;
 use crate::gedtm;
 use crate::gem15;
+use crate::gfs;
 use crate::gfw;
 use crate::grace;
 use crate::grade::{self, Escolha, GRADE, Grade};
@@ -2640,6 +2641,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": vento::CITACAO, "license": sol::LICENCA}));
         } else if let Some((v, _, _)) = power::ler_camada(&n) {
             lista.push(json!({"layer": n, "source": v.citacao(), "license": sol::LICENCA}));
+        } else if gfs::da_camada(&n).is_some() {
+            lista.push(json!({"layer": n, "source": gfs::CITACAO, "license": gfs::LICENCA}));
         } else if bam::da_camada(&n).is_some() {
             lista.push(json!({"layer": n, "source": bam::CITACAO, "license": bam::LICENCA}));
         } else if tempo::eh_da_previsao(&n) {
@@ -7286,6 +7289,11 @@ fn rodada_do_bam(pedida: Option<Data>, dias: u32) -> Result<Result<Data, Value>,
 /// nos dias pedidos da rodada, de cada registro de 6 horas baixado sozinho (cerca de 4 MB) e cortado
 /// em volta da área, interpolada para a grade do projeto e recortada pela área.
 fn bam_previsao(req: &Request) -> Result<Value, String> {
+    match req.str("modelo").map(|t| t.trim().to_lowercase()).as_deref() {
+        None | Some("") | Some("bam") => {}
+        Some("gfs") => return gfs_previsao(req),
+        Some(o) => return Err(format!("modelo '{o}': use bam ou gfs")),
+    }
     let v = bam::Variavel::ler(req.str("variavel"))?;
     let dias = req.f64("dias").map_or(bam::DIAS_PADRAO, |d| d.round() as u32);
     if !(1..=bam::MAX_DIAS).contains(&dias) {
@@ -7437,6 +7445,197 @@ fn bam_previsao(req: &Request) -> Result<Value, String> {
     avisar(&texto);
     Ok(
         json!({"layer": saida, "run": d.iso(), "days": dias, "records": prazos.len(), "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula, "report": texto}),
+    )
+}
+
+/// A rodada das 00 UTC do GFS: a do dia pedido, se tem os `dias`; sem dia, a de hoje (em Brasília)
+/// ou, se ela ainda não chegou, a de ontem. O plugin não tem relógio: o dia de hoje vem de um
+/// pedido mínimo à previsão do Open-Meteo.
+fn rodada_do_gfs(pedida: Option<Data>, ultimo_prazo: u32) -> Result<Result<Data, Value>, String> {
+    let candidatas = match pedida {
+        Some(d) => vec![d],
+        None => {
+            let hoje = match buscar(&[era5::HOJE.to_string()])? {
+                Ok(r) => r
+                    .first()
+                    .and_then(|r| r.get("json"))
+                    .and_then(era5::hoje)
+                    .ok_or("o Open-Meteo não disse o dia de hoje: diga a rodada (dd/mm/aaaa)")?,
+                Err(p) => return Ok(Err(p)),
+            };
+            vec![hoje, Data::de_milissegundos((hoje.dias() - 1) * 86_400_000)]
+        }
+    };
+    let listas: Vec<String> = candidatas.iter().map(|d| gfs::lista(*d, ultimo_prazo)).collect();
+    let r = match buscar(&listas).map_err(|e| format!("o balde do GFS na AWS não respondeu ({e})"))? {
+        Ok(r) => r,
+        Err(p) => return Ok(Err(p)),
+    };
+    for (d, r) in candidatas.iter().zip(&r) {
+        if gfs::chegou(r["text"].as_str().unwrap_or("")) {
+            return Ok(Ok(*d));
+        }
+    }
+    Err(match pedida {
+        Some(d) => format!("a rodada do GFS de {} 00 UTC não está no balde da NOAA com o prazo de {ultimo_prazo} h", d.texto()),
+        None => "nem a rodada de hoje nem a de ontem do GFS estão completas no balde da NOAA: tente daqui a pouco".into(),
+    })
+}
+
+/// A previsão do GFS ([`gfs`]): a chuva somada (um registro, o acumulado desde o início da rodada)
+/// ou a temperatura média (um registro a cada 6 horas), cortada em volta da área, posta na grade do
+/// projeto e recortada. É o modelo "gfs" do `bam-previsao`.
+fn gfs_previsao(req: &Request) -> Result<Value, String> {
+    let v = gfs::Variavel::ler(req.str("variavel"))?;
+    let dias = req.f64("dias").map_or(gfs::DIAS_PADRAO, |d| d.round() as u32);
+    if !(1..=gfs::MAX_DIAS).contains(&dias) {
+        return Err(format!("dias: de 1 a {} (o GFS vai a 16 dias)", gfs::MAX_DIAS));
+    }
+    let pedida = req
+        .str("rodada")
+        .filter(|t| !t.trim().is_empty())
+        .map(|t| bdc::ler_data(t).ok_or(format!("a data '{t}' não é dd/mm/aaaa")))
+        .transpose()?;
+    let celula = req.f64("celula");
+    if let Some(m) = celula {
+        grade::conferir_celula(m)?;
+    }
+    let c = area_exigida(None)?;
+    if !le_trecho_grib()? {
+        return Err("o GFS precisa de um RustGIS que baixe só um trecho de um arquivo GRIB (0.8.0 ou depois, no desktop)".into());
+    }
+    let prazos = gfs::prazos(v, dias);
+    let ultimo = *prazos.last().unwrap_or(&24);
+    let d = match rodada_do_gfs(pedida, ultimo)? {
+        Ok(d) => d,
+        Err(p) => return Ok(p),
+    };
+    let pasta = gfs::pasta(d);
+    let idxs: Vec<String> = prazos.iter().map(|h| format!("{pasta}{}.idx", gfs::arquivo(*h))).collect();
+    let respostas = match buscar(&idxs).map_err(|e| format!("o balde do GFS na AWS não respondeu ({e})"))? {
+        Ok(r) => r,
+        Err(p) => return Ok(p),
+    };
+    let ha = nomes()?;
+    let mut baixando = 0;
+    let mut recortes = Vec::new();
+    for (h, r) in prazos.iter().zip(&respostas) {
+        let (registro, recorte) = gfs::registro(v, d, *h);
+        recortes.push(recorte.clone());
+        if ha.contains(&registro) || ha.contains(&recorte) {
+            continue;
+        }
+        let idx = r["text"].as_str().unwrap_or("");
+        let t = gfs::trecho(idx, v).ok_or(format!("o inventário do prazo de {h} h do GFS não tem o registro da {}", v.codigo()))?;
+        let url = format!("{pasta}{}", gfs::arquivo(*h));
+        let r = host::run(
+            "layer.addUrl",
+            json!({"url": url, "bytes": t, "format": "grib", "bbox": gfs::recorte(c), "name": registro, "zoom": false}),
+        )?;
+        if pendente(&r) {
+            baixando += 1;
+        }
+    }
+    if baixando > 0 {
+        avisar(&format!(
+            "Previsão do GFS: baixando {baixando} registro(s) de menos de 1 MB da rodada de {} 00 UTC; a camada vem quando chegarem",
+            d.texto()
+        ));
+        return Ok(json!({"pending": baixando}));
+    }
+    let saida = gfs::camada(v, dias, d);
+    let total = format!("{}soma", gfs::PASSAGEM);
+    let ajustada = format!("{}ajustada", gfs::PASSAGEM);
+    let na_grade = format!("{}na grade", gfs::PASSAGEM);
+    remover(&[&saida, &total, &ajustada, &na_grade])?;
+    let mut registros = Vec::new();
+    let feito = (|| -> Result<Grade, String> {
+        // Cada registro vira o recorte em volta da área, nas células do arquivo (um RustGIS que não
+        // corta o GRIB na caixa traz o globo).
+        let ha = nomes()?;
+        for h in &prazos {
+            let (registro, recorte) = gfs::registro(v, d, *h);
+            registros.push(registro.clone());
+            if !ha.contains(&recorte) {
+                host::run(
+                    "raster.project",
+                    json!({"layer": registro, "crs": 4326, "cellSize": gfs::CELULA, "origin": gfs::ORIGEM, "extent": gfs::recorte(c), "name": recorte}),
+                )?;
+            }
+        }
+        remover(&registros.iter().map(String::as_str).collect::<Vec<_>>())?;
+        let base = match recortes.as_slice() {
+            [um] => um.clone(),
+            _ => {
+                let datas: Vec<String> = prazos
+                    .iter()
+                    .map(|h| format!("{}T{:02}:00:00Z", Data::de_milissegundos((d.dias() + i64::from(*h / 24)) * 86_400_000).iso(), h % 24))
+                    .collect();
+                host::run("cube.reduce", json!({"layers": recortes, "dates": datas, "stat": "mean", "name": total}))?;
+                total.clone()
+            }
+        };
+        // A temperatura vem em kelvin; a chuva, em mm (kg/m²), com os negativos zerados.
+        let ultima = match v {
+            gfs::Variavel::Temperatura => {
+                host::run(
+                    "raster.function",
+                    json!({"layer": base, "function": "bandMath", "expression": "b1 - 273.15", "name": ajustada}),
+                )?;
+                ajustada.clone()
+            }
+            gfs::Variavel::Chuva => {
+                host::run(
+                    "raster.function",
+                    json!({"layer": base, "function": "remap", "ranges": [[-100_000.0, 0.0, 0.0]], "keep": true, "name": ajustada}),
+                )?;
+                ajustada.clone()
+            }
+        };
+        let g = grade_para(c, celula)?;
+        host::run(
+            "raster.project",
+            json!({"layer": ultima, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": "bilinear", "name": na_grade}),
+        )?;
+        recortar(&na_grade, AREA, &saida)?;
+        Ok(g)
+    })();
+    let passagem: Vec<&str> =
+        recortes.iter().chain(&registros).map(String::as_str).chain([total.as_str(), ajustada.as_str(), na_grade.as_str()]).collect();
+    remover(&passagem)?;
+    let g = feito?;
+    let (pintura, unidade, o_que);
+    let (rn, rt);
+    match v {
+        gfs::Variavel::Chuva => {
+            let max = tempo::escala_chuva(dias as usize);
+            (rn, rt) = tempo::rampa_chuva(max);
+            pintura = Pintura { rampa: (&rn, &rt), reserva: "YlGnBu", escala: (0.0, max), aceitos: (0.0, 5000.0) };
+            (unidade, o_que) = ("mm", "a chuva somada");
+        }
+        gfs::Variavel::Temperatura => {
+            pintura =
+                Pintura { rampa: tempo::RAMPA_TEMPERATURA, reserva: "RdYlBu", escala: tempo::ESCALA_TEMPERATURA, aceitos: (-60.0, 60.0) };
+            (unidade, o_que) = ("°C", "a temperatura a 2 m, média das 03h, 09h, 15h e 21h de cada dia,");
+        }
+    }
+    host::run("raster.mask", json!({"layer": saida, "min": pintura.aceitos.0, "max": pintura.aceitos.1}))?;
+    pintar(&saida, &pintura);
+    let (de, ate) = bam::periodo(d, dias);
+    let registros_texto = match v {
+        gfs::Variavel::Chuva => "o acumulado desde o início da rodada (um registro)".to_string(),
+        gfs::Variavel::Temperatura => format!("{} registros de 6 em 6 horas", prazos.len()),
+    };
+    let texto = format!(
+        "{}: {o_que} de {de} a {ate} (horário de Brasília), da rodada de {} 00 UTC do GFS (NOAA, células de 0,25°, cerca de 28 km), {registros_texto}, interpolada para a grade do projeto, {}{}",
+        saida.trim_start_matches(PREFIXO),
+        d.texto(),
+        g.texto(),
+        media_na_area(&saida, unidade)
+    );
+    avisar(&texto);
+    Ok(
+        json!({"layer": saida, "model": "gfs", "run": d.iso(), "days": dias, "records": prazos.len(), "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula, "report": texto}),
     )
 }
 
