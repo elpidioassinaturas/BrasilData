@@ -31,8 +31,8 @@ PASTA = ROOT / gerar.PAGINAS
 LOGS = ROOT / "saida" / "mapas_exemplo"
 # Os parâmetros do comando no mapa exemplo, quando o padrão não serve: o MapBiomas recortado só
 # vai de 2019 a 2024; o Solo do MapBiomas na argila de 0 a 10 cm; a radiação solar e a
-# temperatura, em Minas Gerais, numa grade de 1 km.
-PARAMS = {"nisar-tempo": {"passagens": 2}, "mapbiomas-cobertura": {"ano": 2024}, "mapbiomas-solo": {"subtema": "argila", "profundidade": "000_010"}, "bdc-sem-nuvens": {"inicio": "01/06/2025", "fim": "31/08/2025"}, "cenas-sem-nuvens": {"inicio": "01/06/2025", "fim": "31/08/2025"}, "sol-radiacao": {"celula": 1000}, "power-umidade": {"medida": "anomalia", "ano": 2024, "mes": 9}, "temperatura-prevista": {"celula": 1000}, "soilgrids-solo": {"propriedade": "agua-33kpa", "profundidade": "15-30"}, "gaez-aptidao": {"cultura": "cafe"}, "radar-3-meses": {"polarizacao": "RVI"}}
+# temperatura, em Minas Gerais, numa grade de 1 km; a geada, a de julho de 2021, no Sul.
+PARAMS = {"nisar-tempo": {"passagens": 2}, "mapbiomas-cobertura": {"ano": 2024}, "mapbiomas-solo": {"subtema": "argila", "profundidade": "000_010"}, "bdc-sem-nuvens": {"inicio": "01/06/2025", "fim": "31/08/2025"}, "cenas-sem-nuvens": {"inicio": "01/06/2025", "fim": "31/08/2025"}, "sol-radiacao": {"celula": 1000}, "power-umidade": {"medida": "anomalia", "ano": 2024, "mes": 9}, "temperatura-prevista": {"celula": 1000}, "soilgrids-solo": {"propriedade": "agua-33kpa", "profundidade": "15-30"}, "gaez-aptidao": {"cultura": "cafe"}, "radar-3-meses": {"polarizacao": "RVI"}, "power-agro": {"variavel": "geada", "medida": "valor", "ano": 2021, "mes": 7}}
 # Os comandos que pedem o login Earthdata (os do manifesto).
 EARTHDATA = gerar.LOGIN_EARTHDATA
 # A rampa das classes, quando a tab20 (categorias sem ordem) não combina com o tema: os solos em

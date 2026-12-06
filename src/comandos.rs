@@ -279,6 +279,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "hiper-acesso" => hiper::acesso_hiperespectral(),
         "power-umidade" => power_na_area(&req, power::Variavel::Umidade),
         "power-evapotranspiracao" => power_na_area(&req, power::Variavel::Evapotranspiracao),
+        "power-agro" => power_na_area(&req, power::variavel_agro(req.str("variavel"))?),
         "chuva-prevista" => chuva_prevista(&req),
         "bam-previsao" => bam_previsao(&req),
         "chuva-ensemble" => chuva_do_ensemble(&req),
@@ -6775,8 +6776,11 @@ fn cenas_do_emit(req: &Request) -> Result<Value, String> {
     Ok(json!({"layer": nome, "read": lidas, "features": ficaram, "report": texto}))
 }
 
-/// A umidade do solo nas raízes ou a evapotranspiração do NASA POWER na área ([`power`]): as células do
-/// MERRA-2 em volta dela viram um raster, interpolado para a grade do projeto e recortado pela área.
+/// Uma variável do NASA POWER na área ([`power`]): a umidade do solo nas raízes, a evapotranspiração,
+/// os dias de geada, a temperatura do solo ou os graus-dia. O valor de um mês ou ano vem da janela da
+/// área no Zarr do POWER; a média, a anomalia e, num RustGIS que não lê o Zarr, o valor vêm da API, e
+/// as células do MERRA-2 em volta da área viram um raster. O raster é interpolado para a grade do
+/// projeto e recortado pela área.
 fn power_na_area(req: &Request, v: power::Variavel) -> Result<Value, String> {
     let e = power::conferir(req.str("medida"), req.f64("ano"), req.f64("mes"))?;
     let celula = req.f64("celula");
@@ -6787,48 +6791,107 @@ fn power_na_area(req: &Request, v: power::Variavel) -> Result<Value, String> {
     if !na_area {
         return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
     }
-    if !tem_comando("raster.rasterize")? {
-        return Err(format!(
-            "{} precisa de um RustGIS com o Polígonos para raster (raster.rasterize, desde a 0.6.0): as células do NASA POWER viram um raster com ele",
-            v.por_extenso()
-        ));
-    }
-    let (do_ano, da_media) = power::pedidos(c, v, e);
-    let quantos = do_ano.len();
-    let respostas = match buscar_bytes(&[do_ano, da_media].concat())? {
-        Ok(r) => r,
-        Err(p) => return Ok(p),
-    };
-    let textos: Vec<&str> = respostas.iter().map(|r| std::str::from_utf8(r).unwrap_or_default()).collect();
-    if let Some(erro) = textos.iter().find_map(|t| sol::erro(t)) {
-        return Err(erro);
-    }
-    let (geojson, n) = power::celulas(&textos[..quantos], &textos[quantos..], v, e);
-    if n == 0 {
-        return Err(power::sem_dado(v, e));
+    // O valor de um mês ou ano, pela janela da área no Zarr; o porquê de não ter vindo, se não veio.
+    let mut do_zarr: Option<String> = None;
+    let mut sem_zarr = String::new();
+    if let Some((url, passo)) = power::no_zarr(e) {
+        if tem_comando("layer.addZarr")? {
+            let nome = power::janela_lida(v, passo);
+            if extensao(&nome)?.is_some_and(|x| retangulo_cabe(c, x)) {
+                do_zarr = Some(nome);
+            } else {
+                remover(&[&nome])?;
+                let pedido =
+                    json!({"url": url, "variable": v.parametro(), "index": {"time": passo}, "bbox": power::janela(c), "name": nome});
+                match host::run("layer.addZarr", pedido) {
+                    Ok(r) if r.get("pending").and_then(Value::as_bool) == Some(true) => {
+                        avisar(&format!(
+                            "{} ({}): lendo a área no Zarr do NASA POWER; a camada vem quando chegar",
+                            v.nome(false),
+                            e.periodo()
+                        ));
+                        return Ok(json!({"pending": 1}));
+                    }
+                    Ok(_) => do_zarr = Some(nome),
+                    Err(erro) if power::zarr_sem_dado(&erro) => return Err(power::sem_dado(v, e)),
+                    Err(erro) => {
+                        remover(&[&nome])?;
+                        sem_zarr = if erro.contains("fixedscaleoffset") {
+                            " (pela API: este RustGIS ainda não lê o Zarr do POWER, que pede a 0.10.0)".into()
+                        } else {
+                            format!(" (pela API: o Zarr do POWER não abriu: {erro})")
+                        };
+                    }
+                }
+            }
+        }
     }
     let g = grade_para(c, celula)?;
     let saida = e.camada(v);
-    let temporarias = [power::CELULAS, power::RASTER, power::NA_GRADE];
-    remover(&temporarias)?;
+    let ano_todo = e.ano_todo();
+    let (min, max) = v.aceitos(e.anomalia(), ano_todo);
+    let (lido, n, temporarias): (String, usize, Vec<String>) = match do_zarr {
+        Some(nome) => {
+            let i = host::run("raster.info", json!({"layer": nome}))?;
+            let n = (i["width"].as_u64().unwrap_or(0) * i["height"].as_u64().unwrap_or(0)) as usize;
+            (nome.clone(), n, vec![nome, power::NA_GRADE.into()])
+        }
+        None => {
+            if !tem_comando("raster.rasterize")? {
+                return Err(format!(
+                    "{} precisa de um RustGIS com o Polígonos para raster (raster.rasterize, desde a 0.6.0): as células do NASA POWER viram um raster com ele",
+                    v.por_extenso()
+                ));
+            }
+            let (do_ano, da_media) = power::pedidos(c, v, e);
+            let quantos = do_ano.len();
+            let respostas = match buscar_bytes(&[do_ano, da_media].concat())? {
+                Ok(r) => r,
+                Err(p) => return Ok(p),
+            };
+            let textos: Vec<&str> = respostas.iter().map(|r| std::str::from_utf8(r).unwrap_or_default()).collect();
+            if let Some(erro) = textos.iter().find_map(|t| sol::erro(t)) {
+                return Err(erro);
+            }
+            let (geojson, n) = power::celulas(&textos[..quantos], &textos[quantos..], v, e);
+            if n == 0 {
+                return Err(power::sem_dado(v, e));
+            }
+            remover(&[power::CELULAS, power::RASTER])?;
+            let feito = (|| -> Result<(), String> {
+                por_geojson(power::CELULAS, &geojson)?;
+                host::run(
+                    "raster.rasterize",
+                    json!({"layer": power::CELULAS, "field": power::CAMPO, "nodata": power::SEM_DADO, "crs": 4326, "cellSize": [vento::LADO.0, vento::LADO.1],
+                        "origin": [vento::CANTO.0, vento::CANTO.1], "name": power::RASTER}),
+                )?;
+                Ok(())
+            })();
+            if let Err(erro) = feito {
+                remover(&[power::CELULAS, power::RASTER])?;
+                return Err(erro);
+            }
+            (power::RASTER.into(), n, vec![power::CELULAS.into(), power::RASTER.into(), power::NA_GRADE.into()])
+        }
+    };
+    let temporarias: Vec<&str> = temporarias.iter().map(String::as_str).collect();
+    remover(&[power::NA_GRADE])?;
     remover(&[&saida])?;
     let feito = (|| -> Result<(), String> {
-        por_geojson(power::CELULAS, &geojson)?;
-        host::run(
-            "raster.rasterize",
-            json!({"layer": power::CELULAS, "field": power::CAMPO, "nodata": power::SEM_DADO, "crs": 4326, "cellSize": [vento::LADO.0, vento::LADO.1],
-                "origin": [vento::CANTO.0, vento::CANTO.1], "name": power::RASTER}),
-        )?;
         host::run(
             "raster.project",
-            json!({"layer": power::RASTER, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": "bilinear", "name": power::NA_GRADE}),
+            json!({"layer": lido, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": "bilinear", "name": power::NA_GRADE}),
         )?;
         recortar(power::NA_GRADE, AREA, &saida)?;
-        let (min, max) = v.aceitos(e.anomalia());
         host::run("raster.mask", json!({"layer": saida, "min": min, "max": max}))?;
-        let (rampa, cores) = v.rampa(e.anomalia());
-        let reserva = if v == power::Variavel::Evapotranspiracao && !e.anomalia() { "YlGn" } else { "BrBG" };
-        pintar(&saida, &Pintura { rampa: (rampa, &cores), reserva, escala: v.escala(e.anomalia()), aceitos: (min, max) });
+        let (rampa, cores) = v.rampa(e.anomalia(), ano_todo);
+        let reserva = match (v, e.anomalia()) {
+            (power::Variavel::Evapotranspiracao, false) => "YlGn",
+            (power::Variavel::Geada, false) => "Blues",
+            (power::Variavel::TemperaturaSolo | power::Variavel::GrausDia, _) => "RdYlBu",
+            _ => "BrBG",
+        };
+        pintar(&saida, &Pintura { rampa: (rampa, &cores), reserva, escala: v.escala(e.anomalia(), ano_todo), aceitos: (min, max) });
         Ok(())
     })();
     remover(&temporarias)?;
@@ -6847,8 +6910,13 @@ fn power_na_area(req: &Request, v: power::Variavel) -> Result<Value, String> {
         power::Medida::Valor => format!("{}, em {}", v.por_extenso(), e.periodo()),
         power::Medida::Anomalia => format!("{}, em {}, menos a média de 2001 a 2025", v.por_extenso(), e.periodo()),
     };
+    let de_onde = if lido == power::RASTER {
+        format!("de {n} células de 0,625° × 0,5° em volta da área{sem_zarr}")
+    } else {
+        format!("lida no Zarr do POWER, numa janela de {n} células de 0,625° × 0,5° em volta da área")
+    };
     let mut texto = format!(
-        "{}: {o_que} (NASA POWER, da reanálise MERRA-2), de {n} células de 0,625° × 0,5° em volta da área, interpolada para a grade do projeto, {}{na_media}{total}",
+        "{}: {o_que} (NASA POWER, da reanálise MERRA-2), {de_onde}, interpolada para a grade do projeto, {}{na_media}{total}",
         saida.trim_start_matches(PREFIXO),
         g.texto()
     );

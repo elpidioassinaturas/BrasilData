@@ -117,6 +117,8 @@ PARAMS_ERA5 = "\"inicio\"?, \"fim\"?: dd/mm/aaaa ou aaaa-mm-dd, desde 01/01/1940
 FIM_ERA5 = " Da reanálise ERA5 do ECMWF (Copernicus Climate Change Service), a 0,25° (cerca de 28 km), desde 1940, pela API histórica do Open-Meteo (sem login): os valores diários vêm nos nós da grade que cercam a área e viram um raster, interpolado (bilinear) para a grade do projeto e recortado pela área. O mapa mostra o clima regional, não o de cada encosta. Num período longo ou numa área grande, a grade de pontos fica mais aberta, até 1°: a API gratuita do Open-Meteo pesa cada ponto pelos dias pedidos (30 anos cabem num município; Minas Gerais inteira, uns 500 dias). Acima disso, o comando diz o período que cabe. O ERA5 sai com uns 5 dias de atraso. Sem período, o ano passado inteiro. A reanálise é um modelo ajustado às observações, não a medida de uma estação. Precisa de um RustGIS com o Polígonos para raster (raster.rasterize, desde a 0.6.0)."
 # A umidade do solo nas raízes e a evapotranspiração do NASA POWER (as mesmas escolhas de src/power.rs).
 MEDIDAS_POWER = ["Média de 2001 a 2025", "O valor de um mês ou ano", "Anomalia de um mês ou ano"]
+# As variáveis do power-agro (as mesmas de src/power.rs).
+VARIAVEIS_AGRO = ["Dias de geada", "Temperatura do solo", "Graus-dia acima de 10 °C"]
 CAMPOS_POWER = [
     {"name": "medida", "label": "O que mostrar", "kind": "choice", "required": True, "choices": MEDIDAS_POWER, "default": MEDIDAS_POWER[0], "help": "A média do período de referência, o valor de um mês ou ano, ou a diferença entre ele e a média do mesmo mês ou ano."},
     {"name": "ano", "label": "Ano", "kind": "number", "required": True, "default": 2025, "help": "De 1981 em diante, para o valor e a anomalia (na média de 2001 a 2025, não conta). Os meses saem com alguns meses de atraso; o ano, só completo."},
@@ -1686,6 +1688,20 @@ EM_MENUS = [
         "Tempo e clima",
         "Clima",
         {
+            "id": "power-agro",
+            "label": "Geada, temperatura do solo e graus-dia (NASA POWER)",
+            "help": "Os dias de geada (mínima a 2 m abaixo de 0 °C), a temperatura da camada de cima do solo ou os graus-dia acima de 10 °C (o calor útil às plantas, somado no mês ou no ano): a média, o valor de um mês ou ano, ou a anomalia (o quanto ele fugiu da média). Numa célula de 50 km, a geada das baixadas e dos topos fica diluída." + FIM_POWER,
+            "icon": "classify",
+            "params": "{\"variavel\"?: \"geada\" (padrão) | \"temperatura-solo\" | \"graus-dia\", " + PARAMS_POWER[1:],
+            "form": [
+                {"name": "variavel", "label": "Variável", "kind": "choice", "required": True, "choices": VARIAVEIS_AGRO, "default": VARIAVEIS_AGRO[0], "help": "Os dias de geada e os graus-dia somam os dias do mês ou do ano; a temperatura do solo é a média."},
+            ] + CAMPOS_POWER,
+        },
+    ),
+    (
+        "Tempo e clima",
+        "Clima",
+        {
             "id": "wapor-evapotranspiracao",
             "label": "Evapotranspiração real a 300 m (WaPOR, FAO)",
             "help": "A água que a terra devolve ao ar, medida por satélite a 300 m: a evapotranspiração real com a interceptação, ou uma das partes dela (a transpiração das plantas, a evaporação do solo, a interceptação pelas folhas), num ano (mm/ano), mês (mm/mês) ou decêndio (mm/dia, a média dos 10 dias). Serve para o consumo de água de lavouras, pastagens e irrigação. O NASA POWER é de 50 km, e o JAXA, de 5,5 km e só desde 2025." + FIM_WAPOR,
@@ -2200,6 +2216,7 @@ AREAS_EXEMPLO = {
     "ceara": ("uf:CE", "Ceará"),
     "nordeste": ("reg:2", "Região Nordeste"),
     "barreiras": ("micro:29001", "microrregião de Barreiras (BA)"),
+    "sul": ("reg:4", "Região Sul"),
     # retângulos, que não são nós do painel (só nas folhas feitas à parte)
     "mantiqueira": ("", "Serra da Mantiqueira (MG, RJ e SP)"),
     "pocos-de-caldas": ("", "maciço de Poços de Caldas (MG e SP)"),

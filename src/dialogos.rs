@@ -627,6 +627,8 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("jaxa-seca", "estatistica", &ESTATISTICAS_BDC),
     ("power-umidade", "medida", &crate::power::ESCOLHAS_MEDIDAS),
     ("power-evapotranspiracao", "medida", &crate::power::ESCOLHAS_MEDIDAS),
+    ("power-agro", "variavel", &crate::power::ESCOLHAS_AGRO),
+    ("power-agro", "medida", &crate::power::ESCOLHAS_MEDIDAS),
     ("era5-chuva", "resumo", &crate::era5::ESCOLHAS_RESUMOS),
     ("era5-temperatura", "tipo", &ESCOLHAS_TEMPERATURAS),
     ("chuva-prevista", "modelo", &ESCOLHAS_DETERMINISTICOS),
@@ -687,7 +689,7 @@ pub fn normalizar(id: &str, params: &mut Value) {
     crate::mapbiomas::normalizar(id, p);
     match id {
         // O mês pelo nome; a média do ano é a radiação sem mês.
-        "risco-fogo" | "sol-radiacao" | "vento-50m" | "power-umidade" | "power-evapotranspiracao" => {
+        "risco-fogo" | "sol-radiacao" | "vento-50m" | "power-umidade" | "power-evapotranspiracao" | "power-agro" => {
             let mes = p.get("mes").and_then(Value::as_str).map(str::to_string);
             if let Some(m) = mes {
                 if m == MEDIA_DO_ANO {
