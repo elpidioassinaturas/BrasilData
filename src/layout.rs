@@ -496,7 +496,7 @@ pub fn receita(nome: &str) -> Option<Receita> {
     if crate::gfw::eh_daqui(nome) {
         return Some(Receita {
             subtitulo: nome.trim_start_matches(crate::PREFIXO).to_string(),
-            barra: Some(("Ano da perda".into(), 5)),
+            barra: Some(("Ano da perda".into(), crate::gfw::marcas_da_barra(nome))),
             legenda: None,
             nota: Some(NOTA_GFW),
         });

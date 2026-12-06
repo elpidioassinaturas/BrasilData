@@ -68,6 +68,17 @@ pub fn eh_daqui(nome: &str) -> bool {
     nome.strip_prefix(PREFIXO_CAMADA).is_some_and(|r| r.ends_with("(Global Forest Watch, UMD)"))
 }
 
+/// Quantas marcas a barra da legenda da camada `nome` leva para que todas caiam num ano inteiro
+/// (de 2 a 6).
+pub fn marcas_da_barra(nome: &str) -> usize {
+    let anos: Vec<i64> = nome.split(' ').filter_map(|p| p.parse().ok()).collect();
+    let n = match anos.as_slice() {
+        [i, f, ..] => (f - i).max(0) as usize,
+        _ => return 5,
+    };
+    (2..=6).rev().find(|k| n % (k - 1) == 0).unwrap_or(2)
+}
+
 /// A citação, como a Universidade de Maryland pede.
 pub fn citacao(inicio: i64, fim: i64) -> String {
     format!(
@@ -202,5 +213,10 @@ mod tests {
         assert_eq!(n, "BrasilData: Perda de cobertura arbórea de 2015 a 2025 (Global Forest Watch, UMD)");
         assert!(eh_daqui(&n) && !eh_daqui("BrasilData: Perda de cobertura arbórea"));
         assert!(citacao(2001, 2025).contains("doi:10.1126/science.1244693"));
+        assert_eq!(marcas_da_barra(&camada(2001, 2025)), 5);
+        assert_eq!(marcas_da_barra(&camada(2016, 2025)), 4);
+        assert_eq!(marcas_da_barra(&camada(2020, 2025)), 6);
+        assert_eq!(marcas_da_barra(&camada(2018, 2025)), 2);
+        assert_eq!(marcas_da_barra(&camada(2020, 2020)), 6);
     }
 }

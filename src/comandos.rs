@@ -8617,28 +8617,27 @@ fn perda_do_gfw(req: &Request) -> Result<Value, String> {
     }
     let saida = gfw::camada(inicio, fim);
     let lido = gfw::METROS * passo as f64 * lat.to_radians().cos();
-    let resampling = forty::reamostragem(g.celula, lido);
     let na_grade: Vec<String> = (0..lidas.len()).map(|i| format!("{PREFIXO}GFW na grade {i}")).collect();
     let junto = format!("{PREFIXO}GFW junto");
     let anos = format!("{PREFIXO}GFW anos");
     let mut temporarias: Vec<&str> = lidas.iter().chain(&na_grade).map(String::as_str).collect();
     temporarias.extend([junto.as_str(), anos.as_str()]);
     remover(&[&saida])?;
-    let (de, ate) = ((inicio - 2000) as f64, (fim - 2000) as f64);
     let feito = (|| -> Result<(), String> {
         for (j, n) in lidas.iter().zip(&na_grade) {
-            // Só os anos pedidos: o 0 (sem perda) e os de fora somem antes, para não cobrir o
-            // bloco vizinho no mosaico nem ganhar a classe mais frequente.
-            host::run("raster.mask", json!({"layer": j, "min": de, "max": ate}))?;
+            // A célula mais próxima: a perda é rara, e a classe mais frequente a apagaria.
             host::run(
                 "raster.project",
-                json!({"layer": j, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": resampling, "name": n}),
+                json!({"layer": j, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": "nearest", "name": n}),
             )?;
         }
+        // O arquivo não tem valor de sem dado: na grade, o que fica fora da janela de um bloco é 0,
+        // e o mosaico (o primeiro vale) o poria por cima do vizinho. Os blocos se juntam pela
+        // maior: o ano da perda ganha do 0.
         let mosaico = if na_grade.len() == 1 {
             na_grade[0].clone()
         } else {
-            mosaicar(&na_grade, &junto)?;
+            juntar_na_grade(&na_grade, &junto, "max")?;
             junto.clone()
         };
         host::run("raster.function", json!({"layer": mosaico, "function": "bandMath", "expression": "b1 + 2000", "name": anos}))?;
