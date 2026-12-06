@@ -50,18 +50,21 @@ pub mod imerg;
 pub mod indicadores;
 pub mod irrigacao;
 pub mod jaxa;
+pub mod lugares;
 // O que fala com o RustGIS só compila no wasm: fora dele (nos testes), as importações do
 // RustGIS ficariam sem resolver no linker do Windows.
 pub mod blocos;
 #[cfg(target_arch = "wasm32")]
 mod comandos;
 pub mod drenagem;
+pub mod esri_lulc;
 pub mod gba;
 pub mod gdo;
 pub mod gedi;
 pub mod gedtm;
 pub mod gem15;
 pub mod gfs;
+pub mod gfw;
 pub mod ghsl;
 pub mod glofas;
 pub mod gpw;

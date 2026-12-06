@@ -96,6 +96,14 @@ pub const CAMADAS_DIST: [(&str, &str); 4] = [
     ("Intensidade da perturbação", "intensidade"),
 ];
 
+/// As escolhas do comando `enderecos` e o `tipo` de cada uma.
+pub const TIPOS_ENDERECOS: [(&str, &str); 2] =
+    [("Endereços do Censo 2022 (IBGE, CNEFE)", "enderecos"), ("Lugares: comércio, serviços e pontos de interesse (Overture)", "lugares")];
+
+/// As escolhas da fonte do comando `prodes` e a `fonte` de cada uma.
+pub const FONTES_DESMATAMENTO: [(&str, &str); 2] =
+    [("PRODES, do INPE (polígonos por bioma)", "prodes"), ("Global Forest Watch (perda de árvores a 30 m)", "gfw")];
+
 /// Os biomas do PRODES (o comando `prodes`) e o `bioma` de cada um.
 pub const BIOMAS_PRODES: [(&str, &str); 6] = [
     ("Amazônia Legal", "amazonia"),
@@ -445,7 +453,19 @@ pub const CAMADAS_FBDS: [(&str, &str); 7] = [
 ];
 
 /// As escolhas do ano do WorldCover e o `ano` de cada uma.
-pub const ANOS_WORLDCOVER: [(&str, &str); 2] = [("2021 (o mais recente)", "2021"), ("2020 (algoritmo anterior)", "2020")];
+pub const ANOS_WORLDCOVER: [(&str, &str); 7] = [
+    ("2021 (os dois)", "2021"),
+    ("2020 (os dois)", "2020"),
+    ("2023 (só Esri)", "2023"),
+    ("2022 (só Esri)", "2022"),
+    ("2019 (só Esri)", "2019"),
+    ("2018 (só Esri)", "2018"),
+    ("2017 (só Esri)", "2017"),
+];
+
+/// As escolhas do mapa de cobertura a 10 m e a `fonte` de cada uma.
+pub const FONTES_COBERTURA_10M: [(&str, &str); 2] =
+    [("ESA WorldCover (2020 e 2021)", "esa"), ("Esri, Impact Observatory (2017 a 2023)", "esri")];
 
 /// As escolhas do atributo dos pontos de solo e o `atributo` de cada uma.
 pub const ATRIBUTOS_SOLO: [(&str, &str); 8] = [
@@ -593,6 +613,8 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("nisar", "polarizacao", &POLARIZACOES_NISAR),
     ("dist", "camada", &CAMADAS_DIST),
     ("dist", "paleta", &PALETAS),
+    ("prodes", "fonte", &FONTES_DESMATAMENTO),
+    ("enderecos", "tipo", &TIPOS_ENDERECOS),
     ("prodes", "bioma", &BIOMAS_PRODES),
     ("radar-10m", "polarizacao", &POLARIZACOES),
     ("radar-3-meses", "polarizacao", &MEDIDAS_DO_RADAR),
@@ -650,6 +672,7 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("emit-cenas", "nuvem", &NUVENS_EMIT),
     ("emit-cobertura", "fracao", &FRACOES_EMIT),
     ("emit-metano", "camada", &CAMADAS_METANO_EMIT),
+    ("worldcover", "fonte", &FONTES_COBERTURA_10M),
     ("worldcover", "ano", &ANOS_WORLDCOVER),
     ("agua-superficial", "camada", &CAMADAS_AGUA),
     ("ghsl", "camada", &CAMADAS_GHSL),

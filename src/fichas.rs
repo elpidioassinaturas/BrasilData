@@ -135,7 +135,9 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "gem15"
     } else if clms::ano_da_camada(nome).is_some() {
         "clms-cobertura"
-    } else if crate::worldcover::ano_da_camada(nome).is_some() {
+    } else if crate::gfw::eh_daqui(nome) {
+        "prodes"
+    } else if crate::worldcover::ano_da_camada(nome).is_some() || crate::esri_lulc::ano_da_camada(nome).is_some() {
         "worldcover"
     } else if n.starts_with("Elevação (Copernicus") {
         "elevacao"

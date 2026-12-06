@@ -96,12 +96,15 @@ CAMADAS_GPW = ["Classe dominante (cultivada, natural, arbustiva)", "Probabilidad
 TIPOS_AGRO = ["Silos e armazéns de grãos (CONAB)", "Frigoríficos e laticínios federais (SIF)", "Frigoríficos e laticínios estaduais e municipais (SISBI)", "Usinas de açúcar e etanol (ANP)"]
 CAMADAS_FBDS = ["Hidrografia: rios, massas d'água e nascentes", "Rios de margem simples (linhas)", "Rios de margem dupla (polígonos)", "Massas d'água", "Nascentes", "APP dos cursos d'água e nascentes", "Uso do solo na APP"]
 # As escolhas do ano do WorldCover (as mesmas de src/dialogos.rs).
-ANOS_WORLDCOVER = ["2021 (o mais recente)", "2020 (algoritmo anterior)"]
+ANOS_WORLDCOVER = ["2021 (os dois)", "2020 (os dois)", "2023 (só Esri)", "2022 (só Esri)", "2019 (só Esri)", "2018 (só Esri)", "2017 (só Esri)"]
+FONTES_COBERTURA_10M = ["ESA WorldCover (2020 e 2021)", "Esri, Impact Observatory (2017 a 2023)"]
 PALETAS = ["A do BrasilData: etapa e confiança", "A oficial da OPERA"]
 POLARIZACOES_OPERA = ["VV: rugosidade e umidade do solo", "VH: volume da vegetação", "Razão VH/VV: vegetação e solo exposto"]
 POLARIZACOES_NISAR = ["HH: troncos, solo e construções", "HV: volume da vegetação", "Razão HV/HH: vegetação, solo e cidade"]
 CAMADAS_DIST = ["Situação: etapa e confiança do alerta", "Data: dias desde a primeira detecção", "Confiança do alerta", "Intensidade da perturbação"]
 # Os biomas do comando prodes, na ordem dos temas de PRODES (o valor de cada um é o fim do id).
+FONTES_DESMATAMENTO = ["PRODES, do INPE (polígonos por bioma)", "Global Forest Watch (perda de árvores a 30 m)"]
+TIPOS_ENDERECOS = ["Endereços do Censo 2022 (IBGE, CNEFE)", "Lugares: comércio, serviços e pontos de interesse (Overture)"]
 BIOMAS_PRODES = ["Amazônia Legal", "Cerrado", "Caatinga", "Mata Atlântica", "Pantanal", "Pampa"]
 # As escolhas do tema Tempo e clima (iguais às de src/tempo.rs).
 MODELOS_PREVISAO = ["ECMWF IFS (15 dias)", "ECMWF AIFS, de IA (15 dias)", "GFS da NOAA (16 dias)", "ICON do DWD (7 dias)", "O melhor do Open-Meteo para o lugar (16 dias)"]
@@ -774,12 +777,13 @@ EM_MENUS = [
         "Uso e cobertura",
         {
             "id": "worldcover",
-            "label": "Cobertura da terra a 10 m (ESA WorldCover)",
-            "help": "A cobertura da terra do ESA WorldCover a 10 m, de 2020 ou 2021, com as cores da legenda oficial: árvores, arbustos, campo e pastagem, cultivos, área construída, solo exposto, água, área úmida e manguezal. Um mapa mundial, feito com o Sentinel-1 e o Sentinel-2 por um consórcio liderado pela VITO (licença CC BY 4.0): serve também para áreas que passam da fronteira. Só a área, lida de cada bloco de 3° que ela toca no Planetary Computer da Microsoft, sem login, posta na grade do projeto com a classe mais frequente e recortada pelo contorno; sem grade no mapa, cria uma de 10 m; numa grade mais grossa, lida da visão reduzida do arquivo. Os dois anos usam versões diferentes do algoritmo: a diferença entre eles não é só mudança do terreno (para isso, o MapBiomas). Pastagem e campo nativo são a mesma classe; cultivos são só os anuais (as lavouras perenes lenhosas, como o café, entram em árvores ou arbustos). Até 24 blocos por clique: um município, uma região ou um estado médio. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área); só no app desktop e no rustgis-cli.",
+            "label": "Cobertura da terra a 10 m (ESA WorldCover ou Esri)",
+            "help": "A cobertura da terra a 10 m de um de dois mapas mundiais, lidos no Planetary Computer da Microsoft, sem login (licença CC BY 4.0). O ESA WorldCover, de 2020 ou 2021, feito com o Sentinel-1 e o Sentinel-2 por um consórcio liderado pela VITO, em onze classes com as cores oficiais; os dois anos usam versões diferentes do algoritmo e não se subtraem (para a mudança, o MapBiomas). A Esri (Impact Observatory), de 2017 a 2023, feita com o Sentinel-2 por aprendizado profundo, em nove classes (água, árvores, vegetação alagada, cultivos, área construída, solo exposto, nuvens, campo e pastagem); a mesma série todo ano, mas parte da mudança é erro do modelo. Nos dois, pastagem e campo nativo são a mesma classe. Só a área, posta na grade do projeto com a classe mais frequente e recortada pelo contorno; sem grade no mapa, cria uma de 10 m; numa grade mais grossa, lida da visão reduzida do arquivo. Até um estado médio por clique. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área); só no app desktop e no rustgis-cli.",
             "icon": "unique",
-            "params": "{\"ano\"?: 2020 ou 2021 (padrão 2021), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 10)}",
+            "params": "{\"fonte\"?: \"esa\" (padrão) | \"esri\", \"ano\"?: 2020 ou 2021 no ESA (padrão 2021), de 2017 a 2023 na Esri (padrão 2023), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 10)}",
             "form": [
-                {"name": "ano", "label": "Ano", "kind": "choice", "required": True, "choices": ANOS_WORLDCOVER, "default": ANOS_WORLDCOVER[0], "help": "O ano do mapa. O de 2021 é a versão 200 do algoritmo e o de 2020 a 100: não subtraia um do outro."},
+                {"name": "fonte", "label": "Mapa", "kind": "choice", "required": True, "choices": FONTES_COBERTURA_10M, "default": FONTES_COBERTURA_10M[0], "help": "O ESA WorldCover tem onze classes e dois anos feitos com algoritmos diferentes; a Esri tem nove classes e um ano de 2017 a 2023, na mesma série."},
+                {"name": "ano", "label": "Ano", "kind": "choice", "required": True, "choices": ANOS_WORLDCOVER, "default": ANOS_WORLDCOVER[0], "help": "O ano do mapa: o ESA tem 2020 e 2021 (versões diferentes do algoritmo: não subtraia um do outro); a Esri, de 2017 a 2023."},
             ],
         },
     ),
@@ -934,10 +938,13 @@ EM_MENUS = [
         "Edificações",
         {
             "id": "enderecos",
-            "label": "Endereços (IBGE, CNEFE 2022)",
-            "help": "Um ponto por endereço do Censo 2022, do Cadastro Nacional de Endereços para Fins Estatísticos (CNEFE, IBGE), com a rua, o número e o CEP, pelo tema de endereços do Overture Maps. Duas cores: com número e sem número. O RustGIS lê no lugar os arquivos GeoParquet que cobrem a área e busca só o que a vista mostra: a camada não é recortada, é mascarada pelo contorno da área. Aparece só de 1:50.000 para perto, e os números, de 1:3.000. Precisa de um RustGIS que leia GeoParquet no lugar (0.7.0).",
+            "label": "Endereços (CNEFE 2022) e lugares (Overture)",
+            "help": "Um ponto por endereço do Censo 2022, do Cadastro Nacional de Endereços para Fins Estatísticos (CNEFE, IBGE), com a rua, o número e o CEP, pelo tema de endereços do Overture Maps. Duas cores: com número e sem número. O RustGIS lê no lugar os arquivos GeoParquet que cobrem a área e busca só o que a vista mostra: a camada não é recortada, é mascarada pelo contorno da área. Aparece só de 1:50.000 para perto, e os números, de 1:3.000. Precisa de um RustGIS que leia GeoParquet no lugar (0.7.0). Na opção Lugares: os pontos de interesse do tema de lugares do Overture Maps (dados da Meta, da Microsoft, da Foursquare e outros; CDLA Permissive 2.0), coloridos por grupo da categoria: alimentação, comércio, serviços, saúde, educação, governo, religião e cultura, esporte, hospedagem e transporte, natureza. Sem símbolo, os de confiança abaixo de 0,5. O nome e o endereço ainda não vêm (o RustGIS deixa de fora as colunas de estrutura). Aparecem de 1:100.000 para perto.",
             "icon": "point_layer",
-            "params": "{}",
+            "params": "{\"tipo\"?: \"enderecos\" (padrão) | \"lugares\"}",
+            "form": [
+                {"name": "tipo", "label": "O que trazer", "kind": "choice", "required": True, "choices": TIPOS_ENDERECOS, "default": TIPOS_ENDERECOS[0], "help": "Os endereços do Censo, com a rua, o número e o CEP; ou os lugares do Overture, pela categoria."},
+            ],
         },
     ),
     (
@@ -1218,12 +1225,15 @@ EM_MENUS = [
         "Desmatamento",
         {
             "id": "prodes",
-            "label": "Desmatamento anual (PRODES)",
-            "help": "O desmatamento anual do bioma escolhido na janela do comando mapeado pelo INPE (PRODES, TerraBrasilis): os polígonos de vegetação nativa suprimida a cada ano, pelo ano do desmatamento (de 2000, na Amazônia Legal de 2008, até o último ano publicado). Os biomas: Amazônia Legal, Cerrado, Caatinga, Mata Atlântica, Pantanal e Pampa; cada um é uma camada do INPE, e uma área fora do bioma escolhido não traz nada. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: mapeia o corte raso da vegetação nativa, não a degradação nem a regeneração; polígonos menores que a área mínima (1 ha no Cerrado e na Mata Atlântica, 6,25 ha na Amazônia) ficam de fora. Antes eram os comandos prodes-amazonia, prodes-cerrado, prodes-caatinga, prodes-mata-atlantica, prodes-pantanal e prodes-pampa.",
+            "label": "Desmatamento anual (PRODES) ou perda de árvores (GFW)",
+            "help": "O desmatamento anual do bioma escolhido na janela do comando mapeado pelo INPE (PRODES, TerraBrasilis): os polígonos de vegetação nativa suprimida a cada ano, pelo ano do desmatamento (de 2000, na Amazônia Legal de 2008, até o último ano publicado). Os biomas: Amazônia Legal, Cerrado, Caatinga, Mata Atlântica, Pantanal e Pampa; cada um é uma camada do INPE, e uma área fora do bioma escolhido não traz nada. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: mapeia o corte raso da vegetação nativa, não a degradação nem a regeneração; polígonos menores que a área mínima (1 ha no Cerrado e na Mata Atlântica, 6,25 ha na Amazônia) ficam de fora. Antes eram os comandos prodes-amazonia, prodes-cerrado, prodes-caatinga, prodes-mata-atlantica, prodes-pantanal e prodes-pampa. Na fonte Global Forest Watch: a perda de cobertura arbórea da Universidade de Maryland (Hansen et al., versão 1.13, CC BY 4.0), o ano em que as árvores com mais de 5 m foram derrubadas ou morreram, de 2001 a 2025, a 30 m, no Brasil inteiro e fora dele, sem login; só a área, lida de cada bloco de 10° que ela toca, posta na grade do projeto e recortada pelo contorno (sem grade no mapa, cria uma de 30 m). Inclui o corte de eucalipto e pínus e as árvores mortas pelo fogo: não é só desmatamento nem o dado oficial.",
             "icon": "polygon_layer",
-            "params": "{\"bioma\"?: \"amazonia\" (padrão: a Amazônia Legal) | \"cerrado\" | \"caatinga\" | \"mata-atlantica\" | \"pantanal\" | \"pampa\"}",
+            "params": "{\"fonte\"?: \"prodes\" (padrão) | \"gfw\", \"inicio\"?, \"fim\"?: os anos da perda no GFW (de 2001 a 2025; padrão, todos), \"celula\"?: no GFW, sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30), \"bioma\"?: \"amazonia\" (padrão: a Amazônia Legal) | \"cerrado\" | \"caatinga\" | \"mata-atlantica\" | \"pantanal\" | \"pampa\"}",
             "form": [
-                {"name": "bioma", "label": "Bioma", "kind": "choice", "required": True, "choices": BIOMAS_PRODES, "default": BIOMAS_PRODES[0], "help": "O bioma do PRODES: cada um é uma camada do INPE. Uma área fora do bioma não traz nada."},
+                {"name": "fonte", "label": "Fonte", "kind": "choice", "required": True, "choices": FONTES_DESMATAMENTO, "default": FONTES_DESMATAMENTO[0], "help": "O PRODES é o dado oficial do desmatamento da vegetação nativa, em polígonos, por bioma. O Global Forest Watch é a perda de árvores de qualquer tipo (também de eucalipto e pínus), a 30 m, em todo lugar."},
+                {"name": "bioma", "label": "Bioma", "kind": "choice", "required": True, "choices": BIOMAS_PRODES, "default": BIOMAS_PRODES[0], "help": "O bioma do PRODES: cada um é uma camada do INPE. Uma área fora do bioma não traz nada. O Global Forest Watch não usa."},
+                {"name": "inicio", "label": "Desde o ano (GFW)", "kind": "number", "default": 2001, "help": "Só no Global Forest Watch: o primeiro ano da perda mostrado (de 2001 a 2025)."},
+                {"name": "fim", "label": "Até o ano (GFW)", "kind": "number", "default": 2025, "help": "Só no Global Forest Watch: o último ano da perda mostrado (de 2001 a 2025)."},
             ],
         },
     ),
