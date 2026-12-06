@@ -271,6 +271,21 @@ pub fn receita(nome: &str) -> Option<Receita> {
             nota: Some(if ensemble { NOTA_ENSEMBLE } else { NOTA_PREVISAO }),
         });
     }
+    if let Some(anomalia) = crate::imerg::ler_camada(nome) {
+        let ano = crate::imerg::do_ano_todo(nome);
+        let barra = match (anomalia, ano) {
+            (false, false) => ("Chuva no mês (mm)", crate::tempo::marcas_da_chuva(crate::imerg::ESCALA_MES)),
+            (false, true) => ("Chuva no ano (mm)", crate::tempo::marcas_da_chuva(crate::imerg::ESCALA_ANO)),
+            (true, false) => ("Anomalia da chuva no mês (mm)", 7),
+            (true, true) => ("Anomalia da chuva no ano (mm)", 7),
+        };
+        return Some(Receita {
+            subtitulo: n.to_string(),
+            barra: Some((barra.0.into(), barra.1)),
+            legenda: None,
+            nota: Some(crate::imerg::NOTA),
+        });
+    }
     if crate::tempo::eh_do_chirps(nome) {
         return Some(Receita {
             subtitulo: n.to_string(),
