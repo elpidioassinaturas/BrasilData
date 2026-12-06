@@ -4,7 +4,7 @@
 use rustgis_plugin::{Request, Value, host, json};
 
 use super::{
-    Pintura, avisar, buscar, extensao, formatar_decimal, grade_para, media_na_area, pintar, remover, retangulo, retangulo_cabe,
+    Pintura, area_exigida, avisar, buscar, extensao, formatar_decimal, grade_para, media_na_area, pintar, remover, retangulo_cabe,
     tirar_janela,
 };
 use crate::grade::{self, GRADE};
@@ -60,10 +60,7 @@ pub(super) fn chuva_agora(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     if !le_janela_zarr()? {
         return Err("a chuva do PARDIG precisa de um RustGIS que leia só a janela da área de um store Zarr (layer.addZarr com bbox, da 0.7.0 em diante): cada quadro cobre o mundo a 10 km".into());
     }
