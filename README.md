@@ -279,7 +279,7 @@ estilo.
 | Território | Limites (IBGE: Brasil, Grandes Regiões, estados, regiões intermediárias e imediatas, meso e microrregiões, municípios, distritos, subdistritos, bairros e localidades), Recortes especiais (IBGE: Amazônia Legal, Semiárido, MATOPIBA, SUDENE, municípios costeiros, regiões metropolitanas, aglomerações, concentrações e arranjos urbanos, hierarquia urbana; zonas do ZEE-MG), Cadastro fundiário (SFB, INCRA), Terras indígenas (FUNAI), Energia (ANEEL), Petróleo e gás (ANP), Transportes (DNIT), Edificações (polígonos e alturas do GlobalBuildingAtlas) |
 | Sociedade e economia | População (IBGE: setores censitários, censos, áreas de ponderação, área urbana e rural, favelas e comunidades urbanas), Economia (Pix do Banco Central, Novo CAGED), Agricultura (crédito rural do Banco Central, Censo Agropecuário e agroecologia do IBGE; sistemas de irrigação do MapBiomas; área equipada para irrigação do GMIA v5, FAO), Eleições (TSE), Saúde (estabelecimentos do CNES; indicadores do SIM, do SINASC e do CNES, DATASUS) e Todos os indicadores |
 | Meio físico | Geologia e recursos minerais (IBGE, ANM, Feam, MapBiomas; geologia do SGB em seis escalas, nas cores do SGB, ocorrências minerais, afloramentos, geocronologia, petrografia, fósseis, bacias sedimentares e geodiversidade), Riscos geológicos (setores de risco e suscetibilidade a inundação, movimento de massa, enxurrada e corrida de massa, do SGB), Relevo (geomorfologia e macrocompartimentos do relevo do IBGE; elevação do Copernicus GLO-30; GEM-15 do Google a 15 m; terreno da América do Sul do ANADEM, ANA e IPH/UFRGS; GEDTM30 da OpenGeoHub, com a elevação e 15 derivadas, como declividade, TWI, curvaturas, aberturas e geomorfons), Solos (IBGE; solos, aptidão, infiltração, água disponível e erosão de MG, Sisema e ZEE-MG; propriedades do solo a 30 m do OpenLandMap-soildb; pontos de solo com as análises de laboratório do SoilData, UTFPR e MapBiomas, e os pontos de treino do MapBiomas Solo; seca do Copernicus GDO) |
-| Tempo e clima | Previsão (pelo Open-Meteo: a chuva prevista do ECMWF IFS, do AIFS, do GFS e do ICON, a chance e a faixa provável de chuva dos ensembles ECMWF ENS, AIFS-ENS e GEFS, e a temperatura prevista), Chuva observada (o total do mês do CHIRPS v3; a taxa de chuva de agora do PARDIG, Google DeepMind; a chuva medida nas estações do CEMADEN), Desastres (alertas vigentes do CEMADEN), Clima (seca do Copernicus GDO; radiação solar, umidade do solo nas raízes e evapotranspiração do NASA POWER; climatologia do Risco de Fogo do INPE), Clima passado (chuva, temperatura e umidade do solo da reanálise ERA5, desde 1940), Satélites do JAXA (chuva do GSMaP, umidade do solo do AMSR2, temperatura da superfície e evapotranspiração do GCOM-C, SPI) |
+| Tempo e clima | Previsão (pelo Open-Meteo: a chuva prevista do ECMWF IFS, do AIFS, do GFS e do ICON, a chance e a faixa provável de chuva dos ensembles ECMWF ENS, AIFS-ENS e GEFS, e a temperatura prevista), Chuva observada (o total do mês do CHIRPS v3; a taxa de chuva de agora do PARDIG, Google DeepMind; a chuva medida nas estações do CEMADEN), Desastres (alertas vigentes do CEMADEN), Clima (seca do Copernicus GDO; radiação solar, umidade do solo nas raízes, evapotranspiração, geada, temperatura do solo e graus-dia do NASA POWER; climatologia do Risco de Fogo do INPE), Clima passado (chuva, temperatura e umidade do solo da reanálise ERA5, desde 1940), Satélites do JAXA (chuva do GSMaP, umidade do solo do AMSR2, temperatura da superfície e evapotranspiração do GCOM-C, SPI) |
 | Água | Hidrografia (IBGE, ANA), Bacias (IBGE, ANA, IGAM), Recursos hídricos (ANA; poços tubulares do SIAGAS, SGB; estresse hídrico do Aqueduct 4.0, WRI; outorgas e usos insignificantes de MG, IGAM; sistemas de irrigação do MapBiomas; área equipada para irrigação do GMIA v5, FAO) |
 | Vegetação e meio ambiente | Vegetação (IBGE; altura do dossel do GEDI, NASA, do CHMv2 a 1 m, Meta e WRI, e da Amazônia a 4,78 m, CTrees; biomassa do GEDI e da CTrees por ano; tipologia florestal 2020 a 10 m do ForTy), Uso e cobertura (MapBiomas; cobertura da terra 100 m do Copernicus), Desmatamento (INPE: PRODES e DETER; supressões autorizadas em MG, IEF; alertas de perturbação OPERA DIST-S1 do ASF/NASA), Queimadas (INPE: focos de calor das últimas 48 horas, dos últimos 7 dias, do mês corrente e de um período, e a climatologia mensal do Risco de Fogo), Áreas protegidas (MMA, ICMBio, IEF), Fiscalização (IBAMA; licenças ambientais de MG, Semad) |
 | Imagens de satélite | Cubo de dados do INPE (NDVI e EVI do Sentinel-2, Landsat, CBERS-4 e MODIS; imagem sem nuvens), Radar (Sentinel-1, OPERA, do ASF/NASA e do Planetary Computer; NISAR, banda L), Hiperespectral (EMIT, NASA: cenas, cobertura fracionada da superfície e metano; acesso aos hiperespectrais: EMIT, PACE, Tanager e como pedir os outros) |
@@ -508,15 +508,21 @@ Fora da tabela, com a citação no comando **Fontes**:
   interpolado para a grade do projeto e recortado pela área: mostra a variação regional, por isso
   serve a áreas grandes (um estado) mais que a um município. Por script, um mês:
   `plugin:brasildata/sol-radiacao={"mes": 7}`;
-- **Umidade do solo nas raízes e evapotranspiração:** NASA Langley Research Center, projeto POWER
-  (APIs mensal e de climatologia v2.10), da reanálise MERRA-2 (NASA GMAO; Gelaro et al. 2017,
+- **Umidade do solo nas raízes, evapotranspiração, geada, temperatura do solo e graus-dia:** NASA
+  Langley Research Center, projeto POWER (APIs mensal e de climatologia v2.10 e stores Zarr do
+  MERRA-2), da reanálise MERRA-2 (NASA GMAO; Gelaro et al. 2017,
   doi:10.1175/JCLI-D-16-0758.1). A umidade do primeiro metro de solo (0 seco, 1 saturado) e a
   evapotranspiração da terra, em mm por dia, em células de 0,625° × 0,5°: a média de 2001 a 2025, um
   mês ou ano desde 1981 e a anomalia dele. As células em volta da área viram um raster, como na
-  radiação solar; o mar não tem dado. Os meses saem
+  radiação solar; o mar não tem dado. Os dias de geada (mínima abaixo de 0 °C), a temperatura do
+  solo na camada de cima (°C) e os graus-dia acima de 10 °C ficam num comando só, `power-agro`.
+  O valor de um mês ou ano vem do store Zarr mensal ou anual do POWER, numa leitura só da janela
+  da área (pede o RustGIS 0.10.0; antes dele, e se o Zarr falhar, vem da API); a média e a
+  anomalia vêm da API. Os meses saem
   com alguns meses de atraso; o ano, só completo. Por script:
   `plugin:brasildata/power-umidade={"medida": "anomalia", "ano": 2024, "mes": 9}` e
-  `plugin:brasildata/power-evapotranspiracao={"ano": 2024}`;
+  `plugin:brasildata/power-evapotranspiracao={"ano": 2024}` e
+  `plugin:brasildata/power-agro={"variavel": "geada", "ano": 2021, "mes": 7}`;
 - **Previsão do BAM:** CPTEC/INPE, Modelo Atmosférico Global Brasileiro (BAM, TQ0666L064, cerca de
   20 km; Figueroa et al. 2016, doi:10.1175/WAF-D-16-0062.1), do
   [servidor de dados do CPTEC](https://dataserver.cptec.inpe.br/dataserver_modelos/bam/). A chuva somada

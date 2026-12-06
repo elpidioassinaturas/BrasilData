@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 238 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 239 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -170,6 +170,7 @@ A ficha de cada uma das 238 camadas que os botões da aba BrasilData trazem: o q
 | [Vento a 50 m (NASA POWER)](vento-50m.md) | Tempo e clima › Clima | A velocidade média do vento a 50 m de altura, da reanálise MERRA-2. |
 | [Umidade do solo nas raízes (NASA POWER)](power-umidade.md) | Tempo e clima › Clima | A umidade do solo na zona das raízes (o primeiro metro), da reanálise MERRA-2, e a anomalia dela. |
 | [Evapotranspiração (NASA POWER)](power-evapotranspiracao.md) | Tempo e clima › Clima | A evapotranspiração da terra (a água que o solo e as plantas devolvem ao ar), da reanálise MERRA-2, e a anomalia dela. |
+| [Geada, temperatura do solo e graus-dia (NASA POWER)](power-agro.md) | Tempo e clima › Clima | Os dias de geada (com a mínima a 2 m abaixo de 0 °C), a temperatura da camada de cima do solo do modelo (cerca dos primeiros 10 cm) ou os graus-dia acima de 10 °C (a soma, dia a dia, do quanto a temperatura média passou de 10 °C), da reanálise MERRA-2, e a anomalia deles. |
 | [Evapotranspiração do ano (MODIS, 500 m)](modis-evapotranspiracao.md) | Tempo e clima › Clima | A evapotranspiração real de um ano (a água que o solo e as plantas devolvem ao ar), do MODIS (NASA, MOD16A3GF, com as falhas preenchidas). |
 | [Evapotranspiração real a 300 m (WaPOR, FAO)](wapor-evapotranspiracao.md) | Tempo e clima › Clima | A evapotranspiração real com a interceptação (a água que o solo e as plantas devolvem ao ar) e as partes dela, a transpiração, a evaporação do solo e a interceptação pelas folhas, do WaPOR v3 da FAO, pelo modelo ETLook sobre imagens dos satélites PROBA-V e Sentinel-3. |
 | [Umidade relativa do solo a 300 m (WaPOR, FAO)](wapor-umidade.md) | Tempo e clima › Clima | A umidade relativa do solo na zona das raízes, do WaPOR v3 da FAO: 0% no ponto de murcha e 100% na capacidade de campo, estimada pelo balanço de energia (onde a planta transpira menos do que poderia, o solo está mais seco). |
