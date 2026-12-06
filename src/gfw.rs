@@ -183,8 +183,15 @@ mod tests {
     #[test]
     fn so_os_blocos_que_existem() {
         let mg = blocos([-51.05, -22.92, -39.85, -14.23]);
-        let lista: String = mg.iter().filter(|b| b.nome != "20S_040W").map(|b| b.url() + "
-").collect();
+        let lista: String = mg
+            .iter()
+            .filter(|b| b.nome != "20S_040W")
+            .map(|b| {
+                b.url()
+                    + "
+"
+            })
+            .collect();
         let v = existentes(mg, &lista);
         assert_eq!(v.len(), 5);
         assert!(v.iter().all(|b| b.nome != "20S_040W"));

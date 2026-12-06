@@ -93,10 +93,8 @@ pub const CAMADAS_DIST: [(&str, &str); 4] = [
 ];
 
 /// As escolhas do comando `enderecos` e o `tipo` de cada uma.
-pub const TIPOS_ENDERECOS: [(&str, &str); 2] = [
-    ("Endereços do Censo 2022 (IBGE, CNEFE)", "enderecos"),
-    ("Lugares: comércio, serviços e pontos de interesse (Overture)", "lugares"),
-];
+pub const TIPOS_ENDERECOS: [(&str, &str); 2] =
+    [("Endereços do Censo 2022 (IBGE, CNEFE)", "enderecos"), ("Lugares: comércio, serviços e pontos de interesse (Overture)", "lugares")];
 
 /// As escolhas da fonte do comando `prodes` e a `fonte` de cada uma.
 pub const FONTES_DESMATAMENTO: [(&str, &str); 2] =

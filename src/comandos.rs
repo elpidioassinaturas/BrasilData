@@ -9,8 +9,6 @@ use crate::ana;
 use crate::anadem;
 use crate::aptidao;
 use crate::aqueduct;
-use crate::esri_lulc;
-use crate::gfw;
 use crate::bam;
 use crate::bdc;
 use crate::bdia;
@@ -31,8 +29,8 @@ use crate::drenagem;
 use crate::emit;
 use crate::emit_l2b;
 use crate::enderecos;
-use crate::lugares;
 use crate::era5;
+use crate::esri_lulc;
 use crate::estilo;
 use crate::extensoes;
 use crate::forty;
@@ -42,6 +40,7 @@ use crate::gdo;
 use crate::gedi;
 use crate::gedtm;
 use crate::gem15;
+use crate::gfw;
 use crate::grace;
 use crate::grade::{self, Escolha, GRADE, Grade};
 use crate::hybras;
@@ -51,6 +50,7 @@ use crate::irrigacao;
 use crate::jaxa;
 use crate::layout;
 use crate::localidades;
+use crate::lugares;
 use crate::luzes;
 use crate::malhas;
 use crate::mapbiomas;
@@ -6878,36 +6878,32 @@ fn power_na_area(req: &Request, v: power::Variavel) -> Result<Value, String> {
     let mut do_zarr: Option<String> = None;
     let mut sem_zarr = String::new();
     if let Some((url, passo)) = power::no_zarr(e)
-        && tem_comando("layer.addZarr")? {
-            let nome = power::janela_lida(v, passo);
-            if extensao(&nome)?.is_some_and(|x| retangulo_cabe(c, x)) {
-                do_zarr = Some(nome);
-            } else {
-                remover(&[&nome])?;
-                let pedido =
-                    json!({"url": url, "variable": v.parametro(), "index": {"time": passo}, "bbox": power::janela(c), "name": nome});
-                match host::run("layer.addZarr", pedido) {
-                    Ok(r) if r.get("pending").and_then(Value::as_bool) == Some(true) => {
-                        avisar(&format!(
-                            "{} ({}): lendo a área no Zarr do NASA POWER; a camada vem quando chegar",
-                            v.nome(false),
-                            e.periodo()
-                        ));
-                        return Ok(json!({"pending": 1}));
-                    }
-                    Ok(_) => do_zarr = Some(nome),
-                    Err(erro) if power::zarr_sem_dado(&erro) => return Err(power::sem_dado(v, e)),
-                    Err(erro) => {
-                        remover(&[&nome])?;
-                        sem_zarr = if erro.contains("fixedscaleoffset") {
-                            " (pela API: este RustGIS ainda não lê o Zarr do POWER, que pede a 0.10.0)".into()
-                        } else {
-                            format!(" (pela API: o Zarr do POWER não abriu: {erro})")
-                        };
-                    }
+        && tem_comando("layer.addZarr")?
+    {
+        let nome = power::janela_lida(v, passo);
+        if extensao(&nome)?.is_some_and(|x| retangulo_cabe(c, x)) {
+            do_zarr = Some(nome);
+        } else {
+            remover(&[&nome])?;
+            let pedido = json!({"url": url, "variable": v.parametro(), "index": {"time": passo}, "bbox": power::janela(c), "name": nome});
+            match host::run("layer.addZarr", pedido) {
+                Ok(r) if r.get("pending").and_then(Value::as_bool) == Some(true) => {
+                    avisar(&format!("{} ({}): lendo a área no Zarr do NASA POWER; a camada vem quando chegar", v.nome(false), e.periodo()));
+                    return Ok(json!({"pending": 1}));
+                }
+                Ok(_) => do_zarr = Some(nome),
+                Err(erro) if power::zarr_sem_dado(&erro) => return Err(power::sem_dado(v, e)),
+                Err(erro) => {
+                    remover(&[&nome])?;
+                    sem_zarr = if erro.contains("fixedscaleoffset") {
+                        " (pela API: este RustGIS ainda não lê o Zarr do POWER, que pede a 0.10.0)".into()
+                    } else {
+                        format!(" (pela API: o Zarr do POWER não abriu: {erro})")
+                    };
                 }
             }
         }
+    }
     let g = grade_para(c, celula)?;
     let saida = e.camada(v);
     let ano_todo = e.ano_todo();
@@ -8612,7 +8608,9 @@ fn perda_do_gfw(req: &Request) -> Result<Value, String> {
         lidas.push(nome);
     }
     if lendo > 0 {
-        avisar(&format!("Perda de cobertura arbórea (Global Forest Watch): lendo a área em {lendo} bloco(s); a camada vem quando chegarem"));
+        avisar(&format!(
+            "Perda de cobertura arbórea (Global Forest Watch): lendo a área em {lendo} bloco(s); a camada vem quando chegarem"
+        ));
         return Ok(json!({"pending": lendo, "tiles": bs.len()}));
     }
     let saida = gfw::camada(inicio, fim);
@@ -8644,7 +8642,15 @@ fn perda_do_gfw(req: &Request) -> Result<Value, String> {
         recortar(&anos, AREA, &saida)?;
         host::run("raster.mask", json!({"layer": saida, "min": inicio as f64, "max": fim as f64}))?;
         let (rampa, cores) = gfw::RAMPA;
-        pintar(&saida, &Pintura { rampa: (rampa, cores), reserva: "YlOrRd", escala: (inicio as f64, fim as f64), aceitos: (inicio as f64, fim as f64) });
+        pintar(
+            &saida,
+            &Pintura {
+                rampa: (rampa, cores),
+                reserva: "YlOrRd",
+                escala: (inicio as f64, fim as f64),
+                aceitos: (inicio as f64, fim as f64),
+            },
+        );
         Ok(())
     })();
     remover(&temporarias)?;
@@ -8711,7 +8717,8 @@ fn esri_na_area(req: &Request) -> Result<Value, String> {
             break;
         }
         // Com folga: o RustGIS escolhe a visão mais grossa cujas células não passam do pedido.
-        let p = json!({"url": radar_pc::assinar(&z.href, &token), "name": nome, "bbox": z.parte, "cellSize": leitura * 1.05, "zoom": false});
+        let p =
+            json!({"url": radar_pc::assinar(&z.href, &token), "name": nome, "bbox": z.parte, "cellSize": leitura * 1.05, "zoom": false});
         let r = host::run("layer.addUrl", p).map_err(|e| {
             if falha_passageira(&e) || e.contains("timeout") || e.contains("403") {
                 format!("o Planetary Computer não respondeu agora: tente de novo daqui a pouco ({e})")
