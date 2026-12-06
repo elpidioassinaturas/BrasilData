@@ -2655,6 +2655,11 @@ def catalogo(linhas: list[dict], fichas: dict[str, dict], nomes: dict[str, str])
         "",
         "/// O aviso do botão Sobre: o resumo do [`SOBRE`].",
         f"pub const SOBRE_AVISO: &str = {s(aviso)};",
+        "",
+        "/// O nome de cada comando, numa linha: o que o guia da área de trabalho (`guia`) cita.",
+        "pub const NOMES: &[(&str, &str)] = &[",
+        *[f"    ({s(cid)}, {s(nome)})," for cid, nome in nomes.items()],
+        "];",
     ]
     return "\n".join(out) + "\n"
 

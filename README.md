@@ -34,6 +34,14 @@ Fontes, a verificação de atualização e o **Sobre**: a autoria, a versão, a 
 as fontes dos dados e como contribuir. A janela do botão mostra a autoria ao abrir; no fim do
 painel, as abas **Autoria**, **Fontes dos dados** e **Como contribuir** mostram cada parte num clique.
 
+Os dados vêm para a **área de trabalho**. Um comando que precisa dela e não a acha para e diz onde
+clicar: na aba BrasilData, **Área de trabalho** abre o painel, e um clique no estado ou no município
+da árvore Limites políticos (a caixa de busca acha pelo nome) faz a área. O painel lembra o comando
+que esperava, e a área escolhida avisa que ele já pode rodar de novo. Num script, escolha a área
+antes: `plugin:brasildata/area-municipio={"nome": "Viçosa", "uf": "MG"}` ou
+`plugin:brasildata/escolher-area={"no": "uf:MG"}`; sem área, o comando falha logo, com a mesma
+explicação.
+
 Os comandos que têm escolhas abrem uma **janela** com os seus parâmetros; o **Executar** roda o
 comando e mostra embaixo o que ele fez. São eles:
 

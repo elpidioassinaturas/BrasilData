@@ -110,12 +110,19 @@ fn handle(mut req: Request) -> Result<Value, String> {
     }
     dialogos::normalizar(&req.id, &mut req.params);
     AVISOS.with(|a| a.borrow_mut().clear());
+    COMANDO.with(|c| c.borrow_mut().clone_from(&req.id));
+    let id = req.id.clone();
     guardar_estilos();
-    let r = executar(req);
+    let mut r = executar(req);
     if let Ok(v) = &r
         && !estilo::esperando(v)
     {
         devolver_estilos();
+    }
+    if let Ok(v) = &mut r
+        && !pendente(v)
+    {
+        lembrar_quem_esperava(&id, v);
     }
     let avisos = AVISOS.with(|a| std::mem::take(&mut *a.borrow_mut()));
     r.map(|v| dialogos::com_relato(v, &avisos, PREFIXO))
@@ -124,6 +131,8 @@ fn handle(mut req: Request) -> Result<Value, String> {
 thread_local! {
     /// Os avisos do comando que está rodando, para o `report` da resposta.
     static AVISOS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// O id do comando que está rodando, para [`area_exigida`] lembrá-lo.
+    static COMANDO: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
 }
 
 /// Um aviso ao usuário (`host::notify`), guardado também para o `report` da janela do comando.
@@ -612,10 +621,7 @@ fn aparencia_da_grade() -> Result<(), String> {
 /// janela do comando ou de um script (`celula`, `crs`), ou, sem nenhum dos dois (um RustGIS sem
 /// janelas de plugin), os dos controles do painel. Com o sistema e sem a célula, a padrão da área.
 fn grade_do_projeto(req: &Request) -> Result<Value, String> {
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro: a grade cobre o retângulo da área".into());
-    }
+    let c = area_exigida(Some("a grade cobre o retângulo da área"))?;
     let posicao = |id: &str| req.panel.get(id).and_then(Value::as_u64).map(|i| i as usize);
     let da_area = req.f64("celula").is_none() && req.params.get("crs").is_some();
     let celula = match req.f64("celula") {
@@ -1184,6 +1190,44 @@ fn retangulo() -> Result<([f64; 4], bool), String> {
     Ok((crate::vista::vista_no_brasil(lon, lat, v["scale"].as_f64().ok_or("vista sem escala")?)?, false))
 }
 
+/// O retângulo da área de trabalho, para um comando que só trabalha nela. Sem área, o erro é o
+/// guia ([`crate::guia::sem_area`]), o mesmo em todos os comandos, e o comando fica lembrado nos
+/// ajustes do plugin: o painel o cita e a área escolhida avisa que ele já pode rodar
+/// ([`lembrar_quem_esperava`]). O `motivo` diz, quando ajuda, para que o comando quer a área.
+fn area_exigida(motivo: Option<&str>) -> Result<[f64; 4], String> {
+    if nomes()?.iter().any(|n| n == AREA) {
+        return extensao(AREA)?.ok_or_else(|| "a camada da área está vazia".to_string());
+    }
+    let id = COMANDO.with(|c| c.borrow().clone());
+    if !id.is_empty() {
+        // Num RustGIS sem ajustes de plugin, ou com a pasta deles só de leitura, fica só o erro.
+        let _ = host::call("host.setSettings", json!({"values": {crate::guia::ESPERA: id}}));
+    }
+    Err(crate::guia::sem_area(motivo))
+}
+
+/// Se um comando parou por falta de área ([`area_exigida`]) e agora há área, o aviso de que ele
+/// já pode rodar, na barra, no relato da janela e no texto da área no painel; e o comando sai dos
+/// ajustes. O próprio comando, rodado com a área, só sai dos ajustes.
+fn lembrar_quem_esperava(id: &str, r: &mut Value) {
+    let Ok(ajustes) = host::call("host.settings", json!({})) else { return };
+    let Some(espera) = ajustes.get(crate::guia::ESPERA).and_then(Value::as_str).map(str::to_string) else { return };
+    if !nomes().is_ok_and(|n| n.iter().any(|n| n == AREA)) {
+        return;
+    }
+    let _ = host::call("host.setSettings", json!({"values": {crate::guia::ESPERA: null}}));
+    if espera == id {
+        return;
+    }
+    let t = crate::guia::area_pronta(crate::guia::nome_do_comando(&espera));
+    avisar(&t);
+    if let Some(texto) = r.pointer_mut("/panel/items/area/text")
+        && let Some(s) = texto.as_str()
+    {
+        *texto = json!(format!("{s}\n\n{t}."));
+    }
+}
+
 /// Quantas vezes um serviço que falhou de passagem é pedido de novo.
 const TENTATIVAS: usize = 8;
 
@@ -1646,10 +1690,7 @@ const MAX_FEICOES_EM_PAGINAS: u64 = 300_000;
 /// As zonas do ZEE dos estados que a área cruza ([`zee`]): os temas de cada UF com fonte aberta,
 /// um depois do outro, e um aviso para cada UF sem fonte.
 fn zee_do_estado() -> Result<Value, String> {
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let ufs = match ufs_da_area(c)? {
         Ok(u) => u,
         Err(p) => return Ok(p),
@@ -3399,10 +3440,7 @@ fn area_com_login(req: &Request, o_que: &str, daac: &str) -> Result<PedidoAsf, S
         Some(t) => Some(Data::ler(t).ok_or(format!("data '{t}': use dia/mês/ano, como 26/10/2026"))?),
         None => None,
     };
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err(format!("escolha a área primeiro (painel {PAINEL})"));
-    }
+    let c = area_exigida(None)?;
     if !radar::cabe(c) {
         return Err(format!(
             "a área passa de {:.1}° de lado; {o_que} lê no máximo cerca de 400 km (uma mesorregião). Escolha uma área menor",
@@ -4438,10 +4476,7 @@ fn area_do_radar_10m(req: &Request) -> Result<([f64; 4], Grade), String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     if (c[2] - c[0]).max(c[3] - c[1]) > radar_pc::MAX_GRAUS {
         return Err(format!(
             "a área passa de {}° de lado: o radar de 10 m lê áreas de até cerca de 220 km; escolha uma área menor",
@@ -4737,7 +4772,7 @@ fn area_de_estados(camada: &Value) -> bool {
 /// O estado do painel, quando ele abre.
 fn painel() -> Result<Value, String> {
     let mut r = json!({"panel": {"items": {
-        "area": {"text": area_no_mapa()?},
+        "area": {"text": area_com_quem_espera(area_no_mapa()?)?},
     }}});
     // A grade: o texto, os nomes das posições dos controles e, havendo grade, os controles nela.
     let g = grade_no_mapa()?;
@@ -4762,6 +4797,19 @@ fn painel() -> Result<Value, String> {
     let desenhando = feicoes_da_camada(DESENHO)?.is_some();
     r["panel"]["items"]["area-desenho"] = json!({"label": if desenhando { json!("Usar o desenho") } else { Value::Null }});
     Ok(r)
+}
+
+/// O texto da área no painel, com o comando que parou por falta dela ([`area_exigida`]) à frente
+/// quando ainda não há área.
+fn area_com_quem_espera(texto: String) -> Result<String, String> {
+    if nomes()?.iter().any(|n| n == AREA) {
+        return Ok(texto);
+    }
+    let ajustes = host::call("host.settings", json!({})).unwrap_or(Value::Null);
+    Ok(match ajustes.get(crate::guia::ESPERA).and_then(Value::as_str) {
+        Some(id) => crate::guia::no_painel(crate::guia::nome_do_comando(id), &texto),
+        None => texto,
+    })
 }
 
 /// O texto do painel sem grade no mapa.
@@ -4855,15 +4903,6 @@ fn buscar_varios(urls: &[String]) -> Result<Result<Vec<Value>, Value>, String> {
         .map(Ok)
 }
 
-/// O retângulo da área, que os censos pedem (sem área, a vista seria grande demais).
-fn retangulo_da_area() -> Result<[f64; 4], String> {
-    let (c, area) = retangulo()?;
-    if !area {
-        return Err(format!("escolha a área primeiro (painel {PAINEL}, ou Área: seleção)"));
-    }
-    Ok(c)
-}
-
 /// Se um erro do `host.fetch` é o de um limite da chamada (o tempo, ou o número de pedidos): o
 /// que já veio fica guardado 10 minutos, e um novo clique continua de onde parou.
 fn limite_da_chamada(e: &str) -> bool {
@@ -4921,7 +4960,7 @@ fn municipios_do_retangulo(municipios: Vec<(String, String, String)>) -> Result<
 /// indicadores entram nos campos pelo Calculate Field, um CASE pelo código do município. Se a camada
 /// já está no mapa para esta área, os campos novos se somam aos que ela tem.
 fn indicadores(fontes: &[Fonte]) -> Result<Value, String> {
-    let c = retangulo_da_area()?;
+    let c = area_exigida(None)?;
     // Os municípios: os da malha da área, sem rede; num desenho ou numa seleção, os do retângulo,
     // pelo WFS (e a camada dos contornos, que vêm pelo retângulo, é reconhecida por esse número).
     let (codigos, no_retangulo) = match municipios_das_malhas()? {
@@ -5157,7 +5196,7 @@ fn fontes_de(req: &Request) -> Result<Vec<Fonte>, String> {
 /// UF que a área cruza, recortado por ela. No app web a baixa é do RustGIS e chega depois; um
 /// segundo clique recorta.
 fn censo_setores() -> Result<Value, String> {
-    let c = retangulo_da_area()?;
+    let c = area_exigida(None)?;
     let ufs = match ufs_da_area(c)? {
         Ok(u) => u,
         Err(p) => return Ok(p),
@@ -5312,10 +5351,7 @@ const MAX_SAUDE: u64 = MAX_FEICOES;
 /// Os estabelecimentos de saúde ativos na área, do CNES pelo GeoParquet do geobr. Na janela, o
 /// RustGIS não espera o arquivo: o primeiro clique o abre e o segundo recorta.
 fn estabelecimentos_de_saude() -> Result<Value, String> {
-    let (_, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (Área: seleção ou Área: município)".into());
-    }
+    area_exigida(None)?;
     let nome = camada_de_saude();
     if let Some(r) = ja_no_mapa(&nome, true)? {
         return Ok(r);
@@ -5476,10 +5512,7 @@ fn aerolevantamentos_sgb() -> Result<Value, String> {
 /// pagina nem aceita o retângulo; o plugin pede o maior ID e as faixas de 1.000 IDs, junta e
 /// recorta.
 fn sismos_sgb() -> Result<Value, String> {
-    let (_, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    area_exigida(None)?;
     let pedidos = if feicoes_da_camada(sgb::BRUTO_SISMOS)?.is_some() {
         Vec::new()
     } else {
@@ -5602,10 +5635,7 @@ struct PontosDeArquivo<'a> {
 /// o arquivo à parte e roda o comando de novo quando ele chega (o recorte vem então, sem outro
 /// clique).
 fn pontos_recortados(p: &PontosDeArquivo) -> Result<Value, String> {
-    let (_, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    area_exigida(None)?;
     let nome = p.nome.as_str();
     if let Some(r) = ja_no_mapa(nome, true)? {
         return Ok(r);
@@ -6342,10 +6372,7 @@ fn gedi_na_area(v: gedi::Variavel, celula: Option<f64>) -> Result<Value, String>
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     if let Ok(s) = host::run("earthdata.status", json!({}))
         && s["token"].as_bool() == Some(false)
     {
@@ -6506,10 +6533,7 @@ fn sol_na_area(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     if !tem_comando("raster.rasterize")? {
         return Err("a radiação solar precisa de um RustGIS com o Polígonos para raster (raster.rasterize, desde a 0.6.0): as células de 1° do NASA POWER viram um raster com ele".into());
     }
@@ -6576,10 +6600,7 @@ fn vento_na_area(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     if !tem_comando("raster.rasterize")? {
         return Err("o vento a 50 m precisa de um RustGIS com o Polígonos para raster (raster.rasterize, desde a 0.6.0): as células do NASA POWER viram um raster com ele".into());
     }
@@ -6787,10 +6808,7 @@ fn power_na_area(req: &Request, v: power::Variavel) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     // O valor de um mês ou ano, pela janela da área no Zarr; o porquê de não ter vindo, se não veio.
     let mut do_zarr: Option<String> = None;
     let mut sem_zarr = String::new();
@@ -6941,10 +6959,7 @@ fn preparar_previsao(req: &Request) -> Result<([f64; 4], Option<f64>), String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     if !tem_comando("raster.rasterize")? {
         return Err("a previsão do tempo precisa de um RustGIS com o Polígonos para raster (raster.rasterize, desde a 0.6.0): os pontos do Open-Meteo viram um raster com ele".into());
     }
@@ -7225,10 +7240,7 @@ fn bam_previsao(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     if bam::celulas(c) > bam::MAX_CELULAS {
         return Err("a área é grande demais para o BAM de um clique: escolha um estado ou uma região".into());
     }
@@ -7611,10 +7623,7 @@ fn chuva_do_mes(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let sem_janela = "a chuva do CHIRPS precisa de um RustGIS que leia só a janela da área de um arquivo remoto (depois da 0.5.0): cada mês cobre o mundo a 5 km";
     if !le_janela_remota()? {
         return Err(sem_janela.into());
@@ -7684,10 +7693,7 @@ fn irrigacao_na_area(celula: Option<f64>) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let sem_janela = "a área equipada para irrigação (GMIA v5) precisa de um RustGIS que leia só a janela da área de um arquivo remoto (depois da 0.5.0)";
     if !le_janela_remota()? {
         return Err(sem_janela.into());
@@ -7827,10 +7833,7 @@ fn risco_de_fogo(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let sem_janela = "o Risco de Fogo do INPE precisa de um RustGIS que leia só a janela da área de um arquivo remoto (depois da 0.5.0): cada mês cobre a América do Sul a 1 km";
     if !le_janela_remota()? {
         return Err(sem_janela.into());
@@ -7927,10 +7930,7 @@ fn gem15_na_area(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let sem_janela = "o GEM-15 precisa de um RustGIS que leia só a janela da área de um arquivo remoto (depois da 0.5.0): cada arquivo cobre 1° × 1° a 15 m";
     if !le_janela_remota()? {
         return Err(sem_janela.into());
@@ -8101,10 +8101,7 @@ fn tiles_do_chm(ts: &[chm::Tile]) -> Result<Result<Vec<chm::Tile>, Value>, Strin
 fn cobertura_clms(req: &Request) -> Result<Value, String> {
     let ano = req.f64("ano").map(|a| a as i64).unwrap_or(clms::ULTIMO_ANO);
     let url = clms::url(ano).ok_or(format!("o ano da cobertura do Copernicus é de {} a {}", clms::PRIMEIRO_ANO, clms::ULTIMO_ANO))?;
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let sem_janela = "a cobertura do Copernicus precisa de um RustGIS que leia só a janela da área de um arquivo remoto (depois da 0.5.0): o arquivo é o mundo inteiro, com 362.880 × 141.120 células";
     if !le_janela_remota()? {
         return Err(sem_janela.into());
@@ -8179,10 +8176,7 @@ fn worldcover_na_area(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let sem_janela = "o WorldCover precisa de um RustGIS que leia só a janela da área de um arquivo remoto (desktop ou linha de comando, depois da 0.5.0)";
     if !le_janela_remota()? {
         return Err(sem_janela.into());
@@ -8594,10 +8588,7 @@ fn modis_na_area(req: &Request, p: modis::Produto) -> Result<Value, String> {
 /// lugar e recortado pelo contorno.
 fn agroindustria(req: &Request) -> Result<Value, String> {
     let t = agro::Tipo::ler(req.str("tipo"))?;
-    let (_, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    area_exigida(None)?;
     let nome = t.camada();
     let bruto = format!("{nome} (sem recorte)");
     if !nomes()?.contains(&bruto) {
@@ -8645,10 +8636,7 @@ fn agroindustria(req: &Request) -> Result<Value, String> {
 /// ar, ou no app web, as camadas de água de MG vêm da cópia da IDE-Sisema.
 fn fbds_hidrografia(req: &Request) -> Result<Value, String> {
     let escolha = fbds::Escolha::ler(req.str("camada"))?;
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let codigos = match municipios_das_malhas()? {
         Some(v) => v,
         None => match buscar_varios(&[censo::url_municipios(c)])? {
@@ -9179,10 +9167,7 @@ fn periodo_da_colecao(req: &Request, colecao: &str) -> Result<Result<(Data, Data
 /// desvio das datas de 16 dias): lido só na área pelo `cube.reduce` do RustGIS, posto na grade do
 /// projeto e recortado pelo contorno.
 fn bdc_indice(req: &Request) -> Result<Value, String> {
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     if !tem_parametro("cube.reduce", "collection")? {
         return Err("o índice do cubo do INPE precisa de um RustGIS que resuma um cubo STAC na área (cube.reduce, desde a 0.6.0)".into());
     }
@@ -9276,10 +9261,7 @@ fn bdc_indice(req: &Request) -> Result<Value, String> {
 /// cada célula. O caminho (uma leitura por data, ou o `cube.reduce` com máscara num RustGIS sem
 /// a Raster Calculator) segue [`sem_nuvens::caminho`].
 fn bdc_sem_nuvens(req: &Request) -> Result<Value, String> {
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let parametros = parametros_do_comando("cube.reduce")?.unwrap_or_default();
     if !parametros.contains("\"collection\"") {
         return Err("a imagem sem nuvens precisa de um RustGIS que leia um cubo STAC na área (cube.reduce, desde a 0.6.0)".into());
@@ -9317,10 +9299,7 @@ fn bdc_sem_nuvens(req: &Request) -> Result<Value, String> {
 /// pelo `cube.reduce` com máscara (RustGIS 0.8.0), cada banda passada à reflectância, a junção e
 /// o recorte pelo contorno.
 fn cenas_sem_nuvens(req: &Request) -> Result<Value, String> {
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let parametros = parametros_do_comando("cube.reduce")?.unwrap_or_default();
     if sem_nuvens::caminho(&parametros, false) != Some(Caminho::PeloCubeReduce) {
         return Err("a imagem sem nuvens das cenas precisa do RustGIS 0.8.0 ou mais novo (o cube.reduce com máscara de qualidade e a primeira data limpa)".into());
@@ -9815,10 +9794,7 @@ fn sem_nuvens_pelo_cube_reduce(
 /// do dado (fora da grade do projeto). Sem período, os 3 meses até o último com dados (lido no
 /// `collection.json`).
 fn jaxa_na_area(req: &Request, v: jaxa::Variavel) -> Result<Value, String> {
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     if !tem_parametro("cube.reduce", "collection")? {
         return Err("os dados do JAXA Earth precisam de um RustGIS que resuma um cubo STAC na área (cube.reduce, desde a 0.6.0)".into());
     }
@@ -9967,10 +9943,7 @@ fn gdo_seca(req: &Request) -> Result<Value, String> {
 /// As edificações do GlobalBuildingAtlas na área ([`gba`]): o arquivo de cada bloco de 5° que a
 /// área toca, lido no lugar pelo RustGIS (só o que a vista mostra), com as classes de altura.
 fn gba_na_area() -> Result<Value, String> {
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let todos = gba::blocos(c);
     if todos.len() > gba::MAX_BLOCOS {
         return Err(format!(
@@ -10060,10 +10033,7 @@ fn chm_amazonia_na_area(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let sem_janela =
         "a altura do dossel da Amazônia precisa de um RustGIS que leia só a janela da área de um arquivo remoto (depois da 0.5.0)";
     if !le_janela_remota()? {
@@ -10223,10 +10193,7 @@ fn chm_na_area(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let sem_janela = "a altura do dossel do CHMv2 precisa de um RustGIS que leia só a janela da área de um arquivo remoto (depois da 0.5.0): cada arquivo tem 32.768 × 32.768 células";
     if !le_janela_remota()? {
         return Err(sem_janela.into());
@@ -10384,10 +10351,7 @@ fn forty_na_area(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let sem_janela =
         "a tipologia florestal do ForTy precisa de um RustGIS que leia só a janela da área de um arquivo remoto (depois da 0.5.0)";
     if !le_janela_remota()? {
@@ -10523,10 +10487,7 @@ fn ctrees_na_area(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let sem_janela = "a biomassa da CTrees precisa de um RustGIS que leia só a janela da área de um arquivo remoto (depois da 0.5.0): o arquivo é o mundo inteiro, com 405.000 × 202.500 células";
     if !le_janela_remota()? {
         return Err(sem_janela.into());
@@ -10776,10 +10737,7 @@ fn area_e_grade(req: &Request) -> Result<([f64; 4], Grade), String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     Ok((c, grade_para(c, celula)?))
 }
 
@@ -11120,10 +11078,7 @@ fn olm_solo_na_area(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let g = grade_para(c, celula)?;
     let dado = format!("{} do OpenLandMap", minuscula_inicial(p.nome()));
     let janela = |k: i32| olm::janela_nome(p, prof, per, k);
@@ -11686,10 +11641,7 @@ fn gedtm_na_area(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     let g = grade_para(c, celula)?;
     let dado = format!("{} do GEDTM30", minuscula_inicial(v.nome()));
     let janela = |k: i32| gedtm::janela_nome(v, escala, k);
@@ -12066,10 +12018,7 @@ fn anadem_na_area(req: &Request) -> Result<Value, String> {
     if let Some(m) = celula {
         grade::conferir_celula(m)?;
     }
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção)".into());
-    }
+    let c = area_exigida(None)?;
     // O ANADEM cobre a América do Sul: de 82,5° O a 34,7° O e de 56,5° S a 14,1° N.
     if c[2] < -82.52 || c[0] > -34.72 || c[3] < -56.52 || c[1] > 14.08 {
         return Err("o ANADEM cobre só a América do Sul: a área está fora dele".into());
@@ -12117,10 +12066,7 @@ fn anadem_na_area(req: &Request) -> Result<Value, String> {
 fn layout_do_mapa(req: &Request) -> Result<Value, String> {
     // A folha em pé, deitada ou a que der o mapa maior: conferida antes de mexer no mapa.
     let perfil = layout::perfil_com_orientacao(req.str("perfil").unwrap_or("a4"), req.str("orientacao"))?;
-    let (c, na_area) = retangulo()?;
-    if !na_area {
-        return Err("escolha a área primeiro (painel Área de trabalho, ou Área: seleção): o layout enquadra a área".into());
-    }
+    let c = area_exigida(Some("o layout enquadra a área"))?;
     let info = host::run("info.project", json!({}))?;
     let visiveis: Vec<String> = info["layers"]
         .as_array()
@@ -12591,10 +12537,7 @@ fn espacamento_de(req: &Request) -> f64 {
 
 /// O retângulo da área. A amostra é sempre dentro dela: sem área, não há o que sortear.
 fn area_da_amostra() -> Result<[f64; 4], String> {
-    if !nomes()?.iter().any(|n| n == AREA) {
-        return Err("escolha a área de trabalho primeiro (painel Área de trabalho): os pontos são sorteados dentro dela".into());
-    }
-    extensao(AREA)?.ok_or_else(|| "a camada da área está vazia".to_string())
+    area_exigida(Some("os pontos são sorteados dentro dela"))
 }
 
 /// A camada que uma ferramenta do `gp.run` fez: o RustGIS 0.5.0 a diz em `layer`; outras
