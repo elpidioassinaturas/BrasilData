@@ -1,0 +1,60 @@
+nivel;orgao;nome;url
+Federal;ANA;Agência Nacional de Águas e Saneamento Básico;https://www.snirh.gov.br/arcgis/services/INDE/Camadas/MapServer/WMSServer
+Federal;ANATEL;Agência Nacional de Telecomunicações;https://sistemas.anatel.gov.br/geoserver/ows
+Federal;ANM;Agência Nacional de Mineração;https://geoservicos.inde.gov.br/geoserver/ANM/ows
+Federal;ANP;Agência Nacional do Petróleo, Gás Natural e Biocombustíveis;https://gishub.anp.gov.br/geoserver/ows
+Federal;ANTT;Agência Nacional de Transportes Terrestres;https://geoservicos.inde.gov.br/geoserver/ANTT/ows
+Federal;BNDES;Banco Nacional de Desenvolvimento Econômico e Social;https://geoservicos.inde.gov.br/geoserver/BNDES/ows
+Federal;Censipam;Centro Gestor e Operacional do Sistema de Proteção da Amazônia;https://panorama.sipam.gov.br/geoserver/publico/ows
+Federal;SGB (CPRM);Serviço Geológico do Brasil;https://geoservicos.sgb.gov.br/geoserver/geologia/ows
+Federal;DNIT;Departamento Nacional de Infraestrutura de Transportes;https://geoservicos.inde.gov.br/geoserver/DNIT/ows
+Federal;EB/DSG;Diretoria de Serviço Geográfico do Exército Brasileiro;https://bdgex.eb.mil.br/mapcache3857
+Federal;Embrapa;Empresa Brasileira de Pesquisa Agropecuária;https://geoinfo.dados.embrapa.br/geoserver/ows
+Federal;EPE;Empresa de Pesquisa Energética;https://geoservicos.inde.gov.br/geoserver/EPE/ows
+Federal;FAB/COMAE;Comando de Operações Aeroespaciais;https://geoservicos.inde.gov.br/geoserver/COMAE/ows
+Federal;FUNAI;Fundação Nacional dos Povos Indígenas;https://geoserver.funai.gov.br/geoserver/ows
+Federal;FUNAI/CMR;Centro de Monitoramento Remoto da Funai;https://cmr.funai.gov.br/geoserver/ows
+Federal;IBAMA;Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis;https://pamgia.ibama.gov.br/server/services/SISCOM/publico/MapServer/WMSServer
+Federal;IBGE;Instituto Brasileiro de Geografia e Estatística;https://geoservicos.ibge.gov.br/geoserver/ows
+Federal;IBGE/Censo 2022;Censo Demográfico 2022;https://geoservicoscenso2022.ibge.gov.br/geoserver/censo2022/ows
+Federal;IBGE/ODS;Objetivos de Desenvolvimento Sustentável;https://geoservicos.ibge.gov.br/geoserver/ODS/ows
+Federal;ICA;Instituto de Cartografia Aeronáutica;https://geoaisweb.decea.gov.br/geoserver/ICA/ows
+Federal;ICMBio;Instituto Chico Mendes de Conservação da Biodiversidade;https://geoservicos.inde.gov.br/geoserver/ICMBio/ows
+Federal;IPHAN;Instituto do Patrimônio Histórico e Artístico Nacional;https://geoserver.iphan.gov.br/geoserver/ows
+Federal;MAPA;Ministério da Agricultura e Pecuária;https://geoservicos.inde.gov.br/geoserver/MAPA/ows
+Federal;MB/COMPAAz;Comando de Operações Marítimas e Proteção da Amazônia Azul;https://geoservicos.inde.gov.br/geoserver/COMPAAz/ows
+Federal;MB/DHN;Diretoria de Hidrografia e Navegação;https://idem.marinha.mil.br/geoserver/ows
+Federal;MB/DPC;Diretoria de Portos e Costas;https://geoservicos.inde.gov.br/geoserver/DPC/ows
+Federal;MB/DPHDM;Diretoria do Patrimônio Histórico e Documentação da Marinha;https://geoservicos.inde.gov.br/geoserver/DPHDM/ows
+Federal;MB/PEM;Planejamento Espacial Marinho;https://geoservicos.inde.gov.br/geoserver/PEM/ows
+Federal;MDIC;Ministério do Desenvolvimento, Indústria, Comércio e Serviços;https://geoservicos.inde.gov.br/geoserver/MDIC/ows
+Federal;MMA;Ministério do Meio Ambiente e Mudança do Clima;https://geoservicos.inde.gov.br/geoserver/MMA/ows
+Federal;MPO;Ministério do Planejamento e Orçamento;https://geoservicos.inde.gov.br/geoserver/MPOG/ows
+Federal;MPA;Ministério da Pesca e Aquicultura;https://geoservicos.inde.gov.br/geoserver/MPA/ows
+Federal;MT;Ministério dos Transportes;https://geoservicos.inde.gov.br/geoserver/MInfra/ows
+Federal;MTur;Ministério do Turismo;https://geoservicos.inde.gov.br/geoserver/MTU/ows
+Federal;PGGM;Programa de Geologia e Geofísica Marinha;https://geoservicos.inde.gov.br/geoserver/PGGM/ows
+Federal;SPM;Secretaria de Políticas para as Mulheres;https://geoservicos.inde.gov.br/geoserver/SPM/ows
+Federal;SPU;Secretaria do Patrimônio da União;https://geoservicos.inde.gov.br/geoserver/SPU/ows
+Federal;VALEC;Engenharia, Construções e Ferrovias S.A.;https://geoservicos.inde.gov.br/geoserver/VALEC/ows
+Estadual;IDE-DF;Governo do Distrito Federal;https://www.geoservicos.ide.df.gov.br/arcgis/services/Publico/IDEDF/MapServer/WmsServer
+Estadual;IDE-Sisema (MG);Sistema Estadual de Meio Ambiente e Recursos Hídricos de Minas Gerais;https://geoserver.meioambiente.mg.gov.br/ows
+Estadual;DataGeo (SP);Infraestrutura de Dados Espaciais Ambientais do Estado de São Paulo;https://datageo.ambiente.sp.gov.br/geoserver/ows
+Estadual;IEDE-FJP (MG);Infraestrutura Estadual de Dados Espaciais, Fundação João Pinheiro;https://geoserver.fjp.mg.gov.br/ows
+Estadual;IEDE (RS);Infraestrutura Estadual de Dados Espaciais do Rio Grande do Sul;https://iede.rs.gov.br/server/services/INDE/IEDE_RS/MapServer/WMSServer
+Estadual;INEA (RJ);Instituto Estadual do Ambiente do Rio de Janeiro;https://geoservicos.inde.gov.br/geoserver/INEA/ows
+Estadual;PRODEMGE (MG);Companhia de Tecnologia da Informação do Estado de Minas Gerais;http://geoserver.prodemge.gov.br/geoserver/ows
+Estadual;SEMACE (CE);Superintendência Estadual do Meio Ambiente do Ceará;https://geoservicos.inde.gov.br/geoserver/SEMACECE/ows
+Municipal;FMADS (SC);Fundação Municipal do Meio Ambiente de São José;https://geoservicos.inde.gov.br/geoserver/SCSJFMADS/ows
+Municipal;IPLANFOR (CE);Instituto de Planejamento de Fortaleza;https://mapas.fortaleza.ce.gov.br/api/geoserver/ows
+Municipal;SEFIN (CE);Secretaria Municipal das Finanças de Fortaleza;https://geoserver.sefin.fortaleza.ce.gov.br/geoserver/ows
+Municipal;PRODATER (PI);Empresa Teresinense de Processamento de Dados;https://geoservicos.inde.gov.br/geoserver/PIPRODATER/ows
+Municipal;Belo Horizonte (MG);Prefeitura de Belo Horizonte;https://bhmap.pbh.gov.br/v2/api/idebhgeo/ows
+Municipal;Cabo Frio (RJ);Prefeitura de Cabo Frio;https://geoservicos.inde.gov.br/geoserver/RJPCaboFrio/ows
+Municipal;Juazeiro do Norte (CE);Prefeitura de Juazeiro do Norte;https://geoservicos.inde.gov.br/geoserver/CEPJuazeiroNorte/ows
+Municipal;GeoSampa (SP);Prefeitura de São Paulo, mapas vetoriais;https://wms.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/ows
+Municipal;GeoSampa raster (SP);Prefeitura de São Paulo, imagens e ortofotos;https://raster.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/ows
+Municipal;Santo André (SP);Prefeitura de Santo André;https://sigamapa.santoandre.sp.gov.br/geoserver/siga/ows
+Academia;IFPI;Instituto Federal do Piauí, campus Teresina;https://geoservicos.inde.gov.br/geoserver/IFPI/ows
+Academia;UFABC;Universidade Federal do ABC;https://geoservicos.inde.gov.br/geoserver/UFABC/ows
+Academia;UNILA;Universidade Federal da Integração Latino-Americana;https://geoservicos.inde.gov.br/geoserver/UNILA/ows

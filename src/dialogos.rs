@@ -104,6 +104,9 @@ pub const TIPOS_ENDERECOS: [(&str, &str); 2] =
 pub const FONTES_DESMATAMENTO: [(&str, &str); 2] =
     [("PRODES, do INPE (polígonos por bioma)", "prodes"), ("Global Forest Watch (perda de árvores a 30 m)", "gfw")];
 
+/// Os períodos dos focos de calor do INPE e o `periodo` de cada um.
+pub const PERIODOS_FOCOS: [(&str, &str); 3] = [("Últimas 48 horas", "48h"), ("Últimos 7 dias", "7d"), ("Mês corrente", "mes")];
+
 /// Os biomas do PRODES (o comando `prodes`) e o `bioma` de cada um.
 pub const BIOMAS_PRODES: [(&str, &str); 6] = [
     ("Amazônia Legal", "amazonia"),
@@ -616,6 +619,7 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("prodes", "fonte", &FONTES_DESMATAMENTO),
     ("enderecos", "tipo", &TIPOS_ENDERECOS),
     ("prodes", "bioma", &BIOMAS_PRODES),
+    ("inpe-focos", "periodo", &PERIODOS_FOCOS),
     ("radar-10m", "polarizacao", &POLARIZACOES),
     ("radar-3-meses", "polarizacao", &MEDIDAS_DO_RADAR),
     ("radar-3-meses", "periodo", &PERIODOS_DO_RADAR),
@@ -758,6 +762,15 @@ pub fn normalizar(id: &str, params: &mut Value) {
                 if let Some(v) = v {
                     p.insert(campo.into(), json!(v));
                 }
+            }
+        }
+        // O servidor da INDE pela sigla; todos, sem o parâmetro.
+        "servidores-inde" => {
+            let t = p.get("orgao").and_then(Value::as_str).map(str::to_string);
+            if t.as_deref() == Some(crate::inde::TODOS) {
+                p.remove("orgao");
+            } else if let Some(s) = t.and_then(|t| crate::inde::servidores().iter().find(|s| s.rotulo() == t)) {
+                p.insert("orgao".into(), json!(s.orgao));
             }
         }
         // Outro sistema, pelo código EPSG, vale no lugar da escolha.

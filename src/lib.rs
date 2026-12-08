@@ -42,11 +42,13 @@ pub mod estilo;
 pub mod extensoes;
 pub mod fbds;
 pub mod fichas;
+pub mod focos_csv;
 pub mod forty;
 mod forty_grade;
 pub mod gaez;
 pub mod grade;
 pub mod imerg;
+pub mod inde;
 pub mod indicadores;
 pub mod irrigacao;
 pub mod jaxa;
@@ -493,6 +495,8 @@ mod tests {
         assert!(TEMAS.iter().all(|t| match t.tipo {
             "wfs" => t.camada.contains(':'),
             "arcgis" => t.camada.parse::<u32>().is_ok(),
+            // Arquivos que um comando próprio lê (`focos_csv`), fora do caminho dos serviços.
+            "csv" => t.id == "inpe-focos-mes",
             _ => false,
         }));
         // Os limites vêm inteiros; os temas, recortados.

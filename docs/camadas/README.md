@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 239 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 238 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -65,6 +65,7 @@ A ficha de cada uma das 239 camadas que os botões da aba BrasilData trazem: o q
 | [Aeroportos e aeródromos públicos (ANAC)](aeroportos.md) | Território › Transportes | Os aeroportos e aeródromos públicos do Brasil, do Cadastro de Aeródromos da ANAC: os com voos internacionais, os com voos regulares, os concedidos e os demais aeródromos públicos (505 no país). |
 | [Portos e terminais (ANTAQ)](portos.md) | Território › Transportes | As instalações portuárias do Brasil cadastradas na ANTAQ: os portos organizados (públicos), os terminais de uso privado (TUP), as estações de transbordo de carga (ETC) e as instalações portuárias de pequeno porte (IP4) dos rios. |
 | [Urbano (MapBiomas)](mapbiomas-urbano.md) | Território › Edificações | As áreas urbanizadas do MapBiomas: a área no ano, a vegetação urbana, os períodos de urbanização, a declividade, a altura sobre a drenagem, a ilha de calor e a luz noturna. |
+| [Servidores de mapas da INDE](servidores-inde.md) | Território › Cartografia | Os servidores de mapas (WMS) da Infraestrutura Nacional de Dados Espaciais (INDE), salvos nas fontes de dados do RustGIS: os de 59 órgãos federais, estaduais e municipais e universidades que a INDE cataloga. Cada servidor tem as suas camadas, que o RustGIS lista e adiciona ao mapa. |
 
 ## Sociedade e economia
 
@@ -231,9 +232,7 @@ A ficha de cada uma das 239 camadas que os botões da aba BrasilData trazem: o q
 | [Áreas embargadas (IBAMA)](ibama-embargos.md) | Vegetação e meio ambiente › Fiscalização | As áreas embargadas pelo IBAMA por infração ambiental (desmatamento ilegal, queimada...). |
 | [Áreas autorizadas para supressão de vegetação em MG (IEF, desde 07/2022)](mg-supressao.md) | Vegetação e meio ambiente › Desmatamento | As áreas autorizadas para intervenção ambiental com supressão de vegetação nativa em Minas Gerais, pelo IEF, pela Feam e pelos municípios conveniados. |
 | [Licenças ambientais emitidas em MG (Semad, SLA)](mg-licencas.md) | Vegetação e meio ambiente › Fiscalização | Os empreendimentos com licença ambiental emitida pela Semad no Sistema de Licenciamento Ambiental (SLA) de Minas Gerais. |
-| [Focos de calor das últimas 48 horas (INPE)](inpe-focos-48h.md) | Vegetação e meio ambiente › Queimadas | Os focos de calor detectados por satélite nas últimas 48 horas (Programa Queimadas do INPE). |
-| [Focos de calor dos últimos 7 dias (INPE)](inpe-focos-7d.md) | Vegetação e meio ambiente › Queimadas | Os focos de calor dos últimos 7 dias (Programa Queimadas do INPE). |
-| [Focos de calor do mês corrente (INPE)](inpe-focos-mes.md) | Vegetação e meio ambiente › Queimadas | Os focos de calor do mês corrente (Programa Queimadas do INPE). |
+| [Focos de calor (INPE)](inpe-focos.md) | Vegetação e meio ambiente › Queimadas | Os focos de calor detectados por satélite (Programa Queimadas do INPE) no período escolhido na janela do comando: as últimas 48 horas, os últimos 7 dias ou o mês corrente. |
 | [Uso e cobertura (MapBiomas)](mapbiomas-cobertura.md) | Vegetação e meio ambiente › Uso e cobertura | O uso e a cobertura da terra do MapBiomas: floresta, savana, campo, pastagem, agricultura, silvicultura, área urbana, água... |
 | [Altura do dossel a 1 m (Meta CHMv2)](chm-altura.md) | Vegetação e meio ambiente › Vegetação | A altura das árvores a cerca de 1 m, estimada por um modelo de IA (DINOv3) sobre imagens de satélite de alta resolução (Meta e WRI). |
 | [Altura do dossel da Amazônia a 4,78 m (CTrees)](chm-amazonia.md) | Vegetação e meio ambiente › Vegetação | A altura das árvores a 4,78 m na floresta amazônica, média de 2020 a 2024, estimada pela CTrees com um modelo de IA (U-Net) sobre as imagens Planet NICFI, calibrado com lidar aéreo da Amazônia. |
@@ -243,7 +242,7 @@ A ficha de cada uma das 239 camadas que os botões da aba BrasilData trazem: o q
 | [Biomassa acima do solo (GEDI)](gedi-biomassa.md) | Vegetação e meio ambiente › Vegetação | A densidade de biomassa acima do solo, do modelo do GEDI L4A. |
 | [Cobertura do dossel (GEDI)](gedi-cobertura.md) | Vegetação e meio ambiente › Vegetação | A cobertura do dossel: a fração do chão coberta pelas copas, do GEDI L2B. |
 | [Perturbação da vegetação (OPERA DIST-S1)](dist.md) | Vegetação e meio ambiente › Desmatamento | O alerta de perturbação da vegetação do Sentinel-1 (OPERA DIST-S1), na camada escolhida na janela do comando: a situação (o padrão: a etapa e a confiança), a data (quantos dias antes do produto mais recente a perturbação foi vista pela primeira vez), a confiança (que cresce a cada passagem que a confirma) ou a intensidade (o maior desvio do sinal do radar em relação ao histórico do lugar). |
-| [Focos de calor: período (INPE)](inpe-focos-periodo.md) | Vegetação e meio ambiente › Queimadas | Os focos de calor do INPE de uma data a outra do mês corrente. |
+| [Focos de calor: período (INPE)](inpe-focos-periodo.md) | Vegetação e meio ambiente › Queimadas | Os focos de calor do INPE de uma data a outra dos últimos 30 dias, mais ou menos. |
 | [Área queimada (MODIS, 500 m)](area-queimada.md) | Vegetação e meio ambiente › Queimadas | A área queimada mapeada pelo satélite MODIS (NASA, MCD64A1): num mês, onde queimou; no ano, o mês da última queima de cada célula. |
 | [Risco de fogo (INPE)](risco-fogo.md) | Vegetação e meio ambiente › Queimadas | O perigo meteorológico de fogo do modelo de Risco de Fogo do INPE: dias de secura, umidade, temperatura, vegetação, relevo e latitude. |
 | [Produção de biomassa e produtividade da água (WaPOR, FAO)](wapor-biomassa.md) | Vegetação e meio ambiente › Vegetação | A produção de biomassa total do ano (matéria seca acima e abaixo do solo), a produção primária líquida do mês e a produtividade da água (a biomassa por m³ de água evapotranspirada), do WaPOR v3 da FAO. |

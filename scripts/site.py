@@ -276,7 +276,7 @@ def cartao(cid: str, fi: dict, nome: str, lugares: list[str], cmd: dict, vetoria
     ]
     dl = "".join(f"<dt>{esc(k)}</dt><dd>{esc(gerar.frase(v))}</dd>" for k, v in campos if v.strip())
     if vetorial:
-        tipo = {"wfs": "WFS", "arcgis": "ArcGIS REST"}[vetorial["tipo"]]
+        tipo = {"wfs": "WFS", "arcgis": "ArcGIS REST", "csv": "arquivos CSV"}[vetorial["tipo"]]
         dl += (
             f'<dt>Serviço</dt><dd><a href="{esc(vetorial["servico"])}">{tipo}</a> '
             f'<code>{esc(vetorial["camada"])}</code></dd>'
