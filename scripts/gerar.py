@@ -105,6 +105,8 @@ CAMADAS_DIST = ["Situação: etapa e confiança do alerta", "Data: dias desde a 
 # Os biomas do comando prodes, na ordem dos temas de PRODES (o valor de cada um é o fim do id).
 FONTES_DESMATAMENTO = ["PRODES, do INPE (polígonos por bioma)", "Global Forest Watch (perda de árvores a 30 m)"]
 TIPOS_ENDERECOS = ["Endereços do Censo 2022 (IBGE, CNEFE)", "Lugares: comércio, serviços e pontos de interesse (Overture)"]
+# Os períodos dos focos de calor do INPE (os mesmos de src/dialogos.rs, PERIODOS_FOCOS).
+PERIODOS_FOCOS = ["Últimas 48 horas", "Últimos 7 dias", "Mês corrente"]
 BIOMAS_PRODES = ["Amazônia Legal", "Cerrado", "Caatinga", "Mata Atlântica", "Pantanal", "Pampa"]
 # As escolhas do tema Tempo e clima (iguais às de src/tempo.rs).
 MODELOS_PREVISAO = ["ECMWF IFS (15 dias)", "ECMWF AIFS, de IA (15 dias)", "GFS da NOAA (16 dias)", "ICON do DWD (7 dias)", "O melhor do Open-Meteo para o lugar (16 dias)"]
@@ -156,6 +158,10 @@ MEDIDAS_CHELSA = ['Mudança em relação a 1981–2010', 'Valor no futuro', 'Val
 VARIAVEIS_NORMAIS = ['Chuva (mm)', 'Temperatura média (°C)', 'Temperatura máxima (°C)', 'Temperatura mínima (°C)', 'Umidade relativa do ar (%)', 'Evapotranspiração potencial (mm)', 'Radiação solar (W/m²)', 'Velocidade do vento (m/s)']
 MESES_NORMAIS = ['Ano: total da chuva, extremos das temperaturas, média das outras', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 PRODUTOS_BDGEX = ["Carta topográfica", "Curvas de nível", "Carta-imagem", "Imagem RapidEye de 2013 (5 m, o Brasil todo)"]
+# Os servidores de mapas da INDE (o inde.csv, lido também por src/inde.rs): "Todos os servidores"
+# e um por órgão, com o rótulo de Servidor::rotulo.
+with open(ROOT / "inde.csv", encoding="utf-8") as f:
+    SERVIDORES_INDE = ["Todos os servidores"] + [f"{r['orgao']}: {r['nome']}" for r in csv.DictReader(f, delimiter=";")]
 ESCALAS_BDGEX = ["Automática: na carta, a mais detalhada que houver", "1:25.000", "1:50.000", "1:100.000", "1:250.000 (quase o Brasil todo)"]
 MAPAS_SGB = ["Ternário de gamaespectrometria (K, eTh, eU)", "Amplitude do sinal analítico magnético"]
 PERIODOS_OLM = ["2020 a 2022", "2015 a 2020 (só carbono e pH)", "2010 a 2015 (só carbono e pH)", "2005 a 2010 (só carbono e pH)", "2000 a 2005 (só carbono e pH)"]
@@ -1241,14 +1247,28 @@ EM_MENUS = [
         "Vegetação e meio ambiente",
         "Queimadas",
         {
+            "id": "inpe-focos",
+            "label": "Focos de calor (INPE)",
+            "help": "Os focos de calor do INPE (Programa Queimadas) no período escolhido na janela do comando: as últimas 48 horas e os últimos 7 dias (BDQueimadas, TerraBrasilis, mesmo na virada do mês, mas nos primeiros dias do ano só os de janeiro) ou o mês corrente (os arquivos diários do servidor de dados do INPE). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Para outras datas dos últimos 30 dias, mais ou menos, o comando Focos de calor: período. Antes eram os comandos inpe-focos-48h, inpe-focos-7d e inpe-focos-mes.",
+            "icon": "point_layer",
+            "params": "{\"periodo\"?: \"48h\" (padrão) | \"7d\" | \"mes\"}",
+            "form": [
+                {"name": "periodo", "label": "Período", "kind": "choice", "required": True, "choices": PERIODOS_FOCOS, "default": PERIODOS_FOCOS[0], "help": "As últimas 48 horas, os últimos 7 dias ou o mês corrente."},
+            ],
+        },
+    ),
+    (
+        "Vegetação e meio ambiente",
+        "Queimadas",
+        {
             "id": "inpe-focos-periodo",
             "label": "Focos de calor: período (INPE)",
-            "help": "Os focos de calor do INPE de uma data a outra (dia/mês/ano) do mês corrente (UTC): INPE, Programa Queimadas (Sisfogo, IBAMA/PAMGIA). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Os dias vêm da janela do comando; num RustGIS sem janelas de plugin, o mês corrente inteiro.",
+            "help": "Os focos de calor do INPE de uma data a outra (dia/mês/ano, UTC) dos últimos 30 dias, mais ou menos: INPE, Programa Queimadas, pelos arquivos diários do servidor de dados do INPE; um dia sozinho é o dia do mês corrente. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Os dias vêm da janela do comando; num RustGIS sem janelas de plugin, o mês corrente inteiro.",
             "icon": "time_slider",
             "params": "{\"de\"?: \"dd/mm/aaaa\" ou o dia do mês (1 a 31), \"ate\"?: \"dd/mm/aaaa\" ou o dia do mês (padrão: o mês corrente inteiro)}",
             "form": [
-                {"name": "de", "label": "De", "kind": "text", "help": "O primeiro dia, dd/mm/aaaa, do mês corrente: o serviço só guarda o mês corrente. Vazio: o dia 1."},
-                {"name": "ate", "label": "Até", "kind": "text", "help": "O último dia, dd/mm/aaaa, do mês corrente. Vazio: o último dia com focos."},
+                {"name": "de", "label": "De", "kind": "text", "help": "O primeiro dia, dd/mm/aaaa, dos últimos 30 dias, mais ou menos (o INPE só guarda esses), ou só o dia do mês corrente. Vazio: o dia 1º do mês do fim."},
+                {"name": "ate", "label": "Até", "kind": "text", "help": "O último dia, dd/mm/aaaa, ou só o dia do mês corrente. Vazio: o último arquivo do INPE, o de hoje (UTC), que ainda vai crescer."},
             ],
         },
     ),
@@ -2051,6 +2071,20 @@ EM_MENUS = [
         },
     ),
     (
+        "Território",
+        "Cartografia",
+        {
+            "id": "servidores-inde",
+            "label": "Servidores de mapas da INDE",
+            "help": f"Salva os servidores de mapas (WMS) da Infraestrutura Nacional de Dados Espaciais nas fontes de dados do RustGIS (painel Data Sources, em Saved): os de {len(SERVIDORES_INDE) - 1} órgãos federais, estaduais e municipais e universidades, do IBGE, do ICMBio, da Embrapa, da ANA, do SGB, da FUNAI, da Marinha e outros. Abra um servidor no painel para ver as camadas dele e adicioná-las ao mapa. Não traz camada por si; as camadas vêm como imagens, só para ver, e alguns servidores demoram para responder.",
+            "icon": "map",
+            "params": "{\"orgao\"?: a sigla do órgão (IBGE, ICMBio, Embrapa...) ou vazio para todos}",
+            "form": [
+                {"name": "orgao", "label": "Servidor", "kind": "choice", "required": True, "choices": SERVIDORES_INDE, "default": SERVIDORES_INDE[0], "help": "Todos os servidores da INDE, ou só o de um órgão."},
+            ],
+        },
+    ),
+    (
         "Meio físico",
         "Riscos geológicos",
         {
@@ -2165,6 +2199,9 @@ TEMAS_AGRUPADOS = {
     "prodes-mata-atlantica": "prodes",
     "prodes-pantanal": "prodes",
     "prodes-pampa": "prodes",
+    "inpe-focos-48h": "inpe-focos",
+    "inpe-focos-7d": "inpe-focos",
+    "inpe-focos-mes": "inpe-focos",
 }
 # O RustGIS (crates/plugins/src/manifest.rs, MAX_COMMANDS) recusa um plugin com mais comandos.
 MAX_COMANDOS = 256
@@ -2187,7 +2224,7 @@ def ler() -> list[dict]:
         for campo, valores in (
             ("recorta", ("sim", "nao")),
             ("web", ("sim", "nao", "so-web")),
-            ("tipo", ("wfs", "arcgis")),
+            ("tipo", ("wfs", "arcgis", "csv")),
             ("geometria", tuple(ICONES)),
         ):
             if l[campo] not in valores:
@@ -2299,6 +2336,8 @@ FOLHAS_PROPRIAS = {
 }
 # Os comandos que não trazem camada de dados: sem ficha.
 SEM_FICHA = {"area-selecao", "area-desenho", "area-municipio", "grade", "painel", "escolher-area", "layout", "fontes", "atualizacao", "sobre", "sobre-autoria", "sobre-fontes", "sobre-contribuir", "indicadores", "amostra-aleatoria", "amostra-estratificada", "amostra-sistematica"}
+# Os comandos sem mapa exemplo por outro motivo, e o motivo.
+SEM_MAPA = {"servidores-inde": "o comando não traz camada; ele salva os servidores no painel Data Sources do RustGIS"}
 # Onde ficam as fichas no repositório.
 PAGINAS = "docs/camadas"
 # O texto da ficha no painel antes de a primeira camada chegar.
@@ -2693,7 +2732,7 @@ def readme(linhas: list[dict]) -> str:
         sys.exit(f"README.md: falta o par de marcadores {README_INICIO} ... {README_FIM}")
     cel = lambda s: s.replace("|", "\\|").replace("\\n", " ").strip()
     web = {"sim": "sim", "nao": "não (sem CORS)", "so-web": "sim (no desktop, cópia de 16/07/2026)"}
-    tipo = {"wfs": "WFS", "arcgis": "ArcGIS REST"}
+    tipo = {"wfs": "WFS", "arcgis": "ArcGIS REST", "csv": "arquivos CSV"}
     orgaos = {l["fonte"].split(",")[0].strip() for l in linhas}
     tabela = [
         README_INICIO,
@@ -2760,6 +2799,8 @@ def paginas(linhas: list[dict], fichas: dict[str, dict], nomes: dict[str, str]) 
             mapa = [f"![Mapa exemplo: {nomes[cid]} em {area[1]}]({cid}.png)", "", f"*Mapa exemplo: {area[1]}, {como_foi_feito(cid)}.*"]
         elif area:
             mapa = [f"*O mapa exemplo, de {area[1]}, ainda não foi gerado: rode `scripts/mapas_exemplo.py {cid}`.*"]
+        elif cid in SEM_MAPA:
+            mapa = [f"*Sem mapa exemplo: {SEM_MAPA[cid]}.*"]
         else:
             mapa = ["*Sem mapa exemplo: a camada não chega pelo `rustgis-cli`, que faz os mapas (veja App web).*"]
         linhas_ficha = [

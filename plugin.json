@@ -527,27 +527,6 @@
       "params": "{}"
     },
     {
-      "id": "inpe-focos-48h",
-      "label": "Focos de calor: 48 horas (INPE)",
-      "help": "Focos de calor das últimas 48 horas (INPE): os focos de calor detectados por satélite nas últimas 48 horas (Programa Queimadas do INPE). Fonte: INPE, Programa Queimadas, focos de calor de todos os satélites (BDQueimadas, TerraBrasilis). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Um foco é um pixel quente, não um incêndio: um fogo grande dá vários focos, e um pequeno ou sob nuvem pode não aparecer. A posição tem erro de até centenas de metros. Período: as últimas 48 horas corridas, mesmo na virada do mês. Resolução ou escala: pontos (o centro do pixel do satélite: 375 m a 4 km, conforme o sensor). Unidades: sem unidade (cada ponto é um foco); data e hora em UTC. Licença: dados abertos do INPE, com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/inpe-focos-48h.md",
-      "icon": "point_layer",
-      "params": "{}"
-    },
-    {
-      "id": "inpe-focos-7d",
-      "label": "Focos de calor: 7 dias (INPE)",
-      "help": "Focos de calor dos últimos 7 dias (INPE): os focos de calor dos últimos 7 dias (Programa Queimadas do INPE). Fonte: INPE, Programa Queimadas, focos de calor de todos os satélites (BDQueimadas, TerraBrasilis). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Um foco é um pixel quente, não um incêndio: um fogo grande dá vários focos, e um pequeno ou sob nuvem pode não aparecer. A posição tem erro de até centenas de metros. Período: os 7 dias até o último foco que o INPE guarda, mesmo na virada do mês (nos primeiros dias do ano, só os de janeiro). Resolução ou escala: pontos (o centro do pixel do satélite: 375 m a 4 km, conforme o sensor). Unidades: sem unidade (cada ponto é um foco); data e hora em UTC. Licença: dados abertos do INPE, com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/inpe-focos-7d.md",
-      "icon": "point_layer",
-      "params": "{}"
-    },
-    {
-      "id": "inpe-focos-mes",
-      "label": "Focos de calor: mês corrente (INPE)",
-      "help": "Focos de calor do mês corrente (INPE): os focos de calor do mês corrente (Programa Queimadas do INPE). Fonte: INPE, Programa Queimadas, focos de calor do mês corrente (Sisfogo, IBAMA/PAMGIA). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Um foco é um pixel quente, não um incêndio: um fogo grande dá vários focos, e um pequeno ou sob nuvem pode não aparecer. A posição tem erro de até centenas de metros. Período: do dia 1º do mês até agora. Resolução ou escala: pontos (o centro do pixel do satélite: 375 m a 4 km, conforme o sensor). Unidades: sem unidade (cada ponto é um foco); data e hora em UTC. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/inpe-focos-mes.md",
-      "icon": "point_layer",
-      "params": "{}"
-    },
-    {
       "id": "aneel-uhe",
       "label": "Usinas hidrelétricas (UHE, ANEEL)",
       "help": "Usinas hidrelétricas (ANEEL): as usinas hidrelétricas (UHE, acima de 50 MW) do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL). Fonte: ANEEL, SIGEL, Usinas Hidrelétricas - UHE. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Só no app desktop: o servidor não aceita pedidos do app web. Cuidados: Cadastro da ANEEL: a posição é a da usina ou do eixo da barragem informada pelo empreendedor. Inclui usinas em construção e outorgadas, conforme a fase. Período: base do SIGEL na data do pedido. Resolução ou escala: pontos. Unidades: potência em kW ou MW. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/aneel-uhe.md",
@@ -2116,9 +2095,31 @@
       ]
     },
     {
+      "id": "inpe-focos",
+      "label": "Focos de calor (INPE)",
+      "help": "Os focos de calor do INPE (Programa Queimadas) no período escolhido na janela do comando: as últimas 48 horas e os últimos 7 dias (BDQueimadas, TerraBrasilis, mesmo na virada do mês, mas nos primeiros dias do ano só os de janeiro) ou o mês corrente (os arquivos diários do servidor de dados do INPE). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Para outras datas dos últimos 30 dias, mais ou menos, o comando Focos de calor: período. Antes eram os comandos inpe-focos-48h, inpe-focos-7d e inpe-focos-mes. Período: as últimas 48 horas ou os 7 dias até o último foco que o INPE guarda, mesmo na virada do mês (nos primeiros dias do ano, só os de janeiro); ou do dia 1º do mês até agora. Resolução ou escala: pontos (o centro do pixel do satélite: 375 m a 4 km, conforme o sensor). Unidades: sem unidade (cada ponto é um foco); data e hora em UTC. Licença: dados abertos do INPE, com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/inpe-focos.md",
+      "icon": "point_layer",
+      "params": "{\"periodo\"?: \"48h\" (padrão) | \"7d\" | \"mes\"}",
+      "form": [
+        {
+          "name": "periodo",
+          "label": "Período",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Últimas 48 horas",
+            "Últimos 7 dias",
+            "Mês corrente"
+          ],
+          "default": "Últimas 48 horas",
+          "help": "As últimas 48 horas, os últimos 7 dias ou o mês corrente."
+        }
+      ]
+    },
+    {
       "id": "inpe-focos-periodo",
       "label": "Focos de calor: período (INPE)",
-      "help": "Os focos de calor do INPE de uma data a outra (dia/mês/ano) do mês corrente (UTC): INPE, Programa Queimadas (Sisfogo, IBAMA/PAMGIA). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Os dias vêm da janela do comando; num RustGIS sem janelas de plugin, o mês corrente inteiro. Período: os dias escolhidos, dentro do mês corrente (UTC). Resolução ou escala: pontos (o centro do pixel do satélite: 375 m a 4 km, conforme o sensor). Unidades: sem unidade (cada ponto é um foco); data e hora em UTC. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/inpe-focos-periodo.md",
+      "help": "Os focos de calor do INPE de uma data a outra (dia/mês/ano, UTC) dos últimos 30 dias, mais ou menos: INPE, Programa Queimadas, pelos arquivos diários do servidor de dados do INPE; um dia sozinho é o dia do mês corrente. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Os dias vêm da janela do comando; num RustGIS sem janelas de plugin, o mês corrente inteiro. Período: os dias escolhidos (UTC), entre os que o INPE ainda guarda nos arquivos diários (cerca de 30 dias). Resolução ou escala: pontos (o centro do pixel do satélite: 375 m a 4 km, conforme o sensor). Unidades: sem unidade (cada ponto é um foco); data e hora em UTC. Licença: dados abertos do INPE, com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/inpe-focos-periodo.md",
       "icon": "time_slider",
       "params": "{\"de\"?: \"dd/mm/aaaa\" ou o dia do mês (1 a 31), \"ate\"?: \"dd/mm/aaaa\" ou o dia do mês (padrão: o mês corrente inteiro)}",
       "form": [
@@ -2126,13 +2127,13 @@
           "name": "de",
           "label": "De",
           "kind": "text",
-          "help": "O primeiro dia, dd/mm/aaaa, do mês corrente: o serviço só guarda o mês corrente. Vazio: o dia 1."
+          "help": "O primeiro dia, dd/mm/aaaa, dos últimos 30 dias, mais ou menos (o INPE só guarda esses), ou só o dia do mês corrente. Vazio: o dia 1º do mês do fim."
         },
         {
           "name": "ate",
           "label": "Até",
           "kind": "text",
-          "help": "O último dia, dd/mm/aaaa, do mês corrente. Vazio: o último dia com focos."
+          "help": "O último dia, dd/mm/aaaa, ou só o dia do mês corrente. Vazio: o último arquivo do INPE, o de hoje (UTC), que ainda vai crescer."
         }
       ]
     },
@@ -3886,6 +3887,85 @@
       ]
     },
     {
+      "id": "servidores-inde",
+      "label": "Servidores de mapas da INDE",
+      "help": "Salva os servidores de mapas (WMS) da Infraestrutura Nacional de Dados Espaciais nas fontes de dados do RustGIS (painel Data Sources, em Saved): os de 59 órgãos federais, estaduais e municipais e universidades, do IBGE, do ICMBio, da Embrapa, da ANA, do SGB, da FUNAI, da Marinha e outros. Abra um servidor no painel para ver as camadas dele e adicioná-las ao mapa. Não traz camada por si; as camadas vêm como imagens, só para ver, e alguns servidores demoram para responder. Período: o de cada camada, como o órgão a publica; lista de servidores conferida em 08/12/2026. Resolução ou escala: a de cada camada (de 1:1.000.000 a cadastros municipais). Unidades: sem unidade: imagens dos mapas. Licença: a de cada órgão; em geral dados abertos do governo, sem licença declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/servidores-inde.md",
+      "icon": "map",
+      "params": "{\"orgao\"?: a sigla do órgão (IBGE, ICMBio, Embrapa...) ou vazio para todos}",
+      "form": [
+        {
+          "name": "orgao",
+          "label": "Servidor",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Todos os servidores",
+            "ANA: Agência Nacional de Águas e Saneamento Básico",
+            "ANATEL: Agência Nacional de Telecomunicações",
+            "ANM: Agência Nacional de Mineração",
+            "ANP: Agência Nacional do Petróleo, Gás Natural e Biocombustíveis",
+            "ANTT: Agência Nacional de Transportes Terrestres",
+            "BNDES: Banco Nacional de Desenvolvimento Econômico e Social",
+            "Censipam: Centro Gestor e Operacional do Sistema de Proteção da Amazônia",
+            "SGB (CPRM): Serviço Geológico do Brasil",
+            "DNIT: Departamento Nacional de Infraestrutura de Transportes",
+            "EB/DSG: Diretoria de Serviço Geográfico do Exército Brasileiro",
+            "Embrapa: Empresa Brasileira de Pesquisa Agropecuária",
+            "EPE: Empresa de Pesquisa Energética",
+            "FAB/COMAE: Comando de Operações Aeroespaciais",
+            "FUNAI: Fundação Nacional dos Povos Indígenas",
+            "FUNAI/CMR: Centro de Monitoramento Remoto da Funai",
+            "IBAMA: Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis",
+            "IBGE: Instituto Brasileiro de Geografia e Estatística",
+            "IBGE/Censo 2022: Censo Demográfico 2022",
+            "IBGE/ODS: Objetivos de Desenvolvimento Sustentável",
+            "ICA: Instituto de Cartografia Aeronáutica",
+            "ICMBio: Instituto Chico Mendes de Conservação da Biodiversidade",
+            "IPHAN: Instituto do Patrimônio Histórico e Artístico Nacional",
+            "MAPA: Ministério da Agricultura e Pecuária",
+            "MB/COMPAAz: Comando de Operações Marítimas e Proteção da Amazônia Azul",
+            "MB/DHN: Diretoria de Hidrografia e Navegação",
+            "MB/DPC: Diretoria de Portos e Costas",
+            "MB/DPHDM: Diretoria do Patrimônio Histórico e Documentação da Marinha",
+            "MB/PEM: Planejamento Espacial Marinho",
+            "MDIC: Ministério do Desenvolvimento, Indústria, Comércio e Serviços",
+            "MMA: Ministério do Meio Ambiente e Mudança do Clima",
+            "MPO: Ministério do Planejamento e Orçamento",
+            "MPA: Ministério da Pesca e Aquicultura",
+            "MT: Ministério dos Transportes",
+            "MTur: Ministério do Turismo",
+            "PGGM: Programa de Geologia e Geofísica Marinha",
+            "SPM: Secretaria de Políticas para as Mulheres",
+            "SPU: Secretaria do Patrimônio da União",
+            "VALEC: Engenharia, Construções e Ferrovias S.A.",
+            "IDE-DF: Governo do Distrito Federal",
+            "IDE-Sisema (MG): Sistema Estadual de Meio Ambiente e Recursos Hídricos de Minas Gerais",
+            "DataGeo (SP): Infraestrutura de Dados Espaciais Ambientais do Estado de São Paulo",
+            "IEDE-FJP (MG): Infraestrutura Estadual de Dados Espaciais, Fundação João Pinheiro",
+            "IEDE (RS): Infraestrutura Estadual de Dados Espaciais do Rio Grande do Sul",
+            "INEA (RJ): Instituto Estadual do Ambiente do Rio de Janeiro",
+            "PRODEMGE (MG): Companhia de Tecnologia da Informação do Estado de Minas Gerais",
+            "SEMACE (CE): Superintendência Estadual do Meio Ambiente do Ceará",
+            "FMADS (SC): Fundação Municipal do Meio Ambiente de São José",
+            "IPLANFOR (CE): Instituto de Planejamento de Fortaleza",
+            "SEFIN (CE): Secretaria Municipal das Finanças de Fortaleza",
+            "PRODATER (PI): Empresa Teresinense de Processamento de Dados",
+            "Belo Horizonte (MG): Prefeitura de Belo Horizonte",
+            "Cabo Frio (RJ): Prefeitura de Cabo Frio",
+            "Juazeiro do Norte (CE): Prefeitura de Juazeiro do Norte",
+            "GeoSampa (SP): Prefeitura de São Paulo, mapas vetoriais",
+            "GeoSampa raster (SP): Prefeitura de São Paulo, imagens e ortofotos",
+            "Santo André (SP): Prefeitura de Santo André",
+            "IFPI: Instituto Federal do Piauí, campus Teresina",
+            "UFABC: Universidade Federal do ABC",
+            "UNILA: Universidade Federal da Integração Latino-Americana"
+          ],
+          "default": "Todos os servidores",
+          "help": "Todos os servidores da INDE, ou só o de um órgão."
+        }
+      ]
+    },
+    {
       "id": "sgb-sismos",
       "label": "Sismos (SGB, 1720 a 2013)",
       "help": "Os sismos do catálogo do SGB na área, de 1720 a 2013: a data, a magnitude, a profundidade, a intensidade e a localidade, coloridos pela magnitude, sem os de fora do Brasil sentidos aqui (a categoria E do catálogo, que os põe na cidade onde foram sentidos com a magnitude da origem). O SGB não aceita o recorte no pedido e corta as respostas em 1.000: o RustGIS baixa o catálogo do Brasil em partes, e o comando continua sozinho quando elas chegam. O boletim atual é o da Rede Sismográfica Brasileira (USP). Período: de 1720 a 2013. Resolução ou escala: pontos: o epicentro, com o erro de localização (os antigos, deduzidos dos relatos). Unidades: magnitude (escala do catálogo, campo magnitude_num); km (PROFUNDIDADE); IO, a intensidade Mercalli no epicentro. Licença: dados abertos do SGB; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-sismos.md",
@@ -4861,7 +4941,8 @@
             "menu": "Cartografia",
             "icon": "map",
             "items": [
-              "cartas-exercito"
+              "cartas-exercito",
+              "servidores-inde"
             ]
           },
           {
@@ -5307,9 +5388,7 @@
             "menu": "Queimadas",
             "icon": "locate",
             "items": [
-              "inpe-focos-48h",
-              "inpe-focos-7d",
-              "inpe-focos-mes",
+              "inpe-focos",
               "inpe-focos-periodo",
               "area-queimada",
               "risco-fogo",

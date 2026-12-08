@@ -33,6 +33,7 @@ use crate::era5;
 use crate::esri_lulc;
 use crate::estilo;
 use crate::extensoes;
+use crate::focos_csv;
 use crate::forty;
 use crate::gaez;
 use crate::gba;
@@ -178,6 +179,7 @@ fn devolver_estilos() {
 /// MapBiomas.
 const SEM_RECORTE: &[&str] = &[
     "painel",
+    "servidores-inde",
     "escolher-area",
     "area-municipio",
     "area-selecao",
@@ -262,10 +264,17 @@ fn executar_comando(req: Request) -> Result<Value, String> {
             f => return Err(format!("fonte '{f}': use prodes ou gfw")),
         }
     }
-    let id_do_tema = if req.id == "prodes" { prodes_do_bioma(&req)? } else { req.id.as_str() };
+    let id_do_tema = match req.id.as_str() {
+        "prodes" => prodes_do_bioma(&req)?,
+        "inpe-focos" => focos_do_periodo(&req)?,
+        id => id,
+    };
     if let Some(t) = TEMAS.iter().find(|t| t.id == id_do_tema && crate::comando_do_tema(t.id) == req.id) {
         if t.id == FOCOS_7_DIAS {
             return focos_7_dias(t);
+        }
+        if t.id == FOCOS_DO_MES {
+            return focos_do_mes(t);
         }
         let r = tema(t)?;
         if t.id == aqueduct::TEMA && !estilo::esperando(&r) {
@@ -388,6 +397,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "sgb-sismos" => sismos_sgb(),
         "sgb-gama-magneto" => mapa_geofisico_sgb(&req),
         "cartas-exercito" => cartas_do_exercito(&req),
+        "servidores-inde" => servidores_da_inde(&req),
         "vazao-estacoes" => vazao_nas_estacoes(),
         "cemaden-chuva" => chuva_cemaden(),
         "cemaden-alertas" => alertas_cemaden(),
@@ -407,8 +417,8 @@ fn executar_comando(req: Request) -> Result<Value, String> {
     }
 }
 
-/// O comando e o parâmetro que fazem agora o que o comando `id` de antes da 0.1.84 fazia (o
-/// RustGIS aceita até 256 comandos por plugin, e as famílias viraram um comando com a escolha na
+/// O comando e o parâmetro que fazem agora o que o comando `id` de antes fazia, desde a 0.1.84 e a
+/// 0.1.93 (o RustGIS aceita até 256 comandos por plugin, e as famílias viraram um comando com a escolha na
 /// janela): um script com o id antigo recebe o novo no erro.
 fn comando_que_mudou(id: &str) -> Option<&'static str> {
     Some(match id {
@@ -428,6 +438,9 @@ fn comando_que_mudou(id: &str) -> Option<&'static str> {
         "prodes-mata-atlantica" => "prodes com bioma mata-atlantica",
         "prodes-pantanal" => "prodes com bioma pantanal",
         "prodes-pampa" => "prodes com bioma pampa",
+        "inpe-focos-48h" => "inpe-focos com periodo 48h",
+        "inpe-focos-7d" => "inpe-focos com periodo 7d",
+        "inpe-focos-mes" => "inpe-focos com periodo mes",
         _ => return None,
     })
 }
@@ -488,6 +501,22 @@ fn prodes_do_bioma(req: &Request) -> Result<&'static str, String> {
         .find(|(v, _)| *v == b)
         .map(|(_, t)| *t)
         .ok_or_else(|| format!("bioma '{b}': use amazonia, cerrado, caatinga, mata-atlantica, pantanal ou pampa"))
+}
+
+/// Os períodos do comando `inpe-focos` e o tema do catálogo de cada um.
+const PERIODOS_FOCOS: [(&str, &str); 3] = [("48h", "inpe-focos-48h"), ("7d", "inpe-focos-7d"), ("mes", "inpe-focos-mes")];
+
+/// O tema dos focos de calor do período do comando `inpe-focos` (padrão: as últimas 48 horas).
+fn focos_do_periodo(req: &Request) -> Result<&'static str, String> {
+    let p = req.str("periodo").map(str::trim).unwrap_or_default();
+    if p.is_empty() {
+        return Ok(PERIODOS_FOCOS[0].1);
+    }
+    PERIODOS_FOCOS
+        .iter()
+        .find(|(v, _)| *v == p)
+        .map(|(_, t)| *t)
+        .ok_or_else(|| format!("periodo '{p}': use 48h, 7d ou mes (para outras datas dos últimos 30 dias, o comando inpe-focos-periodo)"))
 }
 
 rustgis_plugin::export!(handle);
@@ -1256,6 +1285,9 @@ const TENTATIVAS: usize = 8;
 /// no servidor ruim num dos dois. Por isso, depois de uma falha, as capacidades vêm à parte
 /// (`host.fetch`) e vão no `text`: cada tentativa passa a ser um pedido só.
 fn trazer(t: &Tema, nome: &str, c: [f64; 4]) -> Result<Value, String> {
+    if t.tipo == "csv" {
+        return Err(format!("{}: o tema vem de arquivos, por um comando próprio, e não de um serviço", t.id));
+    }
     let mut p = json!({"url": t.servico, "type": t.tipo, "layer": t.camada, "name": nome, "bbox": c});
     // Um servidor `https` que anuncia o próprio endereço em `http` (a ANP): o erro cita esse
     // endereço, e as capacidades corrigidas resolvem.
@@ -1482,7 +1514,6 @@ fn concluir(t: &Tema, lidas: u64, area: bool, na_area: bool) -> Result<Value, St
     if !na_area {
         let onde = if area { "no retângulo da área" } else { onde };
         avisar(&format!("{nome}: {} {onde} ({})", feicoes(lidas), t.fonte));
-        data_legivel(t, &nome);
         return Ok(json!({"layer": nome, "features": lidas, "clipped": false}));
     }
     // Sem "output": para um plugin, o RustGIS conta essa chave como um arquivo e pede a
@@ -1512,105 +1543,257 @@ fn concluir(t: &Tema, lidas: u64, area: bool, na_area: bool) -> Result<Value, St
                 if ficaram == Some(1) { "recortada" } else { "recortadas" },
                 t.fonte
             ));
-            data_legivel(t, &nome);
             Ok(json!({"layer": nome, "read": lidas, "features": ficaram, "clipped": true}))
         }
     }
 }
 
-/// O endereço que pede ao serviço dos focos o instante do último foco (o maior `datetime_gmt`).
-fn url_do_ultimo_foco(t: &Tema) -> String {
-    let estatistica = r#"[{"statisticType":"max","onStatisticField":"datetime_gmt","outStatisticFieldName":"ultimo"}]"#;
-    format!("{}/{}/query?where=1%3D1&outStatistics={}&f=json", t.servico, t.camada, crate::escapar(estatistica))
-}
-
-/// O mês corrente dos focos: o do último foco que o serviço guarda (o plugin não tem relógio).
-/// `Ok(None)` quando o serviço não tem foco nenhum (o começo de um mês); `Err` com o pedido
-/// pendente no app web, onde a resposta chega depois.
-fn mes_dos_focos(t: &Tema) -> Result<Result<Option<Data>, Value>, String> {
-    let r = match buscar(&[url_do_ultimo_foco(t)])? {
-        Ok(r) => r,
-        Err(p) => return Ok(Err(p)),
-    };
-    let json = r.first().and_then(|r| r.get("json"));
-    if let Some(e) = json.and_then(|j| j.get("error")) {
-        return Err(format!("{}: {}", t.fonte, e["message"].as_str().unwrap_or("o serviço respondeu com um erro")));
+/// Os dias que o servidor de dados do INPE tem ([`focos_csv`]), pela lista da pasta: os dos
+/// últimos 30 dias, mais ou menos, até hoje (UTC). `Err` com o pedido pendente.
+fn dias_dos_focos() -> Result<Result<Vec<Data>, Value>, String> {
+    let r = host::call("host.fetch", json!({"url": focos_csv::PASTA, "json": false}))?;
+    if r.get("pending").and_then(Value::as_bool) == Some(true) {
+        return Ok(Err(r));
     }
-    Ok(Ok(json.and_then(|j| j["features"][0]["attributes"]["ultimo"].as_i64()).map(Data::de_milissegundos)))
+    let dias = focos_csv::dias_da_lista(r["text"].as_str().unwrap_or_default());
+    if dias.is_empty() {
+        return Err(format!("{}: a lista dos arquivos diários não veio; tente de novo daqui a pouco", focos_csv::FONTE));
+    }
+    Ok(Ok(dias))
 }
 
-/// Os focos de calor do INPE de um período do mês corrente (UTC, os dois dias incluídos): `de` e
-/// `ate` como "dd/mm/aaaa" ou como o dia do mês (1 a 31); sem eles, o mês inteiro. Por enquanto só
-/// por script: o RustGIS não abre uma janela de parâmetros para um comando de plugin, e as datas
-/// no painel Área de trabalho confundiam (ficavam fora do lugar). O serviço do IBAMA só
-/// guarda o mês corrente, o do último foco. É o tema do mês corrente com outro filtro e outro
-/// nome, um por período, para que dois períodos fiquem lado a lado no mapa.
-fn focos_no_periodo(req: &Request) -> Result<Value, String> {
-    let mes = TEMAS.iter().find(|t| t.id == "inpe-focos-mes").ok_or("o catálogo não tem os focos do mês corrente")?;
-    let ultimo = match mes_dos_focos(mes)? {
-        Ok(u) => u,
+/// Os focos de calor do mês corrente (o do último arquivo diário do INPE): os dias de 1º até hoje.
+fn focos_do_mes(t: &Tema) -> Result<Value, String> {
+    if let Some(r) = ja_no_mapa(&t.camada_no_mapa(), t.recorta)? {
+        return Ok(r);
+    }
+    let dias = match dias_dos_focos()? {
+        Ok(d) => d,
         Err(p) => return Ok(p),
     };
-    // Um dia do período: uma data dd/mm/aaaa (do mês corrente) ou o dia do mês.
-    let dia = |param: &str, padrao: u32| -> Result<u32, String> {
+    let ultimo = *dias.last().expect("dias_dos_focos não devolve uma lista vazia");
+    let do_mes: Vec<Data> = dias.into_iter().filter(|d| (d.ano, d.mes) == (ultimo.ano, ultimo.mes)).collect();
+    if do_mes[0].dia > 1 {
+        avisar(&format!(
+            "{}: os focos antes de {} não estão mais nos arquivos diários do INPE e ficam de fora",
+            t.camada_no_mapa(),
+            do_mes[0].texto()
+        ));
+    }
+    focos_dos_arquivos(t, &do_mes)
+}
+
+/// Quantos arquivos diários o comando pede numa rodada: o RustGIS recusa o 17º download na fila.
+const DOWNLOADS_POR_RODADA: usize = 16;
+
+/// Os focos de calor dos arquivos diários do INPE dos dias `dias` ([`focos_csv`]), numa camada
+/// do tema `t`. O RustGIS lê cada arquivo (`layer.addUrl`, todos na mesma rodada: clicado, o
+/// comando roda de novo quando chegam), recorta cada um pelo retângulo da área e junta os
+/// pedaços; o caminho de sempre ([`concluir`]) recorta pela área e avisa.
+fn focos_dos_arquivos(t: &Tema, dias: &[Data]) -> Result<Value, String> {
+    let (c, area) = retangulo()?;
+    let na_area = area && t.recorta;
+    let nome = t.camada_no_mapa();
+    let bruto = format!("{nome} (sem recorte)");
+    let ja = nomes()?;
+    let (mut pendente, mut pedidos, mut faltaram, mut partes) = (None, 0, Vec::new(), Vec::new());
+    for d in dias {
+        let parte = focos_csv::nome_da_parte(*d);
+        if !ja.contains(&parte) {
+            if pedidos == DOWNLOADS_POR_RODADA {
+                // O resto vem na rodada seguinte, quando os que estão na fila tiverem chegado.
+                continue;
+            }
+            let pedido =
+                json!({"url": focos_csv::url_do_dia(*d), "name": parte, "x": "lon", "y": "lat", "crs": "EPSG:4326", "zoom": false});
+            match host::run("layer.addUrl", pedido) {
+                // Um RustGIS mais antigo responde `request` ou `downloading` e põe a camada no mapa
+                // quando ela chega, sem rodar o comando de novo: o dia fica para a próxima vez.
+                Ok(r)
+                    if r.get("pending").and_then(Value::as_bool) == Some(true)
+                        || r.get("request").is_some()
+                        || r.get("downloading").is_some() =>
+                {
+                    pendente = Some(r);
+                    pedidos += 1;
+                    continue;
+                }
+                Ok(_) => {}
+                Err(e) => {
+                    host::log(&format!("focos de {}: {e}", d.texto()));
+                    faltaram.push(d.texto());
+                    continue;
+                }
+            }
+        }
+        partes.push(parte);
+    }
+    if let Some(p) = pendente {
+        let falta = dias.len() - partes.len() - faltaram.len();
+        if falta > pedidos {
+            avisar(&format!(
+                "{nome}: baixando os focos de {pedidos} dos {falta} dias que faltam (o RustGIS baixa até {DOWNLOADS_POR_RODADA} de cada vez); os outros vêm em seguida"
+            ));
+        } else {
+            avisar(&format!("{nome}: baixando os focos de {pedidos} dia(s) do INPE; a camada vem quando chegarem"));
+        }
+        return Ok(p);
+    }
+    if partes.is_empty() {
+        return Err(format!("{}: os arquivos diários não vieram; tente de novo daqui a pouco", focos_csv::FONTE));
+    }
+    if !faltaram.is_empty() {
+        avisar(&format!("{nome}: os focos de {} não vieram e ficam de fora ({})", faltaram.join(", "), focos_csv::FONTE));
+    }
+    // Cada dia, só o que cai no retângulo da área; os pedaços juntos viram a camada do tema.
+    let quadro = format!("{PREFIXO}Focos: retângulo da área (janela)");
+    // As de passagem que uma rodada que falhou deixou (a lista lida uma vez só: cada leitura dela
+    // gasta a cota de instruções).
+    // E os arquivos de dias que não são mais pedidos (o mês virou entre duas rodadas).
+    let dia_velho =
+        |n: &str| n.starts_with(&focos_csv::nome_da_parte_prefixo()) && n.ends_with("(janela)") && !partes.iter().any(|p| p == n);
+    let velhas: Vec<&str> = ja
+        .iter()
+        .map(String::as_str)
+        .filter(|n| *n == quadro || (n.starts_with(PREFIXO) && n.contains("(janela) (recortada)")) || dia_velho(n))
+        .collect();
+    tirar_as_de_passagem(&velhas);
+    let mut recortadas = Vec::new();
+    match recortar_e_juntar(&partes, &quadro, c, &mut recortadas) {
+        Ok(junta) => {
+            let antigas: Vec<&str> = [nome.as_str(), bruto.as_str()].into_iter().filter(|n| ja.iter().any(|h| h == n)).collect();
+            tirar_as_de_passagem(&antigas);
+            let destino = if na_area { &bruto } else { &nome };
+            host::run("layer.rename", json!({"layer": junta, "name": destino}))?;
+            juntar_campos_divididos(destino)?;
+            let lidas = feicoes_da_camada(destino)?.unwrap_or(0);
+            concluir(t, lidas, area, na_area)
+        }
+        Err(e) => {
+            // Sem deixar no mapa o retângulo e os pedaços do Brasil inteiro.
+            let mut fora: Vec<&str> = vec![&quadro];
+            fora.extend(partes.iter().map(String::as_str));
+            fora.extend(recortadas.iter().map(String::as_str));
+            let _ = remover(&fora);
+            Err(e)
+        }
+    }
+}
+
+/// Junta na camada `nome` os campos que o `merge` dividiu ([`focos_csv::campos_divididos`]): o que fica recebe
+/// os valores dos outros, que saem; se o que fica não é o do nome original, ganha esse nome como
+/// apelido.
+fn juntar_campos_divididos(nome: &str) -> Result<(), String> {
+    let camadas = host::layers()?;
+    let Some(l) = camadas.as_array().into_iter().flatten().find(|l| l["name"].as_str() == Some(nome)) else { return Ok(()) };
+    let campos: Vec<(String, String)> = l["fields"].as_array().into_iter().flatten().filter_map(focos_csv::campo_e_tipo).collect();
+    for (fica, outros) in focos_csv::campos_divididos(&campos) {
+        let todos: Vec<String> = std::iter::once(&fica).chain(&outros).map(|n| format!("\"{n}\"")).collect();
+        host::run("edit.calculateField", json!({"layer": nome, "field": fica, "expression": format!("coalesce({})", todos.join(", "))}))?;
+        for o in &outros {
+            host::run("edit.deleteField", json!({"layer": nome, "field": o}))?;
+        }
+        let base = std::iter::once(&fica).chain(&outros).min_by_key(|n| n.len()).expect("o grupo tem campos");
+        if *base != fica {
+            host::run("edit.fieldAlias", json!({"layer": nome, "field": fica, "alias": base}))?;
+        }
+    }
+    Ok(())
+}
+
+/// Recorta as camadas `partes` pelo retângulo `c` e junta os recortes: devolve a camada que ficou
+/// (o id do merge ou o nome do único recorte). Os recortes já renomeados ficam em `recortadas`,
+/// para que um erro no meio não os deixe no mapa.
+fn recortar_e_juntar(partes: &[String], quadro: &str, c: [f64; 4], recortadas: &mut Vec<String>) -> Result<Value, String> {
+    host::run(
+        "layer.addDataText",
+        json!({"fileName": "retangulo.geojson", "text": focos_csv::retangulo_geojson(c), "name": quadro, "zoom": false}),
+    )?;
+    for p in partes {
+        let r = host::run("gp.run", json!({"tool": "clip", "params": {"input": p, "clip": quadro}}))?;
+        let id = r.get("layer").cloned().ok_or("o clip não disse a camada que fez")?;
+        tirar_as_de_passagem(&[p.as_str()]);
+        // O `merge` pede as camadas pelo nome; sem o "output" do clip, que pediria a permissão
+        // `files`, ela é renomeada.
+        let recortada = format!("{p} (recortada)");
+        if let Err(e) = host::run("layer.rename", json!({"layer": id, "name": recortada})) {
+            let _ = host::run("layer.remove", json!({"layer": [id]}));
+            return Err(e);
+        }
+        recortadas.push(recortada);
+    }
+    tirar_as_de_passagem(&[quadro]);
+    if recortadas.len() == 1 {
+        return Ok(json!(recortadas[0]));
+    }
+    let r = host::run("gp.run", json!({"tool": "merge", "params": {"inputs": recortadas, "attributes": true}}))?;
+    let id = r.get("layer").cloned().ok_or("o merge não disse a camada que fez")?;
+    let soltas: Vec<&str> = recortadas.iter().map(String::as_str).collect();
+    tirar_as_de_passagem(&soltas);
+    recortadas.clear();
+    Ok(id)
+}
+
+/// Os focos de calor do INPE de um período (UTC, os dois dias incluídos): `de` e `ate` como
+/// "dd/mm/aaaa" ou como o dia do mês corrente (1 a 31); sem eles, o mês corrente inteiro. Vêm dos
+/// arquivos diários ([`focos_csv`]), que guardam os últimos 30 dias, mais ou menos. É o tema do
+/// mês corrente com outro nome, um por período, para que dois períodos fiquem lado a lado no mapa.
+fn focos_no_periodo(req: &Request) -> Result<Value, String> {
+    let mes = TEMAS.iter().find(|t| t.id == FOCOS_DO_MES).ok_or("o catálogo não tem os focos do mês corrente")?;
+    let dias = match dias_dos_focos()? {
+        Ok(d) => d,
+        Err(p) => return Ok(p),
+    };
+    let (primeiro, ultimo) = (dias[0], *dias.last().expect("dias_dos_focos não devolve uma lista vazia"));
+    // Um dia do período: uma data dd/mm/aaaa ou o dia do mês corrente.
+    let dia = |param: &str, padrao: u32| -> Result<Data, String> {
         if let Some(texto) = req.params.get(param).and_then(Value::as_str) {
-            let d =
-                Data::ler(texto).ok_or_else(|| format!("\"{param}\": \"{texto}\" não é uma data dia/mês/ano válida (como 01/11/2026)"))?;
-            return match ultimo {
-                Some(u) if (d.ano, d.mes) == (u.ano, u.mes) => Ok(d.dia),
-                Some(u) => Err(format!(
-                    "{}: o serviço só guarda os focos do mês corrente ({:02}/{}); escolha uma data de {} a {}",
-                    d.texto(),
-                    u.mes,
-                    u.ano,
-                    Data { dia: 1, ..u }.texto(),
-                    u.texto()
-                )),
-                None => Err("o serviço ainda não tem focos neste mês".into()),
-            };
+            return Data::ler(texto).ok_or_else(|| format!("\"{param}\": \"{texto}\" não é uma data dia/mês/ano válida (como 01/11/2026)"));
         }
         let d = req.f64(param).unwrap_or(f64::from(padrao));
         if d.fract() != 0.0 || !(1.0..=31.0).contains(&d) {
             return Err(format!("o dia do período é dia/mês/ano ou um número inteiro de 1 a 31, não {d}"));
         }
-        Ok(d as u32)
+        Ok(Data { dia: (d as u32).min(datas::dias_no_mes(ultimo.ano, ultimo.mes)), ..ultimo })
     };
-    let fim_do_mes = ultimo.map_or(31, |u| datas::dias_no_mes(u.ano, u.mes));
-    let (de, ate) = (dia("de", 1)?, dia("ate", fim_do_mes)?.min(fim_do_mes));
+    // Sem `de`, o período começa no dia 1º do mês do fim.
+    let ate = dia("ate", ultimo.dia)?.min(ultimo);
+    let de = if req.params.get("de").is_some_and(|v| !v.is_null()) { dia("de", 1)? } else { Data { dia: 1, ..ate } };
     if de > ate {
-        let (a, b) = match ultimo {
-            Some(u) => (Data { dia: de, ..u }.texto(), Data { dia: ate, ..u }.texto()),
-            None => (format!("dia {de}"), format!("dia {ate}")),
-        };
-        return Err(format!("o período começa em {a} e termina em {b}; escolha um início antes do fim"));
+        return Err(format!("o período começa em {} e termina em {}; escolha um início antes do fim", de.texto(), ate.texto()));
     }
-    // Com o mês conhecido, o filtro e o nome levam as datas; sem ele, o dia do mês.
-    let (filtro, nome) = match ultimo {
-        Some(u) => {
-            let (a, b) = (Data { dia: de, ..u }, Data { dia: ate, ..u });
-            let filtro = format!("datetime_gmt >= DATE '{}' AND datetime_gmt < DATE '{}'", a.iso(), b.seguinte().iso());
-            let nome = if de == ate {
-                format!("Focos de calor de {} (INPE)", a.texto())
-            } else {
-                format!("Focos de calor de {} a {} (INPE)", a.texto(), b.texto())
-            };
-            (filtro, nome)
-        }
-        None => (
-            format!("EXTRACT(DAY FROM datetime_gmt) BETWEEN {de} AND {ate}"),
-            format!("Focos de calor dos dias {de} a {ate} do mês corrente (INPE)"),
-        ),
+    let pedidos: Vec<Data> = dias.into_iter().filter(|d| *d >= de && *d <= ate).collect();
+    if pedidos.is_empty() {
+        return Err(format!(
+            "de {} a {}: o INPE só guarda os arquivos diários de {} a {}; escolha datas nesse intervalo",
+            de.texto(),
+            ate.texto(),
+            primeiro.texto(),
+            ultimo.texto()
+        ));
+    }
+    if de < primeiro {
+        avisar(&format!("os focos antes de {} não estão mais nos arquivos diários do INPE e ficam de fora", primeiro.texto()));
+    }
+    // O nome diz os dias que a camada tem.
+    let de = de.max(primeiro);
+    let nome = if de == ate {
+        format!("Focos de calor de {} (INPE)", de.texto())
+    } else {
+        format!("Focos de calor de {} a {} (INPE)", de.texto(), ate.texto())
     };
     // Os textos de um tema são estáticos; os deste período ficam na memória do plugin, que é
     // pequena e é refeita com ele.
-    let (filtro, nome): (&'static str, &'static str) = (Box::leak(filtro.into_boxed_str()), Box::leak(nome.into_boxed_str()));
-    tema(&Tema { id: "inpe-focos-periodo", nome, filtro, ..*mes })
+    let nome: &'static str = Box::leak(nome.into_boxed_str());
+    let t = Tema { id: "inpe-focos-periodo", nome, ..*mes };
+    if let Some(r) = ja_no_mapa(&t.camada_no_mapa(), t.recorta)? {
+        return Ok(r);
+    }
+    focos_dos_arquivos(&t, &pedidos)
 }
 
-/// Os temas cuja data o ArcGIS manda em milissegundos desde 1970 (UTC), pelo começo do id, e o
-/// campo dela: a camada ganha `data_hora_utc`, a data e a hora em texto ("2026-11-01 20:00"). Os
-/// focos de 48 horas e de 7 dias vêm do WFS do INPE, que já manda a data em texto.
-const DATAS: &[(&str, &str)] = &[("inpe-focos-mes", "datetime_gmt"), ("inpe-focos-periodo", "datetime_gmt")];
+/// O tema dos focos do mês corrente, dos arquivos diários do INPE ([`focos_do_mes`]).
+const FOCOS_DO_MES: &str = "inpe-focos-mes";
 
 /// O tema dos focos dos últimos 7 dias.
 const FOCOS_7_DIAS: &str = "inpe-focos-7d";
@@ -1654,43 +1837,6 @@ fn focos_7_dias(t: &Tema) -> Result<Value, String> {
     // pequena e é refeita com ele.
     let filtro: &'static str = Box::leak(format!("data_hora_gmt >= '{de}'").into_boxed_str());
     tema(&Tema { filtro, ..*t })
-}
-
-/// A expressão do RustGIS que escreve os milissegundos de `campo` como "AAAA-MM-DD HH:MM" (UTC).
-/// As expressões não têm datas: o dia vem do número de dias desde 1º de março de 2000, pelo
-/// algoritmo `civil_from_days` de Howard Hinnant, que sem séculos fica simples (certo de março
-/// de 2000 ao fim de 2099, conferido dia a dia).
-pub fn expressao_data(campo: &str) -> String {
-    let dias = format!("(floor({campo} / 86400000) - 11017)");
-    let ano = format!("floor(({dias} - floor({dias} / 1460)) / 365)");
-    let no_ano = format!("({dias} - 365 * {ano} - floor({ano} / 4))");
-    let mp = format!("floor((5 * {no_ano} + 2) / 153)");
-    let dia = format!("({no_ano} - floor((153 * {mp} + 2) / 5) + 1)");
-    let mes = format!("({mp} + 3 - 12 * floor({mp} / 10))");
-    let ano = format!("(2000 + {ano} + floor({mp} / 10))");
-    let resto = format!("({campo} % 86400000)");
-    let hora = format!("floor({resto} / 3600000)");
-    let minuto = format!("floor(({resto} % 3600000) / 60000)");
-    let dois = |x: &str| format!("right('0' || to_string(to_int({x})), 2)");
-    format!(
-        "if({campo} IS NULL, NULL, to_string(to_int({ano})) || '-' || {} || '-' || {} || ' ' || {} || ':' || {})",
-        dois(&mes),
-        dois(&dia),
-        dois(&hora),
-        dois(&minuto)
-    )
-}
-
-/// Acrescenta `data_hora_utc` à camada `nome` de um tema de [`DATAS`]. Uma falha não desfaz o
-/// tema: é avisada, e a data fica só em milissegundos.
-fn data_legivel(t: &Tema, nome: &str) {
-    let Some((_, campo)) = DATAS.iter().find(|(id, _)| t.id.starts_with(id)) else { return };
-    let feito = host::run("edit.addField", json!({"layer": nome, "name": "data_hora_utc", "type": "text"})).and_then(|_| {
-        host::run("edit.calculateField", json!({"layer": nome, "field": "data_hora_utc", "expression": expressao_data(campo)}))
-    });
-    if let Err(e) = feito {
-        avisar(&format!("{nome}: a data em texto (data_hora_utc) não foi calculada ({e}); {campo} está em milissegundos desde 1970, UTC"));
-    }
 }
 
 /// Mais feições que isto num tema pedido pelo plugin num pedido só é área grande demais (o mesmo
@@ -5643,6 +5789,47 @@ fn cartas_do_exercito(req: &Request) -> Result<Value, String> {
     }
     avisar(&crate::bdgex::aviso(&nome, produto, escala, valeu));
     Ok(json!({"layer": nome, "wms": camada}))
+}
+
+/// Os servidores de mapas da INDE ([`crate::inde`]), salvos nas fontes de dados do RustGIS (o
+/// painel Data Sources), de onde o próprio RustGIS lista as camadas de cada um e as adiciona.
+fn servidores_da_inde(req: &Request) -> Result<Value, String> {
+    let escolhidos = crate::inde::escolher(req.str("orgao"))?;
+    if !tem_comando("sources.save")? {
+        return Err(
+            "este RustGIS não tem o painel Data Sources (o comando sources.save): atualize o RustGIS para salvar os servidores da INDE"
+                .into(),
+        );
+    }
+    let mut salvos = Vec::new();
+    let mut falhas = Vec::new();
+    for s in &escolhidos {
+        match host::run("sources.save", crate::inde::para_salvar(s)) {
+            Ok(_) => salvos.push(s.orgao),
+            Err(e) => falhas.push(format!("{} ({e})", s.orgao)),
+        }
+    }
+    if salvos.is_empty() {
+        return Err(format!("nenhum servidor da INDE foi salvo: {}", falhas.join("; ")));
+    }
+    let quais =
+        if salvos.len() == 1 { format!("o servidor {} foi salvo", salvos[0]) } else { format!("{} servidores foram salvos", salvos.len()) };
+    let mut texto = format!(
+        "INDE: {quais} nas fontes de dados do RustGIS (painel Data Sources, em Saved). Abra um servidor ali para ver as camadas e adicioná-las ao mapa"
+    );
+    let lentos: Vec<&str> = salvos.iter().copied().filter(|o| crate::inde::LENTOS.contains(o)).collect();
+    if !lentos.is_empty() {
+        texto.push_str(&format!(
+            ". {} {} de 17 a 60 s para listar as camadas",
+            lentos.join(", "),
+            if lentos.len() == 1 { "demora" } else { "demoram" }
+        ));
+    }
+    if !falhas.is_empty() {
+        texto.push_str(&format!("; não foram salvos: {}", falhas.join("; ")));
+    }
+    avisar(&texto);
+    Ok(json!({"saved": salvos, "failed": falhas}))
 }
 
 /// Um mapa do Brasil do SGB só para ver ([`sgb::MapaGeofisico`]): imagens do MapServer, sem os
@@ -13911,7 +14098,7 @@ mod testes_janela {
 
 #[cfg(test)]
 mod testes_das_familias {
-    use super::{BIOMAS_PRODES, comando_que_mudou};
+    use super::{BIOMAS_PRODES, PERIODOS_FOCOS, comando_que_mudou};
     use crate::{TEMAS, comando_do_tema, dialogos};
 
     /// Cada bioma do comando prodes é um tema do catálogo que só vem por ele, e a janela conhece
@@ -13926,12 +14113,25 @@ mod testes_das_familias {
         assert_eq!(comando_do_tema("solos"), "solos");
     }
 
+    /// Cada período do comando inpe-focos é um tema do catálogo que só vem por ele, e a janela
+    /// conhece os mesmos períodos.
+    #[test]
+    fn os_periodos_dos_focos_sao_temas_agrupados() {
+        for (periodo, tema) in PERIODOS_FOCOS {
+            assert!(TEMAS.iter().any(|t| t.id == tema), "{tema}");
+            assert_eq!(comando_do_tema(tema), "inpe-focos", "{tema}");
+            assert!(dialogos::PERIODOS_FOCOS.iter().any(|(_, v)| *v == periodo), "{periodo}");
+        }
+        assert_eq!(comando_do_tema("inpe-focos-periodo"), "inpe-focos-periodo");
+    }
+
     /// Um script com um id de antes da 0.1.84 recebe o comando novo no erro.
     #[test]
     fn os_ids_antigos_dizem_o_comando_novo() {
         assert_eq!(comando_que_mudou("radar-vh"), Some("radar com polarizacao VH"));
         assert_eq!(comando_que_mudou("dist-data"), Some("dist com camada data"));
         assert_eq!(comando_que_mudou("prodes-pampa"), Some("prodes com bioma pampa"));
+        assert_eq!(comando_que_mudou("inpe-focos-7d"), Some("inpe-focos com periodo 7d"));
         assert_eq!(comando_que_mudou("radar-10m"), None);
     }
 }
