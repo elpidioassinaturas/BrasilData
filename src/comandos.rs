@@ -3615,21 +3615,23 @@ fn celula_do_raster(camada: &str) -> Result<Option<f64>, String> {
 /// o próximo clique os encontra. Devolve quantos ficaram baixando.
 fn baixar_inteiros(pedidos: &[(&str, &str)], ha: &[String]) -> Result<usize, String> {
     let mut baixando = 0;
+    let sem_escala = escala_por_padrao()?;
     for (url, nome) in pedidos {
         if ha.iter().any(|h| h == nome) {
             continue;
         }
-        let a = host::run("layer.addUrl", json!({"url": url, "name": nome, "whole": true, "zoom": false}))
-            .map_err(token_recem_lido)
-            .map_err(|e| {
-                if e.starts_with("o RustGIS acabou de ler") {
-                    e
-                } else if e.contains("token") || e.contains("401") || e.contains("Earthdata") {
-                    format!("{e}. Os dados da NASA pedem o login Earthdata: Início › Dados web › NASA Earthaccess › Earthdata Login")
-                } else {
-                    e
-                }
-            })?;
+        // Os códigos das classes do DIST e a potência linear do radar e do NISAR.
+        let mut p = json!({"url": url, "name": nome, "whole": true, "zoom": false});
+        valores_guardados(&mut p, sem_escala);
+        let a = host::run("layer.addUrl", p).map_err(token_recem_lido).map_err(|e| {
+            if e.starts_with("o RustGIS acabou de ler") {
+                e
+            } else if e.contains("token") || e.contains("401") || e.contains("Earthdata") {
+                format!("{e}. Os dados da NASA pedem o login Earthdata: Início › Dados web › NASA Earthaccess › Earthdata Login")
+            } else {
+                e
+            }
+        })?;
         if a.get("pending").and_then(Value::as_bool) == Some(true) {
             baixando += 1;
         }
@@ -6693,6 +6695,8 @@ fn gedi_na_area(v: gedi::Variavel, celula: Option<f64>) -> Result<Value, String>
         if let Some(m) = gedi::celula_da_janela(c) {
             p["cellSize"] = json!(m);
         }
+        // Os centímetros guardados, que a conta passa a metros, e as marcas de sem dado.
+        valores_guardados(&mut p, escala_por_padrao()?);
         let r = host::run("layer.addUrl", p).map_err(token_recem_lido)?;
         if r.get("pending").and_then(Value::as_bool) == Some(true) {
             lendo += 1;
@@ -9328,6 +9332,9 @@ fn modis_na_area(req: &Request, p: modis::Produto) -> Result<Value, String> {
         if k > 0 {
             pedido["cellSize"] = json!(cog_global::celula_pedida(a.graus_do_nivel(k)));
         }
+        // A evapotranspiração declara a escala 0,1, que a conta do produto aplica, e as marcas
+        // de sem dado são as guardadas.
+        valores_guardados(&mut pedido, escala_por_padrao()?);
         let resposta = host::run("layer.addUrl", pedido).map_err(|e| {
             let e = e.replace(&format!("?{token}"), "");
             if falha_passageira(&e) || e.contains("timeout") || e.contains("403") {
@@ -9962,6 +9969,24 @@ fn inundacao_glofas(req: &Request) -> Result<Value, String> {
 /// Se o RustGIS tem o comando `id` com o parâmetro `param` (`info.commands`).
 fn tem_parametro(id: &str, param: &str) -> Result<bool, String> {
     Ok(parametros_do_comando(id)?.is_some_and(|p| p.contains(&format!("\"{param}\""))))
+}
+
+/// Se este RustGIS aplica, por padrão, a escala e o deslocamento que um GeoTIFF declara: o
+/// `scaled` do `layer.addUrl` (opengeos/RustGIS#3934, depois da 0.10.0). Antes dele, o raster
+/// vinha com os valores guardados no arquivo.
+fn escala_por_padrao() -> Result<bool, String> {
+    tem_parametro("layer.addUrl", "scaled")
+}
+
+/// Pede, no `layer.addUrl` de um raster `p`, os valores como o arquivo os guarda, quando o RustGIS
+/// aplicaria a escala do arquivo por padrão (`sem_escala`, de [`escala_por_padrao`]). As contas,
+/// as marcas e as faixas do plugin são sobre os valores guardados: com a escala aplicada, ela
+/// viria duas vezes (o WaPOR, o CHELSA, o MODIS e o NDVI do Copernicus a declaram). Só para
+/// raster: num vetor, o RustGIS avisa que ignorou o `scaled`.
+fn valores_guardados(p: &mut Value, sem_escala: bool) {
+    if sem_escala {
+        p["scaled"] = json!(false);
+    }
 }
 
 /// O texto dos parâmetros do comando `id` deste RustGIS (`info.commands`), se ele o tem.
@@ -11682,6 +11707,9 @@ fn pedir_janela_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Resu
         if k > 0 {
             p["cellSize"] = json!(cog_global::celula_pedida(a.graus_do_nivel(k)));
         }
+        // A conta (`divisor`, `soma`), as marcas da `limpeza` e a `faixa` são sobre os valores
+        // guardados (o WaPOR, o CHELSA e o carbono do OpenLandMap declaram escala).
+        valores_guardados(&mut p, escala_por_padrao()?);
         let r = host::run("layer.addUrl", p).map_err(|e| {
             // O app web anuncia o `bbox`, mas ainda não lê a janela de um arquivo remoto.
             if copdem::sem_janela(&e) {
@@ -12880,9 +12908,13 @@ fn metano_na_area(req: &Request) -> Result<Value, String> {
 /// leitura que ainda vem (no desktop, o comando roda de novo quando ela chega).
 fn insistir(pedido: &Value, vezes: i32, url: impl Fn(i32) -> String) -> Result<Result<i32, Value>, String> {
     let mut i = 1;
+    // O NDVI declara a escala 0,004 e o deslocamento −0,08, que a conta (`ndvi_cdse::CONTA`)
+    // aplica sobre o valor guardado, e as marcas de 251 a 255 são guardadas.
+    let sem_escala = escala_por_padrao()?;
     loop {
         let mut p = pedido.clone();
         p["url"] = json!(url(i));
+        valores_guardados(&mut p, sem_escala);
         let e = match host::run("layer.addUrl", p) {
             Ok(r) if pendente(&r) => return Ok(Err(r)),
             Ok(r) if r.get("inPlace").and_then(Value::as_bool) == Some(true) || r.get("window").is_none() => {
