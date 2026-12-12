@@ -527,44 +527,16 @@
       "params": "{}"
     },
     {
-      "id": "aneel-uhe",
-      "label": "Usinas hidrelétricas (UHE, ANEEL)",
-      "help": "Usinas hidrelétricas (ANEEL): as usinas hidrelétricas (UHE, acima de 50 MW) do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL). Fonte: ANEEL, SIGEL, Usinas Hidrelétricas - UHE. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Só no app desktop: o servidor não aceita pedidos do app web. Cuidados: Cadastro da ANEEL: a posição é a da usina ou do eixo da barragem informada pelo empreendedor. Inclui usinas em construção e outorgadas, conforme a fase. Período: base do SIGEL na data do pedido. Resolução ou escala: pontos. Unidades: potência em kW ou MW. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/aneel-uhe.md",
-      "icon": "point_layer",
+      "id": "linhas-energia",
+      "label": "Linhas de transmissão (IBGE BC250)",
+      "help": "Linhas de transmissão de energia (BC250 2025): os trechos de linhas de energia elétrica da Base Cartográfica Contínua do IBGE: quase todas linhas de transmissão de alta tensão, com o nome da linha (que costuma trazer a tensão, como LT 525 kV) quando há. Fonte: IBGE, Base Cartográfica Contínua 1:250.000 (BC250), 2025. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Escala regional: as redes de distribuição quase não estão (22 trechos no país), e o nome falta em mais da metade dos trechos. Não há campo de tensão. Traçado aproximado: não serve para localizar a linha no terreno nem a faixa de servidão. Período: BC250, edição 2025. Resolução ou escala: escala 1:250.000 (traçado da linha). Unidades: sem unidade; a tensão só aparece no nome, quando ele a traz. Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/linhas-energia.md",
+      "icon": "line_layer",
       "params": "{}"
     },
     {
-      "id": "aneel-pch",
-      "label": "Pequenas centrais hidrelétricas (PCH, ANEEL)",
-      "help": "Pequenas centrais hidrelétricas (ANEEL): as pequenas centrais hidrelétricas (PCH, de 5 a 50 MW) do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL). Fonte: ANEEL, SIGEL, Pequenas Centrais Hidrelétricas - PCH. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Só no app desktop: o servidor não aceita pedidos do app web. Cuidados: Cadastro da ANEEL: a posição é a da usina ou do eixo da barragem informada pelo empreendedor. Inclui usinas em construção e outorgadas, conforme a fase. Período: base do SIGEL na data do pedido. Resolução ou escala: pontos. Unidades: potência em kW ou MW. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/aneel-pch.md",
-      "icon": "point_layer",
-      "params": "{}"
-    },
-    {
-      "id": "aneel-cgh",
-      "label": "Centrais geradoras hidrelétricas (CGH, ANEEL)",
-      "help": "Centrais geradoras hidrelétricas (ANEEL): as centrais geradoras hidrelétricas (CGH, até 5 MW) do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL). Fonte: ANEEL, SIGEL, Centrais Geradoras Hidrelétricas - CGH. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Só no app desktop: o servidor não aceita pedidos do app web. Cuidados: Cadastro da ANEEL: a posição é a da usina ou do eixo da barragem informada pelo empreendedor. Inclui usinas em construção e outorgadas, conforme a fase. Período: base do SIGEL na data do pedido. Resolução ou escala: pontos. Unidades: potência em kW ou MW. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/aneel-cgh.md",
-      "icon": "point_layer",
-      "params": "{}"
-    },
-    {
-      "id": "aneel-eol",
-      "label": "Centrais eólicas (EOL, ANEEL)",
-      "help": "Centrais geradoras eólicas (ANEEL): as usinas eólicas (EOL) do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL). Fonte: ANEEL, SIGEL, Central Geradora Eólica - EOL. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Só no app desktop: o servidor não aceita pedidos do app web. Cuidados: Cadastro da ANEEL: a posição é a da usina ou do eixo da barragem informada pelo empreendedor. Inclui usinas em construção e outorgadas, conforme a fase. Período: base do SIGEL na data do pedido. Resolução ou escala: pontos. Unidades: potência em kW ou MW. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/aneel-eol.md",
-      "icon": "point_layer",
-      "params": "{}"
-    },
-    {
-      "id": "aneel-ufv",
-      "label": "Usinas solares (UFV, ANEEL)",
-      "help": "Centrais solares fotovoltaicas (ANEEL): as usinas solares fotovoltaicas (UFV) de geração centralizada do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL). Fonte: ANEEL, SIGEL, Centrais Geradoras Solares Fotovoltaicas - UFV. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Só no app desktop: o servidor não aceita pedidos do app web. Cuidados: Cadastro da ANEEL: a posição é a da usina ou do eixo da barragem informada pelo empreendedor. Inclui usinas em construção e outorgadas, conforme a fase. Período: base do SIGEL na data do pedido. Resolução ou escala: pontos. Unidades: potência em kW ou MW. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/aneel-ufv.md",
-      "icon": "point_layer",
-      "params": "{}"
-    },
-    {
-      "id": "aneel-ute",
-      "label": "Usinas termelétricas (UTE, ANEEL)",
-      "help": "Usinas termelétricas (ANEEL): as usinas termelétricas (UTE) do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL). Fonte: ANEEL, SIGEL, Usinas Termelétricas - UTE. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Só no app desktop: o servidor não aceita pedidos do app web. Cuidados: Cadastro da ANEEL: a posição é a da usina ou do eixo da barragem informada pelo empreendedor. Inclui usinas em construção e outorgadas, conforme a fase. Período: base do SIGEL na data do pedido. Resolução ou escala: pontos. Unidades: potência em kW ou MW. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/aneel-ute.md",
+      "id": "subestacoes",
+      "label": "Subestações de energia (IBGE BC250)",
+      "help": "Subestações de energia (BC250 2025): as subestações de transmissão e distribuição de energia elétrica da Base Cartográfica Contínua do IBGE: uns 400 pontos no país, com o nome e se estão em operação. Fonte: IBGE, Base Cartográfica Contínua 1:250.000 (BC250), 2025. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Escala regional: só as subestações maiores estão; as de distribuição das cidades quase todas faltam. Período: BC250, edição 2025. Resolução ou escala: escala 1:250.000 (um ponto por subestação). Unidades: sem unidade. Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/subestacoes.md",
       "icon": "point_layer",
       "params": "{}"
     },
@@ -656,6 +628,13 @@
       "id": "rodovias",
       "label": "Rodovias e estradas (IBGE BC250)",
       "help": "Rodovias e estradas (BC250 2025): os trechos rodoviários da Base Cartográfica Contínua do IBGE: rodovias federais, estaduais e municipais e as estradas de terra, com a jurisdição, o revestimento e a sigla (BR-120, MG-280). Fonte: IBGE, Base Cartográfica Contínua 1:250.000 (BC250), 2025. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Escala regional: faltam as ruas e boa parte das estradas vicinais (para o detalhe local, Ruas e estradas do OpenStreetMap). A jurisdição é desconhecida em metade dos trechos, quase todos estradas de terra. Com a área do Brasil, o país inteiro vem em 7 páginas (uns 125 mil trechos). Período: BC250, edição 2025. Resolução ou escala: escala 1:250.000 (eixo das rodovias). Unidades: sem unidade; número de pistas e de faixas (nrpistas, nrfaixas). Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/rodovias.md",
+      "icon": "line_layer",
+      "params": "{}"
+    },
+    {
+      "id": "ferrovias",
+      "label": "Ferrovias (IBGE BC250)",
+      "help": "Ferrovias (BC250 2025): os trechos ferroviários da Base Cartográfica Contínua do IBGE: as ferrovias de carga e de passageiros e as linhas de metrô, com a bitola, a concessionária, a jurisdição e se o trecho está em operação. São uns 30 mil km no país. Fonte: IBGE, Base Cartográfica Contínua 1:250.000 (BC250), 2025. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Escala regional: faltam os ramais curtos, os pátios e a maior parte das linhas urbanas (VLT, bondes). A concessionária está em branco em metade dos trechos, e a situação é desconhecida em uns 80. Abandonada e em construção também aparecem: filtre por operacional e situacaofisica. Período: BC250, edição 2025. Resolução ou escala: escala 1:250.000 (eixo da via). Unidades: sem unidade; número de linhas (nrlinhas) e bitola (métrica, larga ou mista). Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ferrovias.md",
       "icon": "line_layer",
       "params": "{}"
     },
@@ -1548,6 +1527,31 @@
           "label": "Data (dd/mm/aaaa)",
           "kind": "text",
           "help": "Vazio: a semana mais recente. Numa data, vale a última segunda-feira até ela."
+        }
+      ]
+    },
+    {
+      "id": "aneel-usinas",
+      "label": "Usinas de energia (ANEEL)",
+      "help": "As usinas do tipo escolhido na janela do comando, do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL, ANEEL): hidrelétricas (UHE, acima de 50 MW), pequenas centrais hidrelétricas (PCH), centrais geradoras hidrelétricas (CGH), eólicas (EOL), solares fotovoltaicas (UFV) ou termelétricas (UTE), com o nome, a potência e a fase (operação, construção, outorga). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Antes eram os comandos aneel-uhe, aneel-pch, aneel-cgh, aneel-eol, aneel-ufv e aneel-ute. Período: base do SIGEL na data do pedido. Resolução ou escala: pontos. Unidades: potência em kW ou MW. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/aneel-usinas.md",
+      "icon": "point_layer",
+      "params": "{\"tipo\"?: \"uhe\" (padrão) | \"pch\" | \"cgh\" | \"eol\" | \"ufv\" | \"ute\"}",
+      "form": [
+        {
+          "name": "tipo",
+          "label": "Tipo de usina",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Hidrelétricas (UHE)",
+            "Pequenas centrais hidrelétricas (PCH)",
+            "Centrais geradoras hidrelétricas (CGH)",
+            "Eólicas (EOL)",
+            "Solares fotovoltaicas (UFV)",
+            "Termelétricas (UTE)"
+          ],
+          "default": "Hidrelétricas (UHE)",
+          "help": "Cada tipo é uma camada do SIGEL. As hidrelétricas se dividem pelo porte: UHE acima de 50 MW, PCH de 5 a 50 MW e CGH até 5 MW."
         }
       ]
     },
@@ -4994,14 +4998,11 @@
           },
           {
             "menu": "Energia",
-            "icon": "point_layer",
+            "icon": "line_layer",
             "items": [
-              "aneel-uhe",
-              "aneel-pch",
-              "aneel-cgh",
-              "aneel-eol",
-              "aneel-ufv",
-              "aneel-ute"
+              "linhas-energia",
+              "subestacoes",
+              "aneel-usinas"
             ]
           },
           {
@@ -5022,6 +5023,7 @@
             "icon": "directions",
             "items": [
               "rodovias",
+              "ferrovias",
               "dnit-snv",
               "aeroportos",
               "portos",

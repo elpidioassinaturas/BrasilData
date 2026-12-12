@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 238 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 236 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -26,20 +26,18 @@ A ficha de cada uma das 238 camadas que os botões da aba BrasilData trazem: o q
 | [Parcelas particulares (SIGEF)](sigef-particulares.md) | Território › Cadastro fundiário | As parcelas certificadas de imóveis particulares no SIGEF. |
 | [Assentamentos e lotes (SIGEF)](sigef-assentamentos.md) | Território › Cadastro fundiário | Os assentamentos da reforma agrária e os lotes certificados no SIGEF. |
 | [Glebas públicas (SIGEF)](sigef-glebas.md) | Território › Cadastro fundiário | As glebas públicas federais certificadas no SIGEF. |
-| [Usinas hidrelétricas (ANEEL)](aneel-uhe.md) | Território › Energia | As usinas hidrelétricas (UHE, acima de 50 MW) do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL). |
-| [Pequenas centrais hidrelétricas (ANEEL)](aneel-pch.md) | Território › Energia | As pequenas centrais hidrelétricas (PCH, de 5 a 50 MW) do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL). |
-| [Centrais geradoras hidrelétricas (ANEEL)](aneel-cgh.md) | Território › Energia | As centrais geradoras hidrelétricas (CGH, até 5 MW) do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL). |
-| [Centrais geradoras eólicas (ANEEL)](aneel-eol.md) | Território › Energia | As usinas eólicas (EOL) do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL). |
-| [Centrais solares fotovoltaicas (ANEEL)](aneel-ufv.md) | Território › Energia | As usinas solares fotovoltaicas (UFV) de geração centralizada do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL). |
-| [Usinas termelétricas (ANEEL)](aneel-ute.md) | Território › Energia | As usinas termelétricas (UTE) do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL). |
+| [Usinas de energia (ANEEL)](aneel-usinas.md) | Território › Energia | As usinas de geração de energia elétrica do tipo escolhido na janela do comando, do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL, ANEEL): hidrelétricas (UHE, PCH e CGH, pelo porte), eólicas, solares fotovoltaicas e termelétricas. |
 | [Bacias sedimentares (ANP)](anp-bacias.md) | Território › Petróleo e gás | As bacias sedimentares brasileiras com interesse para petróleo e gás. |
 | [Blocos exploratórios (ANP)](anp-blocos.md) | Território › Petróleo e gás | Os blocos exploratórios concedidos ou em oferta pela ANP. |
 | [Campos de produção (ANP)](anp-campos.md) | Território › Petróleo e gás | Os campos de produção de petróleo e gás. |
 | [Poços de petróleo e gás (ANP)](anp-pocos.md) | Território › Petróleo e gás | Os poços de petróleo e gás perfurados (exploratórios e de produção). |
 | [Gasodutos de transporte (ANP)](anp-gasodutos.md) | Território › Petróleo e gás | Os gasodutos de transporte de gás natural. |
+| [Subestações de energia (BC250 2025)](subestacoes.md) | Território › Energia | As subestações de transmissão e distribuição de energia elétrica da Base Cartográfica Contínua do IBGE: uns 400 pontos no país, com o nome e se estão em operação. |
+| [Linhas de transmissão de energia (BC250 2025)](linhas-energia.md) | Território › Energia | Os trechos de linhas de energia elétrica da Base Cartográfica Contínua do IBGE: quase todas linhas de transmissão de alta tensão, com o nome da linha (que costuma trazer a tensão, como LT 525 kV) quando há. |
 | [Oleodutos de transporte (ANP)](anp-oleodutos.md) | Território › Petróleo e gás | Os oleodutos de transporte de petróleo e derivados. |
 | [Postos de combustível (ANP)](anp-postos.md) | Território › Petróleo e gás | Os postos revendedores de combustível autorizados pela ANP. |
 | [Rodovias e estradas (BC250 2025)](rodovias.md) | Território › Transportes | Os trechos rodoviários da Base Cartográfica Contínua do IBGE: rodovias federais, estaduais e municipais e as estradas de terra, com a jurisdição, o revestimento e a sigla (BR-120, MG-280). |
+| [Ferrovias (BC250 2025)](ferrovias.md) | Território › Transportes | Os trechos ferroviários da Base Cartográfica Contínua do IBGE: as ferrovias de carga e de passageiros e as linhas de metrô, com a bitola, a concessionária, a jurisdição e se o trecho está em operação. São uns 30 mil km no país. |
 | [Rodovias federais (SNV vigente, DNIT)](dnit-snv.md) | Território › Transportes | As rodovias federais do Sistema Nacional de Viação. |
 | [Amazônia Legal (IBGE 2024)](amazonia-legal.md) | Território › Recortes especiais | A Amazônia Legal, a região de atuação da SUDAM definida em lei (os estados do Norte, Mato Grosso e parte do Maranhão). |
 | [Semiárido (IBGE 2025)](semiarido.md) | Território › Recortes especiais | O Semiárido brasileiro, na delimitação da SUDENE (chuva, índice de aridez e risco de seca). |

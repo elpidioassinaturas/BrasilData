@@ -108,6 +108,8 @@ TIPOS_ENDERECOS = ["Endereços do Censo 2022 (IBGE, CNEFE)", "Lugares: comércio
 # Os períodos dos focos de calor do INPE (os mesmos de src/dialogos.rs, PERIODOS_FOCOS).
 PERIODOS_FOCOS = ["Últimas 48 horas", "Últimos 7 dias", "Mês corrente"]
 BIOMAS_PRODES = ["Amazônia Legal", "Cerrado", "Caatinga", "Mata Atlântica", "Pantanal", "Pampa"]
+# Os tipos de usina da ANEEL (os mesmos de src/dialogos.rs, TIPOS_USINAS).
+TIPOS_USINAS = ["Hidrelétricas (UHE)", "Pequenas centrais hidrelétricas (PCH)", "Centrais geradoras hidrelétricas (CGH)", "Eólicas (EOL)", "Solares fotovoltaicas (UFV)", "Termelétricas (UTE)"]
 # As escolhas do tema Tempo e clima (iguais às de src/tempo.rs).
 MODELOS_PREVISAO = ["ECMWF IFS (15 dias)", "ECMWF AIFS, de IA (15 dias)", "GFS da NOAA (16 dias)", "ICON do DWD (7 dias)", "O melhor do Open-Meteo para o lugar (16 dias)"]
 MODELOS_ENSEMBLE = ["ECMWF ENS, 51 membros (15 dias)", "ECMWF AIFS-ENS, de IA, 51 membros (15 dias)", "GEFS da NOAA, 31 membros (16 dias)"]
@@ -925,6 +927,20 @@ EM_MENUS = [
             "form": [
                 {"name": "indicador", "label": "Indicador", "kind": "choice", "required": True, "choices": INDICADORES_GRACE, "default": INDICADORES_GRACE[0], "help": "A zona das raízes fala da seca agrícola; a água subterrânea, da seca longa, nas reservas; a superfície muda em dias, com a chuva."},
                 {"name": "data", "label": "Data (dd/mm/aaaa)", "kind": "text", "help": "Vazio: a semana mais recente. Numa data, vale a última segunda-feira até ela."},
+            ],
+        },
+    ),
+    (
+        "Território",
+        "Energia",
+        {
+            "id": "aneel-usinas",
+            "label": "Usinas de energia (ANEEL)",
+            "help": "As usinas do tipo escolhido na janela do comando, do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL, ANEEL): hidrelétricas (UHE, acima de 50 MW), pequenas centrais hidrelétricas (PCH), centrais geradoras hidrelétricas (CGH), eólicas (EOL), solares fotovoltaicas (UFV) ou termelétricas (UTE), com o nome, a potência e a fase (operação, construção, outorga). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Antes eram os comandos aneel-uhe, aneel-pch, aneel-cgh, aneel-eol, aneel-ufv e aneel-ute.",
+            "icon": "point_layer",
+            "params": "{\"tipo\"?: \"uhe\" (padrão) | \"pch\" | \"cgh\" | \"eol\" | \"ufv\" | \"ute\"}",
+            "form": [
+                {"name": "tipo", "label": "Tipo de usina", "kind": "choice", "required": True, "choices": TIPOS_USINAS, "default": TIPOS_USINAS[0], "help": "Cada tipo é uma camada do SIGEL. As hidrelétricas se dividem pelo porte: UHE acima de 50 MW, PCH de 5 a 50 MW e CGH até 5 MW."},
             ],
         },
     ),
@@ -2202,6 +2218,12 @@ TEMAS_AGRUPADOS = {
     "inpe-focos-48h": "inpe-focos",
     "inpe-focos-7d": "inpe-focos",
     "inpe-focos-mes": "inpe-focos",
+    "aneel-uhe": "aneel-usinas",
+    "aneel-pch": "aneel-usinas",
+    "aneel-cgh": "aneel-usinas",
+    "aneel-eol": "aneel-usinas",
+    "aneel-ufv": "aneel-usinas",
+    "aneel-ute": "aneel-usinas",
 }
 # O RustGIS (crates/plugins/src/manifest.rs, MAX_COMMANDS) recusa um plugin com mais comandos.
 MAX_COMANDOS = 256

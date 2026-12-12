@@ -267,6 +267,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
     let id_do_tema = match req.id.as_str() {
         "prodes" => prodes_do_bioma(&req)?,
         "inpe-focos" => focos_do_periodo(&req)?,
+        "aneel-usinas" => usina_do_tipo(&req)?,
         id => id,
     };
     if let Some(t) = TEMAS.iter().find(|t| t.id == id_do_tema && crate::comando_do_tema(t.id) == req.id) {
@@ -441,6 +442,12 @@ fn comando_que_mudou(id: &str) -> Option<&'static str> {
         "inpe-focos-48h" => "inpe-focos com periodo 48h",
         "inpe-focos-7d" => "inpe-focos com periodo 7d",
         "inpe-focos-mes" => "inpe-focos com periodo mes",
+        "aneel-uhe" => "aneel-usinas com tipo uhe",
+        "aneel-pch" => "aneel-usinas com tipo pch",
+        "aneel-cgh" => "aneel-usinas com tipo cgh",
+        "aneel-eol" => "aneel-usinas com tipo eol",
+        "aneel-ufv" => "aneel-usinas com tipo ufv",
+        "aneel-ute" => "aneel-usinas com tipo ute",
         _ => return None,
     })
 }
@@ -517,6 +524,23 @@ fn focos_do_periodo(req: &Request) -> Result<&'static str, String> {
         .find(|(v, _)| *v == p)
         .map(|(_, t)| *t)
         .ok_or_else(|| format!("periodo '{p}': use 48h, 7d ou mes (para outras datas dos últimos 30 dias, o comando inpe-focos-periodo)"))
+}
+
+/// Os tipos de usina do comando `aneel-usinas` e o tema do catálogo de cada um.
+const TIPOS_USINAS: [(&str, &str); 6] =
+    [("uhe", "aneel-uhe"), ("pch", "aneel-pch"), ("cgh", "aneel-cgh"), ("eol", "aneel-eol"), ("ufv", "aneel-ufv"), ("ute", "aneel-ute")];
+
+/// O tema das usinas do tipo do comando `aneel-usinas` (padrão: as hidrelétricas, UHE).
+fn usina_do_tipo(req: &Request) -> Result<&'static str, String> {
+    let t = req.str("tipo").map(str::trim).unwrap_or_default().to_lowercase();
+    if t.is_empty() {
+        return Ok(TIPOS_USINAS[0].1);
+    }
+    TIPOS_USINAS
+        .iter()
+        .find(|(v, _)| *v == t)
+        .map(|(_, tema)| *tema)
+        .ok_or_else(|| format!("tipo '{t}': use uhe, pch, cgh, eol, ufv ou ute"))
 }
 
 rustgis_plugin::export!(handle);
@@ -1532,7 +1556,7 @@ fn concluir(t: &Tema, lidas: u64, area: bool, na_area: bool) -> Result<Value, St
     match ficaram {
         Some(0) => {
             remover(&[&nome])?;
-            avisar(&format!("{nome}: nada dentro da área ({} no retângulo; {})", feicoes(lidas), t.fonte));
+            avisar(&format!("{}: nada dentro da área ({} no retângulo; {})", nome.trim_start_matches(PREFIXO), feicoes(lidas), t.fonte));
             Ok(json!({"layer": null, "read": lidas, "features": 0, "clipped": true}))
         }
         _ => {
@@ -14130,7 +14154,7 @@ mod testes_janela {
 
 #[cfg(test)]
 mod testes_das_familias {
-    use super::{BIOMAS_PRODES, PERIODOS_FOCOS, comando_que_mudou};
+    use super::{BIOMAS_PRODES, PERIODOS_FOCOS, TIPOS_USINAS, comando_que_mudou};
     use crate::{TEMAS, comando_do_tema, dialogos};
 
     /// Cada bioma do comando prodes é um tema do catálogo que só vem por ele, e a janela conhece
@@ -14155,6 +14179,18 @@ mod testes_das_familias {
             assert!(dialogos::PERIODOS_FOCOS.iter().any(|(_, v)| *v == periodo), "{periodo}");
         }
         assert_eq!(comando_do_tema("inpe-focos-periodo"), "inpe-focos-periodo");
+    }
+
+    /// Cada tipo do comando aneel-usinas é um tema do catálogo que só vem por ele, e a janela
+    /// conhece os mesmos tipos.
+    #[test]
+    fn os_tipos_de_usina_sao_temas_agrupados() {
+        for (tipo, tema) in TIPOS_USINAS {
+            assert!(TEMAS.iter().any(|t| t.id == tema), "{tema}");
+            assert_eq!(comando_do_tema(tema), "aneel-usinas", "{tema}");
+            assert!(dialogos::TIPOS_USINAS.iter().any(|(_, v)| *v == tipo), "{tipo}");
+            assert!(comando_que_mudou(tema).is_some_and(|c| c.ends_with(tipo)), "{tema}");
+        }
     }
 
     /// Um script com um id de antes da 0.1.84 recebe o comando novo no erro.
