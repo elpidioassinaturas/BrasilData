@@ -1,12 +1,12 @@
-# Centrais geradoras eólicas (ANEEL)
+# Usinas de energia (ANEEL)
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-As usinas eólicas (EOL) do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL).
+As usinas de geração de energia elétrica do tipo escolhido na janela do comando, do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL, ANEEL): hidrelétricas (UHE, PCH e CGH, pelo porte), eólicas, solares fotovoltaicas e termelétricas.
 
-![Mapa exemplo: Centrais geradoras eólicas (ANEEL) em João Câmara (RN)](aneel-eol.png)
+![Mapa exemplo: Usinas de energia (ANEEL) em Zona da Mata (MG)](aneel-usinas.png)
 
-*Mapa exemplo: João Câmara (RN), feito com o plugin.*
+*Mapa exemplo: Zona da Mata (MG), feito com o plugin.*
 
 | | |
 |---|---|
@@ -18,8 +18,8 @@ As usinas eólicas (EOL) do Sistema de Informações Georreferenciadas do Setor 
 | **Legenda** | Pontos com o nome, a potência, a fase (operação, construção...) e o rio ou o combustível. |
 | **Cuidados de uso** | Cadastro da ANEEL: a posição é a da usina ou do eixo da barragem informada pelo empreendedor. Inclui usinas em construção e outorgadas, conforme a fase. |
 | **Licença** | dados abertos; licença não declarada no serviço. |
-| **Citação** | ANEEL, SIGEL, Central Geradora Eólica - EOL. |
+| **Citação** | ANEEL, SIGEL, Camadas de download: UHE, PCH, CGH, EOL, UFV e UTE. |
 | **App desktop** | sim |
-| **App web** | não: só no app desktop (o servidor não aceita pedidos do navegador). |
+| **App web** | nao |
 
 [Todas as camadas](README.md)

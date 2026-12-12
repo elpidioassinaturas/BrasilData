@@ -107,6 +107,16 @@ pub const FONTES_DESMATAMENTO: [(&str, &str); 2] =
 /// Os períodos dos focos de calor do INPE e o `periodo` de cada um.
 pub const PERIODOS_FOCOS: [(&str, &str); 3] = [("Últimas 48 horas", "48h"), ("Últimos 7 dias", "7d"), ("Mês corrente", "mes")];
 
+/// Os tipos de usina da ANEEL (o comando `aneel-usinas`) e o `tipo` de cada um.
+pub const TIPOS_USINAS: [(&str, &str); 6] = [
+    ("Hidrelétricas (UHE)", "uhe"),
+    ("Pequenas centrais hidrelétricas (PCH)", "pch"),
+    ("Centrais geradoras hidrelétricas (CGH)", "cgh"),
+    ("Eólicas (EOL)", "eol"),
+    ("Solares fotovoltaicas (UFV)", "ufv"),
+    ("Termelétricas (UTE)", "ute"),
+];
+
 /// Os biomas do PRODES (o comando `prodes`) e o `bioma` de cada um.
 pub const BIOMAS_PRODES: [(&str, &str); 6] = [
     ("Amazônia Legal", "amazonia"),
@@ -620,6 +630,7 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("enderecos", "tipo", &TIPOS_ENDERECOS),
     ("prodes", "bioma", &BIOMAS_PRODES),
     ("inpe-focos", "periodo", &PERIODOS_FOCOS),
+    ("aneel-usinas", "tipo", &TIPOS_USINAS),
     ("radar-10m", "polarizacao", &POLARIZACOES),
     ("radar-3-meses", "polarizacao", &MEDIDAS_DO_RADAR),
     ("radar-3-meses", "periodo", &PERIODOS_DO_RADAR),
