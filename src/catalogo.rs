@@ -1500,6 +1500,23 @@ pub const TEMAS: &[Tema] = &[
         ordem: "",
     },
     Tema {
+        id: "hidrovias",
+        grupo: "Território",
+        nome: "Hidrovias (Infra S.A.)",
+        servico: "https://geo.infrasa.gov.br/server/rest/services/Hidrovias_Banco/FeatureServer",
+        tipo: "arcgis",
+        camada: "0",
+        geometria: "linha",
+        recorta: true,
+        fonte: "Infra S.A., Banco de Informações de Transportes, Hidrovias (geo.infrasa.gov.br)",
+        licenca: "não declarada no serviço",
+        filtro: "",
+        campos: "",
+        geom: "",
+        pagina: 2000,
+        ordem: "objectid",
+    },
+    Tema {
         id: "dnit-snv",
         grupo: "Território",
         nome: "Rodovias federais (SNV vigente, DNIT)",
@@ -3129,6 +3146,18 @@ pub const FICHAS: &[Ficha] = &[
         web: "sim",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ferrovias.md",
         texto: "Ferrovias (BC250 2025)\nOs trechos ferroviários da Base Cartográfica Contínua do IBGE: as ferrovias de carga e de passageiros e as linhas de metrô, com a bitola, a concessionária, a jurisdição e se o trecho está em operação. São uns 30 mil km no país.\nFonte: IBGE.\nPeríodo: BC250, edição 2025.\nResolução ou escala: escala 1:250.000 (eixo da via).\nUnidades: sem unidade; número de linhas (nrlinhas) e bitola (métrica, larga ou mista).\nLegenda: Linhas numa cor só, com a sigla da ferrovia (EF-...) e a concessionária na tabela.\nCuidados: Escala regional: faltam os ramais curtos, os pátios e a maior parte das linhas urbanas (VLT, bondes). A concessionária está em branco em metade dos trechos, e a situação é desconhecida em uns 80. Abandonada e em construção também aparecem: filtre por operacional e situacaofisica.\nLicença: uso livre com citação da fonte.\nCitação: IBGE, Base Cartográfica Contínua 1:250.000 (BC250), 2025.\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ferrovias.md",
+    },
+    Ficha {
+        id: "hidrovias",
+        o_que_e: "Os trechos de rios, canais, lagos e lagunas da rede hidroviária do Banco de Informações de Transportes da Infra S.A., com a hidrovia, o rio e a classe de navegação: navegável, navegação sazonal (só em parte do ano, na cheia) ou navegação inexpressiva. São uns 930 trechos e 68 mil km no país.",
+        periodo: "base da Infra S.A. na data do pedido",
+        resolucao: "trechos entre municípios, na escala dos mapas nacionais",
+        unidades: "extensão do trecho em km (extensao)",
+        legenda: "Linhas pela classe de navegação (cla_icacao), com o nome da hidrovia, o rio, o tipo (rio, canal, lago, eclusa...), a jurisdição e os municípios de origem e de destino do trecho.",
+        cuidados: "A classe diz se há navegação comercial, não a profundidade nem o calado: a navegação sazonal depende da cheia do ano. Os trechos são longos e seguem o rio de forma simplificada. Alguns textos do serviço vêm com acentos trocados (Baía, Concluído).",
+        web: "sim",
+        pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/hidrovias.md",
+        texto: "Hidrovias (Infra S.A.)\nOs trechos de rios, canais, lagos e lagunas da rede hidroviária do Banco de Informações de Transportes da Infra S.A., com a hidrovia, o rio e a classe de navegação: navegável, navegação sazonal (só em parte do ano, na cheia) ou navegação inexpressiva. São uns 930 trechos e 68 mil km no país.\nFonte: Infra S.A..\nPeríodo: base da Infra S.A. na data do pedido.\nResolução ou escala: trechos entre municípios, na escala dos mapas nacionais.\nUnidades: extensão do trecho em km (extensao).\nLegenda: Linhas pela classe de navegação (cla_icacao), com o nome da hidrovia, o rio, o tipo (rio, canal, lago, eclusa...), a jurisdição e os municípios de origem e de destino do trecho.\nCuidados: A classe diz se há navegação comercial, não a profundidade nem o calado: a navegação sazonal depende da cheia do ano. Os trechos são longos e seguem o rio de forma simplificada. Alguns textos do serviço vêm com acentos trocados (Baía, Concluído).\nLicença: não declarada no serviço.\nCitação: Infra S.A., Banco de Informações de Transportes, Hidrovias (geo.infrasa.gov.br).\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/hidrovias.md",
     },
     Ficha {
         id: "dnit-snv",
@@ -5054,7 +5083,7 @@ pub const FICHAS: &[Ficha] = &[
 
 /// O texto da seção Sobre (o do painel Área de trabalho): autoria, versão, licença, repositório,
 /// fontes e como contribuir.
-pub const SOBRE: &str = "BrasilData 0.1.94, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData\n\nFontes dos dados: IBGE, SGB (Serviço Geológico do Brasil), IDE-Sisema, INPE, ANA, ANP, ANEEL, INCRA, ANM, MMA, IAT, Carvalho Filho, Kuzma, FUNAI, Serviço Florestal Brasileiro, IBAMA, DNIT, ANAC, ANTAQ, MapBiomas, SEMA-DF, SEMAC-SE e SEDAM-RO, pelos serviços de cada órgão; Copernicus DEM GLO-30 (DLR e Airbus, pelo Planetary Computer); Banco Central (Pix e crédito rural); TSE; Novo CAGED (IPEA Data); Ministério da Saúde (CNES, pelo geobr do Ipea); Open-Meteo (previsão do ECMWF, da NOAA e do DWD); CHIRPS v3 (Climate Hazards Center, UCSB) e Copernicus Land Monitoring Service (pelo Copernicus Data Space).\n\nComo contribuir: sentiu falta de algum dado? Abra uma issue em https://github.com/elpidioassinaturas/BrasilData/issues com o nome do dado, o órgão que o publica, o endereço do serviço (WFS, ArcGIS REST, API ou arquivo) e para que você o usaria. Para trazer a fonte você mesmo, acrescente uma linha ao fontes.csv, rode python scripts/gerar.py e abra um pull request. Correções, avisos de serviço fora do ar e relatos de uso também são bem-vindos.";
+pub const SOBRE: &str = "BrasilData 0.1.94, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData\n\nFontes dos dados: IBGE, SGB (Serviço Geológico do Brasil), IDE-Sisema, INPE, ANA, ANP, ANEEL, INCRA, ANM, MMA, IAT, Carvalho Filho, Kuzma, FUNAI, Serviço Florestal Brasileiro, IBAMA, Infra S.A., DNIT, ANAC, ANTAQ, MapBiomas, SEMA-DF, SEMAC-SE e SEDAM-RO, pelos serviços de cada órgão; Copernicus DEM GLO-30 (DLR e Airbus, pelo Planetary Computer); Banco Central (Pix e crédito rural); TSE; Novo CAGED (IPEA Data); Ministério da Saúde (CNES, pelo geobr do Ipea); Open-Meteo (previsão do ECMWF, da NOAA e do DWD); CHIRPS v3 (Climate Hazards Center, UCSB) e Copernicus Land Monitoring Service (pelo Copernicus Data Space).\n\nComo contribuir: sentiu falta de algum dado? Abra uma issue em https://github.com/elpidioassinaturas/BrasilData/issues com o nome do dado, o órgão que o publica, o endereço do serviço (WFS, ArcGIS REST, API ou arquivo) e para que você o usaria. Para trazer a fonte você mesmo, acrescente uma linha ao fontes.csv, rode python scripts/gerar.py e abra um pull request. Correções, avisos de serviço fora do ar e relatos de uso também são bem-vindos.";
 
 /// O aviso do botão Sobre: o resumo do [`SOBRE`].
 pub const SOBRE_AVISO: &str = "BrasilData 0.1.94, do Professor Elpídio (LABGEO/UFV), sob a licença MIT: https://github.com/elpidioassinaturas/BrasilData. A autoria, as fontes dos dados e como contribuir estão nas abas Sobre, no fim do painel Área de trabalho.";
@@ -5134,6 +5163,7 @@ pub const NOMES: &[(&str, &str)] = &[
     ("mg-barragens", "Barragens de rejeitos e resíduos de MG (Feam, ano base 2024)"),
     ("rodovias", "Rodovias e estradas (BC250 2025)"),
     ("ferrovias", "Ferrovias (BC250 2025)"),
+    ("hidrovias", "Hidrovias (Infra S.A.)"),
     ("dnit-snv", "Rodovias federais (SNV vigente, DNIT)"),
     ("aeroportos", "Aeroportos e aeródromos públicos (ANAC)"),
     ("portos", "Portos e terminais (ANTAQ)"),

@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 236 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 237 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -38,6 +38,7 @@ A ficha de cada uma das 236 camadas que os botões da aba BrasilData trazem: o q
 | [Postos de combustível (ANP)](anp-postos.md) | Território › Petróleo e gás | Os postos revendedores de combustível autorizados pela ANP. |
 | [Rodovias e estradas (BC250 2025)](rodovias.md) | Território › Transportes | Os trechos rodoviários da Base Cartográfica Contínua do IBGE: rodovias federais, estaduais e municipais e as estradas de terra, com a jurisdição, o revestimento e a sigla (BR-120, MG-280). |
 | [Ferrovias (BC250 2025)](ferrovias.md) | Território › Transportes | Os trechos ferroviários da Base Cartográfica Contínua do IBGE: as ferrovias de carga e de passageiros e as linhas de metrô, com a bitola, a concessionária, a jurisdição e se o trecho está em operação. São uns 30 mil km no país. |
+| [Hidrovias (Infra S.A.)](hidrovias.md) | Território › Transportes | Os trechos de rios, canais, lagos e lagunas da rede hidroviária do Banco de Informações de Transportes da Infra S.A., com a hidrovia, o rio e a classe de navegação: navegável, navegação sazonal (só em parte do ano, na cheia) ou navegação inexpressiva. São uns 930 trechos e 68 mil km no país. |
 | [Rodovias federais (SNV vigente, DNIT)](dnit-snv.md) | Território › Transportes | As rodovias federais do Sistema Nacional de Viação. |
 | [Amazônia Legal (IBGE 2024)](amazonia-legal.md) | Território › Recortes especiais | A Amazônia Legal, a região de atuação da SUDAM definida em lei (os estados do Norte, Mato Grosso e parte do Maranhão). |
 | [Semiárido (IBGE 2025)](semiarido.md) | Território › Recortes especiais | O Semiárido brasileiro, na delimitação da SUDENE (chuva, índice de aridez e risco de seca). |

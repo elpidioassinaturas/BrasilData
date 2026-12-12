@@ -639,6 +639,13 @@
       "params": "{}"
     },
     {
+      "id": "hidrovias",
+      "label": "Hidrovias (Infra S.A.)",
+      "help": "Hidrovias (Infra S.A.): os trechos de rios, canais, lagos e lagunas da rede hidroviária do Banco de Informações de Transportes da Infra S.A., com a hidrovia, o rio e a classe de navegação: navegável, navegação sazonal (só em parte do ano, na cheia) ou navegação inexpressiva. São uns 930 trechos e 68 mil km no país. Fonte: Infra S.A., Banco de Informações de Transportes, Hidrovias (geo.infrasa.gov.br). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: A classe diz se há navegação comercial, não a profundidade nem o calado: a navegação sazonal depende da cheia do ano. Os trechos são longos e seguem o rio de forma simplificada. Alguns textos do serviço vêm com acentos trocados (Baía, Concluído). Período: base da Infra S.A. na data do pedido. Resolução ou escala: trechos entre municípios, na escala dos mapas nacionais. Unidades: extensão do trecho em km (extensao). Licença: não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/hidrovias.md",
+      "icon": "line_layer",
+      "params": "{}"
+    },
+    {
       "id": "dnit-snv",
       "label": "Rodovias federais (SNV, DNIT)",
       "help": "Rodovias federais (SNV vigente, DNIT): as rodovias federais do Sistema Nacional de Viação. Fonte: DNIT, Sistema Nacional de Viação (SNV), versão vigente. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Só as federais (as BRs, inclusive as delegadas); as estaduais e municipais não estão. Período: versão do SNV vigente. Resolução ou escala: escala regional (eixo das rodovias). Unidades: extensão em km; quilometragem inicial e final. Licença: sem restrições declaradas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/dnit-snv.md",
@@ -5024,6 +5031,7 @@
             "items": [
               "rodovias",
               "ferrovias",
+              "hidrovias",
               "dnit-snv",
               "aeroportos",
               "portos",

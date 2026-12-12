@@ -305,7 +305,7 @@ Algumas camadas só abrem num dos aplicativos, e a ajuda de cada botão diz quan
 ## Fontes
 
 <!-- fontes: início (gerado por scripts/gerar.py a partir do fontes.csv; não edite à mão) -->
-129 camadas de 23 fontes, na ordem do `fontes.csv`. *App web*: se o servidor permite pedidos do navegador (CORS); *Recorte*: se a camada é recortada pela área. A ficha de cada camada (o que é, período, escala, unidades, legenda, cuidados de uso) e um mapa exemplo estão em [docs/camadas](docs/camadas/README.md).
+130 camadas de 24 fontes, na ordem do `fontes.csv`. *App web*: se o servidor permite pedidos do navegador (CORS); *Recorte*: se a camada é recortada pela área. A ficha de cada camada (o que é, período, escala, unidades, legenda, cuidados de uso) e um mapa exemplo estão em [docs/camadas](docs/camadas/README.md).
 
 | Grupo | Camada | Fonte | Serviço | Licença | App web | Recorte |
 |---|---|---|---|---|---|---|
@@ -397,6 +397,7 @@ Algumas camadas só abrem num dos aplicativos, e a ajuda de cada botão diz quan
 | Meio físico › Geologia e recursos minerais | Barragens de rejeitos e resíduos de MG (Feam, ano base 2024) | IDE-Sisema, Barragens da Política Estadual de Segurança de Barragens (Feam, ano base 2024) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_1901_mg_barragens_rejeitos_residuos_pto` | licença não declarada no serviço | sim | sim |
 | Território › Transportes | Rodovias e estradas (BC250 2025) | IBGE, Base Cartográfica Contínua 1:250.000 (BC250), 2025 | [WFS](https://geoservicos.ibge.gov.br/geoserver/wfs) `CCAR:BC250_2025_rod_trecho_rodoviario_l` | uso livre com citação da fonte | sim | sim |
 | Território › Transportes | Ferrovias (BC250 2025) | IBGE, Base Cartográfica Contínua 1:250.000 (BC250), 2025 | [WFS](https://geoservicos.ibge.gov.br/geoserver/wfs) `CCAR:BC250_2025_fer_trecho_ferroviario_l` | uso livre com citação da fonte | sim | sim |
+| Território › Transportes | Hidrovias (Infra S.A.) | Infra S.A., Banco de Informações de Transportes, Hidrovias (geo.infrasa.gov.br) | [ArcGIS REST](https://geo.infrasa.gov.br/server/rest/services/Hidrovias_Banco/FeatureServer) `0` | não declarada no serviço | sim | sim |
 | Território › Transportes | Rodovias federais (SNV vigente, DNIT) | DNIT, Sistema Nacional de Viação (SNV), versão vigente | [WFS](https://servicos.dnit.gov.br/dnitgeo/geoserver/ows) `vgeo:vw_snv_rod` | sem restrições declaradas | sim | sim |
 | Território › Transportes | Aeroportos e aeródromos públicos (ANAC) | ANAC, Cadastro de Aeródromos Civis Públicos (com os concedidos), na cópia publicada pela Infra S.A. (geo.infrasa.gov.br) | [ArcGIS REST](https://geo.infrasa.gov.br/server/rest/services/Aeroportos/FeatureServer) `0` | não declarada no serviço | sim | sim |
 | Território › Transportes | Portos e terminais (ANTAQ) | ANTAQ, Instalações Portuárias (portos organizados, terminais de uso privado, estações de transbordo de carga e instalações de pequeno porte), na cópia publicada pela Infra S.A. (geo.infrasa.gov.br) | [ArcGIS REST](https://geo.infrasa.gov.br/server/rest/services/Terminais_Portu%C3%A1rias/FeatureServer) `0` | não declarada no serviço | sim | sim |

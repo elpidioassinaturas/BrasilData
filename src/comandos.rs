@@ -144,7 +144,8 @@ thread_local! {
 /// Um aviso ao usuário (`host::notify`), guardado também para o `report` da janela do comando.
 fn avisar(texto: &str) {
     AVISOS.with(|a| a.borrow_mut().push(texto.to_string()));
-    host::notify(texto);
+    // O RustGIS já põe o nome do plugin na frente; sem isso, sairia "BrasilData: BrasilData: ...".
+    host::notify(texto.strip_prefix(PREFIXO).unwrap_or(texto));
 }
 
 /// As camadas do BrasilData no mapa cujo estilo é do usuário ([`estilo::com_estilo`]).
@@ -1556,7 +1557,7 @@ fn concluir(t: &Tema, lidas: u64, area: bool, na_area: bool) -> Result<Value, St
     match ficaram {
         Some(0) => {
             remover(&[&nome])?;
-            avisar(&format!("{}: nada dentro da área ({} no retângulo; {})", nome.trim_start_matches(PREFIXO), feicoes(lidas), t.fonte));
+            avisar(&format!("{nome}: nada dentro da área ({} no retângulo; {})", feicoes(lidas), t.fonte));
             Ok(json!({"layer": null, "read": lidas, "features": 0, "clipped": true}))
         }
         _ => {
