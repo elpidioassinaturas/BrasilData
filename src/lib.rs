@@ -53,6 +53,7 @@ pub mod indicadores;
 pub mod irrigacao;
 pub mod jaxa;
 pub mod lugares;
+pub mod pocos;
 // O que fala com o RustGIS só compila no wasm: fora dele (nos testes), as importações do
 // RustGIS ficariam sem resolver no linker do Windows.
 pub mod blocos;

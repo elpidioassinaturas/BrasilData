@@ -278,7 +278,14 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         if t.id == FOCOS_DO_MES {
             return focos_do_mes(t);
         }
+        // A escolha errada falha antes de pedir os dados.
+        let cores = crate::pocos::cores(t.id, req.str("cor"))?;
         let r = tema(t)?;
+        if let Some(c) = cores
+            && !estilo::esperando(&r)
+        {
+            colorir_pocos(t, &c, req.str("cor").is_some());
+        }
         if t.id == aqueduct::TEMA && !estilo::esperando(&r) {
             aqueduct_em_portugues(t)?;
         }
@@ -1458,6 +1465,56 @@ fn cores_do_bdia(t: &Tema, r: &Value) {
         }
     }
     estilo_padrao(nome, &estilo, &texto);
+}
+
+/// Os poços do SIAGAS ou da ANA pintados pela escolha da janela ([`crate::pocos`]); nos da ANA,
+/// também o fim da validade em AAAA-MM-DD. Com a `cor` pedida (`escolhida`), ela vale mais que o
+/// estilo que a camada anterior tinha, que [`devolver_estilos`] poria de volta no fim do comando;
+/// sem ela (um script), o estilo do usuário volta. Uma falha aqui só deixa a cor que estava.
+fn colorir_pocos(t: &Tema, c: &crate::pocos::Cores, escolhida: bool) {
+    use crate::pocos::{Cores, FIM_DA_VALIDADE, OUTORGAS, expressao_do_fim};
+    let nome = t.camada_no_mapa();
+    let Some(camada) = host::layers().ok().and_then(|l| l.as_array()?.iter().find(|l| l["name"].as_str() == Some(nome.as_str())).cloned())
+    else {
+        return;
+    };
+    match c {
+        Cores::PorValor { campo, cores } => {
+            if host::run("layer.symbology", json!({"layer": nome, "type": "unique", "field": campo})).is_err() {
+                return;
+            }
+            for (valor, cor) in *cores {
+                // Um valor que não está na área ganha a classe (create), que a legenda não mostra.
+                let _ = host::run("layer.classStyle", json!({"layer": nome, "value": valor, "field": campo, "create": true, "color": cor}));
+            }
+            // Os sem o campo: só se houver algum (sem create, que criaria o texto "<Null>").
+            let (vazio, cinza) = crate::pocos::VAZIO;
+            let _ = host::run("layer.classStyle", json!({"layer": nome, "value": vazio, "color": cinza}));
+        }
+        Cores::PorClasse { campo, limites, classes } => {
+            let p = json!({"layer": nome, "type": "graduated", "field": campo, "method": "manual", "breaks": crate::pocos::limites_de_cima(limites)});
+            if host::run("layer.symbology", p).is_err() {
+                return;
+            }
+            for (i, (cor, rotulo)) in classes.iter().enumerate() {
+                let _ = host::run("layer.classStyle", json!({"layer": nome, "index": i, "color": cor, "label": rotulo}));
+            }
+        }
+    }
+    if escolhida {
+        let _ = host::run("style.remove", json!({"name": estilo::guardado(&nome)}));
+    }
+    let tem_o_campo = camada["fields"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .any(|f| f.as_str() == Some(FIM_DA_VALIDADE) || f["name"].as_str() == Some(FIM_DA_VALIDADE));
+    if t.id == OUTORGAS {
+        if !tem_o_campo {
+            let _ = host::run("edit.addField", json!({"layer": nome, "name": FIM_DA_VALIDADE, "type": "text"}));
+        }
+        let _ = host::run("edit.calculateField", json!({"layer": nome, "field": FIM_DA_VALIDADE, "expression": expressao_do_fim()}));
+    }
 }
 
 /// O aviso, em português, de um `service.add` que trouxe só parte das feições (o RustGIS lê no

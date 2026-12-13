@@ -14,9 +14,9 @@ Os poços tubulares, cacimbas e fontes do SIAGAS, o Sistema de Informações de 
 | **Fonte** | SGB (Serviço Geológico do Brasil) |
 | **Período** | cadastro contínuo (data da perfuração e do cadastro de cada poço). |
 | **Resolução ou escala** | pontos: a posição do poço |
-| **Unidades** | m (profundidade, nível estático nd_m e dinâmico ne_m), m³/h/m (vazão específica), µS/cm (condutividade). |
-| **Legenda** | Pontos, com a natureza do ponto, a situação, o uso da água, o aquífero, a profundidade, os níveis, a vazão específica, o pH e a condutividade, e o endereço da ficha do poço. |
-| **Cuidados de uso** | Muitos poços têm só parte dos campos preenchida. O cadastro depende do que perfuradores e órgãos informam: não tem todos os poços. |
+| **Unidades** | m (profundidade, nível estático nd_m e dinâmico ne_m), m³/h/m (vazão específica), µS/cm (condutividade, apesar do nome do campo), NTU (turbidez), °C (temperatura). |
+| **Legenda** | Pontos coloridos pela escolha da janela: a situação do poço (o padrão), o pH, a condutividade, a vazão específica ou a profundidade, em classes. Cada poço traz a natureza do ponto, o uso da água, o aquífero, os níveis, a cor, a turbidez, a temperatura e o endereço da ficha do poço no SIAGAS, com a análise química completa. |
+| **Cuidados de uso** | Muitos poços têm só parte dos campos preenchida: o pH está em cerca de 23% deles e a condutividade em 36%, e na cor por um número os poços sem o valor ficam em branco. A qualidade da água é de uma coleta, às vezes antiga. O cadastro depende do que perfuradores e órgãos informam: não tem todos os poços. |
 | **Licença** | dados abertos do SGB; licença não declarada no serviço. |
 | **Citação** | SGB (Serviço Geológico do Brasil), SIAGAS, Sistema de Informações de Águas Subterrâneas. |
 | **App desktop** | sim |

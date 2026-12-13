@@ -900,9 +900,49 @@
     {
       "id": "sgb-siagas",
       "label": "Poços tubulares (SIAGAS/SGB)",
-      "help": "Poços do SIAGAS (SGB): os poços tubulares, cacimbas e fontes do SIAGAS, o Sistema de Informações de Águas Subterrâneas do SGB, com a profundidade, os níveis, a vazão e a qualidade da água. Fonte: SGB (Serviço Geológico do Brasil), SIAGAS, Sistema de Informações de Águas Subterrâneas. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Muitos poços têm só parte dos campos preenchida. O cadastro depende do que perfuradores e órgãos informam: não tem todos os poços. Período: cadastro contínuo (data da perfuração e do cadastro de cada poço). Resolução ou escala: pontos: a posição do poço. Unidades: m (profundidade, nível estático nd_m e dinâmico ne_m), m³/h/m (vazão específica), µS/cm (condutividade). Licença: dados abertos do SGB; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-siagas.md",
+      "help": "Poços do SIAGAS (SGB): os poços tubulares, cacimbas e fontes do SIAGAS, o Sistema de Informações de Águas Subterrâneas do SGB, com a profundidade, os níveis, a vazão e a qualidade da água. Fonte: SGB (Serviço Geológico do Brasil), SIAGAS, Sistema de Informações de Águas Subterrâneas. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Muitos poços têm só parte dos campos preenchida: o pH está em cerca de 23% deles e a condutividade em 36%, e na cor por um número os poços sem o valor ficam em branco. A qualidade da água é de uma coleta, às vezes antiga. O cadastro depende do que perfuradores e órgãos informam: não tem todos os poços. Período: cadastro contínuo (data da perfuração e do cadastro de cada poço). Resolução ou escala: pontos: a posição do poço. Unidades: m (profundidade, nível estático nd_m e dinâmico ne_m), m³/h/m (vazão específica), µS/cm (condutividade, apesar do nome do campo), NTU (turbidez), °C (temperatura). Licença: dados abertos do SGB; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-siagas.md",
       "icon": "point_layer",
-      "params": "{}"
+      "params": "{\"cor\"?: \"situacao\" (padrão) | \"ph\" | \"condutividade\" | \"vazao\" | \"profundidade\"}",
+      "form": [
+        {
+          "name": "cor",
+          "label": "Colorir por",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Situação do poço",
+            "pH",
+            "Condutividade elétrica",
+            "Vazão específica",
+            "Profundidade"
+          ],
+          "default": "Situação do poço",
+          "help": "As classes do pH seguem a faixa da água para consumo (6 a 9, Portaria GM/MS 888/2021). Na cor por um número, os poços sem o valor ficam em branco."
+        }
+      ]
+    },
+    {
+      "id": "ana-outorgas-pocos",
+      "label": "Poços outorgados nos estados (ANA)",
+      "help": "Poços com outorga ou cadastro nos estados (ANA, CNARH): os poços com outorga de direito de uso, cadastro de uso insignificante ou autorização nos órgãos gestores dos estados, reunidos pela ANA no Cadastro Nacional de Usuários de Recursos Hídricos (CNARH): uns 250 mil no país, com a finalidade, a vazão média, o volume anual, o ato e a validade dele, a profundidade, o teste de bombeamento e, em parte, a análise química da água (pH, nitrato, cloreto, ferro, flúor, dureza, sólidos dissolvidos, cálcio, magnésio, sódio, potássio, sulfato e coliformes). Fonte: ANA, Cadastro Nacional de Usuários de Recursos Hídricos (CNARH), outorgas estaduais de água subterrânea. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Só no app desktop: o servidor não aceita pedidos do app web. Cuidados: Só a análise química de uns 38 mil poços está preenchida, e há valores em unidades trocadas (cloretos na casa dos milhares de mg/L, por exemplo): confira antes de usar. O tipo do ato é texto livre, escrito de muitos jeitos. Minas Gerais, Paraná e São Paulo somam metade dos registros; os estados enviam ao CNARH em ritmos diferentes. Só uns 4 mil poços têm o número do SIAGAS. Na cor por um número, os poços sem o valor ficam em branco. Período: base da ANA na data do pedido; o fim da validade de cada ato no campo fim_validade (AAAA-MM-DD). Resolução ou escala: pontos: a posição informada do poço. Unidades: m³/h (vazão média), m³ (volume anual), m (profundidade e níveis), mg/L (análises), µS/cm (condutividade). Licença: dados abertos da ANA; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-outorgas-pocos.md",
+      "icon": "point_layer",
+      "params": "{\"cor\"?: \"finalidade\" (padrão) | \"situacao\" | \"vazao\" | \"nitrato\"}",
+      "form": [
+        {
+          "name": "cor",
+          "label": "Colorir por",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Finalidade do uso",
+            "Situação da outorga",
+            "Vazão média",
+            "Nitrato"
+          ],
+          "default": "Finalidade do uso",
+          "help": "O nitrato acima de 10 mg/L passa do limite da água para consumo (Portaria GM/MS 888/2021). Na cor por um número, os poços sem o valor ficam em branco."
+        }
+      ]
     },
     {
       "id": "sgb-gravimetria",
@@ -5338,6 +5378,7 @@
               "mg-outorgas",
               "mg-uso-insignificante",
               "sgb-siagas",
+              "ana-outorgas-pocos",
               "agua-superficial",
               "inundacao-glofas",
               "mapbiomas-irrigacao",
