@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 237 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 238 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -214,6 +214,7 @@ A ficha de cada uma das 237 camadas que os botões da aba BrasilData trazem: o q
 | [Área equipada para irrigação (GMIA v5, FAO)](irrigacao-gmia.md) | Água › Recursos hídricos | A porcentagem de cada célula equipada para irrigação, do Global Map of Irrigation Areas versão 5 (FAO e Universidade de Bonn). |
 | [Vazão nas estações (ANA)](vazao-estacoes.md) | Água › Vazão e nível | A vazão e o nível dos rios medidos agora nas estações telemétricas da ANA, comparados com as estatísticas da série de cada estação. |
 | [Poços do SIAGAS (SGB)](sgb-siagas.md) | Água › Recursos hídricos | Os poços tubulares, cacimbas e fontes do SIAGAS, o Sistema de Informações de Águas Subterrâneas do SGB, com a profundidade, os níveis, a vazão e a qualidade da água. |
+| [Poços com outorga ou cadastro nos estados (ANA, CNARH)](ana-outorgas-pocos.md) | Água › Recursos hídricos | Os poços com outorga de direito de uso, cadastro de uso insignificante ou autorização nos órgãos gestores dos estados, reunidos pela ANA no Cadastro Nacional de Usuários de Recursos Hídricos (CNARH): uns 250 mil no país, com a finalidade, a vazão média, o volume anual, o ato e a validade dele, a profundidade, o teste de bombeamento e, em parte, a análise química da água (pH, nitrato, cloreto, ferro, flúor, dureza, sólidos dissolvidos, cálcio, magnésio, sódio, potássio, sulfato e coliformes). |
 | [Água (MapBiomas)](mapbiomas-agua.md) | Água › Recursos hídricos | A superfície de água do MapBiomas Água: a água no ano, os tipos de corpos d'água, os meses com água, a tendência e, num período, a frequência, a permanência e os anos desde a última água. |
 
 ## Vegetação e meio ambiente

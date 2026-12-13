@@ -109,6 +109,24 @@ TIPOS_ENDERECOS = ["Endereços do Censo 2022 (IBGE, CNEFE)", "Lugares: comércio
 PERIODOS_FOCOS = ["Últimas 48 horas", "Últimos 7 dias", "Mês corrente"]
 BIOMAS_PRODES = ["Amazônia Legal", "Cerrado", "Caatinga", "Mata Atlântica", "Pantanal", "Pampa"]
 # Os tipos de usina da ANEEL (os mesmos de src/dialogos.rs, TIPOS_USINAS).
+# O "Colorir por" dos poços (os mesmos de src/dialogos.rs, CORES_SIAGAS e CORES_OUTORGAS).
+CORES_SIAGAS = ["Situação do poço", "pH", "Condutividade elétrica", "Vazão específica", "Profundidade"]
+CORES_OUTORGAS = ["Finalidade do uso", "Situação da outorga", "Vazão média", "Nitrato"]
+# A janela dos temas do fontes.csv que têm uma (os outros não têm parâmetros).
+JANELAS_DOS_TEMAS = {
+    "sgb-siagas": {
+        "params": "{\"cor\"?: \"situacao\" (padrão) | \"ph\" | \"condutividade\" | \"vazao\" | \"profundidade\"}",
+        "form": [
+            {"name": "cor", "label": "Colorir por", "kind": "choice", "required": True, "choices": CORES_SIAGAS, "default": CORES_SIAGAS[0], "help": "As classes do pH seguem a faixa da água para consumo (6 a 9, Portaria GM/MS 888/2021). Na cor por um número, os poços sem o valor ficam em branco."},
+        ],
+    },
+    "ana-outorgas-pocos": {
+        "params": "{\"cor\"?: \"finalidade\" (padrão) | \"situacao\" | \"vazao\" | \"nitrato\"}",
+        "form": [
+            {"name": "cor", "label": "Colorir por", "kind": "choice", "required": True, "choices": CORES_OUTORGAS, "default": CORES_OUTORGAS[0], "help": "O nitrato acima de 10 mg/L passa do limite da água para consumo (Portaria GM/MS 888/2021). Na cor por um número, os poços sem o valor ficam em branco."},
+        ],
+    },
+}
 TIPOS_USINAS = ["Hidrelétricas (UHE)", "Pequenas centrais hidrelétricas (PCH)", "Centrais geradoras hidrelétricas (CGH)", "Eólicas (EOL)", "Solares fotovoltaicas (UFV)", "Termelétricas (UTE)"]
 # As escolhas do tema Tempo e clima (iguais às de src/tempo.rs).
 MODELOS_PREVISAO = ["ECMWF IFS (15 dias)", "ECMWF AIFS, de IA (15 dias)", "GFS da NOAA (16 dias)", "ICON do DWD (7 dias)", "O melhor do Open-Meteo para o lugar (16 dias)"]
@@ -2585,6 +2603,7 @@ def manifesto(linhas: list[dict], fichas: dict[str, dict]) -> str:
                 "help": f"{l['nome']}: {minuscula(frase(fichas[l['id']]['o_que_e']))} Fonte: {l['fonte']}. Só o que cruza a área, {onde}; sem área, o que está na vista.{so_desktop} Cuidados: {frase(fichas[l['id']]['cuidados'])} {resumo_da_ficha(fichas[l['id']])}",
                 "icon": ICONES[l["geometria"]],
                 "params": "{}",
+                **JANELAS_DOS_TEMAS.get(l["id"], {}),
             }
         )
         itens = grupos.setdefault(l["grupo"], [])
