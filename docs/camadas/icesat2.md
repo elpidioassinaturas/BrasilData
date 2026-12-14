@@ -20,6 +20,6 @@ Os segmentos de 100 m do laser do ICESat-2 (ATLAS, NASA), do produto ATL08 vers�
 | **Licença** | política de dados da NASA: uso livre e gratuito, com a citação. |
 | **Citação** | Neuenschwander, A. L. et al. 2025, ATLAS/ICESat-2 L3A Land and Vegetation Height (ATL08), versão 7, NSIDC DAAC, doi:10.5067/ATLAS/ATL08.007; pelo serviço beta 100 m Land Segment ATL08 do Earthdata GIS. |
 | **App desktop** | sim |
-| **App web** | sim, pelo cabeçalho de CORS do servidor (ainda não testado no app web); com mais de 2.000 segmentos, a camada vem em partes, e um novo clique as junta e recorta pela área. |
+| **App web** | sim, pelo cabeçalho de CORS do servidor (testado no app web em 14/12/2026, em Manaus); com mais de 2.000 segmentos, a camada vem em partes, e o mesmo clique as junta e recorta pela área quando todas chegam. |
 
 [Todas as camadas](README.md)
