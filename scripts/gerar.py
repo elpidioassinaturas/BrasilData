@@ -1705,6 +1705,25 @@ EM_MENUS = [
     ),
     (
         "Tempo e clima",
+        "Chuva observada",
+        {
+            "id": "hidroestimador",
+            "label": "Chuva agora (Hidroestimador, INPE)",
+            "help": "A taxa de chuva de agora, em mm/h, estimada pela temperatura do topo das nuvens no infravermelho do satélite GOES-19 (Hidroestimador, da Divisão de Satélites e Sistemas Ambientais do INPE), a cerca de 4 km, a cada 10 minutos, na América do Sul. O horário mais recente sai uns 15 minutos depois; com a hora na janela do comando, o daquele momento, de abril de 2025 em diante. O arquivo do horário (4 MB) vem do repositório do INPE, é posto na grade do projeto e recortado pelo contorno; as células sem chuva ficam sem cor. É uma estimativa por satélite, não é alerta oficial. Precisa do RustGIS 0.11.0 ou mais novo, que lê o binário GrADS do INPE.",
+            "icon": "history",
+            "params": "{\"quando\"?: \"dd/mm/aaaa hh:mm\", no horário de Brasília (padrão: o horário mais recente), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {
+                    "name": "quando",
+                    "label": "Data e hora",
+                    "kind": "text",
+                    "help": "dd/mm/aaaa hh:mm, no horário de Brasília (por exemplo 14/12/2026 12:40), de abril de 2025 em diante; arredonda para baixo aos 10 minutos. Vazio: o horário mais recente."
+                }
+            ]
+        },
+    ),
+    (
+        "Tempo e clima",
         "Desastres",
         {
             "id": "cemaden-alertas",

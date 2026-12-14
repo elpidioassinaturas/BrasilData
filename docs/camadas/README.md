@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 239 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 240 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -184,6 +184,7 @@ A ficha de cada uma das 239 camadas que os botões da aba BrasilData trazem: o q
 | [Normais climatológicas em mapa (CHELSA)](normais-mapa.md) | Tempo e clima › Clima | As normais climatológicas de 1981–2010 em mapa, a 1 km: chuva, temperaturas, umidade, evapotranspiração potencial, radiação solar e vento, num mês ou no ano. |
 | [Risco climático (MapBiomas)](mapbiomas-risco.md) | Tempo e clima › Desastres | O risco climático do MapBiomas: as áreas urbanizadas suscetíveis a deslizamentos e a inundações, e o Índice de Segurança Hídrica. |
 | [Atmosfera (MapBiomas)](mapbiomas-atmosfera.md) | Tempo e clima › Atmosfera | O clima do MapBiomas Atmosfera: chuva, dias sem chuva, temperaturas, anomalias, tendências, déficit de pressão de vapor e material particulado, no ano ou num mês. |
+| [Chuva agora (Hidroestimador, INPE)](hidroestimador.md) | Tempo e clima › Chuva observada | A taxa de chuva de um instante, estimada pela temperatura do topo das nuvens no infravermelho do satélite geoestacionário GOES-19 (Hidroestimador, da Divisão de Satélites e Sistemas Ambientais do INPE). |
 
 ## Água
 

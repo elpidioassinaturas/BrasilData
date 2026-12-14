@@ -490,6 +490,11 @@ pub fn rampa_chuva(max: f64) -> (String, String) {
     (format!("BrasilData: chuva 0–{} mm", curto(max)), rampa_de(&CORES_CHUVA, max))
 }
 
+/// O nome e o texto da rampa da taxa de chuva de 0 a `max` mm/h (as mesmas cores da chuva).
+pub fn rampa_taxa_de_chuva(max: f64) -> (String, String) {
+    (format!("BrasilData: chuva 0–{} mm/h", curto(max)), rampa_de(&CORES_CHUVA, max))
+}
+
 /// A rampa da chance, de 0 a 100%.
 pub const RAMPA_CHANCE: (&str, &str) = (
     "BrasilData: chance de 0 a 100%",

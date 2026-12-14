@@ -71,6 +71,7 @@ const NOTA_ENSEMBLE: &str = "Resumo dos membros de um ensemble (o mesmo modelo r
 const NOTA_HLS: &str = "Cenas do Landsat 8/9 e do Sentinel-2 harmonizadas pela NASA (HLS v2.0, 30 m): cada célula vem da cena menos nublada na área que estava limpa nela (Fmask), o Sentinel-2 antes do Landsat; as emendas entre cenas de datas diferentes podem aparecer.";
 const NOTA_GFS: &str = "Previsão do modelo global GFS da NOAA (0,25°, cerca de 28 km), rodada das 00 UTC; é uma previsão, não uma medida, e erra mais quanto mais longe no tempo e nas chuvas fortes e localizadas.";
 const NOTA_CHIRPS: &str = "Estimativa por satélite (infravermelho) corrigida com estações (CHIRPS v3, 0,05°, cerca de 5,5 km); onde há poucas estações, erra mais nas chuvas fortes e no relevo.";
+const NOTA_HIDROESTIMADOR: &str = "Taxa de chuva instantânea estimada pelo infravermelho do GOES-19 (Hidroestimador, INPE, cerca de 4 km, a cada 10 minutos); sem cor onde não chove; estimativa por satélite, erra mais nas chuvas fracas e sob nuvens frias que não chovem.";
 const NOTA_PARDIG: &str = "Taxa de chuva instantânea estimada por IA a partir de satélites (PARDIG, Google DeepMind, 0,1°, cerca de 10 km, a cada 15 minutos); dado experimental, satura em 75 mm/h e erra mais no relevo e na garoa.";
 const NOTA_DIST: &str = "Alertas acumulados desde o início do monitoramento (04/01/2026). A primeira detecção ainda não foi confirmada e inclui mudanças sazonais.";
 
@@ -298,6 +299,14 @@ pub fn receita(nome: &str) -> Option<Receita> {
             barra: Some(("Chuva no mês (mm)".into(), crate::tempo::marcas_da_chuva(crate::tempo::ESCALA_CHIRPS))),
             legenda: None,
             nota: Some(NOTA_CHIRPS),
+        });
+    }
+    if crate::hidroestimador::eh_do_hidroestimador(nome) {
+        return Some(Receita {
+            subtitulo: n.to_string(),
+            barra: Some(("Taxa de chuva (mm/h)".into(), 5)),
+            legenda: None,
+            nota: Some(NOTA_HIDROESTIMADOR),
         });
     }
     if crate::pardig::eh_do_pardig(nome) {

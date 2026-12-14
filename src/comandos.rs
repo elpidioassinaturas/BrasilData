@@ -335,6 +335,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "temperatura-prevista" => temperatura_prevista(&req),
         "chirps-mes" => chuva_do_mes(&req),
         "pardig-agora" => agora::chuva_agora(&req),
+        "hidroestimador" => agora::chuva_do_hidroestimador(&req),
         "irrigacao-gmia" => irrigacao_na_area(req.f64("celula")),
         "risco-fogo" => risco_de_fogo(&req),
         "gem15" => gem15_na_area(&req),
@@ -2898,6 +2899,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": vento::CITACAO, "license": sol::LICENCA}));
         } else if let Some((v, _, _)) = power::ler_camada(&n) {
             lista.push(json!({"layer": n, "source": v.citacao(), "license": sol::LICENCA}));
+        } else if crate::hidroestimador::eh_do_hidroestimador(&n) {
+            lista.push(json!({"layer": n, "source": crate::hidroestimador::CITACAO, "license": crate::hidroestimador::LICENCA}));
         } else if gfs::da_camada(&n).is_some() {
             lista.push(json!({"layer": n, "source": gfs::CITACAO, "license": gfs::LICENCA}));
         } else if bam::da_camada(&n).is_some() {
