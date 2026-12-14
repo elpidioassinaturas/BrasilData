@@ -128,6 +128,8 @@ JANELAS_DOS_TEMAS = {
     },
 }
 TIPOS_USINAS = ["Hidrelétricas (UHE)", "Pequenas centrais hidrelétricas (PCH)", "Centrais geradoras hidrelétricas (CGH)", "Eólicas (EOL)", "Solares fotovoltaicas (UFV)", "Termelétricas (UTE)"]
+# O que o comando icesat2 traz (o mesmo de src/dialogos.rs, VARIAVEIS_ICESAT2).
+VARIAVEIS_ICESAT2 = ["Altura do dossel (h_canopy)", "Altitude do terreno (h_te_best_fit)"]
 # As escolhas do tema Tempo e clima (iguais às de src/tempo.rs).
 MODELOS_PREVISAO = ["ECMWF IFS (15 dias)", "ECMWF AIFS, de IA (15 dias)", "GFS da NOAA (16 dias)", "ICON do DWD (7 dias)", "O melhor do Open-Meteo para o lugar (16 dias)"]
 MODELOS_ENSEMBLE = ["ECMWF ENS, 51 membros (15 dias)", "ECMWF AIFS-ENS, de IA, 51 membros (15 dias)", "GEFS da NOAA, 31 membros (16 dias)"]
@@ -1082,6 +1084,20 @@ EM_MENUS = [
             "help": "A cobertura do dossel em %, a fração do chão coberta pelas copas, do GEDI L2B. Do GEDI L4D (ORNL DAAC da NASA): os disparos do laser do GEDI de 2019 a 2023 imputados a cada pixel de 30 m com séries do Landsat. Só a área, lida dos arquivos dos fusos UTM que ela cruza, posta na grade do projeto e recortada pelo contorno. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área); áreas grandes vêm de uma pirâmide do arquivo, com células maiores.",
             "icon": "transparency",
             "params": "{\"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+        },
+    ),
+    (
+        "Vegetação e meio ambiente",
+        "Vegetação",
+        {
+            "id": "icesat2",
+            "label": "Altura do dossel e do terreno (ICESat-2, NASA)",
+            "help": "Os segmentos de 100 m do laser do ICESat-2 (ATL08 versão 7, NASA/NSIDC) que caem na área, cada um um ponto com a altura do dossel (h_canopy, a altura em que ficam 98% dos fótons das copas acima do terreno) ou a altitude do terreno (h_te_best_fit, sobre o elipsoide WGS84), escolhida na janela do comando. O laser mede só faixas estreitas ao longo das órbitas, não a área inteira: os pontos vêm em linhas, a cada 100 m. Vem do serviço de feições do Earthdata GIS da NASA, beta, com um ciclo de 91 dias da órbita (10/12/2025 a 12/03/2026). A altura do dossel em classes fixas, de até 5 m a mais de 30 m; a altitude em 6 quantis da área. Sem login.",
+            "icon": "point_layer",
+            "params": "{\"variavel\"?: \"dossel\" (padrão) | \"terreno\"}",
+            "form": [
+                {"name": "variavel", "label": "O que", "kind": "choice", "required": True, "choices": VARIAVEIS_ICESAT2, "default": VARIAVEIS_ICESAT2[0], "help": "A altura do dossel vem só onde o laser achou copas; a altitude do terreno, em todo segmento com chão. Os pontos trazem também o feixe (forte ou fraco), a data e a marca de nuvem."},
+            ],
         },
     ),
     (
@@ -2242,6 +2258,8 @@ TEMAS_AGRUPADOS = {
     "aneel-eol": "aneel-usinas",
     "aneel-ufv": "aneel-usinas",
     "aneel-ute": "aneel-usinas",
+    "icesat2-dossel": "icesat2",
+    "icesat2-terreno": "icesat2",
 }
 # O RustGIS (crates/plugins/src/manifest.rs, MAX_COMMANDS) recusa um plugin com mais comandos.
 MAX_COMANDOS = 256
