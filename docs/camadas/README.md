@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 238 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 239 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -257,6 +257,7 @@ A ficha de cada uma das 238 camadas que os botões da aba BrasilData trazem: o q
 | [Zona costeira (MapBiomas)](mapbiomas-costeira.md) | Vegetação e meio ambiente › Vegetação | A zona costeira do MapBiomas: as classes naturais costeiras e os recifes costeiros. |
 | [Fitofisionomia (MapBiomas)](mapbiomas-fitofisionomia.md) | Vegetação e meio ambiente › Vegetação | O módulo de fitofisionomia do MapBiomas: o uso e a cobertura dentro de cada fitofisionomia do IBGE e a fitofisionomia da vegetação nativa. |
 | [Uso e cobertura 10 m (MapBiomas)](mapbiomas-cobertura-10m.md) | Vegetação e meio ambiente › Uso e cobertura | O uso e a cobertura da terra do MapBiomas a 10 m (Coleção 4, beta), feito com o Sentinel-2 e o Satellite Embedding do Google. |
+| [Altura do dossel e do terreno (ICESat-2, NASA)](icesat2.md) | Vegetação e meio ambiente › Vegetação | Os segmentos de 100 m do laser do ICESat-2 (ATLAS, NASA), do produto ATL08 versão 7: em cada um, a altura do dossel (h_canopy, a altura em que ficam 98% dos fótons das copas acima do terreno) e a altitude do terreno (h_te_best_fit), com a abertura do dossel, a declividade, o feixe e a data. A janela escolhe qual das duas pinta os pontos. |
 
 ## Imagens de satélite
 

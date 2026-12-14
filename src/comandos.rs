@@ -267,6 +267,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "prodes" => prodes_do_bioma(&req)?,
         "inpe-focos" => focos_do_periodo(&req)?,
         "aneel-usinas" => usina_do_tipo(&req)?,
+        "icesat2" => crate::icesat2::tema(req.str("variavel"))?,
         id => id,
     };
     if let Some(t) = TEMAS.iter().find(|t| t.id == id_do_tema && crate::comando_do_tema(t.id) == req.id) {
@@ -283,6 +284,17 @@ fn executar_comando(req: Request) -> Result<Value, String> {
             && !estilo::esperando(&r)
         {
             colorir_pocos(t, &c, req.str("cor").is_some());
+        }
+        // O ICESat-2: a altura do dossel em classes fixas, a altitude do terreno em quantis. A
+        // `variavel` só escolhe o tema, como o tipo das usinas: o estilo que o usuário deu à altura
+        // do dossel volta no fim. O da altitude não: guardado, ele traria os quantis da área
+        // anterior. A camada que já estava no mapa fica como está.
+        if !estilo::esperando(&r) && r.get("already").is_none() {
+            if let Some(c) = crate::icesat2::cores(t.id) {
+                colorir_pocos(t, &c, false);
+            } else if let Some(q) = crate::icesat2::quantis(t.id) {
+                colorir_por_quantis(t, &q);
+            }
         }
         if t.id == aqueduct::TEMA && !estilo::esperando(&r) {
             aqueduct_em_portugues(t)?;
@@ -1466,6 +1478,22 @@ fn cores_do_bdia(t: &Tema, r: &Value) {
         }
     }
     estilo_padrao(nome, &estilo, &texto);
+}
+
+/// A camada do tema `t` em quantis do campo `q` na área, nas cores dele: uma falha só deixa a
+/// cor que estava. As cores valem mais que o estilo guardado da camada anterior, que traria as
+/// classes de outra área.
+fn colorir_por_quantis(t: &Tema, q: &crate::icesat2::Quantis) {
+    let nome = t.camada_no_mapa();
+    let p = json!({"layer": nome, "type": "graduated", "field": q.campo, "classes": q.cores.len(), "method": "quantile", "ramp": q.rampa});
+    if host::run("layer.symbology", p).is_err() {
+        return;
+    }
+    // Com menos valores que classes, as que faltam são recusadas, e ficam como estão.
+    for (i, cor) in q.cores.iter().enumerate() {
+        let _ = host::run("layer.classStyle", json!({"layer": nome, "index": i, "color": cor}));
+    }
+    let _ = host::run("style.remove", json!({"name": estilo::guardado(&nome)}));
 }
 
 /// Os poços do SIAGAS ou da ANA pintados pela escolha da janela ([`crate::pocos`]); nos da ANA,

@@ -305,7 +305,7 @@ Algumas camadas só abrem num dos aplicativos, e a ajuda de cada botão diz quan
 ## Fontes
 
 <!-- fontes: início (gerado por scripts/gerar.py a partir do fontes.csv; não edite à mão) -->
-131 camadas de 24 fontes, na ordem do `fontes.csv`. *App web*: se o servidor permite pedidos do navegador (CORS); *Recorte*: se a camada é recortada pela área. A ficha de cada camada (o que é, período, escala, unidades, legenda, cuidados de uso) e um mapa exemplo estão em [docs/camadas](docs/camadas/README.md).
+133 camadas de 25 fontes, na ordem do `fontes.csv`. *App web*: se o servidor permite pedidos do navegador (CORS); *Recorte*: se a camada é recortada pela área. A ficha de cada camada (o que é, período, escala, unidades, legenda, cuidados de uso) e um mapa exemplo estão em [docs/camadas](docs/camadas/README.md).
 
 | Grupo | Camada | Fonte | Serviço | Licença | App web | Recorte |
 |---|---|---|---|---|---|---|
@@ -440,6 +440,8 @@ Algumas camadas só abrem num dos aplicativos, e a ajuda de cada botão diz quan
 | Meio físico › Geofísica | Estações magnetotelúricas (SGB) | SGB (Serviço Geológico do Brasil), GeoSGB, Levantamentos geofísicos terrestres: magnetotelúrico | [ArcGIS REST](https://geoportal.sgb.gov.br/server/rest/services/geofisica/geofisica_terrestre/MapServer) `2` | dados abertos do SGB; licença não declarada no serviço | sim | sim |
 | Meio físico › Geofísica | Levantamentos hiperespectrais (SGB) | SGB (Serviço Geológico do Brasil), GeoSGB, Levantamentos hiperespectrais aerotransportados | [ArcGIS REST](https://geoportal.sgb.gov.br/server/rest/services/geofisica/levantamento_hiperespectral/MapServer) `0` | dados abertos do SGB; licença não declarada no serviço | sim | sim |
 | Meio físico › Geofísica | Cartas de anomalias 1:100.000 (SGB) | SGB (Serviço Geológico do Brasil), GeoSGB, Cartas de anomalias aerogeofísicas 1:100.000 | [ArcGIS REST](https://geoportal.sgb.gov.br/server/rest/services/Cartas_de_Anomalia/MapServer) `0` | dados abertos do SGB; licença não declarada no serviço | sim | sim |
+| Vegetação e meio ambiente › Vegetação | Altura do dossel (ICESat-2 ATL08) | NASA/NSIDC, ICESat-2 ATL08 versão 7 (Neuenschwander et al. 2025, doi:10.5067/ATLAS/ATL08.007), segmentos de 100 m do Earthdata GIS (beta), de 10/12/2025 a 12/03/2026 | [ArcGIS REST](https://gis.earthdata.nasa.gov/portal/rest/services/C3565574177-NSIDC_CPRD/beta_atl08_100m_land_segment_icesat2_v7/FeatureServer) `0` | política de dados da NASA: uso livre e gratuito, com a citação | sim | sim |
+| Vegetação e meio ambiente › Vegetação | Altitude do terreno (ICESat-2 ATL08) | NASA/NSIDC, ICESat-2 ATL08 versão 7 (Neuenschwander et al. 2025, doi:10.5067/ATLAS/ATL08.007), segmentos de 100 m do Earthdata GIS (beta), de 10/12/2025 a 12/03/2026 | [ArcGIS REST](https://gis.earthdata.nasa.gov/portal/rest/services/C3565574177-NSIDC_CPRD/beta_atl08_100m_land_segment_icesat2_v7/FeatureServer) `0` | política de dados da NASA: uso livre e gratuito, com a citação | sim | sim |
 <!-- fontes: fim -->
 
 Fora da tabela, com a citação no comando **Fontes**:

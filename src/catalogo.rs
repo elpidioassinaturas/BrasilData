@@ -2230,6 +2230,40 @@ pub const TEMAS: &[Tema] = &[
         pagina: 1000,
         ordem: "OBJECTID",
     },
+    Tema {
+        id: "icesat2-dossel",
+        grupo: "Vegetação e meio ambiente",
+        nome: "Altura do dossel (ICESat-2 ATL08)",
+        servico: "https://gis.earthdata.nasa.gov/portal/rest/services/C3565574177-NSIDC_CPRD/beta_atl08_100m_land_segment_icesat2_v7/FeatureServer",
+        tipo: "arcgis",
+        camada: "0",
+        geometria: "ponto",
+        recorta: true,
+        fonte: "NASA/NSIDC, ICESat-2 ATL08 versão 7 (Neuenschwander et al. 2025, doi:10.5067/ATLAS/ATL08.007), segmentos de 100 m do Earthdata GIS (beta), de 10/12/2025 a 12/03/2026",
+        licenca: "política de dados da NASA: uso livre e gratuito, com a citação",
+        filtro: "h_canopy IS NOT NULL",
+        campos: "h_canopy,h_te_best_fit,canopy_openness,h_canopy_uncertainty,terrain_slope,utc_timestamp_string,bm_strength,ground_track,rgt,layer_flag,urban_flag,solar_elevation",
+        geom: "",
+        pagina: 2000,
+        ordem: "objectid",
+    },
+    Tema {
+        id: "icesat2-terreno",
+        grupo: "Vegetação e meio ambiente",
+        nome: "Altitude do terreno (ICESat-2 ATL08)",
+        servico: "https://gis.earthdata.nasa.gov/portal/rest/services/C3565574177-NSIDC_CPRD/beta_atl08_100m_land_segment_icesat2_v7/FeatureServer",
+        tipo: "arcgis",
+        camada: "0",
+        geometria: "ponto",
+        recorta: true,
+        fonte: "NASA/NSIDC, ICESat-2 ATL08 versão 7 (Neuenschwander et al. 2025, doi:10.5067/ATLAS/ATL08.007), segmentos de 100 m do Earthdata GIS (beta), de 10/12/2025 a 12/03/2026",
+        licenca: "política de dados da NASA: uso livre e gratuito, com a citação",
+        filtro: "h_te_best_fit IS NOT NULL",
+        campos: "h_canopy,h_te_best_fit,canopy_openness,h_canopy_uncertainty,terrain_slope,utc_timestamp_string,bm_strength,ground_track,rgt,layer_flag,urban_flag,solar_elevation",
+        geom: "",
+        pagina: 2000,
+        ordem: "objectid",
+    },
 ];
 
 /// Os temas que não têm um comando próprio e o comando que os traz, com a escolha na janela dele.
@@ -2249,6 +2283,8 @@ pub const AGRUPADOS: &[(&str, &str)] = &[
     ("aneel-eol", "aneel-usinas"),
     ("aneel-ufv", "aneel-usinas"),
     ("aneel-ute", "aneel-usinas"),
+    ("icesat2-dossel", "icesat2"),
+    ("icesat2-terreno", "icesat2"),
 ];
 
 pub const FICHAS: &[Ficha] = &[
@@ -5108,11 +5144,23 @@ pub const FICHAS: &[Ficha] = &[
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/servidores-inde.md",
         texto: "Servidores de mapas da INDE\nOs servidores de mapas (WMS) da Infraestrutura Nacional de Dados Espaciais (INDE), salvos nas fontes de dados do RustGIS: os de 59 órgãos federais, estaduais e municipais e universidades que a INDE cataloga. Cada servidor tem as suas camadas, que o RustGIS lista e adiciona ao mapa.\nFonte: INDE (Comissão Nacional de Cartografia, CONCAR) e os órgãos que publicam cada servidor.\nPeríodo: o de cada camada, como o órgão a publica; lista de servidores conferida em 08/12/2026.\nResolução ou escala: a de cada camada (de 1:1.000.000 a cadastros municipais).\nUnidades: sem unidade: imagens dos mapas.\nLegenda: A de cada camada, desenhada pelo servidor do órgão (o GetLegendGraphic do WMS).\nCuidados: Só para ver: o WMS manda imagens, sem os valores, e não recorta pela área. Dos 71 servidores da lista da INDE, 12 não responderam em 08/12/2026 e ficaram de fora. A ANA, a Embrapa e a PRODEMGE levam de 17 a 60 s para listar as camadas; a PRODEMGE só tem http, que o app web não pede.\nLicença: a de cada órgão; em geral dados abertos do governo, sem licença declarada no serviço.\nCitação: Infraestrutura Nacional de Dados Espaciais (INDE), catálogo de geosserviços (visualizador.inde.gov.br); cite o órgão de cada camada.\nApp web: em parte: só os servidores que aceitam o app web (CORS), como os da FUNAI, do Censipam, da Marinha, do Sisema-MG e do DataGeo-SP; os da INDE e do IBGE não aceitam.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/servidores-inde.md",
     },
+    Ficha {
+        id: "icesat2",
+        o_que_e: "Os segmentos de 100 m do laser do ICESat-2 (ATLAS, NASA), do produto ATL08 versão 7: em cada um, a altura do dossel (h_canopy, a altura em que ficam 98% dos fótons das copas acima do terreno) e a altitude do terreno (h_te_best_fit), com a abertura do dossel, a declividade, o feixe e a data. A janela escolhe qual das duas pinta os pontos.",
+        periodo: "um ciclo de 91 dias da órbita: de 10/12/2025 a 12/03/2026 (o serviço beta do Earthdata GIS)",
+        resolucao: "pontos a cada 100 m ao longo das faixas do laser (3 pares de feixes, separados por uns 3 km), cerca de 13 m de diâmetro cada disparo",
+        unidades: "metros; a altitude do terreno sobre o elipsoide WGS84, que no Brasil difere da altitude dos mapas (sobre o geoide) em até umas três dezenas de metros, para mais ou para menos",
+        legenda: "A altura do dossel em 6 classes fixas, do bege (até 5 m) ao verde-escuro (mais de 30 m); a altitude do terreno em 6 quantis da área, do verde (mais baixo) ao marrom-escuro (mais alto).",
+        cuidados: "O laser mede só faixas estreitas, não a área inteira: entre as faixas não há dado, e um ciclo dá poucas passagens num município (em Viçosa, uma). Nuvens apagam trechos, e o campo layer_flag marca os prováveis com nuvem. Os feixes fracos (bm_strength = weak) e os disparos de dia (solar_elevation acima de 0) são mais ruidosos, e uma altura de dossel acima de 60 m quase sempre é ruído. A altitude do terreno não é a dos mapas: vem sobre o elipsoide. O serviço é beta e pode mudar de endereço.",
+        web: "sim, pelo cabeçalho de CORS do servidor (ainda não testado no app web); com mais de 2.000 segmentos, a camada vem em partes, e um novo clique as junta e recorta pela área",
+        pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/icesat2.md",
+        texto: "Altura do dossel e do terreno (ICESat-2, NASA)\nOs segmentos de 100 m do laser do ICESat-2 (ATLAS, NASA), do produto ATL08 versão 7: em cada um, a altura do dossel (h_canopy, a altura em que ficam 98% dos fótons das copas acima do terreno) e a altitude do terreno (h_te_best_fit), com a abertura do dossel, a declividade, o feixe e a data. A janela escolhe qual das duas pinta os pontos.\nFonte: NASA (NSIDC DAAC e Earthdata GIS).\nPeríodo: um ciclo de 91 dias da órbita: de 10/12/2025 a 12/03/2026 (o serviço beta do Earthdata GIS).\nResolução ou escala: pontos a cada 100 m ao longo das faixas do laser (3 pares de feixes, separados por uns 3 km), cerca de 13 m de diâmetro cada disparo.\nUnidades: metros; a altitude do terreno sobre o elipsoide WGS84, que no Brasil difere da altitude dos mapas (sobre o geoide) em até umas três dezenas de metros, para mais ou para menos.\nLegenda: A altura do dossel em 6 classes fixas, do bege (até 5 m) ao verde-escuro (mais de 30 m); a altitude do terreno em 6 quantis da área, do verde (mais baixo) ao marrom-escuro (mais alto).\nCuidados: O laser mede só faixas estreitas, não a área inteira: entre as faixas não há dado, e um ciclo dá poucas passagens num município (em Viçosa, uma). Nuvens apagam trechos, e o campo layer_flag marca os prováveis com nuvem. Os feixes fracos (bm_strength = weak) e os disparos de dia (solar_elevation acima de 0) são mais ruidosos, e uma altura de dossel acima de 60 m quase sempre é ruído. A altitude do terreno não é a dos mapas: vem sobre o elipsoide. O serviço é beta e pode mudar de endereço.\nLicença: política de dados da NASA: uso livre e gratuito, com a citação.\nCitação: Neuenschwander, A. L. et al. 2025, ATLAS/ICESat-2 L3A Land and Vegetation Height (ATL08), versão 7, NSIDC DAAC, doi:10.5067/ATLAS/ATL08.007; pelo serviço beta 100 m Land Segment ATL08 do Earthdata GIS.\nApp web: sim, pelo cabeçalho de CORS do servidor (ainda não testado no app web); com mais de 2.000 segmentos, a camada vem em partes, e um novo clique as junta e recorta pela área.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/icesat2.md",
+    },
 ];
 
 /// O texto da seção Sobre (o do painel Área de trabalho): autoria, versão, licença, repositório,
 /// fontes e como contribuir.
-pub const SOBRE: &str = "BrasilData 0.1.96, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData\n\nFontes dos dados: IBGE, SGB (Serviço Geológico do Brasil), IDE-Sisema, INPE, ANA, ANP, ANEEL, INCRA, ANM, MMA, IAT, Carvalho Filho, Kuzma, FUNAI, Serviço Florestal Brasileiro, IBAMA, Infra S.A., DNIT, ANAC, ANTAQ, MapBiomas, SEMA-DF, SEMAC-SE e SEDAM-RO, pelos serviços de cada órgão; Copernicus DEM GLO-30 (DLR e Airbus, pelo Planetary Computer); Banco Central (Pix e crédito rural); TSE; Novo CAGED (IPEA Data); Ministério da Saúde (CNES, pelo geobr do Ipea); Open-Meteo (previsão do ECMWF, da NOAA e do DWD); CHIRPS v3 (Climate Hazards Center, UCSB) e Copernicus Land Monitoring Service (pelo Copernicus Data Space).\n\nComo contribuir: sentiu falta de algum dado? Abra uma issue em https://github.com/elpidioassinaturas/BrasilData/issues com o nome do dado, o órgão que o publica, o endereço do serviço (WFS, ArcGIS REST, API ou arquivo) e para que você o usaria. Para trazer a fonte você mesmo, acrescente uma linha ao fontes.csv, rode python scripts/gerar.py e abra um pull request. Correções, avisos de serviço fora do ar e relatos de uso também são bem-vindos.";
+pub const SOBRE: &str = "BrasilData 0.1.96, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData\n\nFontes dos dados: IBGE, SGB (Serviço Geológico do Brasil), IDE-Sisema, INPE, ANA, ANP, ANEEL, INCRA, ANM, MMA, IAT, NASA/NSIDC, Carvalho Filho, Kuzma, FUNAI, Serviço Florestal Brasileiro, IBAMA, Infra S.A., DNIT, ANAC, ANTAQ, MapBiomas, SEMA-DF, SEMAC-SE e SEDAM-RO, pelos serviços de cada órgão; Copernicus DEM GLO-30 (DLR e Airbus, pelo Planetary Computer); Banco Central (Pix e crédito rural); TSE; Novo CAGED (IPEA Data); Ministério da Saúde (CNES, pelo geobr do Ipea); Open-Meteo (previsão do ECMWF, da NOAA e do DWD); CHIRPS v3 (Climate Hazards Center, UCSB) e Copernicus Land Monitoring Service (pelo Copernicus Data Space).\n\nComo contribuir: sentiu falta de algum dado? Abra uma issue em https://github.com/elpidioassinaturas/BrasilData/issues com o nome do dado, o órgão que o publica, o endereço do serviço (WFS, ArcGIS REST, API ou arquivo) e para que você o usaria. Para trazer a fonte você mesmo, acrescente uma linha ao fontes.csv, rode python scripts/gerar.py e abra um pull request. Correções, avisos de serviço fora do ar e relatos de uso também são bem-vindos.";
 
 /// O aviso do botão Sobre: o resumo do [`SOBRE`].
 pub const SOBRE_AVISO: &str = "BrasilData 0.1.96, do Professor Elpídio (LABGEO/UFV), sob a licença MIT: https://github.com/elpidioassinaturas/BrasilData. A autoria, as fontes dos dados e como contribuir estão nas abas Sobre, no fim do painel Área de trabalho.";
@@ -5288,6 +5336,7 @@ pub const NOMES: &[(&str, &str)] = &[
     ("gedi-altura", "Altura do dossel (GEDI)"),
     ("gedi-biomassa", "Biomassa acima do solo (GEDI)"),
     ("gedi-cobertura", "Cobertura do dossel (GEDI)"),
+    ("icesat2", "Altura do dossel e do terreno (ICESat-2, NASA)"),
     ("radar", "Radar (Sentinel-1, OPERA)"),
     ("emit-cenas", "Cenas hiperespectrais do EMIT (NASA)"),
     ("emit-cobertura", "Cobertura da superfície (EMIT)"),

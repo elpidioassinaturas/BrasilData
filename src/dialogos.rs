@@ -130,6 +130,10 @@ pub const TIPOS_USINAS: [(&str, &str); 6] = [
     ("Termelétricas (UTE)", "ute"),
 ];
 
+/// O que o comando `icesat2` traz e a `variavel` de cada escolha.
+pub const VARIAVEIS_ICESAT2: [(&str, &str); 2] =
+    [("Altura do dossel (h_canopy)", "dossel"), ("Altitude do terreno (h_te_best_fit)", "terreno")];
+
 /// Os biomas do PRODES (o comando `prodes`) e o `bioma` de cada um.
 pub const BIOMAS_PRODES: [(&str, &str); 6] = [
     ("Amazônia Legal", "amazonia"),
@@ -648,6 +652,7 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("prodes", "bioma", &BIOMAS_PRODES),
     ("inpe-focos", "periodo", &PERIODOS_FOCOS),
     ("aneel-usinas", "tipo", &TIPOS_USINAS),
+    ("icesat2", "variavel", &VARIAVEIS_ICESAT2),
     ("sgb-siagas", "cor", &CORES_SIAGAS),
     ("ana-outorgas-pocos", "cor", &CORES_OUTORGAS),
     ("radar-10m", "polarizacao", &POLARIZACOES),
@@ -938,6 +943,18 @@ mod tests {
         assert_eq!(com_relato(json!({"report": "meu"}), &avisos, "BrasilData: ")["report"], "meu");
         assert!(com_relato(json!({"pending": 1}), &avisos, "BrasilData: ").get("report").is_none());
         assert!(com_relato(json!({"layer": "g"}), &[], "BrasilData: ").get("report").is_none());
+    }
+
+    /// Cada escolha da janela do `icesat2` dá um tema do catálogo que só vem por esse comando.
+    #[test]
+    fn as_variaveis_do_icesat2_sao_temas_agrupados() {
+        for (rotulo, valor) in VARIAVEIS_ICESAT2 {
+            let p = norm("icesat2", json!({"variavel": rotulo}));
+            assert_eq!(p["variavel"], valor);
+            let tema = crate::icesat2::tema(Some(valor)).unwrap();
+            assert_eq!(crate::comando_do_tema(tema), "icesat2", "{tema}");
+        }
+        assert_eq!(VARIAVEIS_ICESAT2.len(), crate::icesat2::VARIAVEIS.len());
     }
 
     /// Cada escolha de cada janela do `plugin.json` vira um valor que o comando aceita: um número

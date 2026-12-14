@@ -76,6 +76,7 @@ pub mod grace;
 pub mod gsw;
 pub mod guia;
 pub mod hybras;
+pub mod icesat2;
 pub mod layout;
 pub mod localidades;
 pub mod luzes;

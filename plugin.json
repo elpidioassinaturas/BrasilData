@@ -1734,6 +1734,27 @@
       "login": "earthdata"
     },
     {
+      "id": "icesat2",
+      "label": "Altura do dossel e do terreno (ICESat-2, NASA)",
+      "help": "Os segmentos de 100 m do laser do ICESat-2 (ATL08 versão 7, NASA/NSIDC) que caem na área, cada um um ponto com a altura do dossel (h_canopy, a altura em que ficam 98% dos fótons das copas acima do terreno) ou a altitude do terreno (h_te_best_fit, sobre o elipsoide WGS84), escolhida na janela do comando. O laser mede só faixas estreitas ao longo das órbitas, não a área inteira: os pontos vêm em linhas, a cada 100 m. Vem do serviço de feições do Earthdata GIS da NASA, beta, com um ciclo de 91 dias da órbita (10/12/2025 a 12/03/2026). A altura do dossel em classes fixas, de até 5 m a mais de 30 m; a altitude em 6 quantis da área. Sem login. Período: um ciclo de 91 dias da órbita: de 10/12/2025 a 12/03/2026 (o serviço beta do Earthdata GIS). Resolução ou escala: pontos a cada 100 m ao longo das faixas do laser (3 pares de feixes, separados por uns 3 km), cerca de 13 m de diâmetro cada disparo. Unidades: metros; a altitude do terreno sobre o elipsoide WGS84, que no Brasil difere da altitude dos mapas (sobre o geoide) em até umas três dezenas de metros, para mais ou para menos. Licença: política de dados da NASA: uso livre e gratuito, com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/icesat2.md",
+      "icon": "point_layer",
+      "params": "{\"variavel\"?: \"dossel\" (padrão) | \"terreno\"}",
+      "form": [
+        {
+          "name": "variavel",
+          "label": "O que",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Altura do dossel (h_canopy)",
+            "Altitude do terreno (h_te_best_fit)"
+          ],
+          "default": "Altura do dossel (h_canopy)",
+          "help": "A altura do dossel vem só onde o laser achou copas; a altitude do terreno, em todo segmento com chão. Os pontos trazem também o feixe (forte ou fraco), a data e a marca de nuvem."
+        }
+      ]
+    },
+    {
       "id": "radar",
       "label": "Radar (Sentinel-1, OPERA)",
       "help": "O radar do Sentinel-1 na polarização escolhida na janela do comando: VV responde mais à rugosidade e à umidade do solo; VH, ao volume da vegetação; a razão VH/VV separa vegetação de solo exposto (as camadas VV e VH da mesma passagem também ficam no mapa). O radar corrigido do relevo (OPERA RTC-S1, JPL, pelo ASF DAAC da NASA), 30 m, em dB e com o filtro de Lee contra o granulado: os recortes da passagem mais recente (ou a do dia escolhido na janela do comando) que cruzam o polígono da área, juntados, recortados pela área e postos na grade do projeto. Pede o login Earthdata, que é grátis: o token vai no RustGIS (Início › Dados web › NASA Earthaccess › Earthdata Login), nunca no plugin. Áreas de até cerca de 400 km. Antes eram os comandos radar-vv, radar-vh e radar-razao. Período: a passagem mais recente, ou a do dia escolhido (desde 2016). Resolução ou escala: 30 m. Unidades: dB (decibéis); na razão, VH − VV em dB. Licença: dados da NASA sem restrição de uso, com citação; dados Copernicus Sentinel de uso livre e gratuito. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/radar.md",
@@ -5409,6 +5430,7 @@
               "gedi-altura",
               "gedi-biomassa",
               "gedi-cobertura",
+              "icesat2",
               "mapbiomas-secundaria",
               "mapbiomas-costeira",
               "mapbiomas-fitofisionomia"
