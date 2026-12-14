@@ -2870,6 +2870,21 @@
       ]
     },
     {
+      "id": "hidroestimador",
+      "label": "Chuva agora (Hidroestimador, INPE)",
+      "help": "A taxa de chuva de agora, em mm/h, estimada pela temperatura do topo das nuvens no infravermelho do satélite GOES-19 (Hidroestimador, da Divisão de Satélites e Sistemas Ambientais do INPE), a cerca de 4 km, a cada 10 minutos, na América do Sul. O horário mais recente sai uns 15 minutos depois; com a hora na janela do comando, o daquele momento, de abril de 2025 em diante. O arquivo do horário (4 MB) vem do repositório do INPE, é posto na grade do projeto e recortado pelo contorno; as células sem chuva ficam sem cor. É uma estimativa por satélite, não é alerta oficial. Precisa do RustGIS 0.11.0 ou mais novo, que lê o binário GrADS do INPE. Período: um horário de 10 minutos: o mais recente (uns 15 minutos de atraso) ou o de uma hora pedida, de abril de 2025 em diante. Resolução ou escala: cerca de 4 km (0,0383° × 0,0359°), a cada 10 minutos. Unidades: mm/h (a taxa instantânea, não o acumulado). Licença: dados públicos do INPE, com a citação da fonte (licença não declarada no repositório). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/hidroestimador.md",
+      "icon": "history",
+      "params": "{\"quando\"?: \"dd/mm/aaaa hh:mm\", no horário de Brasília (padrão: o horário mais recente), \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "quando",
+          "label": "Data e hora",
+          "kind": "text",
+          "help": "dd/mm/aaaa hh:mm, no horário de Brasília (por exemplo 14/12/2026 12:40), de abril de 2025 em diante; arredonda para baixo aos 10 minutos. Vazio: o horário mais recente."
+        }
+      ]
+    },
+    {
       "id": "cemaden-alertas",
       "label": "Alertas vigentes (CEMADEN)",
       "help": "Os alertas de risco geo-hidrológico vigentes do CEMADEN (risco hidrológico, como enxurradas e inundações, e movimentos de massa, como deslizamentos), nos níveis moderado, alto e muito alto, emitidos para a Defesa Civil: o município inteiro com alerta, nas cores do nível, com o evento, o nível e a hora da emissão e da última atualização (horário de Brasília). Vêm inteiros, sem recorte, os municípios com alerta que têm ao menos 3% dentro da área, porque o alerta vale para o município todo (uma lasca da divisa de um vizinho não conta); sem área, os do retângulo da vista. Sem alerta na área, o aviso diz quantos há no Brasil. Só no app desktop: o servidor não aceita pedidos do app web. Período: agora: os alertas em vigor no momento do clique. Resolução ou escala: município (o contorno da malha intermediária do IBGE que vem no plugin). Unidades: sem unidade; emitido e atualizado no horário de Brasília (aaaa-mm-dd hh:mm). Licença: licença não declarada para os dados; citar a fonte (o conteúdo do portal do CEMADEN é CC BY-ND 3.0). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/cemaden-alertas.md",
@@ -5288,7 +5303,8 @@
             "items": [
               "chirps-mes",
               "cemaden-chuva",
-              "pardig-agora"
+              "pardig-agora",
+              "hidroestimador"
             ]
           },
           {

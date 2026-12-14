@@ -75,6 +75,7 @@ pub mod gpw;
 pub mod grace;
 pub mod gsw;
 pub mod guia;
+pub mod hidroestimador;
 pub mod hybras;
 pub mod icesat2;
 pub mod layout;
