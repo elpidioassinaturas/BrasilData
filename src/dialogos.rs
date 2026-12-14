@@ -621,11 +621,15 @@ pub const MESES_NORMAIS: [(&str, &str); 13] = [
 pub const MAPAS_SGB: [(&str, &str); 2] =
     [("Ternário de gamaespectrometria (K, eTh, eU)", "ternario"), ("Amplitude do sinal analítico magnético", "magnetico")];
 
+/// As abas da janela Sobre e a parte de cada uma (as de [`crate::PARTES_SOBRE`]).
+pub const PARTES_SOBRE: [(&str, &str); 3] = [("Autoria", "autoria"), ("Fontes dos dados", "fontes"), ("Como contribuir", "contribuir")];
+
 /// As escolhas de um parâmetro e o valor de cada uma.
 type Escolhas = &'static [(&'static str, &'static str)];
 
 /// As escolhas de texto de cada comando: (comando, parâmetro, escolhas e valores).
 const TROCAS: &[(&str, &str, Escolhas)] = &[
+    ("sobre", "parte", &PARTES_SOBRE),
     ("grade", "crs", &SISTEMAS),
     ("layout", "perfil", &PERFIS),
     ("layout", "orientacao", &ORIENTACOES),

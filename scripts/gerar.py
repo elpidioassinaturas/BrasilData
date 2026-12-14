@@ -235,8 +235,9 @@ COMPOSICOES = ["Cor verdadeira (vermelho, verde e azul)", "Falsa-cor (infraverme
 PERIODOS_DO_RADAR = ["Safra de verão: out, dez e fev", "Safra e safrinha: nov, jan e abr", "Seca e chuva: ago, dez e abr", "Os 3 últimos meses completos", "Os meses do campo Meses"]
 SATELITES_DAS_CENAS = ["Sentinel-2 L2A (10 m, desde 2018)", "Landsat Coleção 2 (30 m, desde 1985)", "HLS: Landsat e Sentinel-2 da NASA (30 m, login Earthdata)"]
 # As partes do texto Sobre (as mesmas de src/dialogos.rs).
-# As abas Sobre do fim do painel: o comando de cada uma e o rótulo (os mesmos de src/lib.rs, ABAS_SOBRE).
-ABAS_SOBRE = [("sobre-autoria", "Autoria"), ("sobre-fontes", "Fontes dos dados"), ("sobre-contribuir", "Como contribuir")]
+# As partes do Sobre, nas abas da janela do comando e do fim do painel: o valor e o rótulo (os
+# mesmos de src/lib.rs, PARTES_SOBRE, e de src/dialogos.rs).
+PARTES_SOBRE = [("autoria", "Autoria"), ("fontes", "Fontes dos dados"), ("contribuir", "Como contribuir")]
 # As escolhas do turno da temperatura do JAXA (as mesmas de src/dialogos.rs).
 TURNOS_JAXA = ["De dia (por volta das 10h30)", "À noite (por volta das 22h30)"]
 CAMPOS_JAXA = [
@@ -309,16 +310,16 @@ DO_PAINEL = [
     {
         "id": "escolher-area",
         "label": "Escolher área",
-        "help": "O nó escolhido na árvore Limites políticos vira a área: o Brasil, uma grande região, um estado, uma mesorregião, uma microrregião ou um município, com o limite do IBGE que vem no plugin.",
+        "help": "O nó escolhido na árvore Limites políticos vira a área: o Brasil, uma grande região, um estado, uma mesorregião, uma microrregião ou um município, com o limite do IBGE que vem no plugin. Ou o retângulo arrastado no mapa pelo botão Área: retângulo no mapa.",
         "icon": "locate",
-        "params": "{\"no\": \"br\" | \"reg:2\" | \"uf:PI\" | \"meso:2204\" | \"micro:22010\" | \"mun:2211001\"} (por script), ou o nó escolhido na árvore limites do painel",
+        "params": "{\"no\": \"br\" | \"reg:2\" | \"uf:PI\" | \"meso:2204\" | \"micro:22010\" | \"mun:2211001\"} | {\"retangulo\": [oeste, sul, leste, norte] em graus} (por script), ou o nó escolhido na árvore limites do painel, ou o retângulo do painel",
     },
 ]
 ARVORE = "Clique no Brasil, numa grande região, estado, mesorregião, microrregião ou município (divisão do IBGE de 1989): ele vira a área de trabalho. O triângulo abre o ramo, e a caixa busca pelo nome. A busca acha qualquer um dos 5.570 municípios (num RustGIS 0.5.0 ou 0.6.0, que guarda só 5.000 nós por árvore, parte do Sul e o Centro-Oeste ficam de fora). Os limites vêm no plugin (IBGE), sem depender da rede; para o contorno exato, traga a camada de Limites e use Área: seleção."
 PAINEL = {
     "title": "Área de trabalho",
     "icon": "map",
-    "help": "Escolha a área de trabalho nos limites políticos (Brasil, grandes regiões, estados, meso e microrregiões, municípios), a seleção ou um desenho, a grade dos rasters e o ano do MapBiomas.",
+    "help": "Escolha a área de trabalho nos limites políticos (Brasil, grandes regiões, estados, meso e microrregiões, municípios), num retângulo no mapa, na seleção ou num desenho, a grade dos rasters e o ano do MapBiomas.",
     "state": "painel",
     "items": [
         {"kind": "text", "id": "area", "label": "Área de trabalho"},
@@ -328,6 +329,14 @@ PAINEL = {
             "label": "Limites políticos",
             "help": ARVORE,
             "search": True,
+            "command": "escolher-area",
+        },
+        {
+            "kind": "pick",
+            "id": "retangulo",
+            "label": "Área: retângulo no mapa",
+            "shape": "box",
+            "help": "Clique e arraste um retângulo no mapa: ele vira a área de trabalho. Esc desiste.",
             "command": "escolher-area",
         },
         {"kind": "button", "command": "area-selecao"},
@@ -502,11 +511,11 @@ FIM = [
         {
             "id": "sobre",
             "label": "Sobre",
-            "help": AUTORIA + "\n\nAs fontes dos dados e como contribuir estão nas abas do fim do painel Área de trabalho: basta clicar nelas. Para lê-las aqui, marque a caixa e clique em Executar. A janela fica aberta até o X do canto de cima.",
+            "help": "A autoria, as fontes dos dados e como contribuir, cada uma numa aba da janela. As mesmas abas estão no fim do painel Área de trabalho.",
             "icon": "about",
-            "params": "{\"completo\"?: true para as fontes e como contribuir | \"parte\"?: \"tudo\" (padrão) | \"autoria\" | \"fontes\" | \"contribuir\"}",
+            "params": "{\"parte\"?: \"tudo\" (padrão) | \"autoria\" | \"fontes\" | \"contribuir\"}",
             "form": [
-                {"name": "completo", "label": "Mostrar também as fontes e como contribuir", "kind": "bool", "default": False, "help": "Marcada, Executar mostra as fontes dos dados e como contribuir; desmarcada, a autoria."},
+                {"name": "parte", "label": "Parte", "kind": "choice", "tabs": True, "required": True, "choices": [r for _, r in PARTES_SOBRE], "default": PARTES_SOBRE[0][1], "help": "A parte do texto Sobre que a aba mostra."},
             ],
         },
     ),
@@ -2202,16 +2211,6 @@ def comando_mapbiomas(cid: str, rotulo: str, o_que_e: str) -> dict:
 
 EM_MENUS += [(topico, menu, comando_mapbiomas(cid, rotulo, texto)) for topico, menu, cid, rotulo, texto in TEMAS_MAPBIOMAS]
 # Os comandos das abas Sobre, só nos botões do fim do painel (fora da aba do RustGIS).
-SOBRE_ABAS = [
-    {
-        "id": cid,
-        "label": rotulo,
-        "help": f"Mostra {rotulo.lower()} do BrasilData no fim do painel Área de trabalho.",
-        "icon": "about",
-        "params": "{}",
-    }
-    for cid, rotulo in ABAS_SOBRE
-]
 # Comandos só para scripts e a linha de comando, fora da aba.
 SO_SCRIPTS = [
     {
@@ -2258,7 +2257,7 @@ def ler() -> list[dict]:
     ids = set()
     for n, l in enumerate(linhas, start=2):
         onde = f"fontes.csv, linha {n}"
-        if l["id"] in ids or any(l["id"] == c["id"] for c in AREA + DO_PAINEL + SOBRE_ABAS + SO_SCRIPTS + AMOSTRAGEM + [c for _, c in FIM] + [c for _, _, c in EM_MENUS]):
+        if l["id"] in ids or any(l["id"] == c["id"] for c in AREA + DO_PAINEL + SO_SCRIPTS + AMOSTRAGEM + [c for _, c in FIM] + [c for _, _, c in EM_MENUS]):
             sys.exit(f"{onde}: o id '{l['id']}' se repete")
         ids.add(l["id"])
         for campo, valores in (
@@ -2375,7 +2374,7 @@ FOLHAS_PROPRIAS = {
     "sgb-bacias",
 }
 # Os comandos que não trazem camada de dados: sem ficha.
-SEM_FICHA = {"area-selecao", "area-desenho", "area-municipio", "grade", "painel", "escolher-area", "layout", "fontes", "atualizacao", "sobre", "sobre-autoria", "sobre-fontes", "sobre-contribuir", "indicadores", "amostra-aleatoria", "amostra-estratificada", "amostra-sistematica"}
+SEM_FICHA = {"area-selecao", "area-desenho", "area-municipio", "grade", "painel", "escolher-area", "layout", "fontes", "atualizacao", "sobre", "indicadores", "amostra-aleatoria", "amostra-estratificada", "amostra-sistematica"}
 # Os comandos sem mapa exemplo por outro motivo, e o motivo.
 SEM_MAPA = {"servidores-inde": "o comando não traz camada; ele salva os servidores no painel Data Sources do RustGIS"}
 # Onde ficam as fichas no repositório.
@@ -2581,13 +2580,13 @@ ICONES = {"poligono": "polygon_layer", "linha": "line_layer", "ponto": "point_la
 def nomes_dos_comandos(linhas: list[dict]) -> dict[str, str]:
     """O nome de cada comando de dados: o da camada (fontes.csv) ou o do botão, numa linha."""
     nomes = {l["id"]: l["nome"] for l in de_comando(linhas)}
-    for c in AREA + DO_PAINEL + SOBRE_ABAS + SO_SCRIPTS + AMOSTRAGEM + [c for _, c in FIM] + [c for _, _, c in EM_MENUS]:
+    for c in AREA + DO_PAINEL + SO_SCRIPTS + AMOSTRAGEM + [c for _, c in FIM] + [c for _, _, c in EM_MENUS]:
         nomes.setdefault(c["id"], c["label"].replace("\n", " "))
     return nomes
 
 
 def manifesto(linhas: list[dict], fichas: dict[str, dict]) -> str:
-    comandos = AREA + DO_PAINEL + SOBRE_ABAS + SO_SCRIPTS
+    comandos = AREA + DO_PAINEL + SO_SCRIPTS
     grupos: dict[str, list] = {"Área": list(NA_ABA_AREA)}
     for l in de_comando(linhas):
         onde = "recortado pela área" if l["recorta"] == "sim" else "inteiro, no retângulo da área"
@@ -2666,10 +2665,17 @@ def manifesto(linhas: list[dict], fichas: dict[str, dict]) -> str:
     if len(comandos) > MAX_COMANDOS:
         sys.exit(f"o plugin tem {len(comandos)} comandos; o RustGIS aceita até {MAX_COMANDOS}")
     ficha = {"kind": "text", "id": "ficha", "label": "Ficha da camada", "text": FICHA_VAZIA}
-    # Sobre: as abas (botões lado a lado) e, embaixo, o texto da aba clicada; abre na Autoria.
-    abas = [{"kind": "button", "command": cid} for cid, _ in ABAS_SOBRE]
-    texto_sobre = {"kind": "text", "id": "sobre", "label": f"Sobre o BrasilData: {ABAS_SOBRE[0][1]}", "text": AUTORIA}
-    painel = dict(PAINEL, items=PAINEL["items"] + [ficha] + abas + [texto_sobre])
+    # Sobre: as abas e, embaixo, o texto da aba escolhida; abre na Autoria.
+    abas = {
+        "kind": "tabs",
+        "id": "sobre-parte",
+        "label": "Sobre o BrasilData",
+        "options": [{"id": v, "label": r} for v, r in PARTES_SOBRE],
+        "default": PARTES_SOBRE[0][0],
+        "command": "sobre",
+    }
+    texto_sobre = {"kind": "text", "id": "sobre", "label": f"Sobre o BrasilData: {PARTES_SOBRE[0][1]}", "text": AUTORIA}
+    painel = dict(PAINEL, items=PAINEL["items"] + [ficha, abas, texto_sobre])
     m = {
         "id": "brasildata",
         "name": "BrasilData",
@@ -2680,7 +2686,7 @@ def manifesto(linhas: list[dict], fichas: dict[str, dict]) -> str:
         "license": LICENCA,
         "entry": "plugin.wasm",
         "abi": 1,
-        "minRustgisVersion": "0.5.0",
+        "minRustgisVersion": "0.10.0",
         "permissions": ["edit", "files", "network"],
         "commands": comandos,
         "panel": painel,
