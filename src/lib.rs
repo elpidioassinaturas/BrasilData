@@ -54,6 +54,7 @@ pub mod irrigacao;
 pub mod jaxa;
 pub mod lugares;
 pub mod pocos;
+pub mod retangulo;
 // O que fala com o RustGIS só compila no wasm: fora dele (nos testes), as importações do
 // RustGIS ficariam sem resolver no linker do Windows.
 pub mod blocos;
@@ -114,13 +115,9 @@ pub use catalogo::{AGRUPADOS, FICHAS, SOBRE, SOBRE_AVISO, TEMAS};
 
 /// Uma parte do texto [`SOBRE`]: `tudo`, `autoria` (a versão, o autor, a licença e o repositório),
 /// `fontes` ou `contribuir`. As partes são os parágrafos que o `scripts/gerar.py` escreve.
-/// As abas Sobre do fim do painel: o comando, o rótulo e a parte do texto de cada uma (os mesmos
-/// do `scripts/gerar.py`, ABAS_SOBRE).
-pub const ABAS_SOBRE: [(&str, &str, &str); 3] = [
-    ("sobre-autoria", "Autoria", "autoria"),
-    ("sobre-fontes", "Fontes dos dados", "fontes"),
-    ("sobre-contribuir", "Como contribuir", "contribuir"),
-];
+/// As partes do Sobre, nas abas da janela do comando e do fim do painel: o valor e o rótulo (os
+/// mesmos do `scripts/gerar.py`, PARTES_SOBRE).
+pub const PARTES_SOBRE: [(&str, &str); 3] = [("autoria", "Autoria"), ("fontes", "Fontes dos dados"), ("contribuir", "Como contribuir")];
 
 pub fn parte_do_sobre(parte: &str) -> Option<String> {
     let p: Vec<&str> = SOBRE.split("\n\n").collect();
@@ -551,7 +548,7 @@ mod tests {
         assert!(parte_do_sobre("contribuir").is_some_and(|t| t.starts_with("Como contribuir:")));
         assert_eq!(parte_do_sobre("tudo").as_deref(), Some(SOBRE));
         assert_eq!(parte_do_sobre("outra"), None);
-        for (_, _, parte) in ABAS_SOBRE {
+        for (parte, _) in PARTES_SOBRE {
             assert!(parte_do_sobre(parte).is_some(), "{parte}");
         }
     }

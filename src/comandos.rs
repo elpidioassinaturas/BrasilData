@@ -66,6 +66,7 @@ use crate::power;
 use crate::radar;
 use crate::radar_pc;
 use crate::recorte;
+use crate::retangulo;
 use crate::risco_fogo;
 use crate::rodovias;
 use crate::saude;
@@ -189,9 +190,6 @@ const SEM_RECORTE: &[&str] = &[
     "fontes",
     "atualizacao",
     "sobre",
-    "sobre-autoria",
-    "sobre-fontes",
-    "sobre-contribuir",
     // Os mapas do MapBiomas são do Brasil inteiro: a área não muda nada neles.
     "mapbiomas-cobertura",
     "mapbiomas-irrigacao",
@@ -381,7 +379,6 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "fontes" => fontes(),
         "atualizacao" => atualizacao(),
         "sobre" => sobre(&req),
-        "sobre-autoria" | "sobre-fontes" | "sobre-contribuir" => aba_sobre(&req.id),
         "amostra-aleatoria" => amostra_aleatoria(&req),
         "amostra-estratificada" => amostra_estratificada(&req),
         "amostra-sistematica" => amostra_sistematica(&req),
@@ -456,6 +453,9 @@ fn comando_que_mudou(id: &str) -> Option<&'static str> {
         "aneel-eol" => "aneel-usinas com tipo eol",
         "aneel-ufv" => "aneel-usinas com tipo ufv",
         "aneel-ute" => "aneel-usinas com tipo ute",
+        "sobre-autoria" => "sobre com parte autoria",
+        "sobre-fontes" => "sobre com parte fontes",
+        "sobre-contribuir" => "sobre com parte contribuir",
         _ => return None,
     })
 }
@@ -1156,10 +1156,11 @@ fn area_de(t: &Territorio) -> Result<Value, String> {
     por_area(&geojson, caixa, &texto_da_area(&[nome], t.codigos.len(), Some(caixa)))
 }
 
-/// `r` com a árvore sem marca, depois de uma área que veio de outro lugar (a seleção, um desenho):
-/// um clique num nó escolhe de novo.
+/// `r` com a árvore e o retângulo do painel sem marca, depois de uma área que veio de outro lugar
+/// (a seleção, um desenho): um clique num nó, ou outro retângulo, escolhe de novo.
 fn desmarcar_na_arvore(r: &mut Value) {
     r["panel"]["values"][ARVORE] = Value::Null;
+    r["panel"]["values"][retangulo::PICK] = Value::Null;
 }
 
 /// Se há um desenho em andamento, desiste dele: a área veio de outro lugar.
@@ -5121,6 +5122,11 @@ fn sem_grade() -> String {
 /// Um nó escolhido na árvore Limites políticos vira a área: o Brasil, uma grande região, um
 /// estado, uma mesorregião, uma microrregião ou um município. Por script, o nó vem em `no`.
 fn escolher_area(req: &Request) -> Result<Value, String> {
+    // Um retângulo arrastado no mapa (o pick do painel) ou dado por script.
+    let pick = req.panel.get(retangulo::PICK).filter(|v| !v.is_null() && req.changed(retangulo::PICK));
+    if let Some(v) = req.params.get(retangulo::PICK).or(pick) {
+        return area_retangulo(v);
+    }
     let no = match req.str("no") {
         Some(no) => no,
         None => match req.panel.get(ARVORE).and_then(Value::as_str).filter(|_| req.changed(ARVORE)) {
@@ -5134,6 +5140,19 @@ fn escolher_area(req: &Request) -> Result<Value, String> {
         return Ok(r);
     }
     desistir_do_desenho(&mut r)?;
+    r["panel"]["values"][retangulo::PICK] = Value::Null;
+    Ok(r)
+}
+
+/// O retângulo `v` ([`retangulo::caixa`]) como área: um polígono, sem as marcas da árvore.
+fn area_retangulo(v: &Value) -> Result<Value, String> {
+    let c = retangulo::caixa(v)?;
+    let mut r = por_area(&retangulo::geojson(c), c, &texto_da_area(&[retangulo::NOME.to_string()], 1, Some(c)))?;
+    if pendente(&r) {
+        return Ok(r);
+    }
+    desistir_do_desenho(&mut r)?;
+    r["panel"]["values"][ARVORE] = Value::Null;
     Ok(r)
 }
 
@@ -14129,37 +14148,32 @@ fn amostra_sistematica(req: &Request) -> Result<Value, String> {
     Ok(resposta_da_amostra(req, amostragem::SISTEMATICA, n, &texto, json!({})))
 }
 
-/// O botão Sobre: a janela do comando mostra a autoria ao abrir (a ajuda dele); Executar põe no
-/// `report` as fontes e como contribuir (`completo`), ou a autoria. Por script, `parte` escolhe a
-/// parte (tudo, o padrão, autoria, fontes ou contribuir). Sem nenhum dos dois (um RustGIS sem
-/// janelas de plugin, antes da 0.7.0, roda o botão direto), vai também o aviso curto, que o
-/// RustGIS mostra e tira logo.
-fn sobre(req: &Request) -> Result<Value, String> {
-    let completo = req.params.get("completo").and_then(Value::as_bool);
-    let parte = req.str("parte");
-    let texto = match (completo, parte) {
-        (Some(true), _) => format!(
-            "{}\n\n{}",
-            crate::parte_do_sobre("fontes").unwrap_or_default(),
-            crate::parte_do_sobre("contribuir").unwrap_or_default()
-        ),
-        (Some(false), _) => crate::parte_do_sobre("autoria").unwrap_or_default(),
-        (None, p) => crate::parte_do_sobre(p.unwrap_or("tudo")).ok_or("parte: use tudo, autoria, fontes ou contribuir")?,
-    };
-    if completo.is_none() && parte.is_none() {
-        avisar(crate::SOBRE_AVISO);
-    }
-    Ok(json!({"version": versao::ESTA, "text": crate::SOBRE, "report": texto}))
-}
+/// O id das abas Sobre no fim do painel.
+const ABAS_SOBRE: &str = "sobre-parte";
 
-/// Uma aba Sobre do fim do painel ([`crate::ABAS_SOBRE`]): o texto dela no lugar do da aba
-/// anterior, com o nome da aba no título.
-fn aba_sobre(id: &str) -> Result<Value, String> {
-    let (_, rotulo, parte) = crate::ABAS_SOBRE.iter().find(|(c, _, _)| *c == id).ok_or("aba Sobre desconhecida")?;
-    let texto = crate::parte_do_sobre(parte).ok_or("parte do Sobre desconhecida")?;
+/// O Sobre: a parte (`parte`: tudo, o padrão, autoria, fontes ou contribuir) que a aba da janela
+/// do comando escolhe, ou a aba clicada no fim do painel. Uma parte vai também para o texto do
+/// fim do painel, com o nome dela no título. Sem parte nenhuma (um script), vai tudo e o aviso
+/// curto.
+fn sobre(req: &Request) -> Result<Value, String> {
+    let do_painel = req.panel.get(ABAS_SOBRE).and_then(Value::as_str).filter(|_| req.changed(ABAS_SOBRE));
+    // A caixa "completo" da janela de antes da 0.1.97, para scripts que a usem.
+    let completo = req.params.get("completo").and_then(Value::as_bool).map(|c| if c { "tudo" } else { "autoria" });
+    let parte = req.str("parte").or(completo).or(do_painel);
+    let texto = crate::parte_do_sobre(parte.unwrap_or("tudo")).ok_or("parte: use tudo, autoria, fontes ou contribuir")?;
+    let Some((valor, rotulo)) = crate::PARTES_SOBRE.iter().find(|(v, _)| Some(*v) == parte) else {
+        if parte.is_none() {
+            avisar(crate::SOBRE_AVISO);
+        }
+        return Ok(json!({"version": versao::ESTA, "text": crate::SOBRE, "report": texto}));
+    };
     Ok(json!({
+        "version": versao::ESTA,
         "report": texto,
-        "panel": {"items": {"sobre": {"text": texto, "label": format!("Sobre o BrasilData: {rotulo}")}}},
+        "panel": {
+            "items": {"sobre": {"text": texto, "label": format!("Sobre o BrasilData: {rotulo}")}},
+            "values": {ABAS_SOBRE: valor},
+        },
     }))
 }
 
