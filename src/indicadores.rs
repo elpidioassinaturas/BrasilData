@@ -38,10 +38,29 @@ pub enum Fonte {
     Caged,
     Saude,
     Seeg,
+    Ibama,
+    Anatel,
+    Eleitos,
+    Violencia,
+    Religiao,
 }
 
-pub const TODAS: [Fonte; 9] =
-    [Fonte::Censo, Fonte::Agro, Fonte::Agroeco, Fonte::Pix, Fonte::Credito, Fonte::Tse, Fonte::Caged, Fonte::Saude, Fonte::Seeg];
+pub const TODAS: [Fonte; 14] = [
+    Fonte::Censo,
+    Fonte::Agro,
+    Fonte::Agroeco,
+    Fonte::Pix,
+    Fonte::Credito,
+    Fonte::Tse,
+    Fonte::Caged,
+    Fonte::Saude,
+    Fonte::Seeg,
+    Fonte::Ibama,
+    Fonte::Anatel,
+    Fonte::Eleitos,
+    Fonte::Violencia,
+    Fonte::Religiao,
+];
 
 impl Fonte {
     /// O nome nos parâmetros (`{"fontes": ["pix", …]}`).
@@ -56,6 +75,11 @@ impl Fonte {
             Fonte::Caged => "caged",
             Fonte::Saude => "saude",
             Fonte::Seeg => "seeg",
+            Fonte::Ibama => "ibama",
+            Fonte::Anatel => "anatel",
+            Fonte::Eleitos => "eleitos",
+            Fonte::Violencia => "violencia",
+            Fonte::Religiao => "religiao",
         }
     }
 
@@ -79,13 +103,19 @@ impl Fonte {
             Fonte::Caged => campo.starts_with("caged_"),
             Fonte::Saude => campo.starts_with("saude_"),
             Fonte::Seeg => campo.starts_with("seeg_"),
+            Fonte::Ibama => campo.starts_with("ibama_"),
+            Fonte::Anatel => campo.starts_with("anatel_"),
+            Fonte::Eleitos => campo.starts_with("eleitos_"),
+            Fonte::Violencia => campo.starts_with("violencia_"),
+            Fonte::Religiao => campo.starts_with("religiao_") || campo == "analfabetismo_15",
         }
     }
 
     /// Se a fonte gasta muito da cota de instruções da chamada por município: as tabelas do SIDRA
-    /// (os censos) e o SICOR. As tabelas embutidas e o Pix são leves.
+    /// (os censos), o SICOR e os autos do IBAMA (um valor por dia de auto). As tabelas embutidas, o
+    /// Pix e as outras do Data Commons são leves.
     pub fn pesada(self) -> bool {
-        matches!(self, Fonte::Censo | Fonte::Agro | Fonte::Agroeco | Fonte::Credito)
+        matches!(self, Fonte::Censo | Fonte::Agro | Fonte::Agroeco | Fonte::Credito | Fonte::Ibama)
     }
 
     /// A citação.
@@ -121,6 +151,19 @@ impl Fonte {
                     "Ministério da Saúde, DATASUS: SINASC e SIM de {ano} por local de residência (mortalidade infantil de {inicio} a {ano}) e leitos do CNES de {mes}, pelo FTP de disseminação; população: IBGE, estimativa de {ano} (tabela 6579)"
                 )
             }
+            Fonte::Ibama => format!("IBAMA, autos de infração ambiental (dados abertos, fiscalização), contados por município e dia de lavratura no {DC}"),
+            Fonte::Anatel => format!("Anatel, Índice Brasileiro de Conectividade (Meu Município, dados abertos), no {DC}"),
+            Fonte::Eleitos => format!(
+                "Tribunal Superior Eleitoral, candidatos eleitos nas eleições municipais de {} (dados abertos), no {DC}",
+                crate::datacommons::ANO_ELEITOS
+            ),
+            Fonte::Violencia => format!(
+                "Ministério da Saúde, Sistema de Informações sobre Mortalidade (SIM), óbitos por agressão, lesão autoprovocada e acidente de transporte por município de residência, pelo Ipeadata, no {DC}"
+            ),
+            Fonte::Religiao => format!(
+                "IBGE, Censo Demográfico {}: religião (pessoas de 10 anos ou mais) e alfabetização (15 anos ou mais), no {DC}",
+                crate::datacommons::ANO_CENSO
+            ),
         }
     }
 
@@ -133,9 +176,17 @@ impl Fonte {
             Fonte::Caged => "dados abertos; licença do IPEA Data não declarada",
             Fonte::Saude => "dados abertos do Ministério da Saúde e do IBGE, com citação da fonte",
             Fonte::Seeg => "dados abertos do SEEG (Observatório do Clima), com citação da fonte",
+            Fonte::Ibama => "dados abertos do IBAMA, com citação da fonte",
+            Fonte::Anatel => "dados abertos da Anatel, com citação da fonte",
+            Fonte::Eleitos => "CC BY (dados abertos do TSE)",
+            Fonte::Violencia => "dados abertos do Ministério da Saúde e do Ipea, com citação da fonte",
+            Fonte::Religiao => "uso livre com citação da fonte",
         }
     }
 }
+
+/// Como as fontes do Brasil Data Commons são citadas.
+const DC: &str = "Brasil Data Commons (UFMG, API v2 em brazildatacommons.com.br)";
 
 /// Quantas fontes pesadas ([`Fonte::pesada`]) cabem numa chamada com `n` municípios. Medido em
 /// 21/11/2026: com os 9 de Viçosa, todas (3 do SIDRA e o SICOR) cabem; com os 59 da microrregião de

@@ -69,7 +69,7 @@ NOMES = {
     # O PRODES do bioma padrão (a Amazônia Legal).
     "prodes": "BrasilData: Desmatamento anual (PRODES Amazônia Legal)",
     "inpe-focos": "BrasilData: Focos de calor dos últimos 7 dias (INPE)",
-    **{i: "BrasilData: Indicadores por município" for i in ("censo-municipios", "censo-agro", "censo-agroecologia", "indicadores-pix", "indicadores-credito", "indicadores-tse", "indicadores-caged", "indicadores-todos")},
+    **{i: "BrasilData: Indicadores por município" for i in ("censo-municipios", "censo-agro", "censo-agroecologia", "indicadores-pix", "indicadores-credito", "indicadores-tse", "indicadores-caged", "indicadores-data-commons", "indicadores-todos")},
 }
 
 

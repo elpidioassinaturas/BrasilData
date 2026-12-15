@@ -23,6 +23,11 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         (indicadores::Fonte::Caged, "indicadores-caged"),
         (indicadores::Fonte::Saude, "indicadores-saude"),
         (indicadores::Fonte::Seeg, "indicadores-seeg"),
+        (indicadores::Fonte::Ibama, "indicadores-data-commons"),
+        (indicadores::Fonte::Anatel, "indicadores-data-commons"),
+        (indicadores::Fonte::Eleitos, "indicadores-data-commons"),
+        (indicadores::Fonte::Violencia, "indicadores-data-commons"),
+        (indicadores::Fonte::Religiao, "indicadores-data-commons"),
     ];
     if n == "Indicadores por município" {
         return por_fonte.iter().find(|(f, _)| f.citacao() == fonte).map(|(_, id)| *id);

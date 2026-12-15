@@ -813,6 +813,11 @@ pub const COROPLETICOS: &[(&str, &str, &str)] = &[
     ("caged_saldo_12m", "saldo de empregos formais em 12 meses (CAGED)", "Oranges"),
     ("saude_mort_infantil", "mortalidade infantil por mil nascidos vivos, em 3 anos (DATASUS)", "Reds"),
     ("seeg_ch4", "metano emitido no ano, em toneladas (SEEG)", "Oranges"),
+    ("ibama_autos", "autos de infração ambiental no ano (IBAMA)", "Reds"),
+    ("anatel_ibc", "Índice Brasileiro de Conectividade (Anatel)", "Blues"),
+    ("eleitos_vereadoras", "vereadoras eleitas em 2024 (TSE)", "Purples"),
+    ("violencia_hom_100mil", "homicídios por 100 mil habitantes (SIM)", "Reds"),
+    ("analfabetismo_15", "analfabetismo de 15 anos ou mais em 2022 (%)", "Oranges"),
 ];
 
 /// As 5 cores de uma rampa de [`COROPLETICOS`] (ColorBrewer), opacas. O RustGIS pinta as classes

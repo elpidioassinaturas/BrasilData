@@ -107,6 +107,16 @@ pub const FONTES_DESMATAMENTO: [(&str, &str); 2] =
 /// Os períodos dos focos de calor do INPE e o `periodo` de cada um.
 pub const PERIODOS_FOCOS: [(&str, &str); 3] = [("Últimas 48 horas", "48h"), ("Últimos 7 dias", "7d"), ("Mês corrente", "mes")];
 
+/// Os temas do comando `indicadores-data-commons` e o `tema` de cada um.
+pub const TEMAS_DATA_COMMONS: [(&str, &str); 6] = [
+    ("Autos de infração ambiental (IBAMA)", "ibama"),
+    ("Conectividade (Anatel)", "anatel"),
+    ("Prefeitos e vereadores eleitos em 2024 (TSE)", "eleitos"),
+    ("Mortes violentas (SIM, Ipeadata)", "violencia"),
+    ("Religião e alfabetização (Censo 2022)", "religiao"),
+    ("Os cinco de uma vez", "todos"),
+];
+
 /// O "Colorir por" dos poços do SIAGAS (o comando `sgb-siagas`) e a `cor` de cada um.
 pub const CORES_SIAGAS: [(&str, &str); 5] = [
     ("Situação do poço", "situacao"),
@@ -653,6 +663,7 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("inpe-focos", "periodo", &PERIODOS_FOCOS),
     ("aneel-usinas", "tipo", &TIPOS_USINAS),
     ("icesat2", "variavel", &VARIAVEIS_ICESAT2),
+    ("indicadores-data-commons", "tema", &TEMAS_DATA_COMMONS),
     ("sgb-siagas", "cor", &CORES_SIAGAS),
     ("ana-outorgas-pocos", "cor", &CORES_OUTORGAS),
     ("radar-10m", "polarizacao", &POLARIZACOES),

@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-Todos os indicadores por município de uma vez: censos, Censo Agropecuário, agroecologia, Pix, crédito rural, eleições e emprego formal.
+Todos os indicadores por município de uma vez: censos, Censo Agropecuário, agroecologia, Pix, crédito rural, eleições, emprego formal, saúde, emissões, autos do IBAMA, conectividade, eleitos de 2024, mortes violentas e religião.
 
 ![Mapa exemplo: Todos os indicadores em Viçosa (MG)](indicadores-todos.png)
 

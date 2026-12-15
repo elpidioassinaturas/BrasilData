@@ -113,6 +113,8 @@ BIOMAS_PRODES = ["Amazônia Legal", "Cerrado", "Caatinga", "Mata Atlântica", "P
 # O "Colorir por" dos poços (os mesmos de src/dialogos.rs, CORES_SIAGAS e CORES_OUTORGAS).
 CORES_SIAGAS = ["Situação do poço", "pH", "Condutividade elétrica", "Vazão específica", "Profundidade"]
 CORES_OUTORGAS = ["Finalidade do uso", "Situação da outorga", "Vazão média", "Nitrato"]
+# Os temas do comando indicadores-data-commons (os mesmos de src/dialogos.rs, TEMAS_DATA_COMMONS).
+TEMAS_DATA_COMMONS = ["Autos de infração ambiental (IBAMA)", "Conectividade (Anatel)", "Prefeitos e vereadores eleitos em 2024 (TSE)", "Mortes violentas (SIM, Ipeadata)", "Religião e alfabetização (Censo 2022)", "Os cinco de uma vez"]
 # A janela dos temas do fontes.csv que têm uma (os outros não têm parâmetros).
 JANELAS_DOS_TEMAS = {
     "sgb-siagas": {
@@ -739,7 +741,7 @@ EM_MENUS = [
         {
             "id": "indicadores-todos",
             "label": "Todos os indicadores",
-            "help": "Censos, Censo Agropecuário, agroecologia, Pix, crédito rural, eleições, emprego formal e saúde, de uma vez. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem. No desktop, se o tempo de uma chamada acabar, o aviso pede um novo clique, que continua de onde parou.",
+            "help": "Censos, Censo Agropecuário, agroecologia, Pix, crédito rural, eleições, emprego formal, saúde, emissões, autos do IBAMA, conectividade, eleitos de 2024, mortes violentas e religião, de uma vez. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem. No desktop, se o tempo de uma chamada acabar, o aviso pede um novo clique, que continua de onde parou.",
             "icon": "stats",
             "params": "{}",
         },
@@ -764,6 +766,20 @@ EM_MENUS = [
             "help": "Indicadores de saúde por município, do DATASUS, num retrato que vem com o plugin: nascidos vivos e, entre eles, a parte com baixo peso, por cesárea, de mãe adolescente e com 7 ou mais consultas de pré-natal (SINASC); óbitos, a taxa de mortalidade por mil habitantes e a parte por causas externas, doenças do aparelho circulatório, neoplasias e doenças respiratórias (SIM); a mortalidade infantil por mil nascidos vivos, em 3 anos; e os leitos existentes e do SUS do CNES, por mil habitantes. Por local de residência. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem; o layout faz o mapa da mortalidade infantil.",
             "icon": "field",
             "params": "{}",
+        },
+    ),
+    (
+        "Sociedade e economia",
+        None,
+        {
+            "id": "indicadores-data-commons",
+            "label": "Indicadores do Brasil Data Commons",
+            "help": "Indicadores por município do Brasil Data Commons (UFMG), sem login, um tema por clique: os autos de infração ambiental do IBAMA no último ano completo (total, flora, fauna, pesca, gravidade alta, pessoa jurídica e os 5 últimos anos); a conectividade da Anatel (o Índice Brasileiro de Conectividade, o 4G nos moradores e na área agrícola, a banda larga de 100 Mbps e as estações rádio base); os eleitos de 2024 (o partido do prefeito, os vereadores e as vereadoras e a maior bancada, do TSE); as mortes violentas do SIM (homicídios, suicídios e acidentes de transporte, e a taxa de homicídios, pelo Ipeadata); e a religião e o analfabetismo do Censo 2022. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem.",
+            "icon": "field",
+            "params": "{\"tema\"?: \"ibama\" (padrão) | \"anatel\" | \"eleitos\" | \"violencia\" | \"religiao\" | \"todos\"}",
+            "form": [
+                {"name": "tema", "label": "Tema", "kind": "choice", "required": True, "choices": TEMAS_DATA_COMMONS, "default": TEMAS_DATA_COMMONS[0], "help": "Cada clique traz um tema, e os campos se somam aos da camada; os cinco de uma vez demoram mais."},
+            ],
         },
     ),
     (

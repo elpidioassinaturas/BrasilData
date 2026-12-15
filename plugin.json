@@ -1097,7 +1097,7 @@
     {
       "id": "indicadores-todos",
       "label": "Todos os indicadores",
-      "help": "Censos, Censo Agropecuário, agroecologia, Pix, crédito rural, eleições, emprego formal e saúde, de uma vez. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem. No desktop, se o tempo de uma chamada acabar, o aviso pede um novo clique, que continua de onde parou. Período: o de cada fonte. Resolução ou escala: município. Unidades: as de cada fonte. Licença: a de cada fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/indicadores-todos.md",
+      "help": "Censos, Censo Agropecuário, agroecologia, Pix, crédito rural, eleições, emprego formal, saúde, emissões, autos do IBAMA, conectividade, eleitos de 2024, mortes violentas e religião, de uma vez. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem. No desktop, se o tempo de uma chamada acabar, o aviso pede um novo clique, que continua de onde parou. Período: o de cada fonte. Resolução ou escala: município. Unidades: as de cada fonte. Licença: a de cada fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/indicadores-todos.md",
       "icon": "stats",
       "params": "{}"
     },
@@ -1114,6 +1114,31 @@
       "help": "Indicadores de saúde por município, do DATASUS, num retrato que vem com o plugin: nascidos vivos e, entre eles, a parte com baixo peso, por cesárea, de mãe adolescente e com 7 ou mais consultas de pré-natal (SINASC); óbitos, a taxa de mortalidade por mil habitantes e a parte por causas externas, doenças do aparelho circulatório, neoplasias e doenças respiratórias (SIM); a mortalidade infantil por mil nascidos vivos, em 3 anos; e os leitos existentes e do SUS do CNES, por mil habitantes. Por local de residência. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem; o layout faz o mapa da mortalidade infantil. Período: o último ano fechado do SIM e do SINASC (a mortalidade infantil soma os 3 últimos anos); os leitos, o último mês do CNES. Resolução ou escala: município. Unidades: número de nascidos e de óbitos; % dos nascidos ou dos óbitos com a informação preenchida; óbitos por mil habitantes; óbitos de menores de 1 ano por mil nascidos vivos; leitos e leitos do SUS por mil habitantes. Licença: dados abertos do Ministério da Saúde e do IBGE, com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/indicadores-saude.md",
       "icon": "field",
       "params": "{}"
+    },
+    {
+      "id": "indicadores-data-commons",
+      "label": "Indicadores do Brasil Data Commons",
+      "help": "Indicadores por município do Brasil Data Commons (UFMG), sem login, um tema por clique: os autos de infração ambiental do IBAMA no último ano completo (total, flora, fauna, pesca, gravidade alta, pessoa jurídica e os 5 últimos anos); a conectividade da Anatel (o Índice Brasileiro de Conectividade, o 4G nos moradores e na área agrícola, a banda larga de 100 Mbps e as estações rádio base); os eleitos de 2024 (o partido do prefeito, os vereadores e as vereadoras e a maior bancada, do TSE); as mortes violentas do SIM (homicídios, suicídios e acidentes de transporte, e a taxa de homicídios, pelo Ipeadata); e a religião e o analfabetismo do Censo 2022. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem. Período: IBAMA: o último ano completo e os 5 anos até ele; Anatel: o último ano publicado (2025 no índice); TSE: a eleição de 2024; SIM: o ano mais recente no Ipeadata (2022 em dezembro de 2026); Censo: 2022. Resolução ou escala: município. Unidades: número de autos; índice de 0 a 100, % dos moradores ou da área, acessos por 100 habitantes, estações por 10 mil habitantes; partido, número de vereadores; número de óbitos, homicídios por 100 mil habitantes; % das pessoas de 10 (religião) ou 15 anos ou mais (analfabetismo). Licença: dados abertos de cada órgão, com citação da fonte (o TSE, CC BY). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/indicadores-data-commons.md",
+      "icon": "field",
+      "params": "{\"tema\"?: \"ibama\" (padrão) | \"anatel\" | \"eleitos\" | \"violencia\" | \"religiao\" | \"todos\"}",
+      "form": [
+        {
+          "name": "tema",
+          "label": "Tema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Autos de infração ambiental (IBAMA)",
+            "Conectividade (Anatel)",
+            "Prefeitos e vereadores eleitos em 2024 (TSE)",
+            "Mortes violentas (SIM, Ipeadata)",
+            "Religião e alfabetização (Censo 2022)",
+            "Os cinco de uma vez"
+          ],
+          "default": "Autos de infração ambiental (IBAMA)",
+          "help": "Cada clique traz um tema, e os campos se somam aos da camada; os cinco de uma vez demoram mais."
+        }
+      ]
     },
     {
       "id": "mapbiomas-cobertura",
@@ -5184,7 +5209,8 @@
               "indicadores-saude"
             ]
           },
-          "indicadores-todos"
+          "indicadores-todos",
+          "indicadores-data-commons"
         ]
       },
       {
