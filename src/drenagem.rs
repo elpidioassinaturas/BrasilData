@@ -30,6 +30,32 @@ pub const MONTANTE: &str = "montante_km";
 /// até 87 MB cada).
 pub const MAX_UFS: usize = 6;
 
+/// O menor arquivo da release (56 KB), pedido para saber se os arquivos dela são lidos daqui: no
+/// app web, não. O GitHub não manda o CORS nos downloads de uma release (nem no redirecionamento
+/// do github.com, nem no servidor dos arquivos), e o navegador recusa a leitura ("Failed to
+/// fetch"); o desktop lê sem pedir licença.
+pub const SONDA: &str = "rios_nomes_DF.parquet";
+
+/// Se o erro de um pedido é o do navegador que não pôde ler o endereço (o CORS que falta, ou
+/// fora do ar).
+pub fn navegador_recusou(erro: &str) -> bool {
+    erro.contains("couldn't reach") || erro.contains("Failed to fetch")
+}
+
+/// A fonte da drenagem que veio do WFS do IBGE, sem a ordem e a drenagem a montante.
+pub const FONTE_DO_WFS: &str = "IBGE, Base Cartográfica Contínua 1:250.000 (BC250), 2025, pelo WFS do IBGE";
+
+/// A largura dos trechos que vieram do WFS (pontos): sem a ordem, uma só, fina, porque de longe
+/// aparecem todos.
+pub const LARGURA_DO_WFS: &str = "0.3";
+
+/// O aviso da drenagem que veio do WFS do IBGE (`n` trechos na camada `camada`).
+pub fn aviso_do_wfs(camada: &str, n: u64) -> String {
+    format!(
+        "{camada}: {n} trechos, do WFS do IBGE: o app web não lê os arquivos em que o BrasilData calculou a ordem de Strahler e a drenagem a montante (o GitHub, onde estão, não aceita pedidos de páginas web), e o WFS não os traz. Vêm o nome, o tipo, o regime, a navegabilidade e a largura de cada trecho. No app desktop, vêm também a ordem e a drenagem a montante"
+    )
+}
+
 /// O arquivo de uma UF (sigla em maiúsculas).
 pub fn url_uf(uf: &str) -> String {
     format!("{BASE}drenagem_{}.parquet", uf.to_uppercase())
@@ -161,6 +187,15 @@ pub fn minimo_do_nivel(arquivo: &str) -> f64 {
 #[cfg(test)]
 mod testes {
     use super::*;
+
+    #[test]
+    fn o_navegador_que_recusa_o_github() {
+        assert!(navegador_recusou(
+            "the browser couldn't reach it (offline, blocked by a browser extension or the network, or the server doesn't accept requests from web pages): Failed to fetch"
+        ));
+        assert!(!navegador_recusou("http status: 404"));
+        assert!(aviso_do_wfs("Drenagem (BC250 2025)", 98406).starts_with("Drenagem (BC250 2025): 98406 trechos, do WFS do IBGE"));
+    }
 
     #[test]
     fn enderecos_e_niveis() {

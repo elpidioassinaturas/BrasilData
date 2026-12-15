@@ -2100,6 +2100,13 @@ fn por_zoom(campo: &str, nome: &str, r: &Value) -> Result<(), String> {
 /// área de até [`drenagem::MAX_UFS`] UFs, os arquivos delas, juntados e recortados; sem área, ou
 /// numa área maior, o país inteiro pela vista.
 fn drenagem_bc250(t: &Tema) -> Result<Value, String> {
+    // No app web, os arquivos da release não são lidos: os trechos vêm do WFS do IBGE.
+    match buscar(&[format!("{}{}", drenagem::BASE, drenagem::SONDA)]) {
+        Ok(Ok(_)) => {}
+        Ok(Err(p)) => return Ok(p),
+        Err(e) if drenagem::navegador_recusou(&e) => return drenagem_pelo_wfs(t),
+        Err(e) => host::log(&format!("drenagem: o arquivo de teste não veio ({e}); tentando os arquivos assim mesmo")),
+    }
     // Sem área, o país inteiro, em qualquer escala: o `retangulo` da vista recusa uma vista maior
     // que o Brasil, e aqui o RustGIS lê só o que a vista mostra.
     if !nomes()?.iter().any(|n| n == AREA) {
@@ -2283,6 +2290,34 @@ fn drenagem_do_brasil(t: &Tema, motivo: &str) -> Result<Value, String> {
         drenagem::MONTANTE
     ));
     Ok(json!({"group": grupo, "layers": camadas, "streamed": true}))
+}
+
+/// A drenagem da BC250 pelo WFS do IBGE, para o app web ([`drenagem::SONDA`]): os trechos da
+/// área em páginas de 20 mil (até [`MAX_FEICOES_EM_PAGINAS`]), juntados e recortados, em azul e
+/// com o nome dos rios de perto. Sem a ordem de Strahler e a drenagem a montante, que o WFS não
+/// tem, não há a largura pela ordem nem os filtros por escala.
+fn drenagem_pelo_wfs(t: &Tema) -> Result<Value, String> {
+    // A fonte sem a ordem e a drenagem a montante, que não vêm.
+    let t = &Tema { fonte: drenagem::FONTE_DO_WFS, ..*t };
+    let r = tema_proprio(t)?;
+    if estilo::esperando(&r) {
+        return Ok(r);
+    }
+    if let Some(camada) = r["layer"].as_str() {
+        host::run("layer.color", json!({"layer": camada, "color": drenagem::AZUL}))?;
+        host::run("layer.symbolBy", json!({"layer": camada, "strokeWidth": drenagem::LARGURA_DO_WFS}))?;
+        host::run("labels.enable", json!({"layer": camada, "on": true}))?;
+        host::run("labels.field", json!({"layer": camada, "field": "nome"}))?;
+        host::run(
+            "labels.style",
+            json!({"layer": camada, "size": 7.5, "italic": true, "color": "#1f4e79", "halo": true, "haloColor": "#FFFFFF"}),
+        )?;
+        host::run("labels.placement", json!({"layer": camada, "position": "curved", "otherPositions": true}))?;
+        host::run("labels.scaleRange", json!({"layer": camada, "min": 400_000.0}))?;
+        let n = r["features"].as_u64().unwrap_or(0);
+        avisar(&drenagem::aviso_do_wfs(camada.trim_start_matches(PREFIXO), n));
+    }
+    Ok(r)
 }
 
 /// As rodovias e estradas da BC250 ([`rodovias`]): pedidas como os outros temas (em páginas, e
