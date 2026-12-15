@@ -31,6 +31,7 @@ pub mod clms;
 pub mod cog_global;
 pub mod copdem;
 pub mod ctrees;
+pub mod datacommons;
 pub mod datas;
 pub mod dialogos;
 pub mod dist;

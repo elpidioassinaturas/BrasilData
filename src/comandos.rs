@@ -83,7 +83,7 @@ use crate::wapor;
 use crate::worldcover;
 use crate::zee;
 use crate::zoom;
-use crate::{agro, blocos, fbds, ghsl, glofas, gpw, gsw, modis};
+use crate::{agro, blocos, datacommons, fbds, ghsl, glofas, gpw, gsw, modis};
 // A Chuva agora (PARDIG) fica em comandos/agora.rs.
 mod agora;
 mod hiper;
@@ -406,6 +406,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "indicadores-caged" => indicadores(&[Fonte::Caged]),
         "indicadores-saude" => indicadores(&[Fonte::Saude]),
         "indicadores-seeg" => indicadores(&[Fonte::Seeg]),
+        "indicadores-data-commons" => indicadores(&fontes_data_commons(&req)?),
         "censo-setores" => censo_setores(),
         "saude-estabelecimentos" => estabelecimentos_de_saude(),
         "solo-pontos" => pontos_de_solo(&req),
@@ -5575,7 +5576,78 @@ fn campos_de(f: Fonte, codigos: &[String]) -> Result<Campos, String> {
         Fonte::Caged => campos_caged(codigos),
         Fonte::Saude => campos_saude(codigos),
         Fonte::Seeg => indicadores::campos_seeg(codigos),
+        Fonte::Ibama => {
+            // O último ano completo: o anterior ao do mês corrente do Pix.
+            let ano = esperar!(mes_corrente()) / 100 - 1;
+            let obs = esperar!(valores_data_commons(codigos, &datacommons::vars_ibama(), ""));
+            datacommons::campos_ibama(codigos, &obs, ano)
+        }
+        Fonte::Anatel => {
+            datacommons::campos_anatel(codigos, &esperar!(valores_data_commons(codigos, &datacommons::vars_anatel(), "LATEST")))
+        }
+        Fonte::Eleitos => datacommons::campos_eleitos(
+            codigos,
+            &esperar!(valores_data_commons(codigos, &datacommons::vars_eleitos(), datacommons::ANO_ELEITOS)),
+        ),
+        Fonte::Violencia => {
+            datacommons::campos_violencia(codigos, &esperar!(valores_data_commons(codigos, &datacommons::vars_violencia(), "LATEST")))
+        }
+        Fonte::Religiao => datacommons::campos_religiao(
+            codigos,
+            &esperar!(valores_data_commons(codigos, &datacommons::vars_religiao(), datacommons::ANO_CENSO)),
+        ),
     }))
+}
+
+thread_local! {
+    /// O nó do Brasil Data Commons de cada código do IBGE já pedido: um pedido de todas as fontes
+    /// dele resolve os municípios uma vez só.
+    static NOS_DATA_COMMONS: std::cell::RefCell<HashMap<String, String>> = std::cell::RefCell::new(HashMap::new());
+}
+
+/// As observações das variáveis `vars` do Brasil Data Commons nos municípios `codigos`, na data
+/// `data` ([`datacommons::urls_valores`]): primeiro os nós dos municípios (o `/v2/resolve`, só os que
+/// ainda não foram pedidos), depois os valores.
+fn valores_data_commons(codigos: &[String], vars: &[&str], data: &str) -> Result<Result<Vec<datacommons::Obs>, Value>, String> {
+    let faltam: Vec<String> = NOS_DATA_COMMONS.with(|m| codigos.iter().filter(|c| !m.borrow().contains_key(*c)).cloned().collect());
+    if !faltam.is_empty() {
+        let r = match buscar_com_tentativas(&datacommons::urls_ids(&faltam))? {
+            Ok(r) => r,
+            Err(p) => return Ok(Err(p)),
+        };
+        NOS_DATA_COMMONS.with(|m| {
+            let mut m = m.borrow_mut();
+            for (no, codigo) in datacommons::ids(&r) {
+                m.insert(codigo, no);
+            }
+        });
+    }
+    // O nó → código, só dos municípios da área.
+    let ids: HashMap<String, String> =
+        NOS_DATA_COMMONS.with(|m| codigos.iter().filter_map(|c| m.borrow().get(c).map(|no| (no.clone(), c.clone()))).collect());
+    if ids.is_empty() {
+        return Err("o Brasil Data Commons não achou os municípios da área".into());
+    }
+    let mut nos: Vec<&String> = ids.keys().collect();
+    nos.sort();
+    let respostas = match buscar_com_tentativas(&datacommons::urls_valores(vars, &nos, data))? {
+        Ok(r) => r,
+        Err(p) => return Ok(Err(p)),
+    };
+    Ok(Ok(datacommons::observacoes(&respostas, &ids)))
+}
+
+/// As fontes do Brasil Data Commons de `{"tema": "ibama" | … | "todos"}` (padrão: o IBAMA).
+fn fontes_data_commons(req: &Request) -> Result<Vec<Fonte>, String> {
+    let dc = [Fonte::Ibama, Fonte::Anatel, Fonte::Eleitos, Fonte::Violencia, Fonte::Religiao];
+    match req.str("tema").map(str::trim).unwrap_or("ibama") {
+        "todos" => Ok(dc.to_vec()),
+        t => dc
+            .into_iter()
+            .find(|f| f.id() == t)
+            .map(|f| vec![f])
+            .ok_or(format!("tema '{t}': use {} ou todos", dc.iter().map(|f| f.id()).collect::<Vec<_>>().join(", "))),
+    }
 }
 
 /// As fontes de `{"fontes": ["pix", …]}`, ou todas.
@@ -5587,7 +5659,10 @@ fn fontes_de(req: &Request) -> Result<Vec<Fonte>, String> {
         .iter()
         .map(|v| {
             let id = v.as_str().unwrap_or_default();
-            Fonte::de(id).ok_or(format!("'{id}' não é uma fonte de indicadores: censo, agro, agroeco, pix, credito, tse, caged ou saude"))
+            Fonte::de(id).ok_or(format!(
+                "'{id}' não é uma fonte de indicadores: {}",
+                indicadores::TODAS.iter().map(|f| f.id()).collect::<Vec<_>>().join(", ")
+            ))
         })
         .collect()
 }

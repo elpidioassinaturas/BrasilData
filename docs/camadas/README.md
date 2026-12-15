@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 240 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 241 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -85,12 +85,13 @@ A ficha de cada uma das 240 camadas que os botões da aba BrasilData trazem: o q
 | [Eleitorado e comparecimento (TSE)](indicadores-tse.md) | Sociedade e economia › Eleições | O eleitorado, o comparecimento e a abstenção no 1º turno de 2026 e de 2024 por município. |
 | [Emprego formal (Novo CAGED)](indicadores-caged.md) | Sociedade e economia › Economia | O emprego formal do Novo CAGED por município: admissões, desligamentos e saldo nos últimos 12 meses e o saldo do último mês. |
 | [Indicadores de saúde (DATASUS)](indicadores-saude.md) | Sociedade e economia › Saúde | Indicadores de saúde por município, do DATASUS: nascidos vivos e as condições do nascimento (SINASC), óbitos e as causas (SIM), mortalidade infantil e leitos (CNES), por local de residência. |
-| [Todos os indicadores](indicadores-todos.md) | Sociedade e economia | Todos os indicadores por município de uma vez: censos, Censo Agropecuário, agroecologia, Pix, crédito rural, eleições e emprego formal. |
+| [Todos os indicadores](indicadores-todos.md) | Sociedade e economia | Todos os indicadores por município de uma vez: censos, Censo Agropecuário, agroecologia, Pix, crédito rural, eleições, emprego formal, saúde, emissões, autos do IBAMA, conectividade, eleitos de 2024, mortes violentas e religião. |
 | [Estabelecimentos de saúde (CNES, DATASUS)](saude-estabelecimentos.md) | Sociedade e economia › Saúde | Os estabelecimentos de saúde ativos do CNES: hospitais, unidades básicas, clínicas, laboratórios... |
 | [Luzes noturnas (1992–2024)](luzes-noturnas.md) | Sociedade e economia › Economia | As luzes da Terra à noite vistas por satélite, num ano, com os sensores DMSP e VIIRS na mesma escala (série PCNL). |
 | [Mudança das luzes noturnas](luzes-mudanca.md) | Sociedade e economia › Economia | A diferença das luzes noturnas entre dois anos (o último menos o primeiro), da série PCNL. |
 | [Pastagem (MapBiomas)](mapbiomas-pastagem.md) | Sociedade e economia › Agricultura | As pastagens do MapBiomas: o vigor, a idade, a biomassa e as transições do vigor num período. |
 | [Agricultura (MapBiomas)](mapbiomas-agricultura.md) | Sociedade e economia › Agricultura | A agricultura do MapBiomas: as lavouras do uso agrícola, a segunda safra e os ciclos de cultivo no ano. |
+| [Indicadores do Brasil Data Commons](indicadores-data-commons.md) | Sociedade e economia | Indicadores por município de órgãos públicos reunidos pelo Brasil Data Commons (UFMG): os autos de infração ambiental do IBAMA, a conectividade da Anatel, os eleitos de 2024 (TSE), as mortes violentas do SIM e a religião e o analfabetismo do Censo 2022. |
 
 ## Meio físico
 
