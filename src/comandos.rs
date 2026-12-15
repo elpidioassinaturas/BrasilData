@@ -1343,7 +1343,15 @@ fn trazer(t: &Tema, nome: &str, c: [f64; 4]) -> Result<Value, String> {
         match host::run("service.add", p.clone()) {
             Ok(r) => return Ok(r),
             // App web: o `service.add` de um comando não baixa feições.
-            Err(e) if e.contains("in the web app") => return trazer_pela_web(t, nome, c),
+            Err(e) if e.contains("in the web app") => {
+                return match crate::copia_web(t) {
+                    Some((copia, aviso)) => {
+                        avisar(&format!("{}: {aviso}", t.nome));
+                        trazer_pela_web(&copia, nome, c)
+                    }
+                    None => trazer_pela_web(t, nome, c),
+                };
+            }
             Err(e) if falha_passageira(&e) || em_http.as_ref().is_some_and(|h| e.contains(h.as_str())) => {
                 host::log(&format!("{}: tentativa {i} de {TENTATIVAS} falhou: {e}", t.camada));
                 ultimo = e;
@@ -2645,9 +2653,18 @@ fn tema_proprio_de(t: &Tema) -> Result<Value, String> {
         return Err("nenhuma UF do IBGE no retângulo".into());
     }
     let contagens: Vec<String> = camadas.iter().map(|k| crate::pedido_de_contagem(t, k, c)).collect();
-    let respostas = match buscar(&contagens).map_err(|e| crate::sem_resposta(t.servico, &e))? {
-        Ok(r) => r,
-        Err(p) => return Ok(p),
+    let respostas = match buscar(&contagens) {
+        Ok(Ok(r)) => r,
+        Ok(Err(p)) => return Ok(p),
+        // App web: o servidor do tema não aceita a página; a cópia que aceita, se há.
+        Err(e)
+            if crate::navegador_recusou(&e)
+                && let Some((copia, aviso)) = crate::copia_web(t) =>
+        {
+            avisar(&format!("{}: {aviso}", t.nome));
+            return tema_proprio_de(&copia);
+        }
+        Err(e) => return Err(crate::sem_resposta(t.servico, &e)),
     };
     let mut pedidos = Vec::new();
     let mut total = 0;

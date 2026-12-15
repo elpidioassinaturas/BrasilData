@@ -16,10 +16,10 @@ Os poços com outorga de direito de uso, cadastro de uso insignificante ou autor
 | **Resolução ou escala** | pontos: a posição informada do poço |
 | **Unidades** | m³/h (vazão média), m³ (volume anual), m (profundidade e níveis), mg/L (análises), µS/cm (condutividade). |
 | **Legenda** | Pontos coloridos pela escolha da janela: a finalidade do uso (o padrão), a situação da outorga (outorgado, uso insignificante, autorizado, indeferido...), a vazão média ou o nitrato, em classes. Sem o nome e o CPF ou CNPJ do usuário. |
-| **Cuidados de uso** | Só a análise química de uns 38 mil poços está preenchida, e há valores em unidades trocadas (cloretos na casa dos milhares de mg/L, por exemplo): confira antes de usar. O tipo do ato é texto livre, escrito de muitos jeitos. Minas Gerais, Paraná e São Paulo somam metade dos registros; os estados enviam ao CNARH em ritmos diferentes. Só uns 4 mil poços têm o número do SIAGAS. Na cor por um número, os poços sem o valor ficam em branco. |
+| **Cuidados de uso** | Só a análise química de uns 38 mil poços está preenchida, e há valores em unidades trocadas (cloretos na casa dos milhares de mg/L, por exemplo): confira antes de usar. O tipo do ato é texto livre, escrito de muitos jeitos. Minas Gerais, Paraná e São Paulo somam metade dos registros; os estados enviam ao CNARH em ritmos diferentes. Só uns 4 mil poços têm o número do SIAGAS. Na cor por um número, os poços sem o valor ficam em branco. No app web, os poços vêm da cópia da ANA em www.snirh.gov.br, com os mesmos campos, mas mais antiga: 223.837 poços no país, contra 249.727 no app desktop. |
 | **Licença** | dados abertos da ANA; licença não declarada no serviço. |
 | **Citação** | ANA, Cadastro Nacional de Usuários de Recursos Hídricos (CNARH), outorgas estaduais de água subterrânea. |
 | **App desktop** | sim |
-| **App web** | não: só no app desktop (o servidor não aceita pedidos do navegador). |
+| **App web** | sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está nos cuidados. |
 
 [Todas as camadas](README.md)

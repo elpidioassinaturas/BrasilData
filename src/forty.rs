@@ -21,6 +21,12 @@ use crate::forty_grade::{QUADRICULAS, Quadricula};
 /// Onde ficam os arquivos.
 pub const BASE: &str = "https://storage.googleapis.com/nature-trace/export_rasters/forest_typology_2020_v1_0_classification";
 
+/// Os mesmos arquivos pela API JSON do Cloud Storage, que manda o CORS e aceita a leitura em partes:
+/// o endereço de [`BASE`] o navegador recusa (o bucket não tem CORS), e o app web não lia o ForTy.
+/// O desktop lê os dois. O objeto vai com as barras como `%2F`.
+pub const OBJETOS: &str =
+    "https://storage.googleapis.com/storage/v1/b/nature-trace/o/export_rasters%2Fforest_typology_2020_v1_0_classification%2F";
+
 /// O nome da camada.
 pub const CAMADA: &str = "BrasilData: Tipologia florestal 2020 (ForTy, 10 m)";
 
@@ -229,7 +235,7 @@ pub struct Bloco {
 
 impl Bloco {
     pub fn url(&self) -> String {
-        format!("{BASE}/raster_{}_20_{}_{}.tif", self.quadricula, self.linha, self.coluna)
+        format!("{OBJETOS}raster_{}_20_{}_{}.tif?alt=media", self.quadricula, self.linha, self.coluna)
     }
 
     /// O que a janela lida precisa cobrir para servir à área: a parte dela dentro do bloco. A
@@ -368,7 +374,8 @@ mod tests {
             // A parte de cada bloco fica dentro da área e do bloco.
             assert!(b.parte[0] >= c[0] - 1e-12 && b.parte[2] <= c[2] + 1e-12);
             assert!(b.parte[0] >= b.retangulo[0] && b.parte[3] <= b.retangulo[3]);
-            assert!(b.url().starts_with(&format!("{BASE}/raster_23K_20_")));
+            assert!(b.url().starts_with(&format!("{OBJETOS}raster_23K_20_")) && b.url().ends_with(".tif?alt=media"));
+            assert!(!b.url()["https://".len()..].contains("nature-trace/export"), "{}", b.url());
         }
         // As partes cobrem a área sem buraco: a soma das áreas passa da área (há sobreposição só
         // na borda dos blocos).

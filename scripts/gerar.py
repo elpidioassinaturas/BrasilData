@@ -13,7 +13,8 @@ do grupo em que o botão fica; vazio, um botão solto), rotulo (o botão; \\n qu
 mapa, depois de "BrasilData: "), servico (o endereço), tipo (wfs ou arcgis), camada (o tipo de
 feição do WFS, ou o número da camada do ArcGIS), geometria (poligono, linha ou ponto: o ícone),
 recorta (sim/nao: se é recortada pelo polígono da área), web (sim/nao: se o servidor permite
-pedidos do app web, CORS; so-web: o servidor recusa o desktop, que usa a cópia do CAR em src/car.rs), fonte (a citação) e licenca.
+pedidos do app web, CORS; so-web: o servidor recusa o desktop, que usa a cópia do CAR em src/car.rs;
+copia: o servidor recusa o app web, que usa a cópia de COPIAS_WEB em src/lib.rs), fonte (a citação) e licenca.
 
 As cinco últimas colunas, quando preenchidas, fazem o plugin montar o pedido ele mesmo (em vez do
 `service.add`): filtro (o CQL de um WFS ou o `where` de um ArcGIS, junto com o retângulo), campos
@@ -2299,7 +2300,7 @@ def ler() -> list[dict]:
         ids.add(l["id"])
         for campo, valores in (
             ("recorta", ("sim", "nao")),
-            ("web", ("sim", "nao", "so-web")),
+            ("web", ("sim", "nao", "so-web", "copia")),
             ("tipo", ("wfs", "arcgis", "csv")),
             ("geometria", tuple(ICONES)),
         ):
@@ -2474,7 +2475,7 @@ def ler_fichas(linhas: list[dict], ids: list[str]) -> dict[str, dict]:
         if ex and ex not in AREAS_EXEMPLO and not (ex.startswith("mun:") and ex[4:] in mun):
             sys.exit(f"{onde}: exemplo é vicosa, zona-da-mata, minas-gerais, brasil, mun:<código do IBGE> ou vazio, não '{ex}'")
         if l:
-            web = {"sim": "sim", "nao": "não: só no app desktop (o servidor não aceita pedidos do navegador)", "so-web": "sim; no app desktop, que o servidor recusa (só aceita cifras TLS antigas), vem uma cópia nacional de 16/07/2026 do Source Cooperative, sem recorte pela área"}[l["web"]]
+            web = {"sim": "sim", "nao": "não: só no app desktop (o servidor não aceita pedidos do navegador)", "so-web": "sim; no app desktop, que o servidor recusa (só aceita cifras TLS antigas), vem uma cópia nacional de 16/07/2026 do Source Cooperative, sem recorte pela área", "copia": "sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está nos cuidados"}[l["web"]]
             fi = dict(fi, orgao=l["fonte"].split(",")[0].strip(), citacao=l["fonte"], licenca=l["licenca"], web=web)
         por_id[fi["id"]] = fi
     faltam = [i for i in ids if i not in SEM_FICHA and i not in por_id]
@@ -2631,6 +2632,7 @@ def manifesto(linhas: list[dict], fichas: dict[str, dict]) -> str:
             "sim": "",
             "nao": " Só no app desktop: o servidor não aceita pedidos do app web.",
             "so-web": " No app desktop, que o servidor recusa (só aceita cifras TLS antigas), vem uma cópia nacional de 16/07/2026 do Source Cooperative, lida só na vista e sem recorte pela área.",
+            "copia": " No app web, vem de uma cópia da ANA em www.snirh.gov.br: o servidor do app desktop não aceita pedidos do app web.",
         }[l["web"]]
         comandos.append(
             {
@@ -2815,7 +2817,7 @@ def readme(linhas: list[dict]) -> str:
     if atual.count(README_INICIO) != 1 or atual.count(README_FIM) != 1:
         sys.exit(f"README.md: falta o par de marcadores {README_INICIO} ... {README_FIM}")
     cel = lambda s: s.replace("|", "\\|").replace("\\n", " ").strip()
-    web = {"sim": "sim", "nao": "não (sem CORS)", "so-web": "sim (no desktop, cópia de 16/07/2026)"}
+    web = {"sim": "sim", "nao": "não (sem CORS)", "so-web": "sim (no desktop, cópia de 16/07/2026)", "copia": "sim (de uma cópia da ANA)"}
     tipo = {"wfs": "WFS", "arcgis": "ArcGIS REST", "csv": "arquivos CSV"}
     orgaos = {l["fonte"].split(",")[0].strip() for l in linhas}
     tabela = [
