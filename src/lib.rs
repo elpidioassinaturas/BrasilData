@@ -171,6 +171,56 @@ pub struct Tema {
     pub ordem: &'static str,
 }
 
+/// A cópia de um tema num servidor que aceita pedidos do app web (CORS), para quando o servidor
+/// dele os recusa: o `portal1.snirh.gov.br` da ANA responde 204, sem conteúdo, a todo pedido de
+/// uma página de outro site, e o `www.snirh.gov.br/arcgis`, o mesmo ArcGIS Server, manda o CORS. O
+/// desktop fica com o servidor do tema; a cópia só vem no app web, com o `aviso` do que muda.
+pub struct CopiaWeb {
+    pub id: &'static str,
+    pub servico: &'static str,
+    pub camada: &'static str,
+    /// Feições por pedido na cópia; 0 é um pedido só.
+    pub pagina: u32,
+    pub aviso: &'static str,
+}
+
+pub const COPIAS_WEB: [CopiaWeb; 3] = [
+    CopiaWeb {
+        id: "ana-pivos",
+        servico: "https://www.snirh.gov.br/arcgis/rest/services/SPR/Irrigada_por_Pivos_Mapiados/FeatureServer",
+        camada: "2",
+        pagina: 0,
+        aviso: "no app web, os pivôs vêm da cópia da ANA em www.snirh.gov.br (o portal1 do SNIRH não aceita pedidos de páginas web): o mesmo mapeamento, de 2014, com 19.892 pivôs; até 1.000 pivôs por área",
+    },
+    CopiaWeb {
+        id: "ana-balanco",
+        servico: "https://www.snirh.gov.br/arcgis/rest/services/SPR/Balanco_hidrico_quanti_curso_dagua/MapServer",
+        camada: "0",
+        pagina: 0,
+        aviso: "no app web, o balanço vem da cópia da ANA em www.snirh.gov.br (o portal1 do SNIRH não aceita pedidos de páginas web): os mesmos 21.906 trechos, com o comprometimento no campo PCCONSUMO (BQT_PC_C_1 no app desktop); até 1.000 trechos por área",
+    },
+    CopiaWeb {
+        id: "ana-outorgas-pocos",
+        servico: "https://www.snirh.gov.br/arcgis/rest/services/DADOSABERTOS/outorgas_estaduais_subterraneas/FeatureServer",
+        camada: "5",
+        pagina: 2000,
+        aviso: "no app web, os poços vêm da cópia da ANA em www.snirh.gov.br (o portal1 do SNIRH não aceita pedidos de páginas web): os mesmos campos, mas uma versão mais antiga, com 223.837 poços no país (249.727 no app desktop)",
+    },
+];
+
+/// A cópia de `t` para o app web, com o aviso, se há.
+pub fn copia_web(t: &Tema) -> Option<(Tema, &'static str)> {
+    COPIAS_WEB
+        .iter()
+        .find(|c| c.id == t.id && c.servico != t.servico)
+        .map(|c| (Tema { servico: c.servico, camada: c.camada, pagina: c.pagina, ..*t }, c.aviso))
+}
+
+/// Se o erro de um pedido é o navegador que o recusou: o servidor não manda o CORS.
+pub fn navegador_recusou(erro: &str) -> bool {
+    erro.contains("couldn't reach") || erro.contains("Failed to fetch")
+}
+
 impl Tema {
     /// O nome da camada no mapa.
     pub fn camada_no_mapa(&self) -> String {
@@ -454,6 +504,21 @@ pub fn tiles_que_nao_vieram_de(falhas: &[(String, String)], total: usize, do_dad
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn as_copias_para_o_app_web_sao_de_temas_do_catalogo_e_em_outro_servidor() {
+        for c in &COPIAS_WEB {
+            let t = TEMAS.iter().find(|t| t.id == c.id).unwrap_or_else(|| panic!("{} não é um tema", c.id));
+            let (copia, aviso) = copia_web(t).unwrap();
+            assert!(copia.servico.starts_with("https://www.snirh.gov.br/arcgis/") && copia.servico != t.servico);
+            assert_eq!((copia.camada, copia.campos, copia.nome), (c.camada, t.campos, t.nome));
+            assert!(aviso.starts_with("no app web"), "{aviso}");
+            // A cópia não tem cópia: o app web não fica pedindo uma depois da outra.
+            assert!(copia_web(&copia).is_none());
+        }
+        assert!(navegador_recusou("the browser couldn't reach it (...): Failed to fetch"));
+        assert!(!navegador_recusou("http status: 404"));
+    }
+
     use super::*;
 
     #[test]

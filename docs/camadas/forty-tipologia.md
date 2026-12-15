@@ -20,6 +20,6 @@ O tipo de floresta em 2020 a 10 m, do Forest Typology (ForTy): floresta primári
 | **Licença** | CC BY 4.0 |
 | **Citação** | Neumann, M. et al., Global forest typology at 10-meter resolution for forest and land-use monitoring, Scientific Data (2026), doi:10.1038/s41597-026-08299-5; Forest Typology 2020 (v1), Figshare+, doi:10.25452/figshare.plus.32301177. |
 | **App desktop** | sim |
-| **App web** | não (o bucket do Google não libera a leitura pelo navegador); só no app desktop e no rustgis-cli. |
+| **App web** | sim, pela API JSON do Cloud Storage, que aceita pedidos do navegador (o endereço comum do bucket não aceita). |
 
 [Todas as camadas](README.md)
