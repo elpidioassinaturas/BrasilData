@@ -118,6 +118,7 @@ fn handle(mut req: Request) -> Result<Value, String> {
     dialogos::normalizar(&req.id, &mut req.params);
     AVISOS.with(|a| a.borrow_mut().clear());
     COMANDO.with(|c| c.borrow_mut().clone_from(&req.id));
+    PARAMETROS.with(|m| m.borrow_mut().clear());
     let id = req.id.clone();
     guardar_estilos();
     let mut r = executar(req);
@@ -140,6 +141,8 @@ thread_local! {
     static AVISOS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
     /// O id do comando que está rodando, para [`area_exigida`] lembrá-lo.
     static COMANDO: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+    /// Os parâmetros dos comandos do RustGIS já consultados neste comando ([`parametros_do_comando`]).
+    static PARAMETROS: std::cell::RefCell<HashMap<String, Option<String>>> = std::cell::RefCell::new(HashMap::new());
 }
 
 /// Um aviso ao usuário (`host::notify`), guardado também para o `report` da janela do comando.
@@ -6757,15 +6760,7 @@ fn camada_de_cobertura(ano: i64) -> String {
 /// 0.5.0). A 0.5.0 ignora o `bbox`: no desktop, a leitura fica pendente e chega o arquivo inteiro
 /// (um fuso UTM do GEDI, o Brasil do MapBiomas), que nenhum passo seguinte termina de processar.
 fn le_janela_remota() -> Result<bool, String> {
-    let lista = host::run("info.commands", json!({}))?;
-    let comandos = lista.get("commands").unwrap_or(&lista);
-    Ok(comandos
-        .as_array()
-        .into_iter()
-        .flatten()
-        .find(|c| c["id"].as_str() == Some("layer.addUrl"))
-        .and_then(|c| c["params"].as_str())
-        .is_some_and(|p| p.contains("\"bbox\"")))
+    tem_parametro("layer.addUrl", "bbox")
 }
 
 /// O erro de um pedido que o RustGIS cancelou porque o token Earthdata guardado neste computador
@@ -10248,17 +10243,24 @@ fn valores_guardados(p: &mut Value, sem_escala: bool) {
     }
 }
 
-/// O texto dos parâmetros do comando `id` deste RustGIS (`info.commands`), se ele o tem.
+/// O texto dos parâmetros do comando `id` deste RustGIS (`info.commands`), se ele o tem. A resposta
+/// vale até o fim do comando: a lista do RustGIS 0.11 passa de 400 KB, e interpretá-la a cada janela
+/// de um comando que lê seis arquivos (a média dos modelos do CHELSA) estourava a cota de instruções.
 fn parametros_do_comando(id: &str) -> Result<Option<String>, String> {
+    if let Some(p) = PARAMETROS.with(|m| m.borrow().get(id).cloned()) {
+        return Ok(p);
+    }
     let lista = host::run("info.commands", json!({}))?;
     let comandos = lista.get("commands").unwrap_or(&lista);
-    Ok(comandos
+    let parametros = comandos
         .as_array()
         .into_iter()
         .flatten()
         .find(|c| c["id"].as_str() == Some(id))
         .and_then(|c| c["params"].as_str())
-        .map(str::to_string))
+        .map(str::to_string);
+    PARAMETROS.with(|m| m.borrow_mut().insert(id.to_string(), parametros.clone()));
+    Ok(parametros)
 }
 
 /// O satélite, o índice, o início e o fim de um pedido ao cubo do INPE.
@@ -12145,6 +12147,7 @@ fn clima_futuro(req: &Request) -> Result<Value, String> {
         })
         .collect();
     let dado = format!("o clima do CHELSA ({})", minuscula_inicial(v.nome()));
+    let servidor = format!("o servidor do CHELSA ({})", chelsa::SERVIDOR);
     let leituras: Vec<LeituraGlobal> = arquivos
         .iter()
         .zip(&janelas)
@@ -12158,7 +12161,7 @@ fn clima_futuro(req: &Request) -> Result<Value, String> {
             faixa: v.faixa(),
             classes: false,
             dado: &dado,
-            servidor: "o servidor do CHELSA (os.unil.cloud.switch.ch)",
+            servidor: &servidor,
         })
         .collect();
     // Todas as janelas antes de mexer no mapa.
@@ -12284,6 +12287,7 @@ fn normais_mapa(req: &Request) -> Result<Value, String> {
     let url = arquivo.url.clone();
     let janela = move |k: i32| chelsa::janela_nome(&url, k);
     let dado = format!("a normal do CHELSA ({})", minuscula_inicial(n.nome()));
+    let servidor = format!("o servidor do CHELSA ({})", chelsa::SERVIDOR);
     let l = LeituraGlobal {
         arquivo,
         janela: &janela,
@@ -12294,7 +12298,7 @@ fn normais_mapa(req: &Request) -> Result<Value, String> {
         faixa: n.faixa(),
         classes: false,
         dado: &dado,
-        servidor: "o servidor do CHELSA (os.unil.cloud.switch.ch)",
+        servidor: &servidor,
     };
     let (k, lido, resampling) = match ler_cog_global(&l, c, &g)? {
         Ok(r) => r,
