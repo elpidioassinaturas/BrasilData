@@ -2,8 +2,8 @@
 //! 1 km), na referência 1981–2010 e em três períodos futuros (2011–2040, 2041–2070, 2071–2100), em
 //! três cenários do CMIP6 (SSP1-2.6, SSP3-7.0 e SSP5-8.5) e cinco modelos (a seleção do ISIMIP3b).
 //!
-//! - **De onde:** os COGs do bucket `chelsa02` da Switch (`os.unil.cloud.switch.ch`), com CORS, um
-//!   por variável, período, modelo e cenário, lidos só na janela da área ([`crate::cog_global`]).
+//! - **De onde:** os COGs do bucket `chelsa02` da Switch ([`SERVIDOR`]), com CORS, um por variável,
+//!   período, modelo e cenário, lidos só na janela da área ([`crate::cog_global`]).
 //! - **Unidades:** o arquivo guarda inteiros (UInt16, sem dado = 65535) com a escala e o
 //!   deslocamento no cabeçalho, que o RustGIS não aplica: as temperaturas são valor × 0,1 − 273,15
 //!   (°C); a chuva anual vem em mm; a do mês mais seco e a sazonalidade, valor × 0,1.
@@ -14,8 +14,15 @@
 use crate::PREFIXO;
 use crate::cog_global::Arquivo;
 
-/// O começo dos endereços.
-pub const BASE: &str = "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/bioclim";
+/// O servidor dos arquivos, o que o site do CHELSA indica. Até dezembro de 2026 era o
+/// `os.unil.cloud.switch.ch`, que passou a recusar o bucket (HTTP 403); os caminhos são os mesmos.
+pub const SERVIDOR: &str = "zhc-c.s3.cloud.switch.ch";
+
+/// A pasta das variáveis bioclimáticas (anuais) no servidor.
+const BIOCLIM: &str = "chelsa02/chelsa/global/bioclim";
+
+/// A pasta das climatologias mensais no servidor.
+const CLIMATOLOGIAS: &str = "chelsa02/chelsa/global/climatologies";
 
 /// A célula do arquivo inteiro, em graus (30″).
 pub const CELULA_GRAUS: f64 = 1.0 / 120.0;
@@ -352,14 +359,22 @@ pub fn rampa_da_mudanca(v: Variavel, min: f64, max: f64) -> (&'static str, &'sta
 /// O arquivo da referência 1981–2010.
 pub fn arquivo_referencia(v: Variavel) -> Arquivo {
     let c = v.codigo();
-    Arquivo { url: format!("{BASE}/{c}/1981-2010/CHELSA_{c}_1981-2010_V.2.1.tif"), graus: CELULA_GRAUS, piramides: VISOES }
+    Arquivo {
+        url: format!("https://{SERVIDOR}/{BIOCLIM}/{c}/1981-2010/CHELSA_{c}_1981-2010_V.2.1.tif"),
+        graus: CELULA_GRAUS,
+        piramides: VISOES,
+    }
 }
 
 /// O arquivo do futuro de um modelo.
 pub fn arquivo_futuro(v: Variavel, modelo: usize, s: Cenario, p: Periodo) -> Arquivo {
     let (pasta, nome) = MODELOS[modelo];
     let (c, ss, pp) = (v.codigo(), s.codigo(), p.codigo());
-    Arquivo { url: format!("{BASE}/{c}/{pp}/{pasta}/{ss}/CHELSA_{nome}_{ss}_{c}_{pp}_V.2.1.tif"), graus: CELULA_GRAUS, piramides: VISOES }
+    Arquivo {
+        url: format!("https://{SERVIDOR}/{BIOCLIM}/{c}/{pp}/{pasta}/{ss}/CHELSA_{nome}_{ss}_{c}_{pp}_V.2.1.tif"),
+        graus: CELULA_GRAUS,
+        piramides: VISOES,
+    }
 }
 
 /// A camada de passagem com a janela de um arquivo (o endereço diz qual) no nível `k`.
@@ -600,14 +615,11 @@ impl Normal {
 pub fn arquivo_mensal(n: Normal, mes: u32) -> Arquivo {
     let c = n.codigo();
     Arquivo {
-        url: format!("{CLIMATOLOGIAS}/{c}/1981-2010/CHELSA_{c}_{mes:02}_1981-2010_V.2.1.tif"),
+        url: format!("https://{SERVIDOR}/{CLIMATOLOGIAS}/{c}/1981-2010/CHELSA_{c}_{mes:02}_1981-2010_V.2.1.tif"),
         graus: CELULA_GRAUS,
         piramides: VISOES,
     }
 }
-
-/// O começo dos endereços das climatologias mensais.
-pub const CLIMATOLOGIAS: &str = "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/climatologies";
 
 /// O arquivo a ler para a normal de `n` no `mes` (ou no ano, o pronto) e a conversão dele.
 pub fn arquivo_da_normal(n: Normal, mes: Option<u32>) -> (Arquivo, (f64, f64)) {
@@ -616,7 +628,11 @@ pub fn arquivo_da_normal(n: Normal, mes: Option<u32>) -> (Arquivo, (f64, f64)) {
         None => {
             let (bio, d, s) = n.anual();
             (
-                Arquivo { url: format!("{BASE}/{bio}/1981-2010/CHELSA_{bio}_1981-2010_V.2.1.tif"), graus: CELULA_GRAUS, piramides: VISOES },
+                Arquivo {
+                    url: format!("https://{SERVIDOR}/{BIOCLIM}/{bio}/1981-2010/CHELSA_{bio}_1981-2010_V.2.1.tif"),
+                    graus: CELULA_GRAUS,
+                    piramides: VISOES,
+                },
                 (d, s),
             )
         }
@@ -704,7 +720,7 @@ mod tests {
         let (a, conv) = arquivo_da_normal(Normal::Temperatura, Some(1));
         assert_eq!(
             a.url,
-            "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_01_1981-2010_V.2.1.tif"
+            "https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_01_1981-2010_V.2.1.tif"
         );
         assert_eq!(conv, (10.0, -273.15));
         let (a, conv) = arquivo_da_normal(Normal::Chuva, None);
@@ -730,11 +746,11 @@ mod tests {
     fn enderecos() {
         assert_eq!(
             arquivo_referencia(Variavel::Temperatura).url,
-            "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/bioclim/bio01/1981-2010/CHELSA_bio01_1981-2010_V.2.1.tif"
+            "https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/bioclim/bio01/1981-2010/CHELSA_bio01_1981-2010_V.2.1.tif"
         );
         assert_eq!(
             arquivo_futuro(Variavel::Temperatura, 2, Cenario::Ssp370, Periodo::P2041).url,
-            "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/bioclim/bio01/2041-2070/MPI-ESM1-2-HR/ssp370/CHELSA_mpi-esm1-2-hr_ssp370_bio01_2041-2070_V.2.1.tif"
+            "https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/bioclim/bio01/2041-2070/MPI-ESM1-2-HR/ssp370/CHELSA_mpi-esm1-2-hr_ssp370_bio01_2041-2070_V.2.1.tif"
         );
         assert_eq!(
             janela_nome(&arquivo_referencia(Variavel::Chuva).url, 2),
