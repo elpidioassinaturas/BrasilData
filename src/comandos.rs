@@ -1620,6 +1620,62 @@ fn retangulo_cabe(dentro: [f64; 4], fora: [f64; 4]) -> bool {
     dentro[0] >= fora[0] - f && dentro[1] >= fora[1] - f && dentro[2] <= fora[2] + f && dentro[3] <= fora[3] + f
 }
 
+/// A área encolhida por [`MIOLO_KM`] que escolhe os limites ([`limites_na_area`]).
+const MIOLO: &str = "BrasilData: área (miolo)";
+
+/// Quanto um limite precisa entrar na área para vir. Os vizinhos de uma área feita de
+/// municípios ou estados só encostam na divisa, ou passam dela por poucas centenas de metros
+/// onde a área e a camada vêm de malhas diferentes; 1 km tira esses toques sem perder o que
+/// cruza a área de verdade.
+const MIOLO_KM: f64 = 1.0;
+
+/// Um tema de limites (`recorta` falso), com as `lidas` feições do retângulo da área na camada
+/// `nome`: ficam inteiras só as que entram na área, como diz a ficha; as do retângulo que ficam
+/// de fora dela (os municípios dos estados vizinhos, numa área de um estado) saem. Uma área
+/// menor que o miolo escolhe pelo contorno dela. Uma falha deixa o retângulo inteiro.
+fn limites_na_area(t: &Tema, nome: &str, lidas: u64) -> Result<Value, String> {
+    let selecionadas = |contorno: &str| -> Result<u64, String> {
+        host::run("gp.run", json!({"tool": "selectByLocation", "params": {"input": nome, "select": contorno}}))?;
+        Ok(camada_no_projeto(nome)?.and_then(|l| l["selected"].as_u64()).unwrap_or(0))
+    };
+    let escolher = || -> Result<u64, String> {
+        let miolo = host::run("gp.run", json!({"tool": "buffer", "params": {"input": AREA, "distance": -MIOLO_KM, "units": "Kilometers"}}))
+            .ok()
+            .and_then(|r| r.get("layer").cloned());
+        let mut n = 0;
+        if let Some(m) = miolo {
+            host::run("layer.rename", json!({"layer": m, "name": MIOLO}))?;
+            n = selecionadas(MIOLO)?;
+        }
+        if n == 0 {
+            n = selecionadas(AREA)?;
+        }
+        Ok(n)
+    };
+    let n = escolher();
+    let _ = remover(&[MIOLO]);
+    let ficaram = match n {
+        Ok(n) if n > 0 && n < lidas => {
+            let r = host::run("select.layerFromSelection", json!({"layer": nome}))?;
+            let camada = r.get("layer").cloned().ok_or("a seleção não virou camada")?;
+            remover(&[nome])?;
+            host::run("layer.rename", json!({"layer": camada, "name": nome}))?;
+            n
+        }
+        Ok(_) => {
+            let _ = host::run("select.clear", json!({"layer": nome}));
+            lidas
+        }
+        Err(e) => {
+            let _ = host::run("select.clear", json!({"layer": nome}));
+            avisar(&format!("{nome}: {} no retângulo da área; não deu para tirar as de fora dela ({e}) ({})", feicoes(lidas), t.fonte));
+            return Ok(json!({"layer": nome, "features": lidas, "clipped": false}));
+        }
+    };
+    avisar(&format!("{nome}: {} que entram na área, inteiras, sem recorte ({lidas} no retângulo; {})", feicoes(ficaram), t.fonte));
+    Ok(json!({"layer": nome, "read": lidas, "features": ficaram, "clipped": false}))
+}
+
 /// O fim de um tema, com as `lidas` feições no mapa: a camada `nome` do tema, ou a `(sem recorte)`
 /// quando `na_area` (que é recortada pela área e renomeada).
 fn concluir(t: &Tema, lidas: u64, area: bool, na_area: bool) -> Result<Value, String> {
@@ -1636,6 +1692,9 @@ fn concluir(t: &Tema, lidas: u64, area: bool, na_area: bool) -> Result<Value, St
         return Ok(json!({"layer": null, "features": 0}));
     }
     if !na_area {
+        if area && !t.recorta && t.geometria == "poligono" {
+            return limites_na_area(t, &nome, lidas);
+        }
         let onde = if area { "no retângulo da área" } else { onde };
         avisar(&format!("{nome}: {} {onde} ({})", feicoes(lidas), t.fonte));
         return Ok(json!({"layer": nome, "features": lidas, "clipped": false}));
