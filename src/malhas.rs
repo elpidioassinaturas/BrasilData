@@ -222,6 +222,31 @@ pub fn com_malhas(fc: &Value, respostas: &[(String, Value)], malha: &str) -> Val
     novo
 }
 
+/// O tema de limites que não passa pelo filtro: as zonas ficam no mar, fora do contorno de
+/// qualquer estado ou município, e vêm as do retângulo da área, como diz a ficha.
+pub const LIMITES_NO_MAR: &str = "zee-se-maritimo";
+
+/// Quantos quilômetros um limite precisa entrar na área para vir, se o centro dele não está nela.
+/// Os vizinhos só encostam na divisa, ou passam dela onde a área e a camada vêm de malhas
+/// diferentes. Um estado vem da malha embutida, simplificada: medido nas 27 UFs, com 1 km ainda
+/// vinha algum estado vizinho em 14 delas, com 2 km em uma e com 3 km em nenhuma. Os outros
+/// contornos com código (município, meso e microrregião) ficam a centenas de metros da malha dos
+/// temas. Uma seleção ou um desenho tem o contorno que o usuário quis: a folga é 1% da diagonal
+/// (`diagonal_km`), até 1 km, para não tirar o que cruza uma área pequena de verdade.
+pub fn folga_do_miolo(com_codigo: bool, estado: bool, diagonal_km: f64) -> f64 {
+    match (com_codigo, estado) {
+        (_, true) => 3.0,
+        (true, false) => 1.0,
+        (false, false) => (diagonal_km * 0.01).clamp(0.01, 1.0),
+    }
+}
+
+/// A diagonal, em quilômetros, do retângulo `c` em graus.
+pub fn diagonal_km(c: [f64; 4]) -> f64 {
+    let x = (c[2] - c[0]) * ((c[1] + c[3]) / 2.0).to_radians().cos();
+    x.hypot(c[3] - c[1]) * 111.2
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -336,5 +361,30 @@ mod tests {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod testes_dos_limites {
+    use super::*;
+    use crate::TEMAS;
+
+    #[test]
+    fn a_folga_segue_a_origem_da_area() {
+        assert_eq!(folga_do_miolo(true, true, 800.0), 3.0);
+        assert_eq!(folga_do_miolo(true, false, 30.0), 1.0);
+        // Um desenho de 3 km de lado não perde um limite que entra 800 m nele.
+        assert!(folga_do_miolo(false, false, 4.2) < 0.05);
+        assert_eq!(folga_do_miolo(false, false, 900.0), 1.0);
+    }
+
+    #[test]
+    fn a_diagonal_de_um_grau() {
+        assert!((diagonal_km([-43.0, -0.5, -42.0, 0.5]) - 157.3).abs() < 0.5);
+    }
+
+    #[test]
+    fn o_tema_do_mar_existe() {
+        assert!(TEMAS.iter().any(|t| t.id == LIMITES_NO_MAR && !t.recorta));
     }
 }
