@@ -1622,6 +1622,97 @@ fn retangulo_cabe(dentro: [f64; 4], fora: [f64; 4]) -> bool {
     dentro[0] >= fora[0] - f && dentro[1] >= fora[1] - f && dentro[2] <= fora[2] + f && dentro[3] <= fora[3] + f
 }
 
+/// A área encolhida pela folga ([`malhas::folga_do_miolo`]) que escolhe os limites ([`limites_na_area`]).
+const MIOLO: &str = "BrasilData: área (miolo)";
+
+/// Se a área tem algum estado (o código de dois dígitos do IBGE), pela tabela, sem ler o contorno.
+fn area_com_estado(camada: &Value) -> bool {
+    if !tem_campo(camada, "codigo") {
+        return false;
+    }
+    let r = host::run("select.byAttributes", json!({"layer": AREA, "where": "length(codigo) = 2"}));
+    let _ = host::run("select.clear", json!({"layer": AREA}));
+    r.is_ok_and(|r| r["matched"].as_u64().unwrap_or(0) > 0)
+}
+
+/// Faz a camada [`MIOLO`], a área encolhida por `folga` km; falso se não sobra nada dela. O contorno
+/// é simplificado depois de encolhido (os cantos viram arcos de muitos vértices): a interseção com
+/// ele na Zona da Mata mineira caiu de 75 s para 3 s, com os mesmos municípios.
+fn fazer_miolo(folga: f64) -> Result<bool, String> {
+    remover(&[MIOLO])?;
+    let passo = |ferramenta: &str, p: Value| -> Result<Option<Value>, String> {
+        let r = host::run("gp.run", json!({"tool": ferramenta, "params": p}))?;
+        Ok(r.get("layer").cloned())
+    };
+    let encolhida = format!("{MIOLO} (encolhida)");
+    let Ok(Some(c)) = passo("buffer", json!({"input": AREA, "distance": -folga, "units": "Kilometers"})) else {
+        return Ok(false);
+    };
+    host::run("layer.rename", json!({"layer": c, "name": encolhida}))?;
+    let tem = camada_no_projeto(&encolhida)?.is_some_and(|l| l["features"].as_u64().unwrap_or(0) > 0);
+    let simples = if tem { passo("simplify", json!({"input": encolhida, "tolerance": folga / 4.0})) } else { Ok(None) };
+    let fez = match simples {
+        Ok(Some(s)) => host::run("layer.rename", json!({"layer": s, "name": MIOLO})).map(|_| true),
+        Ok(None) => Ok(false),
+        Err(e) => Err(e),
+    };
+    remover(&[&encolhida])?;
+    Ok(fez? && camada_no_projeto(MIOLO)?.is_some_and(|l| l["features"].as_u64().unwrap_or(0) > 0))
+}
+
+/// Um tema de limites (`recorta` falso), com as `lidas` feições do retângulo da área na camada
+/// `nome`: ficam inteiras só as que entram na área, como diz a ficha; as do retângulo que ficam
+/// de fora dela (os municípios dos estados vizinhos, numa área de um estado) saem. Entra a que tem
+/// o centro na área (um bairro ou uma favela junto da divisa cabe inteiro na folga) ou a que passa
+/// da folga. Uma área estreita demais para a folga escolhe pelo contorno dela. Uma falha deixa o
+/// retângulo inteiro.
+fn limites_na_area(t: &Tema, nome: &str, lidas: u64) -> Result<Value, String> {
+    let selecionar = |contorno: &str, relacao: &str, modo: &str| -> Result<u64, String> {
+        let p = json!({"input": nome, "select": contorno, "relationship": relacao, "mode": modo});
+        host::run("gp.run", json!({"tool": "selectByLocation", "params": p}))?;
+        Ok(camada_no_projeto(nome)?.and_then(|l| l["selected"].as_u64()).unwrap_or(0))
+    };
+    let escolher = || -> Result<u64, String> {
+        let area = camada_no_projeto(AREA)?.ok_or("a área saiu do mapa")?;
+        let estado = area_com_estado(&area);
+        let diagonal = extensao(AREA)?.map_or(0.0, malhas::diagonal_km);
+        let folga = malhas::folga_do_miolo(tem_campo(&area, "codigo"), estado, diagonal);
+        // Numa área estreita a folga inteira não deixa miolo (Santa Cruz de Minas tem 4 km²).
+        if !fazer_miolo(folga)? && !fazer_miolo(folga / 10.0)? {
+            return selecionar(AREA, "Intersects", "new");
+        }
+        selecionar(AREA, "Have their center in", "new")?;
+        selecionar(MIOLO, "Intersects", "add")
+    };
+    let n = escolher();
+    let _ = remover(&[MIOLO]);
+    let ficaram = match n {
+        Ok(0) => {
+            remover(&[nome])?;
+            avisar(&format!("{nome}: nenhuma feição na área ({lidas} no retângulo, fora dela ou só encostadas; {})", t.fonte));
+            return Ok(json!({"layer": null, "read": lidas, "features": 0}));
+        }
+        Ok(n) if n < lidas => {
+            let r = host::run("select.layerFromSelection", json!({"layer": nome}))?;
+            let camada = r.get("layer").cloned().ok_or("a seleção não virou camada")?;
+            remover(&[nome])?;
+            host::run("layer.rename", json!({"layer": camada, "name": nome}))?;
+            n
+        }
+        Ok(_) => {
+            let _ = host::run("select.clear", json!({"layer": nome}));
+            lidas
+        }
+        Err(e) => {
+            let _ = host::run("select.clear", json!({"layer": nome}));
+            avisar(&format!("{nome}: {} no retângulo da área; não deu para tirar as de fora dela ({e}) ({})", feicoes(lidas), t.fonte));
+            return Ok(json!({"layer": nome, "features": lidas, "clipped": false}));
+        }
+    };
+    avisar(&format!("{nome}: {} na área, sem recorte ({lidas} no retângulo dela; {})", feicoes(ficaram), t.fonte));
+    Ok(json!({"layer": nome, "read": lidas, "features": ficaram, "clipped": false}))
+}
+
 /// O fim de um tema, com as `lidas` feições no mapa: a camada `nome` do tema, ou a `(sem recorte)`
 /// quando `na_area` (que é recortada pela área e renomeada).
 fn concluir(t: &Tema, lidas: u64, area: bool, na_area: bool) -> Result<Value, String> {
@@ -1638,6 +1729,9 @@ fn concluir(t: &Tema, lidas: u64, area: bool, na_area: bool) -> Result<Value, St
         return Ok(json!({"layer": null, "features": 0}));
     }
     if !na_area {
+        if area && !t.recorta && t.geometria == "poligono" && t.id != malhas::LIMITES_NO_MAR {
+            return limites_na_area(t, &nome, lidas);
+        }
         let onde = if area { "no retângulo da área" } else { onde };
         avisar(&format!("{nome}: {} {onde} ({})", feicoes(lidas), t.fonte));
         return Ok(json!({"layer": nome, "features": lidas, "clipped": false}));
