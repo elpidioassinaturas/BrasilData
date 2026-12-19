@@ -77,6 +77,7 @@ use crate::soilgrids;
 use crate::sol;
 use crate::tempo;
 use crate::transportes;
+use crate::vazoes;
 use crate::vento;
 use crate::versao;
 use crate::wapor;
@@ -422,6 +423,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "cartas-exercito" => cartas_do_exercito(&req),
         "servidores-inde" => servidores_da_inde(&req),
         "vazao-estacoes" => vazao_nas_estacoes(),
+        "vazao-referencia" => vazao_de_referencia(&req),
         "cemaden-chuva" => chuva_cemaden(),
         "cemaden-alertas" => alertas_cemaden(),
         id if gedi::Variavel::do_comando(id).is_some() => {
@@ -3056,6 +3058,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": chm::CITACAO, "license": chm::LICENCA}));
         } else if n == chm_amazonia::CAMADA {
             lista.push(json!({"layer": n, "source": chm_amazonia::CITACAO, "license": chm_amazonia::LICENCA}));
+        } else if vazoes::da_camada(&n).is_some() {
+            lista.push(json!({"layer": n, "source": vazoes::CITACAO, "license": vazoes::LICENCA}));
         } else if gba::eh_do_gba(&n) {
             lista.push(json!({"layer": n, "source": gba::CITACAO, "license": gba::LICENCA}));
         } else if lugares::eh_daqui(&n) {
@@ -11333,6 +11337,102 @@ fn gdo_seca(req: &Request) -> Result<Value, String> {
         nome.trim_start_matches(PREFIXO)
     ));
     Ok(json!({"tiles": nome, "indicator": format!("{i:?}")}))
+}
+
+/// A vazão de referência dos rios ([`vazoes`]): numa área pequena, a rede completa lida no lugar e
+/// mascarada pelo contorno; numa maior, ou sem área, os rios principais, baixados inteiros e
+/// recortados.
+fn vazao_de_referencia(req: &Request) -> Result<Value, String> {
+    let v = vazoes::Vazao::ler(req.str("vazao"))?;
+    match buscar(&[format!("{}{}", vazoes::BASE, vazoes::SONDA)]) {
+        Ok(Ok(_)) => {}
+        Ok(Err(p)) => return Ok(p),
+        Err(e) if drenagem::navegador_recusou(&e) => {
+            return Err(
+                "a vazão de referência só vem no app desktop: o GitHub, onde estão os arquivos, não aceita pedidos de páginas web".into()
+            );
+        }
+        Err(e) => host::log(&format!("vazao-referencia: o arquivo de teste não veio ({e}); tentando os arquivos assim mesmo")),
+    }
+    let area = if nomes()?.iter().any(|n| n == AREA) { Some(retangulo()?.0) } else { None };
+    let completa = area.is_some_and(vazoes::cabe_a_rede_completa);
+    let nome = v.camada(completa);
+    let ha = nomes()?;
+    if completa {
+        // Lida no lugar, a camada é a do país inteiro: uma que já está no mapa serve a outra área.
+        if !ha.contains(&nome) {
+            let r = host::run(
+                "layer.addUrl",
+                json!({"url": format!("{}{}", vazoes::BASE, vazoes::COMPLETA), "name": nome, "zoom": false, "stream": true}),
+            )?;
+            if r.get("pending").and_then(Value::as_bool) == Some(true) {
+                avisar(&format!("{}: abrindo o arquivo; a camada vem quando ele responder", nome.trim_start_matches(PREFIXO)));
+                return Ok(json!({"downloading": nome}));
+            }
+        }
+        host::run("layer.mask", json!({"layer": nome, "mask": AREA}))?;
+    } else {
+        let bruto = format!("{nome} (sem recorte)");
+        if !ha.contains(&bruto) {
+            // Inteiro ("whole"): lido pela vista, o RustGIS pularia trechos na vista do país, e o
+            // recorte baixaria o arquivo de novo.
+            let r = host::run(
+                "layer.addUrl",
+                json!({"url": format!("{}{}", vazoes::BASE, vazoes::PRINCIPAIS), "name": bruto, "zoom": false, "whole": true}),
+            )?;
+            if r.get("pending").and_then(Value::as_bool) == Some(true) {
+                avisar(&format!(
+                    "{}: baixando os rios principais do país (56 MB); se a camada não aparecer sozinha quando chegarem, clique de novo neste botão",
+                    nome.trim_start_matches(PREFIXO)
+                ));
+                return Ok(json!({"downloading": nome}));
+            }
+        }
+        let pronta = if area.is_some() {
+            let r = host::run("gp.run", json!({"tool": "clip", "params": {"input": bruto, "clip": AREA}}))?;
+            r.get("layer").cloned().ok_or("o clip dos rios não disse a camada que fez")?
+        } else {
+            json!(bruto)
+        };
+        // A anterior, de outra área, sai só depois de a nova estar pronta.
+        remover(&[&nome])?;
+        host::run("layer.rename", json!({"layer": pronta, "name": nome}))?;
+        remover(&[&bruto])?;
+    }
+    // A da outra rede, de uma área de outro tamanho, sai: ficaria por baixo, com falhas na área nova.
+    remover(&[&v.camada(!completa)])?;
+    // Uma camada que o usuário já estilizou fica como ele a deixou (`com_estilo`).
+    if camada_no_projeto(&nome)?.is_none_or(|l| l["renderer"].as_str() == Some("Single Symbol")) {
+        let estilo_do_projeto = v.nome_do_estilo();
+        let _ = host::run("style.remove", json!({"name": estilo_do_projeto}));
+        host::run("style.add", json!({"text": v.estilo()}))?;
+        host::run("style.apply", json!({"layer": nome, "name": estilo_do_projeto}))?;
+        host::run("layer.symbolBy", json!({"layer": nome, "strokeWidth": vazoes::largura(completa)}))?;
+        if !completa {
+            host::run("layer.displayFilters", json!({"layer": nome, "filters": vazoes::filtros()}))?;
+        }
+        let _ = host::run("style.remove", json!({"name": estilo::guardado(&nome)}));
+    }
+    let rede = match (completa, area.is_some()) {
+        (true, _) => "a rede completa, lida no lugar e mascarada pelo contorno da área".to_string(),
+        (false, true) => format!(
+            "só os rios com {} ou mais de área de drenagem, recortados pela área; numa área de até {} graus de lado (um município, uma bacia) vem a rede completa. De longe aparecem só os maiores",
+            zoom::km2(vazoes::AREA_DOS_PRINCIPAIS),
+            vazoes::MAX_GRAUS
+        ),
+        (false, false) => format!(
+            "o país inteiro, só os rios com {} ou mais de área de drenagem; com uma área pequena (um município, uma bacia) vem a rede completa. De longe aparecem só os maiores",
+            zoom::km2(vazoes::AREA_DOS_PRINCIPAIS)
+        ),
+    };
+    let texto = format!(
+        "{}: {rede}. A cor é a vazão por km² (campo {}, em L/s·km²), e a largura, a área de drenagem; a vazão em m³/s está no campo {}. Estimativa de modelo, com o intervalo de 90% nos campos _min90 e _max90: não substitui a vazão de referência do órgão gestor para outorga",
+        nome.trim_start_matches(PREFIXO),
+        v.campo(),
+        v.campo_m3s()
+    );
+    avisar(&texto);
+    Ok(json!({"layer": nome, "streamed": completa, "report": texto}))
 }
 
 /// As edificações do GlobalBuildingAtlas na área ([`gba`]): o arquivo de cada bloco de 5° que a

@@ -106,6 +106,7 @@ pub mod soilgrids;
 pub mod sol;
 pub mod tempo;
 pub mod transportes;
+pub mod vazoes;
 pub mod vento;
 pub mod versao;
 pub mod vista;

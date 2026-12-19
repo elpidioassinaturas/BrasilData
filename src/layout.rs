@@ -62,6 +62,7 @@ const NOTA_GEOMORFONS: &str = "Códigos da legenda: 1 plano, 2 pico, 3 crista, 4
 const NOTA_ANADEM: &str = "Terreno nu: o Copernicus GLO-30 sem o viés da vegetação, removido por aprendizado de máquina calibrado para a América do Sul (ANA e IPH/UFRGS). Altitudes em metros.";
 const NOTA_GDO: &str = "Mapa do serviço do Global Drought Observatory (Copernicus), nas cores do GDO: os tons de marrom são mais seco que o normal, os de azul, mais úmido.";
 const NOTA_GBA: &str = "Polígonos do Google, da Microsoft e do OpenStreetMap; altura estimada por um modelo de IA, menos precisa na América do Sul. Licença CC BY-NC 4.0: sem uso comercial.";
+const NOTA_VAZOES: &str = "Estimativa de modelos de aprendizado de máquina (IPH/UFRGS), não medida; a largura da linha acompanha a área de drenagem. Não substitui a vazão de referência do órgão gestor para outorga.";
 const NOTA_CHM_AMAZONIA: &str =
     "Altura estimada por um modelo de IA (U-Net) sobre imagens Planet NICFI, calibrado com lidar aéreo da Amazônia; média de 2020 a 2024.";
 const NOTA_CHM: &str = "Altura estimada por um modelo de IA (DINOv3) sobre imagens de satélite de alta resolução de datas diferentes; 0 é sem árvore (ou sem dado).";
@@ -414,6 +415,17 @@ pub fn receita(nome: &str) -> Option<Receita> {
             barra: None,
             legenda: None,
             nota: Some(NOTA_GDO),
+        });
+    }
+    if let Some((v, _)) = crate::vazoes::da_camada(nome) {
+        return Some(Receita {
+            subtitulo: match v {
+                crate::vazoes::Vazao::Q95 => "Vazão Q95 por km² (a superada em 95% do tempo), estimada por trecho de rio".into(),
+                crate::vazoes::Vazao::Media => "Vazão média de longo termo por km², estimada por trecho de rio".into(),
+            },
+            barra: None,
+            legenda: None,
+            nota: Some(NOTA_VAZOES),
         });
     }
     if crate::gba::eh_do_gba(nome) {

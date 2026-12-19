@@ -44,6 +44,8 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "saude-estabelecimentos"
     } else if nome == crate::ana::VAZAO {
         "vazao-estacoes"
+    } else if crate::vazoes::da_camada(nome).is_some() {
+        "vazao-referencia"
     } else if nome == cemaden::CHUVA {
         "cemaden-chuva"
     } else if nome == cemaden::ALERTAS {
@@ -196,6 +198,8 @@ mod tests {
         let casos = [
             ("BrasilData: Solos (BDiA 1:250.000)", "solos"),
             ("BrasilData: Vazão nas estações (ANA)", "vazao-estacoes"),
+            ("BrasilData: Vazão Q95 dos rios, L/s·km² (UFRGS)", "vazao-referencia"),
+            ("BrasilData: Vazão média dos rios, L/s·km² (UFRGS, principais)", "vazao-referencia"),
             ("BrasilData: Chuva nas estações (CEMADEN)", "cemaden-chuva"),
             ("BrasilData: Alertas vigentes (CEMADEN)", "cemaden-alertas"),
             ("BrasilData: Radar HV em dB (NISAR, 01/11/2026)", "nisar"),
