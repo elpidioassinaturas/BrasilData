@@ -91,6 +91,7 @@ CAMADAS_METANO_EMIT = ["Plumas confirmadas (contornos, todas as datas)", "Realce
 # As escolhas da água superficial, do GloFAS, do GHSL, das pastagens e da agroindústria (as mesmas de
 # src/dialogos.rs).
 CAMADAS_AGUA = ["Ocorrência (% dos meses com água, 1984–2020)", "Recorrência (% dos anos em que a água voltou)", "Meses com água em 2020", "Mudança da ocorrência (1984–1999 a 2000–2020)", "Transições (permanente, sazonal, nova, perdida...)"]
+VAZOES = ["Q95 (a vazão superada em 95% do tempo)", "Vazão média de longo termo"]
 RETORNOS_GLOFAS = ["10 anos", "20 anos", "50 anos", "75 anos", "100 anos", "200 anos", "500 anos"]
 CAMADAS_GHSL = ["População (habitantes por km²)", "Área construída (% da célula)", "Altura das construções (2018)", "Grau de urbanização (classes da ONU)"]
 CAMADAS_GPW = ["Classe dominante (cultivada, natural, arbustiva)", "Probabilidade de pastagem cultivada", "Probabilidade de pastagem natural ou seminatural"]
@@ -1912,6 +1913,20 @@ EM_MENUS = [
             "help": "A vazão (m³/s) e o nível (cm) medidos agora nas estações telemétricas da ANA (rede hidrometeorológica nacional, do setor elétrico, de açudes e de setores regulados), de 15 em 15 minutos: a leitura mais recente de ontem e de hoje, com a hora (Brasília). A cor diz se a vazão de agora está baixa ou alta para aquele rio, pelas estatísticas da série da estação no SNIRH: muito baixa (abaixo da Q95), abaixo ou acima da mediana, alta (acima da Q10) ou cheia (acima da cheia de 10 anos); a estação sem curva-chave traz só o nível. Só as estações dentro da área, recortadas por ela (até 40 no retângulo; o serviço responde uma estação por vez, e o RustGIS dá 60 s a cada clique: se alguma não responder a tempo, fica de fora, e um novo clique completa); sem área, as da vista. As coordenadas vêm da lista das estações que vem no plugin: uma estação instalada depois desta versão fica de fora. Dado bruto da telemetria, sem consistência.",
             "icon": "point_layer",
             "params": "{}",
+        },
+    ),
+    (
+        "Água",
+        "Vazão e nível",
+        {
+            "id": "vazao-referencia",
+            "label": "Vazão de referência dos rios (UFRGS)",
+            "help": "A vazão Q95 (a superada em 95% do tempo) e a média de longo termo de cada trecho de rio, estimadas por aprendizado de máquina pelo IPH/UFRGS para 456 mil bacias, com o intervalo de 90%. A cor é a vazão por km² (L/s·km²), que mostra onde os rios secam e onde rendem água; a largura, a área de drenagem. Num município ou numa bacia (até 2° de lado), a rede completa, lida no lugar; numa área maior ou sem área, os rios com 500 km² ou mais, baixados (56 MB) e recortados. Estimativa, não medida: não vale como vazão de outorga. Só no app desktop. CC BY 4.0.",
+            "icon": "graduated",
+            "params": "{\"vazao\"?: \"q95\" (padrão) | \"media\"}",
+            "form": [
+                {"name": "vazao", "label": "Vazão", "kind": "choice", "required": True, "choices": VAZOES, "default": VAZOES[0], "help": "A Q95 é a vazão de estiagem, a que o rio passa em 95% do tempo; a média é a de muitos anos."},
+            ],
         },
     ),
     (

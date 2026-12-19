@@ -447,6 +447,9 @@ pub const CAMADAS_AGUA: [(&str, &str); 5] = [
     ("Transições (permanente, sazonal, nova, perdida...)", "transicoes"),
 ];
 
+/// As escolhas da vazão de referência dos rios e a `vazao` de cada uma.
+pub const VAZOES: [(&str, &str); 2] = [("Q95 (a vazão superada em 95% do tempo)", "q95"), ("Vazão média de longo termo", "media")];
+
 /// As escolhas do tempo de retorno da inundação do GloFAS e o `retorno` de cada uma.
 pub const RETORNOS_GLOFAS: [(&str, &str); 7] = [
     ("10 anos", "10"),
@@ -725,6 +728,7 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("worldcover", "fonte", &FONTES_COBERTURA_10M),
     ("worldcover", "ano", &ANOS_WORLDCOVER),
     ("agua-superficial", "camada", &CAMADAS_AGUA),
+    ("vazao-referencia", "vazao", &VAZOES),
     ("ghsl", "camada", &CAMADAS_GHSL),
     ("agroindustria", "tipo", &TIPOS_AGRO),
     ("fbds-hidrografia", "camada", &CAMADAS_FBDS),

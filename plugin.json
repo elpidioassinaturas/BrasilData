@@ -3391,6 +3391,27 @@
       "params": "{}"
     },
     {
+      "id": "vazao-referencia",
+      "label": "Vazão de referência dos rios (UFRGS)",
+      "help": "A vazão Q95 (a superada em 95% do tempo) e a média de longo termo de cada trecho de rio, estimadas por aprendizado de máquina pelo IPH/UFRGS para 456 mil bacias, com o intervalo de 90%. A cor é a vazão por km² (L/s·km²), que mostra onde os rios secam e onde rendem água; a largura, a área de drenagem. Num município ou numa bacia (até 2° de lado), a rede completa, lida no lugar; numa área maior ou sem área, os rios com 500 km² ou mais, baixados (56 MB) e recortados. Estimativa, não medida: não vale como vazão de outorga. Só no app desktop. CC BY 4.0. Período: longo termo (estatísticas das séries das estações; publicado em 2024). Resolução ou escala: trechos de rio da base ottocodificada: 456.327 no país e nas bacias que drenam para ele; 83.544 com 500 km² ou mais de área de drenagem. Unidades: m³/s (q95_m3s, qm_m3s); L/s·km² (q95_esp, qm_esp, a vazão dividida pela área de drenagem); área de drenagem em km² (area_km2). Licença: CC BY 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/vazao-referencia.md",
+      "icon": "graduated",
+      "params": "{\"vazao\"?: \"q95\" (padrão) | \"media\"}",
+      "form": [
+        {
+          "name": "vazao",
+          "label": "Vazão",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Q95 (a vazão superada em 95% do tempo)",
+            "Vazão média de longo termo"
+          ],
+          "default": "Q95 (a vazão superada em 95% do tempo)",
+          "help": "A Q95 é a vazão de estiagem, a que o rio passa em 95% do tempo; a média é a de muitos anos."
+        }
+      ]
+    },
+    {
       "id": "mapbiomas-irrigacao",
       "label": "Sistemas de irrigação (MapBiomas)",
       "help": "Os sistemas de irrigação mapeados pelo MapBiomas a 30 m com imagens Landsat: pivô central (roxo), outros sistemas, sobretudo no Semiárido (azul-claro), e inundação, o arroz irrigado (rosa). O ano, de 1985 a 2025, vem da janela do comando; num RustGIS sem janelas de plugin, do controle MapBiomas: ano, no painel Área de trabalho (2025 até você mudar). Um mapa para ver, do Brasil inteiro, que vale por algumas horas: o MapBiomas não publica um arquivo dele que se leia pela área. Para a área equipada em números, há a do GMIA v5 (FAO); para os pivôs como polígonos, os da ANA. Período: um ano de 1985 a 2025. Resolução ou escala: 30 m (Landsat). Unidades: classes (sem unidade). Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-irrigacao.md",
@@ -5415,7 +5436,8 @@
             "menu": "Vazão e nível",
             "icon": "chart",
             "items": [
-              "vazao-estacoes"
+              "vazao-estacoes",
+              "vazao-referencia"
             ]
           },
           {
