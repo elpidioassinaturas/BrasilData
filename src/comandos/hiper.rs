@@ -438,7 +438,7 @@ pub fn metano_do_emit(req: &Request) -> Result<Value, String> {
     }
 }
 
-/// As plumas de metano confirmadas que cruzam a área (sem área, a vista), do catálogo da NASA, sem
+/// As plumas de metano confirmadas que cruzam a área, do catálogo da NASA, sem
 /// login.
 fn plumas_do_emit() -> Result<Value, String> {
     let (c, area) = retangulo()?;

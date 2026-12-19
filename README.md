@@ -34,13 +34,15 @@ Fontes, a verificação de atualização e o **Sobre**: a autoria, a versão, a 
 as fontes dos dados e como contribuir. A janela do botão mostra a autoria ao abrir; no fim do
 painel, as abas **Autoria**, **Fontes dos dados** e **Como contribuir** mostram cada parte num clique.
 
-Os dados vêm para a **área de trabalho**. Um comando que precisa dela e não a acha para e diz onde
-clicar: na aba BrasilData, **Área de trabalho** abre o painel, e um clique no estado ou no município
-da árvore Limites políticos (a caixa de busca acha pelo nome) faz a área. O painel lembra o comando
-que esperava, e a área escolhida avisa que ele já pode rodar de novo. Num script, escolha a área
-antes: `plugin:brasildata/area-municipio={"nome": "Viçosa", "uf": "MG"}` ou
-`plugin:brasildata/escolher-area={"no": "uf:MG"}`; sem área, o comando falha logo, com a mesma
-explicação.
+Os dados vêm para a **área de trabalho**: toda camada vem de uma área escolhida. Na aba BrasilData,
+**Área de trabalho** abre o painel, e um clique no estado ou no município da árvore Limites
+políticos (a caixa de busca acha pelo nome) faz a área. Sem área, o primeiro clique numa camada põe
+o Brasil inteiro como área, marcado na árvore, e para sem baixar nada: o clique seguinte traz a
+camada do Brasil (ou diz até que área ela vem). Um projeto salvo guarda a área, que vale de novo
+quando ele é aberto. Num script, escolha a área antes:
+`plugin:brasildata/area-municipio={"nome": "Viçosa", "uf": "MG"}` ou
+`plugin:brasildata/escolher-area={"no": "uf:MG"}`; sem área, o comando põe o Brasil como área e
+para do mesmo jeito.
 
 Os comandos que têm escolhas abrem uma **janela** com os seus parâmetros; o **Executar** roda o
 comando e mostra embaixo o que ele fez. São eles:
@@ -108,7 +110,9 @@ A área de trabalho pode ser:
 - **um desenho**: **Área: desenho** liga a ferramenta (clique nos cantos e dê um duplo clique para
   fechar o polígono) e **Usar o desenho** faz dele a área;
 - **a seleção**: os polígonos selecionados da camada ativa, com **Área: seleção**;
-- **a vista**: sem área, os temas pedem o que está na vista do mapa.
+- **o Brasil**: sem área, o primeiro clique numa camada põe o Brasil inteiro como área e para sem
+  baixar nada; o clique seguinte traz a camada do Brasil inteiro (ou diz até que área ela vem).
+  Um projeto salvo guarda a área, que vale de novo quando ele é aberto.
 
 A **Grade do projeto** é o sistema de coordenadas e o tamanho das células em que os rasters chegam:
 - **relevo:** a Elevação, a Elevação a 15 m do GEM-15, o ANADEM e o GEDTM30 com as derivadas;

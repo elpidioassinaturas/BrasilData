@@ -1,11 +1,54 @@
 //! O guia de quem roda um comando que precisa da área de trabalho antes de escolhê-la.
 //!
+//! Toda camada vem de uma área escolhida. Um comando de dados sem área de trabalho põe o Brasil
+//! inteiro como área e para sem baixar nada, com o aviso [`brasil_como_area`]: o clique seguinte
+//! traz a camada para o Brasil (ou recusa, se ela não chega a tanto), e o painel já mostra o
+//! Brasil marcado. Um projeto salvo com a área a traz de volta, e ela vale direto.
+//!
 //! O RustGIS não deixa um plugin abrir o painel nem uma janela: os comandos `ui.*` são da
-//! interface, e um plugin que os pede ouve "unknown command". E um script não tem a quem
-//! perguntar. Por isso o comando para com um erro que diz onde clicar ([`sem_area`]), igual em
-//! todos os comandos, e o plugin guarda nos ajustes dele qual comando esperava a área
-//! ([`ESPERA`]). O painel Área de trabalho, quando abre, lembra esse comando ([`no_painel`]), e a
-//! área escolhida avisa que ele já pode rodar ([`area_pronta`]).
+//! interface, e um plugin que os pede ouve "unknown command". Os comandos de [`SEM_AREA`] que
+//! ainda assim pedem a área (a amostragem) param com um erro que diz onde clicar ([`sem_area`]),
+//! e o plugin guarda nos ajustes dele qual comando esperava a área ([`ESPERA`]). O painel Área de
+//! trabalho, quando abre, lembra esse comando ([`no_painel`]), e a área escolhida avisa que ele já
+//! pode rodar ([`area_pronta`]).
+
+/// Os comandos que não trazem dados da área: os da área, do painel e da grade, os textos, o
+/// layout e a amostragem (que pede a área ela mesma, com [`sem_area`]). Os outros, sem área,
+/// põem o Brasil como área ([`brasil_como_area`]).
+pub const SEM_AREA: &[&str] = &[
+    "area-selecao",
+    "area-desenho",
+    "area-municipio",
+    "grade",
+    "painel",
+    "escolher-area",
+    "layout",
+    "fontes",
+    "atualizacao",
+    "sobre",
+    "amostra-aleatoria",
+    "amostra-estratificada",
+    "amostra-sistematica",
+    "servidores-inde",
+];
+
+/// O aviso do primeiro clique sem área de trabalho: o Brasil virou a área, e o comando `nome`
+/// não baixou nada. `ate`, quando a camada tem limite ([`crate::limites`]), é a maior área com
+/// que ela vem, menor que a do Brasil.
+pub fn brasil_como_area(nome: &str, ate: Option<&str>) -> String {
+    let escolher = "no painel Área de trabalho (aba BrasilData, grupo Área): um estado ou um município na árvore \
+                    Limites políticos, um retângulo no mapa, a seleção ou um desenho";
+    match ate {
+        Some(km2) => format!(
+            "nenhuma área de trabalho estava escolhida, e o BrasilData pôs o Brasil inteiro como área. «{nome}» vem \
+             até {km2} km², bem menos que o Brasil: escolha uma área menor {escolher}, e clique de novo"
+        ),
+        None => format!(
+            "nenhuma área de trabalho estava escolhida, e o BrasilData pôs o Brasil inteiro como área. «{nome}» ainda \
+             não baixou nada: clique de novo para trazê-la do Brasil inteiro, ou escolha uma área menor {escolher}"
+        ),
+    }
+}
 
 /// A chave, nos ajustes do plugin (`host.settings`), do comando que parou por falta de área.
 pub const ESPERA: &str = "comando-esperando-area";
@@ -47,6 +90,15 @@ pub fn nome_do_comando(id: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sem_area_o_brasil_vira_a_area_e_o_aviso_diz_como_trocar() {
+        let e = brasil_como_area("Municípios", None);
+        assert!(e.contains("pôs o Brasil inteiro como área") && e.contains("clique de novo"), "{e}");
+        assert!(e.contains("árvore Limites políticos"), "{e}");
+        let e = brasil_como_area("Drenagem", Some("1.171.052"));
+        assert!(e.contains("vem até 1.171.052 km²") && e.contains("escolha uma área menor"), "{e}");
+    }
 
     #[test]
     fn o_erro_diz_onde_clicar_e_como_fazer_por_script() {

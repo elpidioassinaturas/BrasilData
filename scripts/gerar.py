@@ -968,7 +968,7 @@ EM_MENUS = [
         {
             "id": "grace-seca",
             "label": "Seca: umidade do solo e água subterrânea (GRACE, NASA)",
-            "help": "Os indicadores semanais de seca do GRACE, da NASA: quão seca ou úmida está a zona das raízes (o primeiro metro do solo), a água subterrânea ou a superfície do solo, em percentil da distribuição de 1948 a 2012 do mesmo lugar e da mesma época (5 é mais seco que em 95% do tempo). Um modelo assimila as medidas de gravidade dos satélites GRACE e GRACE-FO. Toda segunda-feira desde 03/02/2003, em células de 0,25° (cerca de 28 km), nas cores do mapa da NASA: para o país, o estado ou a bacia, não para um município. A janela da área, lida do arquivo do mundo e mascarada pelo contorno; sem área, o mundo inteiro. Sem login; só no desktop.",
+            "help": "Os indicadores semanais de seca do GRACE, da NASA: quão seca ou úmida está a zona das raízes (o primeiro metro do solo), a água subterrânea ou a superfície do solo, em percentil da distribuição de 1948 a 2012 do mesmo lugar e da mesma época (5 é mais seco que em 95% do tempo). Um modelo assimila as medidas de gravidade dos satélites GRACE e GRACE-FO. Toda segunda-feira desde 03/02/2003, em células de 0,25° (cerca de 28 km), nas cores do mapa da NASA: para o país, o estado ou a bacia, não para um município. A janela da área, lida do arquivo do mundo e mascarada pelo contorno. Sem login; só no desktop.",
             "icon": "classify",
             "params": "{\"indicador\"?: \"raizes\" (padrão) | \"subterranea\" | \"superficie\", \"data\"?: dd/mm/aaaa ou aaaa-mm-dd (padrão: a semana mais recente)}",
             "form": [
@@ -983,7 +983,7 @@ EM_MENUS = [
         {
             "id": "aneel-usinas",
             "label": "Usinas de energia (ANEEL)",
-            "help": "As usinas do tipo escolhido na janela do comando, do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL, ANEEL): hidrelétricas (UHE, acima de 50 MW), pequenas centrais hidrelétricas (PCH), centrais geradoras hidrelétricas (CGH), eólicas (EOL), solares fotovoltaicas (UFV) ou termelétricas (UTE), com o nome, a potência e a fase (operação, construção, outorga). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Antes eram os comandos aneel-uhe, aneel-pch, aneel-cgh, aneel-eol, aneel-ufv e aneel-ute.",
+            "help": "As usinas do tipo escolhido na janela do comando, do Sistema de Informações Georreferenciadas do Setor Elétrico (SIGEL, ANEEL): hidrelétricas (UHE, acima de 50 MW), pequenas centrais hidrelétricas (PCH), centrais geradoras hidrelétricas (CGH), eólicas (EOL), solares fotovoltaicas (UFV) ou termelétricas (UTE), com o nome, a potência e a fase (operação, construção, outorga). Só o que cruza a área, recortado pela área. Antes eram os comandos aneel-uhe, aneel-pch, aneel-cgh, aneel-eol, aneel-ufv e aneel-ute.",
             "icon": "point_layer",
             "params": "{\"tipo\"?: \"uhe\" (padrão) | \"pch\" | \"cgh\" | \"eol\" | \"ufv\" | \"ute\"}",
             "form": [
@@ -1148,7 +1148,7 @@ EM_MENUS = [
         {
             "id": "emit-cenas",
             "label": "Cenas hiperespectrais do EMIT (NASA)",
-            "help": "Onde há cena do EMIT, o espectrômetro de imagem da NASA na Estação Espacial Internacional (refletância da superfície em 285 bandas, de 381 a 2.493 nm, 60 m, desde agosto de 2022): o contorno de cada cena que cruza a área (sem área, a vista), na cor da nuvem dela, a menos nublada por cima. Os campos dizem a data, a hora, a nuvem, a versão, o endereço da prévia (aberta) e o do arquivo netCDF (quase 2 GB por cena, com o login Earthdata), que o plugin não baixa. A janela do comando escolhe o limite de nuvem e o ano. A nuvem é da cena inteira, não da área. A versão 002 vale no lugar da 001 na mesma cena. Sem login para a lista.",
+            "help": "Onde há cena do EMIT, o espectrômetro de imagem da NASA na Estação Espacial Internacional (refletância da superfície em 285 bandas, de 381 a 2.493 nm, 60 m, desde agosto de 2022): o contorno de cada cena que cruza a área, na cor da nuvem dela, a menos nublada por cima. Os campos dizem a data, a hora, a nuvem, a versão, o endereço da prévia (aberta) e o do arquivo netCDF (quase 2 GB por cena, com o login Earthdata), que o plugin não baixa. A janela do comando escolhe o limite de nuvem e o ano. A nuvem é da cena inteira, não da área. A versão 002 vale no lugar da 001 na mesma cena. Sem login para a lista.",
             "icon": "polygon_layer",
             "params": "{\"nuvem\"?: de 0 a 100, o limite de nuvem da cena, em % (padrão 30; 100: todas), \"ano\"?: de 2022 em diante (padrão: todos)}",
             "form": [
@@ -1194,7 +1194,7 @@ EM_MENUS = [
         {
             "id": "hiper-acesso",
             "label": "Acesso aos hiperespectrais",
-            "help": "Quantas cenas de cada sensor hiperespectral há no retângulo da área (sem área, a vista) e como pedir cada um, numa tabela: o EMIT (refletância, cobertura fracionada e plumas de metano) e o PACE OCI pelo catálogo da NASA (CMR), e a amostra aberta da Tanager (Planet) pelo catálogo STAC dela; para o EnMAP, o PRISMA, o DESIS, o AVIRIS, o NEON e o Wyvern, que não têm catálogo aberto com o Brasil, o caminho do pedido. Sem login; só conta, não baixa nada",
+            "help": "Quantas cenas de cada sensor hiperespectral há no retângulo da área e como pedir cada um, numa tabela: o EMIT (refletância, cobertura fracionada e plumas de metano) e o PACE OCI pelo catálogo da NASA (CMR), e a amostra aberta da Tanager (Planet) pelo catálogo STAC dela; para o EnMAP, o PRISMA, o DESIS, o AVIRIS, o NEON e o Wyvern, que não têm catálogo aberto com o Brasil, o caminho do pedido. Sem login; só conta, não baixa nada",
             "icon": "table",
             "params": "{}",
         },
@@ -1309,7 +1309,7 @@ EM_MENUS = [
         {
             "id": "prodes",
             "label": "Desmatamento anual (PRODES) ou perda de árvores (GFW)",
-            "help": "O desmatamento anual do bioma escolhido na janela do comando mapeado pelo INPE (PRODES, TerraBrasilis): os polígonos de vegetação nativa suprimida a cada ano, pelo ano do desmatamento (de 2000, na Amazônia Legal de 2008, até o último ano publicado). Os biomas: Amazônia Legal, Cerrado, Caatinga, Mata Atlântica, Pantanal e Pampa; cada um é uma camada do INPE, e uma área fora do bioma escolhido não traz nada. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: mapeia o corte raso da vegetação nativa, não a degradação nem a regeneração; polígonos menores que a área mínima (1 ha no Cerrado e na Mata Atlântica, 6,25 ha na Amazônia) ficam de fora. Antes eram os comandos prodes-amazonia, prodes-cerrado, prodes-caatinga, prodes-mata-atlantica, prodes-pantanal e prodes-pampa. Na fonte Global Forest Watch: a perda de cobertura arbórea da Universidade de Maryland (Hansen et al., versão 1.13, CC BY 4.0), o ano em que as árvores com mais de 5 m foram derrubadas ou morreram, de 2001 a 2025, a 30 m, no Brasil inteiro e fora dele, sem login; só a área, lida de cada bloco de 10° que ela toca, posta na grade do projeto e recortada pelo contorno (sem grade no mapa, cria uma de 30 m). Inclui o corte de eucalipto e pínus e as árvores mortas pelo fogo: não é só desmatamento nem o dado oficial.",
+            "help": "O desmatamento anual do bioma escolhido na janela do comando mapeado pelo INPE (PRODES, TerraBrasilis): os polígonos de vegetação nativa suprimida a cada ano, pelo ano do desmatamento (de 2000, na Amazônia Legal de 2008, até o último ano publicado). Os biomas: Amazônia Legal, Cerrado, Caatinga, Mata Atlântica, Pantanal e Pampa; cada um é uma camada do INPE, e uma área fora do bioma escolhido não traz nada. Só o que cruza a área, recortado pela área. Cuidados: mapeia o corte raso da vegetação nativa, não a degradação nem a regeneração; polígonos menores que a área mínima (1 ha no Cerrado e na Mata Atlântica, 6,25 ha na Amazônia) ficam de fora. Antes eram os comandos prodes-amazonia, prodes-cerrado, prodes-caatinga, prodes-mata-atlantica, prodes-pantanal e prodes-pampa. Na fonte Global Forest Watch: a perda de cobertura arbórea da Universidade de Maryland (Hansen et al., versão 1.13, CC BY 4.0), o ano em que as árvores com mais de 5 m foram derrubadas ou morreram, de 2001 a 2025, a 30 m, no Brasil inteiro e fora dele, sem login; só a área, lida de cada bloco de 10° que ela toca, posta na grade do projeto e recortada pelo contorno (sem grade no mapa, cria uma de 30 m). Inclui o corte de eucalipto e pínus e as árvores mortas pelo fogo: não é só desmatamento nem o dado oficial.",
             "icon": "polygon_layer",
             "params": "{\"fonte\"?: \"prodes\" (padrão) | \"gfw\", \"inicio\"?, \"fim\"?: os anos da perda no GFW (de 2001 a 2025; padrão, todos), \"celula\"?: no GFW, sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30), \"bioma\"?: \"amazonia\" (padrão: a Amazônia Legal) | \"cerrado\" | \"caatinga\" | \"mata-atlantica\" | \"pantanal\" | \"pampa\"}",
             "form": [
@@ -1326,7 +1326,7 @@ EM_MENUS = [
         {
             "id": "inpe-focos",
             "label": "Focos de calor (INPE)",
-            "help": "Os focos de calor do INPE (Programa Queimadas) no período escolhido na janela do comando: as últimas 48 horas e os últimos 7 dias (BDQueimadas, TerraBrasilis, mesmo na virada do mês, mas nos primeiros dias do ano só os de janeiro) ou o mês corrente (os arquivos diários do servidor de dados do INPE). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Para outras datas dos últimos 30 dias, mais ou menos, o comando Focos de calor: período. Antes eram os comandos inpe-focos-48h, inpe-focos-7d e inpe-focos-mes.",
+            "help": "Os focos de calor do INPE (Programa Queimadas) no período escolhido na janela do comando: as últimas 48 horas e os últimos 7 dias (BDQueimadas, TerraBrasilis, mesmo na virada do mês, mas nos primeiros dias do ano só os de janeiro) ou o mês corrente (os arquivos diários do servidor de dados do INPE). Só o que cruza a área, recortado pela área. Para outras datas dos últimos 30 dias, mais ou menos, o comando Focos de calor: período. Antes eram os comandos inpe-focos-48h, inpe-focos-7d e inpe-focos-mes.",
             "icon": "point_layer",
             "params": "{\"periodo\"?: \"48h\" (padrão) | \"7d\" | \"mes\"}",
             "form": [
@@ -1340,7 +1340,7 @@ EM_MENUS = [
         {
             "id": "inpe-focos-periodo",
             "label": "Focos de calor: período (INPE)",
-            "help": "Os focos de calor do INPE de uma data a outra (dia/mês/ano, UTC) dos últimos 30 dias, mais ou menos: INPE, Programa Queimadas, pelos arquivos diários do servidor de dados do INPE; um dia sozinho é o dia do mês corrente. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Os dias vêm da janela do comando; num RustGIS sem janelas de plugin, o mês corrente inteiro.",
+            "help": "Os focos de calor do INPE de uma data a outra (dia/mês/ano, UTC) dos últimos 30 dias, mais ou menos: INPE, Programa Queimadas, pelos arquivos diários do servidor de dados do INPE; um dia sozinho é o dia do mês corrente. Só o que cruza a área, recortado pela área. Os dias vêm da janela do comando; num RustGIS sem janelas de plugin, o mês corrente inteiro.",
             "icon": "time_slider",
             "params": "{\"de\"?: \"dd/mm/aaaa\" ou o dia do mês (1 a 31), \"ate\"?: \"dd/mm/aaaa\" ou o dia do mês (padrão: o mês corrente inteiro)}",
             "form": [
@@ -1478,7 +1478,7 @@ EM_MENUS = [
         {
             "id": "metano-tropomi",
             "label": "Metano no ar (Sentinel-5P)",
-            "help": "A coluna média de metano no ar (XCH4, em ppb) medida pelo satélite Sentinel-5P (instrumento TROPOMI, do Copernicus): a média do ano ou de um mês, numa grade de 0,1° (cerca de 11 km) que o BrasilData calcula das órbitas do satélite, só com os pixels de boa qualidade (qa > 0,5): quase toda a Amazônia fica sem dado. Mostra onde há mais metano no ar, não quanto cada lugar emite: o valor cai com a altitude (há menos ar acima) e varia com a estação; manchas altas que se repetem nos meses apontam fontes, como áreas alagadas, pecuária e aterros. Numa área, a janela dela, lida do arquivo do Brasil e mascarada pelo contorno (as células da divisa aparecem cortadas por ele); sem área, o Brasil inteiro, lido pela vista. A camada fica abaixo dos rios, das estradas e das localidades. Contém dados modificados do Copernicus Sentinel (ESA). Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área).",
+            "help": "A coluna média de metano no ar (XCH4, em ppb) medida pelo satélite Sentinel-5P (instrumento TROPOMI, do Copernicus): a média do ano ou de um mês, numa grade de 0,1° (cerca de 11 km) que o BrasilData calcula das órbitas do satélite, só com os pixels de boa qualidade (qa > 0,5): quase toda a Amazônia fica sem dado. Mostra onde há mais metano no ar, não quanto cada lugar emite: o valor cai com a altitude (há menos ar acima) e varia com a estação; manchas altas que se repetem nos meses apontam fontes, como áreas alagadas, pecuária e aterros. Numa área, a janela dela, lida do arquivo do Brasil e mascarada pelo contorno (as células da divisa aparecem cortadas por ele). A camada fica abaixo dos rios, das estradas e das localidades. Contém dados modificados do Copernicus Sentinel (ESA). Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área).",
             "icon": "graduated",
             "params": "{\"periodo\"?: \"média de 2023\" (padrão) | \"março de 2023\" | \"2023-03\"}",
             "form": [
@@ -1697,7 +1697,7 @@ EM_MENUS = [
         {
             "id": "cemaden-chuva",
             "label": "Chuva nas estações (CEMADEN)",
-            "help": "A chuva medida agora nas estações da rede do CEMADEN (pluviômetros automáticos, do semiárido e das estações hidrológicas, geotécnicas e agrometeorológicas): os acumulados de 1, 3, 6, 12, 24, 48, 72 e 96 horas e a hora da última leitura (UTC), atualizados a cada 10 minutos, com as cores da chuva em 24 horas. Só as estações dentro da área, recortadas por ela; sem área, as da vista. Os valores vêm do serviço do mapa interativo do CEMADEN, por estado (até 6 estados por vez), e as coordenadas, da lista das estações que vem no plugin: uma estação instalada depois desta versão fica de fora, e o aviso diz quantas. Só no app desktop: o servidor não aceita pedidos do app web.",
+            "help": "A chuva medida agora nas estações da rede do CEMADEN (pluviômetros automáticos, do semiárido e das estações hidrológicas, geotécnicas e agrometeorológicas): os acumulados de 1, 3, 6, 12, 24, 48, 72 e 96 horas e a hora da última leitura (UTC), atualizados a cada 10 minutos, com as cores da chuva em 24 horas. Só as estações dentro da área, recortadas por ela. Os valores vêm do serviço do mapa interativo do CEMADEN, por estado (até 6 estados por vez), e as coordenadas, da lista das estações que vem no plugin: uma estação instalada depois desta versão fica de fora, e o aviso diz quantas. Só no app desktop: o servidor não aceita pedidos do app web.",
             "icon": "point_layer",
             "params": "{}",
         },
@@ -1746,7 +1746,7 @@ EM_MENUS = [
         {
             "id": "cemaden-alertas",
             "label": "Alertas vigentes (CEMADEN)",
-            "help": "Os alertas de risco geo-hidrológico vigentes do CEMADEN (risco hidrológico, como enxurradas e inundações, e movimentos de massa, como deslizamentos), nos níveis moderado, alto e muito alto, emitidos para a Defesa Civil: o município inteiro com alerta, nas cores do nível, com o evento, o nível e a hora da emissão e da última atualização (horário de Brasília). Vêm inteiros, sem recorte, os municípios com alerta que têm ao menos 3% dentro da área, porque o alerta vale para o município todo (uma lasca da divisa de um vizinho não conta); sem área, os do retângulo da vista. Sem alerta na área, o aviso diz quantos há no Brasil. Só no app desktop: o servidor não aceita pedidos do app web.",
+            "help": "Os alertas de risco geo-hidrológico vigentes do CEMADEN (risco hidrológico, como enxurradas e inundações, e movimentos de massa, como deslizamentos), nos níveis moderado, alto e muito alto, emitidos para a Defesa Civil: o município inteiro com alerta, nas cores do nível, com o evento, o nível e a hora da emissão e da última atualização (horário de Brasília). Vêm inteiros, sem recorte, os municípios com alerta que têm ao menos 3% dentro da área, porque o alerta vale para o município todo (uma lasca da divisa de um vizinho não conta). Sem alerta na área, o aviso diz quantos há no Brasil. Só no app desktop: o servidor não aceita pedidos do app web.",
             "icon": "polygon_layer",
             "params": "{}",
         },
@@ -1910,7 +1910,7 @@ EM_MENUS = [
         {
             "id": "vazao-estacoes",
             "label": "Vazão nas estações (ANA)",
-            "help": "A vazão (m³/s) e o nível (cm) medidos agora nas estações telemétricas da ANA (rede hidrometeorológica nacional, do setor elétrico, de açudes e de setores regulados), de 15 em 15 minutos: a leitura mais recente de ontem e de hoje, com a hora (Brasília). A cor diz se a vazão de agora está baixa ou alta para aquele rio, pelas estatísticas da série da estação no SNIRH: muito baixa (abaixo da Q95), abaixo ou acima da mediana, alta (acima da Q10) ou cheia (acima da cheia de 10 anos); a estação sem curva-chave traz só o nível. Só as estações dentro da área, recortadas por ela (até 40 no retângulo; o serviço responde uma estação por vez, e o RustGIS dá 60 s a cada clique: se alguma não responder a tempo, fica de fora, e um novo clique completa); sem área, as da vista. As coordenadas vêm da lista das estações que vem no plugin: uma estação instalada depois desta versão fica de fora. Dado bruto da telemetria, sem consistência.",
+            "help": "A vazão (m³/s) e o nível (cm) medidos agora nas estações telemétricas da ANA (rede hidrometeorológica nacional, do setor elétrico, de açudes e de setores regulados), de 15 em 15 minutos: a leitura mais recente de ontem e de hoje, com a hora (Brasília). A cor diz se a vazão de agora está baixa ou alta para aquele rio, pelas estatísticas da série da estação no SNIRH: muito baixa (abaixo da Q95), abaixo ou acima da mediana, alta (acima da Q10) ou cheia (acima da cheia de 10 anos); a estação sem curva-chave traz só o nível. Só as estações dentro da área, recortadas por ela (até 40 no retângulo; o serviço responde uma estação por vez, e o RustGIS dá 60 s a cada clique: se alguma não responder a tempo, fica de fora, e um novo clique completa). As coordenadas vêm da lista das estações que vem no plugin: uma estação instalada depois desta versão fica de fora. Dado bruto da telemetria, sem consistência.",
             "icon": "point_layer",
             "params": "{}",
         },
@@ -1921,7 +1921,7 @@ EM_MENUS = [
         {
             "id": "vazao-referencia",
             "label": "Vazão de referência dos rios (UFRGS)",
-            "help": "A vazão Q95 (a superada em 95% do tempo) e a média de longo termo de cada trecho de rio, estimadas por aprendizado de máquina pelo IPH/UFRGS para 456 mil bacias, com o intervalo de 90%. A cor é a vazão por km² (L/s·km²), que mostra onde os rios secam e onde rendem água; a largura, a área de drenagem. Num município ou numa bacia (até 2° de lado), a rede completa, lida no lugar; numa área maior ou sem área, os rios com 500 km² ou mais, baixados (56 MB) e recortados. Estimativa, não medida: não vale como vazão de outorga. Só no app desktop. CC BY 4.0.",
+            "help": "A vazão Q95 (a superada em 95% do tempo) e a média de longo termo de cada trecho de rio, estimadas por aprendizado de máquina pelo IPH/UFRGS para 456 mil bacias, com o intervalo de 90%. A cor é a vazão por km² (L/s·km²), que mostra onde os rios secam e onde rendem água; a largura, a área de drenagem. Num município ou numa bacia (até 2° de lado), a rede completa, lida no lugar; numa área maior, os rios com 500 km² ou mais, baixados (56 MB) e recortados. Estimativa, não medida: não vale como vazão de outorga. Só no app desktop. CC BY 4.0.",
             "icon": "graduated",
             "params": "{\"vazao\"?: \"q95\" (padrão) | \"media\"}",
             "form": [
@@ -2669,7 +2669,7 @@ def manifesto(linhas: list[dict], fichas: dict[str, dict]) -> str:
             {
                 "id": l["id"],
                 "label": l["rotulo"].replace("\\n", "\n"),
-                "help": f"{l['nome']}: {minuscula(frase(fichas[l['id']]['o_que_e']))} Fonte: {l['fonte']}. Só o que cruza a área, {onde}; sem área, o que está na vista.{so_desktop} Cuidados: {frase(fichas[l['id']]['cuidados'])} {resumo_da_ficha(fichas[l['id']])}",
+                "help": f"{l['nome']}: {minuscula(frase(fichas[l['id']]['o_que_e']))} Fonte: {l['fonte']}. Só o que cruza a área, {onde}.{so_desktop} Cuidados: {frase(fichas[l['id']]['cuidados'])} {resumo_da_ficha(fichas[l['id']])}",
                 "icon": ICONES[l["geometria"]],
                 "params": "{}",
                 **JANELAS_DOS_TEMAS.get(l["id"], {}),
