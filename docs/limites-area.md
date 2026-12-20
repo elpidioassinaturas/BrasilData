@@ -35,6 +35,7 @@ retângulo envolvente de 19.066.824 km².
 | Censo Agropecuário 2017 (IBGE) | `censo-agro` | 33.171 | 46.899 | erro: Censo Agropecuário 2017 (IBGE): agro: https://servicodados.ibge.gov.br/api/v3/agregados/6852/periodos/2017/variaveis/183[query omitted]: timeout: global | não |
 | Agroecologia (Censo Agropecuário 2017) | `censo-agroecologia` | 33.171 | 46.899 | erro: Agroecologia (Censo Agropecuário 2017): agroeco: https://servicodados.ibge.gov.br/api/v3/agregados/6848/periodos/2017/variaveis/183[query omitted]: timeout: glo | não |
 | Pix (Banco Central) | `indicadores-pix` | 33.171 | 46.899 | erro: Pix (Banco Central): pix: https://olinda.bcb.gov.br/olinda/servico/Pix_DadosAbertos/versao/v1/odata/TransacoesPixPorMunicipio(DataBase=@DataBase)?@DataBase='202 | não |
+| Segurança hídrica (ISH 2035, ANA) | `ana-ish` | 46.899 | 74.160 | lento: passou de 300 s sem terminar | não |
 | Cobertura da terra 100 m (Copernicus) | `clms-cobertura` | 46.899 | 74.160 | erro: Cobertura da terra 100 m (Copernicus): o Zenodo limita os pedidos por minuto e pediu uma pausa: clique de novo daqui a uns 30 segundos | não |
 | Altura do dossel e do terreno (ICESat-2, NASA) | `icesat2` | 46.899 | 74.160 | lento: passou de 300 s sem terminar | não |
 | Suscetibilidade a movimento de massa (SGB) | `sgb-suscet-movimento` | 46.899 | 74.160 | limite: Suscetibilidade a movimento de massa (SGB): BrasilData: Suscetibilidade a movimento de massa (SGB): 34754 feições na área; o plugin traz até 20000: escolha uma  | não |
@@ -46,6 +47,7 @@ retângulo envolvente de 19.066.824 km².
 | Indicadores de saúde (DATASUS) | `indicadores-saude` | 117.219 | 185.325 | limite: Indicadores de saúde (DATASUS): 247 municípios na área; o plugin traz até 200 de cada vez: escolha uma área menor | não |
 | Emissões de gases por município (SEEG) | `indicadores-seeg` | 117.219 | 185.325 | limite: Emissões de gases por município (SEEG): 247 municípios na área; o plugin traz até 200 de cada vez: escolha uma área menor | não |
 | Eleitorado e comparecimento (TSE) | `indicadores-tse` | 117.219 | 185.325 | limite: Eleitorado e comparecimento (TSE): 247 municípios na área; o plugin traz até 200 de cada vez: escolha uma área menor | não |
+| Índice de qualidade da água (IQA, ANA) | `ana-iqa` | 184.946 | 292.443 | lento: passou de 300 s sem terminar | não |
 | Vulnerabilidade do solo à erosão (ZEE-MG) | `mg-zee-erosao` | 185.325 | 293.042 | limite: Vulnerabilidade do solo à erosão (ZEE-MG): BrasilData: Vulnerabilidade do solo à erosão (ZEE-MG): 386032 feições na área; o plugin traz até 300000: escolha uma  | não |
 | Suscetibilidade a inundação (SGB) | `sgb-suscet-inundacao` | 185.325 | 293.042 | limite: Suscetibilidade a inundação (SGB): BrasilData: Suscetibilidade a inundação (SGB): 20394 feições na área; o plugin traz até 20000: escolha uma área menor | não |
 | Desmatamento anual (PRODES) ou perda de árvores (GFW) | `prodes` | 194.680 | 307.835 | lento: passou de 300 s sem terminar | não |
@@ -54,6 +56,7 @@ retângulo envolvente de 19.066.824 km².
 | Parcelas particulares (SIGEF, INCRA) | `sigef-particulares` | 293.042 | 414.365 | lento: passou de 300 s sem terminar | não |
 | Chuva nas estações (CEMADEN) | `cemaden-chuva` | 414.365 | 585.887 | limite: Chuva nas estações (CEMADEN): a área cruza 7 estados (BA, DF, ES, GO, MG, RJ, SP); a chuva do CEMADEN vem por estado, e o limite é 6: escolha uma área menor | não |
 | Edificações e alturas (GlobalBuildingAtlas) | `gba-edificacoes` | 414.365 | 585.887 | limite: Edificações e alturas (GlobalBuildingAtlas): a área toca 6 blocos de 5° do GlobalBuildingAtlas; o limite de um clique é 4: escolha uma área menor | não |
+| Marcos regulatórios de alocação (ANA) | `ana-alocacao` | 421.252 | 595.625 | erro: Gestão e qualidade da água (ANA): BrasilData: Trechos com marco regulatório ou alocação de água (ANA) (parte 4 de 6): unsupported file type: | não |
 | Estabelecimentos de saúde (CNES, DATASUS) | `saude-estabelecimentos` | 585.887 | 828.374 | limite: Estabelecimentos de saúde (CNES, DATASUS): a área tem 142039 estabelecimentos de saúde; o limite é 100000: escolha uma área menor | não |
 | Afloramentos (SGB) | `sgb-afloramentos` | 828.374 | 1.171.052 | lento: passou de 300 s sem terminar | não |
 | Ottobacias (BHO 2017, ANA) | `ana-ottobacias` | 1.171.052 | 2.339.087 | vazio: Ottobacias (BHO 2017, ANA): o servidor www.snirh.gov.br não respondeu. Ele pode estar fora do ar, ou fora do alcance da sua rede (com VPN, ponha o servidor nas  | não |
@@ -81,6 +84,7 @@ retângulo envolvente de 19.066.824 km².
 | Assentamentos e lotes (SIGEF, INCRA) | `sigef-assentamentos` | 4.666.385 | 9.285.188 | limite: Assentamentos e lotes (SIGEF, INCRA): BrasilData: Assentamentos e lotes (SIGEF): 309265 feições na área; o plugin traz até 300000: escolha uma área menor | não |
 | Solos (IBGE) | `solos` | 4.666.385 | 9.285.188 | lento: passou de 300 s sem terminar | não |
 | Terras indígenas (FUNAI) | `terras-indigenas` | 4.666.385 | 9.285.188 | limite: Terras indígenas (FUNAI): a área de trabalho é grande demais para esta camada: o retângulo que a envolve tem 9.285.188 km², e ela vem sem erro até 4.666.385 km² | não |
+| Poços de monitoramento (RIMAS, ANA) | `ana-rimas` | 4.761.991 | 9.475.425 | lento: passou de 300 s sem terminar | não |
 | Água superficial 1984–2020 (JRC) | `agua-superficial` | 9.285.188 | 19.066.824 | limite: Água superficial 1984–2020 (JRC): a área toca 25 blocos de 10° da água superficial; o limite de um clique é 12: escolha uma área menor | não |
 | Metano (EMIT) | `emit-metano` | 9.285.188 | 19.066.824 | erro: Metano (EMIT): it used its 500 million instructions and was stopped: parse large documents with RustGIS commands (layer.addUrl, layer.addDataText, host.addLayer | não |
 | Inundação por tempo de retorno (GloFAS, JRC) | `inundacao-glofas` | 9.285.188 | 19.066.824 | limite: Inundação por tempo de retorno (GloFAS, JRC): a área toca 25 blocos de 10° do GloFAS; o limite de um clique é 12: escolha uma área menor | não |
@@ -92,10 +96,17 @@ retângulo envolvente de 19.066.824 km².
 | Balanço hídrico (ANA) | `ana-balanco` | 19.066.824 | — |  | sim |
 | Trechos de drenagem (BHO 2017, ANA) | `ana-bho` | 19.066.824 | — |  | sim |
 | Captações superficiais (ANA) | `ana-captacoes` | 19.066.824 | — |  | sim |
+| Comitês de bacia estaduais (ANA) | `ana-comites-estaduais` | 19.066.824 | — |  | sim |
+| Comitês de bacia interestaduais (ANA) | `ana-comites-interestaduais` | 19.066.824 | — |  | sim |
 | Disponibilidade hídrica (ANA) | `ana-disponibilidade` | 19.066.824 | — |  | sim |
+| Enquadramento dos rios federais (ANA) | `ana-enquadramento` | 19.066.824 | — |  | sim |
 | Estações hidrometeorológicas (ANA) | `ana-estacoes` | 19.066.824 | — |  | sim |
+| Estações de tratamento de esgoto (ANA) | `ana-ete` | 19.066.824 | — |  | sim |
+| Gestão e qualidade da água (ANA) | `ana-gestao` | 19.066.824 | — |  | sim |
 | Pivôs centrais (ANA) | `ana-pivos` | 19.066.824 | — |  | sim |
+| Rede de qualidade da água (RNQA, ANA) | `ana-rnqa` | 19.066.824 | — |  | sim |
 | Municípios com seca (2015, ANA) | `ana-seca-2015` | 19.066.824 | — |  | sim |
+| Barragens (SNISB, ANA) | `ana-snisb` | 19.066.824 | — |  | sim |
 | Unidades de planejamento hídrico (UPH, ANA) | `ana-uph` | 19.066.824 | — |  | sim |
 | Terreno da América do Sul a 30 m (ANADEM) | `anadem` | 19.066.824 | — |  | sim |
 | Usinas de energia (ANEEL) | `aneel-usinas` | 19.066.824 | — |  | sim |

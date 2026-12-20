@@ -373,13 +373,6 @@
       "params": "{}"
     },
     {
-      "id": "ana-seca-2015",
-      "label": "Municípios com seca (2015, ANA)",
-      "help": "Municípios atingidos por seca em 2015 (ANA): os municípios em que a ANA registrou eventos de seca em 2015 (decretos e reconhecimentos). Fonte: ANA, Municípios Atingidos por Eventos de Seca em 2015, SNIRH. Só o que cruza a área, recortado pela área. Só no app desktop: o servidor não aceita pedidos do app web. Cuidados: É o registro de um ano; não mede a intensidade da seca. Período: 2015. Resolução ou escala: limites municipais (1:250.000). Unidades: sem unidade. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-seca-2015.md",
-      "icon": "polygon_layer",
-      "params": "{}"
-    },
-    {
       "id": "aqueduct-estresse",
       "label": "Estresse hídrico (Aqueduct 4.0, WRI)",
       "help": "Estresse hídrico de referência (Aqueduct 4.0, WRI): o estresse hídrico de referência do Aqueduct 4.0 (WRI): a retirada de água sobre a oferta renovável, por sub-bacia. Fonte: Kuzma, S., M.F.P. Bierkens, S. Lakshman, T. Luo, L. Saccoccia, E.H. Sutanudjaja e R. Van Beek. 2023. Aqueduct 4.0: Updated decision-relevant global water risk indicators. Technical Note. Washington, DC: World Resources Institute. doi:10.46830/writn.23.00061. Estresse hídrico de referência (bws): retirada de água sobre a oferta renovável, por sub-bacia HydroBASINS de nível 6 e unidade administrativa, pelo serviço Aqueduct Water Risk (Baseline Annual) do ArcGIS Living Atlas (Esri). Campos: bws_raw, a razão; bws_score, de 0 a 5; bws_cat, a categoria (-1 árido e de pouco uso, -9999 sem dado); estresse, a categoria em português. Só o que cruza a área, recortado pela área. Cuidados: Modelo global (PCR-GLOBWB 2): bom para comparar regiões, não para a gestão de uma bacia pequena. Período: condição de referência (1979 a 2019). Resolução ou escala: sub-bacias HydroBASINS de nível 6 (centenas a milhares de km²). Unidades: razão retirada/oferta (bws_raw); nota de 0 a 5 (bws_score). Licença: CC BY 4.0 (WRI). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/aqueduct-estresse.md",
@@ -1578,6 +1571,36 @@
           "label": "Data (dd/mm/aaaa)",
           "kind": "text",
           "help": "Vazio: a semana mais recente. Numa data, vale a última segunda-feira até ela."
+        }
+      ]
+    },
+    {
+      "id": "ana-gestao",
+      "label": "Gestão e qualidade da água (ANA)",
+      "help": "A camada escolhida na janela do comando, dos serviços do SNIRH (ANA): o enquadramento dos rios federais em classes, os marcos regulatórios de alocação de água, os comitês de bacia estaduais e interestaduais, as estações da rede de qualidade da água (RNQA), o IQA do último ano de cada ponto, as estações de tratamento de esgoto, as barragens do SNISB (uso, risco e dano potencial), os municípios com seca em 2015, o Índice de Segurança Hídrica 2035 e os poços de monitoramento das águas subterrâneas (RIMAS). Só o que cruza a área; os comitês vêm inteiros. Os municípios com seca vêm só no desktop (o servidor recusa o app web). Antes, os municípios com seca eram o comando ana-seca-2015. Período: a de cada camada: comitês 2021, RNQA e RIMAS 2020, ETEs 2020, IQA do último ano de cada ponto (até 2021), seca 2015, ISH cenário 2035; enquadramento, alocação e SNISB, a versão atual do serviço. Resolução ou escala: trechos da BHO (enquadramento, alocação), ottobacias (ISH), limites das bacias e dos municípios, e pontos (estações, ETEs, barragens, poços). Unidades: classe 1 a 4 (enquadramento, CONAMA 357/2005); IQA de 0 a 100; altura em m e volume em hm³ (barragens); ISH de 1 a 5; nível d'água em m (RIMAS). Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-gestao.md",
+      "icon": "graduated",
+      "params": "{\"camada\"?: \"enquadramento\" (padrão) | \"alocacao\" | \"comites-estaduais\" | \"comites-interestaduais\" | \"rnqa\" | \"iqa\" | \"ete\" | \"snisb\" | \"seca-2015\" | \"ish\" | \"rimas\"}",
+      "form": [
+        {
+          "name": "camada",
+          "label": "Camada",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Enquadramento dos rios federais",
+            "Marcos regulatórios de alocação de água",
+            "Comitês de bacia estaduais",
+            "Comitês de bacia interestaduais",
+            "Rede de qualidade da água (RNQA)",
+            "Índice de qualidade da água (IQA)",
+            "Estações de tratamento de esgoto",
+            "Barragens (SNISB)",
+            "Municípios com seca (2015)",
+            "Segurança hídrica (ISH 2035)",
+            "Poços de monitoramento (RIMAS)"
+          ],
+          "default": "Enquadramento dos rios federais",
+          "help": "Cada uma é uma camada de um serviço da ANA. Algumas são pesadas em áreas grandes (o ISH, as barragens, o enquadramento): o plugin recusa a área que passa do limite medido para a camada."
         }
       ]
     },
@@ -5460,12 +5483,12 @@
               "ana-estacoes",
               "ana-captacoes",
               "ana-pivos",
-              "ana-seca-2015",
               "aqueduct-estresse",
               "mg-outorgas",
               "mg-uso-insignificante",
               "sgb-siagas",
               "ana-outorgas-pocos",
+              "ana-gestao",
               "agua-superficial",
               "inundacao-glofas",
               "mapbiomas-irrigacao",

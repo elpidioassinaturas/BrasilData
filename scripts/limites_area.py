@@ -74,12 +74,53 @@ CENTROS: dict[str, tuple[float, float]] = {
     "anp-blocos": (-40.5, -22.0),
     "anp-pocos": (-40.5, -22.0),
     "anp-bacias": (-40.5, -22.0),
+    "prodes-amazonia": (-52.0, -5.0),
+    "prodes-cerrado": (-47.5, -15.5),
+    "prodes-caatinga": (-40.0, -8.0),
+    "prodes-mata-atlantica": (-43.5, -21.5),
+    "prodes-pantanal": (-57.0, -18.5),
+    "prodes-pampa": (-54.0, -30.5),
+    # Em cima de uma feição de cada camada da ANA, para o primeiro degrau não vir vazio.
+    "ana-gestao": (-46.843, -13.989),
+    "ana-enquadramento": (-46.843, -13.989),
+    "ana-alocacao": (-47.333, -15.402),
+    "ana-snisb": (-47.158, -15.599),
+    "ana-rimas": (-45.853, -14.59),
+    "ana-rnqa": (-44.79, -18.85),
+    "ana-iqa": (-44.955, -18.847),
+    "ana-ete": (-44.435, -18.359),
+}
+
+# Os temas que só vêm por um comando que os agrupa (AGRUPADOS, em src/catalogo.rs) são medidos
+# pelo comando, com o parâmetro que escolhe o tema: o valor é o id do tema sem o prefixo.
+PARAM_DO_GRUPO = {
+    "ana-gestao": ("camada", "ana-"),
+    "aneel-usinas": ("tipo", "aneel-"),
+    "prodes": ("bioma", "prodes-"),
+    "inpe-focos": ("periodo", "inpe-focos-"),
 }
 
 
+def agrupados() -> dict[str, tuple[str, dict]]:
+    """O comando e os parâmetros de cada tema agrupado que dá para medir."""
+    txt = (ROOT / "src" / "catalogo.rs").read_text(encoding="utf-8")
+    bloco = txt.split("pub const AGRUPADOS", 1)[1].split("];", 1)[0]
+    out = {}
+    for tema, cmd in re.findall(r'\("([^"]+)", "([^"]+)"\)', bloco):
+        if cmd in PARAM_DO_GRUPO:
+            p, prefixo = PARAM_DO_GRUPO[cmd]
+            out[tema] = (cmd, {p: tema.removeprefix(prefixo)})
+    return out
+
+
+AGRUPADOS = agrupados()
+
+
 def centro(cid: str) -> tuple[float, float]:
-    """O centro da escada da camada `cid`."""
-    return CENTROS.get(cid, PADRAO)
+    """O centro da escada da camada `cid` (num tema agrupado sem centro, o do comando que o agrupa)."""
+    if cid in CENTROS:
+        return CENTROS[cid]
+    return CENTROS.get(AGRUPADOS.get(cid, (cid, {}))[0], PADRAO)
 
 
 def retangulo(cid: str, lado: float | str) -> list[float]:
@@ -129,18 +170,19 @@ def roda(cli: str, folder: Path, cid: str, lado: float | str, threads: int) -> d
     r = retangulo(cid, lado)
     area = {"no": "br"} if lado == "br" else {"retangulo": r}
     with tempfile.TemporaryDirectory() as plugins:
+        cmd, params = AGRUPADOS.get(cid, (cid, {}))
         args = [
             cli, "run", "--no-plugins", "--plugin", str(folder), "--sample", "--use-saved-secrets",
             "--threads", str(threads),
             "--cmd", "plugin:brasildata/escolher-area=" + json.dumps(area),
-            "--cmd", f"plugin:brasildata/{cid}={{}}",
+            "--cmd", f"plugin:brasildata/{cmd}=" + json.dumps(params, ensure_ascii=False),
         ]
         env = dict(os.environ, RUSTGIS_PLUGINS_DIR=plugins)
         t0 = time.monotonic()
         try:
             p = subprocess.run(args, capture_output=True, timeout=TEMPO, env=env)
             seg = time.monotonic() - t0
-            res, msg = classe(p.returncode, texto(p.stderr), cid)
+            res, msg = classe(p.returncode, texto(p.stderr), cmd)
         except subprocess.TimeoutExpired:
             seg, res, msg = float(TEMPO), "lento", f"passou de {TEMPO} s sem terminar"
     return {"id": cid, "lado": lado, "km2": round(km2(r)), "res": res, "msg": msg,
@@ -234,9 +276,15 @@ def resumo(regs: list[dict]) -> dict:
 
 
 def nomes() -> dict[str, str]:
-    """O rótulo de cada comando, do plugin.json (sem quebras de linha)."""
+    """O rótulo de cada comando, do plugin.json (sem quebras de linha), e o de cada tema agrupado,
+    do fontes.csv."""
     m = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))
-    return {c["id"]: " ".join(c.get("label", c["id"]).split()) for c in m["commands"]}
+    r = {c["id"]: " ".join(c.get("label", c["id"]).split()) for c in m["commands"]}
+    with (ROOT / "fontes.csv").open(encoding="utf-8", newline="") as f:
+        for l in csv.DictReader(f):
+            if l["id"] in AGRUPADOS:
+                r[l["id"]] = " ".join(l["rotulo"].replace("\\n", " ").split())
+    return r
 
 
 def fmt(v) -> str:

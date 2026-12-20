@@ -257,13 +257,24 @@ fn executar_comando(req: Request) -> Result<Value, String> {
     if !crate::guia::SEM_AREA.contains(&req.id.as_str()) && !nomes()?.iter().any(|n| n == AREA) {
         return brasil_como_area(&req.id);
     }
+    let id_do_tema = match req.id.as_str() {
+        "prodes" => prodes_do_bioma(&req)?,
+        "inpe-focos" => focos_do_periodo(&req)?,
+        "aneel-usinas" => usina_do_tipo(&req)?,
+        "ana-gestao" => camada_da_ana(&req)?,
+        "icesat2" => crate::icesat2::tema(req.str("variavel"))?,
+        id => id,
+    };
     // Uma área maior que a medida para a camada falharia sem dizer o porquê: recusa antes de pedir
-    // qualquer dado ([`crate::limites`]).
-    if crate::limites::limite(&req.id).is_some()
-        && let Some(c) = extensao(AREA)?
-        && let Some(e) = crate::limites::recusa(&req.id, c)
-    {
-        return Err(e);
+    // qualquer dado ([`crate::limites`]). Num comando que agrupa temas, vale também o limite do
+    // tema escolhido.
+    for id in [req.id.as_str(), id_do_tema] {
+        if crate::limites::limite(id).is_some()
+            && let Some(c) = extensao(AREA)?
+            && let Some(e) = crate::limites::recusa(id, c)
+        {
+            return Err(e);
+        }
     }
     if !SEM_RECORTE.contains(&req.id.as_str())
         && let Some(pendente) = afinar_area(true)?
@@ -279,13 +290,6 @@ fn executar_comando(req: Request) -> Result<Value, String> {
             f => return Err(format!("fonte '{f}': use prodes ou gfw")),
         }
     }
-    let id_do_tema = match req.id.as_str() {
-        "prodes" => prodes_do_bioma(&req)?,
-        "inpe-focos" => focos_do_periodo(&req)?,
-        "aneel-usinas" => usina_do_tipo(&req)?,
-        "icesat2" => crate::icesat2::tema(req.str("variavel"))?,
-        id => id,
-    };
     if let Some(t) = TEMAS.iter().find(|t| t.id == id_do_tema && crate::comando_do_tema(t.id) == req.id) {
         if t.id == FOCOS_7_DIAS {
             return focos_7_dias(t);
@@ -484,6 +488,7 @@ fn comando_que_mudou(id: &str) -> Option<&'static str> {
         "aneel-eol" => "aneel-usinas com tipo eol",
         "aneel-ufv" => "aneel-usinas com tipo ufv",
         "aneel-ute" => "aneel-usinas com tipo ute",
+        "ana-seca-2015" => "ana-gestao com camada seca-2015",
         "sobre-autoria" => "sobre com parte autoria",
         "sobre-fontes" => "sobre com parte fontes",
         "sobre-contribuir" => "sobre com parte contribuir",
@@ -580,6 +585,33 @@ fn usina_do_tipo(req: &Request) -> Result<&'static str, String> {
         .find(|(v, _)| *v == t)
         .map(|(_, tema)| *tema)
         .ok_or_else(|| format!("tipo '{t}': use uhe, pch, cgh, eol, ufv ou ute"))
+}
+
+/// As camadas do comando `ana-gestao` e o tema do catálogo de cada uma.
+const CAMADAS_ANA: [(&str, &str); 11] = [
+    ("enquadramento", "ana-enquadramento"),
+    ("alocacao", "ana-alocacao"),
+    ("comites-estaduais", "ana-comites-estaduais"),
+    ("comites-interestaduais", "ana-comites-interestaduais"),
+    ("rnqa", "ana-rnqa"),
+    ("iqa", "ana-iqa"),
+    ("ete", "ana-ete"),
+    ("snisb", "ana-snisb"),
+    ("seca-2015", "ana-seca-2015"),
+    ("ish", "ana-ish"),
+    ("rimas", "ana-rimas"),
+];
+
+/// O tema da camada do comando `ana-gestao` (padrão: o enquadramento dos rios federais).
+fn camada_da_ana(req: &Request) -> Result<&'static str, String> {
+    let c = req.str("camada").map(str::trim).unwrap_or_default().to_lowercase();
+    if c.is_empty() {
+        return Ok(CAMADAS_ANA[0].1);
+    }
+    CAMADAS_ANA.iter().find(|(v, _)| *v == c).map(|(_, tema)| *tema).ok_or_else(|| {
+        let todas: Vec<&str> = CAMADAS_ANA.iter().map(|(v, _)| *v).collect();
+        format!("camada '{c}': use {}", todas.join(", "))
+    })
 }
 
 rustgis_plugin::export!(handle);
@@ -14666,7 +14698,7 @@ mod testes_janela {
 
 #[cfg(test)]
 mod testes_das_familias {
-    use super::{BIOMAS_PRODES, PERIODOS_FOCOS, TIPOS_USINAS, comando_que_mudou};
+    use super::{BIOMAS_PRODES, CAMADAS_ANA, PERIODOS_FOCOS, TIPOS_USINAS, comando_que_mudou};
     use crate::{TEMAS, comando_do_tema, dialogos};
 
     /// Cada bioma do comando prodes é um tema do catálogo que só vem por ele, e a janela conhece
@@ -14703,6 +14735,19 @@ mod testes_das_familias {
             assert!(dialogos::TIPOS_USINAS.iter().any(|(_, v)| *v == tipo), "{tipo}");
             assert!(comando_que_mudou(tema).is_some_and(|c| c.ends_with(tipo)), "{tema}");
         }
+    }
+
+    /// Cada camada do comando ana-gestao é um tema do catálogo que só vem por ele, e a janela
+    /// conhece as mesmas camadas.
+    #[test]
+    fn as_camadas_da_ana_sao_temas_agrupados() {
+        for (camada, tema) in CAMADAS_ANA {
+            assert!(TEMAS.iter().any(|t| t.id == tema), "{tema}");
+            assert_eq!(comando_do_tema(tema), "ana-gestao", "{tema}");
+            assert!(dialogos::CAMADAS_ANA.iter().any(|(_, v)| *v == camada), "{camada}");
+        }
+        assert_eq!(dialogos::CAMADAS_ANA.len(), CAMADAS_ANA.len());
+        assert_eq!(comando_que_mudou("ana-seca-2015"), Some("ana-gestao com camada seca-2015"));
     }
 
     /// Um script com um id de antes da 0.1.84 recebe o comando novo no erro.

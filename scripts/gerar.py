@@ -132,6 +132,8 @@ JANELAS_DOS_TEMAS = {
     },
 }
 TIPOS_USINAS = ["Hidrelétricas (UHE)", "Pequenas centrais hidrelétricas (PCH)", "Centrais geradoras hidrelétricas (CGH)", "Eólicas (EOL)", "Solares fotovoltaicas (UFV)", "Termelétricas (UTE)"]
+# As camadas de gestão e qualidade da água da ANA (o mesmo de src/dialogos.rs, CAMADAS_ANA).
+CAMADAS_ANA = ["Enquadramento dos rios federais", "Marcos regulatórios de alocação de água", "Comitês de bacia estaduais", "Comitês de bacia interestaduais", "Rede de qualidade da água (RNQA)", "Índice de qualidade da água (IQA)", "Estações de tratamento de esgoto", "Barragens (SNISB)", "Municípios com seca (2015)", "Segurança hídrica (ISH 2035)", "Poços de monitoramento (RIMAS)"]
 # O que o comando icesat2 traz (o mesmo de src/dialogos.rs, VARIAVEIS_ICESAT2).
 VARIAVEIS_ICESAT2 = ["Altura do dossel (h_canopy)", "Altitude do terreno (h_te_best_fit)"]
 # As escolhas do tema Tempo e clima (iguais às de src/tempo.rs).
@@ -974,6 +976,20 @@ EM_MENUS = [
             "form": [
                 {"name": "indicador", "label": "Indicador", "kind": "choice", "required": True, "choices": INDICADORES_GRACE, "default": INDICADORES_GRACE[0], "help": "A zona das raízes fala da seca agrícola; a água subterrânea, da seca longa, nas reservas; a superfície muda em dias, com a chuva."},
                 {"name": "data", "label": "Data (dd/mm/aaaa)", "kind": "text", "help": "Vazio: a semana mais recente. Numa data, vale a última segunda-feira até ela."},
+            ],
+        },
+    ),
+    (
+        "Água",
+        "Recursos hídricos",
+        {
+            "id": "ana-gestao",
+            "label": "Gestão e qualidade da água (ANA)",
+            "help": "A camada escolhida na janela do comando, dos serviços do SNIRH (ANA): o enquadramento dos rios federais em classes, os marcos regulatórios de alocação de água, os comitês de bacia estaduais e interestaduais, as estações da rede de qualidade da água (RNQA), o IQA do último ano de cada ponto, as estações de tratamento de esgoto, as barragens do SNISB (uso, risco e dano potencial), os municípios com seca em 2015, o Índice de Segurança Hídrica 2035 e os poços de monitoramento das águas subterrâneas (RIMAS). Só o que cruza a área; os comitês vêm inteiros. Os municípios com seca vêm só no desktop (o servidor recusa o app web). Antes, os municípios com seca eram o comando ana-seca-2015.",
+            "icon": "graduated",
+            "params": "{\"camada\"?: \"enquadramento\" (padrão) | \"alocacao\" | \"comites-estaduais\" | \"comites-interestaduais\" | \"rnqa\" | \"iqa\" | \"ete\" | \"snisb\" | \"seca-2015\" | \"ish\" | \"rimas\"}",
+            "form": [
+                {"name": "camada", "label": "Camada", "kind": "choice", "required": True, "choices": CAMADAS_ANA, "default": CAMADAS_ANA[0], "help": "Cada uma é uma camada de um serviço da ANA. Algumas são pesadas em áreas grandes (o ISH, as barragens, o enquadramento): o plugin recusa a área que passa do limite medido para a camada."},
             ],
         },
     ),
@@ -2310,6 +2326,17 @@ TEMAS_AGRUPADOS = {
     "aneel-ute": "aneel-usinas",
     "icesat2-dossel": "icesat2",
     "icesat2-terreno": "icesat2",
+    "ana-enquadramento": "ana-gestao",
+    "ana-alocacao": "ana-gestao",
+    "ana-comites-estaduais": "ana-gestao",
+    "ana-comites-interestaduais": "ana-gestao",
+    "ana-rnqa": "ana-gestao",
+    "ana-iqa": "ana-gestao",
+    "ana-ete": "ana-gestao",
+    "ana-snisb": "ana-gestao",
+    "ana-seca-2015": "ana-gestao",
+    "ana-ish": "ana-gestao",
+    "ana-rimas": "ana-gestao",
 }
 # O RustGIS (crates/plugins/src/manifest.rs, MAX_COMMANDS) recusa um plugin com mais comandos.
 MAX_COMANDOS = 256

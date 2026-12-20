@@ -4,15 +4,26 @@ aglomeracoes-urbanas,Aglomerações urbanas (IBGE),19066824,br,6.9,,,,sim
 agroindustria,"Silos, frigoríficos e usinas (WRI)",19066824,br,4.2,,,,sim
 agua-superficial,Água superficial 1984–2020 (JRC),9285188,28.284,98.5,19066824,limite,Água superficial 1984–2020 (JRC): a área toca 25 blocos de 10° da água superficial; o limite de um clique é 12: escolha uma área menor,não
 amazonia-legal,Amazônia Legal (IBGE),19066824,br,12.3,,,,sim
+ana-alocacao,Marcos regulatórios de alocação (ANA),421252,5.946,57.0,595625,erro,Gestão e qualidade da água (ANA): BrasilData: Trechos com marco regulatório ou alocação de água (ANA) (parte 4 de 6): unsupported file type:,não
 ana-balanco,Balanço hídrico (ANA),19066824,br,17.2,,,,sim
 ana-bho,"Trechos de drenagem (BHO 2017, ANA)",19066824,br,75.8,,,,sim
 ana-captacoes,Captações superficiais (ANA),19066824,br,5.9,,,,sim
+ana-comites-estaduais,Comitês de bacia estaduais (ANA),19066824,br,7.8,,,,sim
+ana-comites-interestaduais,Comitês de bacia interestaduais (ANA),19066824,br,2.4,,,,sim
 ana-disponibilidade,Disponibilidade hídrica (ANA),19066824,br,34.5,,,,sim
+ana-enquadramento,Enquadramento dos rios federais (ANA),19066824,br,20.6,,,,sim
 ana-estacoes,Estações hidrometeorológicas (ANA),19066824,br,1.8,,,,sim
+ana-ete,Estações de tratamento de esgoto (ANA),19066824,br,5.6,,,,sim
+ana-gestao,Gestão e qualidade da água (ANA),19066824,br,20.2,,,,sim
+ana-iqa,"Índice de qualidade da água (IQA, ANA)",184946,3.976,55.2,292443,lento,passou de 300 s sem terminar,não
+ana-ish,"Segurança hídrica (ISH 2035, ANA)",46899,2.0,24.4,74160,lento,passou de 300 s sem terminar,não
 ana-ottobacias,"Ottobacias (BHO 2017, ANA)",1171052,10.0,99.6,2339087,vazio,"Ottobacias (BHO 2017, ANA): o servidor www.snirh.gov.br não respondeu. Ele pode estar fora do ar, ou fora do alcance da sua rede (com VPN, ponha o servidor nas exceções dela); senão, tente de novo mais tarde (https://www.snirh.gov.br/arcgis/rest/services/SPR/BHO2017_50K_AREADRENAGEM/FeatureServer/0/query[query omitted]: timeout: global)",não
 ana-outorgas-pocos,Poços outorgados nos estados (ANA),4666385,20.0,153.0,9285188,erro,"Poços outorgados nos estados (ANA): it used its 500 million instructions and was stopped: parse large documents with RustGIS commands (layer.addUrl, layer.addDataText, host.addLayer), or make the work a plugin tool",não
 ana-pivos,Pivôs centrais (ANA),19066824,br,12.8,,,,sim
-ana-seca-2015,"Municípios com seca (2015, ANA)",19066824,br,3.7,,,,sim
+ana-rimas,"Poços de monitoramento (RIMAS, ANA)",4761991,20.0,48.2,9475425,lento,passou de 300 s sem terminar,não
+ana-rnqa,"Rede de qualidade da água (RNQA, ANA)",19066824,br,4.6,,,,sim
+ana-seca-2015,"Municípios com seca (2015, ANA)",19066824,br,5.8,,,,sim
+ana-snisb,"Barragens (SNISB, ANA)",19066824,br,61.5,,,,sim
 ana-uph,"Unidades de planejamento hídrico (UPH, ANA)",19066824,br,24.0,,,,sim
 anadem,Terreno da América do Sul a 30 m (ANADEM),19066824,br,37.0,,,,sim
 aneel-usinas,Usinas de energia (ANEEL),19066824,br,1.7,,,,sim

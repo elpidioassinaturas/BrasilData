@@ -43,7 +43,8 @@ pub const LIMITES: &[Limite] = &[
     Limite { id: "wapor-biomassa", km2: 2_339_087.0, alternativa: "" },
     Limite { id: "wapor-evapotranspiracao", km2: 2_339_087.0, alternativa: "" },
     Limite { id: "wapor-umidade", km2: 2_339_087.0, alternativa: "" },
-    // O serviço responde com erro (HTTP 500) acima disto.
+    // O serviço responde com erro (HTTP 500, ou 504 depois de 60 s) acima disto.
+    Limite { id: "ana-alocacao", km2: 421_252.0, alternativa: "" },
     Limite { id: "ibama-embargos", km2: 4_666_385.0, alternativa: "" },
     Limite { id: "terras-indigenas", km2: 4_666_385.0, alternativa: "" },
     // Passam de 5 minutos sem terminar.
@@ -59,6 +60,10 @@ pub const LIMITES: &[Limite] = &[
     Limite { id: "solos", km2: 4_666_385.0, alternativa: "" },
     Limite { id: "geomorfologia", km2: 4_666_385.0, alternativa: "" },
     Limite { id: "vegetacao", km2: 9_285_188.0, alternativa: "" },
+    // Temas do comando ana-gestao (medição de 20/12/2026): passam de 5 minutos sem terminar.
+    Limite { id: "ana-ish", km2: 46_899.0, alternativa: "" },
+    Limite { id: "ana-iqa", km2: 184_946.0, alternativa: "" },
+    Limite { id: "ana-rimas", km2: 4_761_991.0, alternativa: "" },
 ];
 
 /// A área do retângulo `c` (oeste, sul, leste, norte, em graus), em km², na esfera de 6.371 km.
@@ -141,11 +146,14 @@ mod tests {
         assert!(faltam.is_empty(), "sem medida de área (rode python scripts/limites_area.py): {faltam:?}");
     }
 
+    /// Um limite é de um comando de dados ou de um tema que só vem por um comando que o agrupa
+    /// (o limite do tema escolhido vale além do limite do comando).
     #[test]
     fn todo_limite_e_de_um_comando() {
         let c = comandos_de_dados();
         for l in LIMITES {
-            assert!(c.iter().any(|id| id == l.id), "{} não é comando de dados", l.id);
+            let agrupado = crate::catalogo::AGRUPADOS.iter().any(|(tema, _)| *tema == l.id);
+            assert!(agrupado || c.iter().any(|id| id == l.id), "{} não é comando de dados", l.id);
             assert!(l.km2 > 0.0);
         }
     }
