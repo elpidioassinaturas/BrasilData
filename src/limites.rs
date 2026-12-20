@@ -29,7 +29,9 @@ pub const LIMITES: &[Limite] = &[
     Limite { id: "indicadores", km2: 23_443.0, alternativa: "use Censos por município (IBGE), que vai até cerca de 117 mil km²" },
     Limite { id: "indicadores-data-commons", km2: 23_443.0, alternativa: "" },
     Limite { id: "indicadores-todos", km2: 23_443.0, alternativa: "use Censos por município (IBGE), que vai até cerca de 117 mil km²" },
-    Limite { id: "censo-setores", km2: 293_042.0, alternativa: "use Áreas de ponderação (IBGE, Censo 2022), que vêm do Brasil inteiro" },
+    Limite {
+        id: "censo-setores", km2: 293_042.0, alternativa: "use Áreas de ponderação (IBGE, Censo 2022), que vêm do Brasil inteiro"
+    },
     Limite { id: "car-imoveis", km2: 1_171_052.0, alternativa: "" },
     Limite { id: "drenagem", km2: 1_171_052.0, alternativa: "use Trechos de drenagem (BHO 2017, ANA), que vêm do Brasil inteiro" },
     Limite { id: "geologia-sgb", km2: 1_171_052.0, alternativa: "use Geologia (BDiA 1:250.000), que vem do Brasil inteiro" },
@@ -131,12 +133,7 @@ mod tests {
     }
 
     fn medidos() -> Vec<String> {
-        include_str!("../docs/limites-area.csv")
-            .lines()
-            .skip(1)
-            .filter_map(|l| l.split(',').next())
-            .map(str::to_string)
-            .collect()
+        include_str!("../docs/limites-area.csv").lines().skip(1).filter_map(|l| l.split(',').next()).map(str::to_string).collect()
     }
 
     #[test]
