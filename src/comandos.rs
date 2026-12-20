@@ -143,6 +143,8 @@ fn handle(mut req: Request) -> Result<Value, String> {
 thread_local! {
     /// Os avisos do comando que está rodando, para o `report` da resposta.
     static AVISOS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// O id no mapa de cada camada cujo estilo o comando guardou ([`guardar_estilos`]).
+    static IDS_GUARDADOS: std::cell::RefCell<std::collections::HashMap<String, Value>> = std::cell::RefCell::new(std::collections::HashMap::new());
     /// O id do comando que está rodando, para [`area_exigida`] lembrá-lo.
     static COMANDO: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
     /// Os parâmetros dos comandos do RustGIS já consultados neste comando ([`parametros_do_comando`]).
@@ -156,26 +158,41 @@ fn avisar(texto: &str) {
     host::notify(texto.strip_prefix(PREFIXO).unwrap_or(texto));
 }
 
-/// As camadas do BrasilData no mapa cujo estilo é do usuário ([`estilo::com_estilo`]).
-fn camadas_com_estilo() -> Vec<String> {
-    host::layers().map(|c| estilo::com_estilo(&c, &[DESENHO, CONTORNOS_RADAR, CONTORNOS_DIST, FONTES])).unwrap_or_default()
+/// As camadas do BrasilData no mapa cujo estilo é do usuário ([`estilo::com_estilo`]), com o id
+/// de cada uma no mapa.
+fn camadas_com_estilo() -> Vec<(String, Value)> {
+    let Ok(c) = host::layers() else { return Vec::new() };
+    estilo::com_estilo(&c, &[DESENHO, CONTORNOS_RADAR, CONTORNOS_DIST, FONTES])
+        .into_iter()
+        .map(|n| {
+            let id = c.as_array().into_iter().flatten().find(|l| l["name"].as_str() == Some(n.as_str())).map(|l| l["id"].clone());
+            (n, id.unwrap_or(Value::Null))
+        })
+        .collect()
 }
 
-/// Guarda, como estilos do projeto, o estilo de cada camada do BrasilData no mapa. Uma falha aqui
-/// só deixa a camada nova com o estilo de sempre.
+/// Guarda, como estilos do projeto, o estilo de cada camada do BrasilData no mapa, e o id dela.
+/// Uma falha aqui só deixa a camada nova com o estilo de sempre.
 fn guardar_estilos() {
-    for n in camadas_com_estilo() {
-        let _ = host::run("style.new", json!({"layer": n, "name": estilo::guardado(&n)}));
+    let camadas = camadas_com_estilo();
+    for (n, _) in &camadas {
+        let _ = host::run("style.new", json!({"layer": n, "name": estilo::guardado(n)}));
     }
+    IDS_GUARDADOS.with(|g| *g.borrow_mut() = camadas.into_iter().collect());
 }
 
-/// Devolve a cada camada do BrasilData no mapa o estilo guardado com o nome dela, nova ou não, e
-/// tira esse estilo do projeto. Sem um (a primeira vez de um tema) ou com um que não serve (outra
-/// geometria), a camada fica como veio. O de uma camada que saiu do mapa e ainda não voltou (um
-/// download no meio) fica guardado até ela voltar.
+/// Devolve a cada camada do BrasilData que o comando trocou por uma nova o estilo guardado com o
+/// nome dela, e tira esse estilo do projeto. Sem um (a primeira vez de um tema) ou com um que não
+/// serve (outra geometria), a camada fica como veio. O de uma camada que saiu do mapa e ainda não
+/// voltou (um download no meio) fica guardado até ela voltar. A camada que é a mesma do começo
+/// (o mesmo id) fica como está: o estilo guardado não leva o Sem preenchimento, e aplicá-lo o
+/// desligaria (#35).
 fn devolver_estilos() {
-    for n in camadas_com_estilo() {
-        let _ = host::run("style.apply", json!({"layer": n, "name": estilo::guardado(&n)}));
+    let ids = IDS_GUARDADOS.with(|g| std::mem::take(&mut *g.borrow_mut()));
+    for (n, id) in camadas_com_estilo() {
+        if id.is_null() || ids.get(&n) != Some(&id) {
+            let _ = host::run("style.apply", json!({"layer": n, "name": estilo::guardado(&n)}));
+        }
         let _ = host::run("style.remove", json!({"name": estilo::guardado(&n)}));
     }
     // A grade de um projeto feito antes da 0.1.40 pode ter ganhado de volta o preenchimento.
