@@ -144,6 +144,10 @@ pub const SIGLAS_MAIS_LONGE: f64 = 2_000_000.0;
 /// A distância (pontos) entre as siglas repetidas de uma rodovia: uma a cada 8 cm, mais ou menos.
 pub const SIGLAS_A_CADA: f64 = 230.0;
 
+/// Os trechos da BC250 que levam sigla no mapa (os de [`ROTULO_BC250`] não nulo).
+pub const COM_SIGLA_BC250: &str =
+    "revestimento = 'Pavimentado' AND jurisdicao IN ('Federal', 'Estadual/Distrital') AND sigla IS NOT NULL AND sigla <> ''";
+
 /// O texto dos rótulos da BC250: a sigla das rodovias federais e estaduais pavimentadas (as outras
 /// têm sigla em poucos trechos, e encheriam o mapa de BR repetidas).
 pub const ROTULO_BC250: &str = "CASE WHEN revestimento = 'Pavimentado' AND jurisdicao IN ('Federal', 'Estadual/Distrital') THEN sigla END";

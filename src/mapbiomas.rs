@@ -339,7 +339,11 @@ pub fn pedido(comando: &str, params: &Value, ano_do_painel: Option<i64>) -> Resu
         None => None,
         Some(f) => {
             let pedida = params.get(&f.param).and_then(texto).unwrap_or_else(|| f.padrao.clone());
-            let achada = f.opcoes.iter().find(|(v, r)| *v == pedida || r.to_lowercase() == pedida.to_lowercase());
+            // O mês 3 é o "03" da plataforma (desde 12/2026; antes, "3").
+            let numero = |x: &str| x.trim().parse::<i64>().ok();
+            let achada = f.opcoes.iter().find(|(v, r)| {
+                *v == pedida || r.to_lowercase() == pedida.to_lowercase() || numero(v).is_some_and(|n| numero(&pedida) == Some(n))
+            });
             Some(achada.ok_or_else(|| {
                 let todas: Vec<&str> = f.opcoes.iter().map(|(_, r)| r.as_str()).collect();
                 format!("{}: {} '{pedida}' não existe; use {}", s.nome, f.rotulo.to_lowercase(), todas.join(", "))
@@ -647,9 +651,9 @@ mod tests {
         // O carbono é anual: o ano do painel, se a série o tem; senão, o último.
         let p = pedido("mapbiomas-solo", &json!({}), Some(2020)).unwrap();
         assert_eq!((p.subtema.id.as_str(), p.anos.as_slice()), ("carbono", &[2020][..]));
-        let p = pedido("mapbiomas-solo", &json!({}), Some(2025)).unwrap();
-        assert_eq!(p.anos, [2024]);
-        assert!(pedido("mapbiomas-solo", &json!({"ano": 1980}), None).unwrap_err().contains("de 1985 a 2024"));
+        let p = pedido("mapbiomas-solo", &json!({}), Some(2026)).unwrap();
+        assert_eq!(p.anos, [2025]);
+        assert!(pedido("mapbiomas-solo", &json!({"ano": 1980}), None).unwrap_err().contains("de 1985 a 2025"));
         assert!(pedido("mapbiomas-solo", &json!({"subtema": "fosforo"}), None).unwrap_err().contains("argila"));
     }
 
@@ -660,7 +664,7 @@ mod tests {
         assert_eq!(p.camada(), "BrasilData: Frequência do fogo 2000–2024 (MapBiomas)");
         assert!(pedido("mapbiomas-fogo", &json!({"subtema": "frequencia", "desde": 2025, "ano": 2024}), None).is_err());
         let p = pedido("mapbiomas-atmosfera", &json!({"subtema": "chuva-mes", "ano": 2024, "mes": 3}), None).unwrap();
-        assert!(p.url().contains("&year=2024&") && p.url().contains("&filters=%7B%22month%22%3A%223%22%7D"));
+        assert!(p.url().contains("&year=2024&") && p.url().contains("&filters=%7B%22month%22%3A%2203%22%7D"));
         assert_eq!(p.camada(), "BrasilData: Precipitação mensal, março de 2024 (MapBiomas)");
         assert_eq!(da_camada(&p.camada()).map(|s| s.id.as_str()), Some("chuva-mes"));
         let p = pedido("mapbiomas-urbano", &json!({"subtema": "ilha-classe", "estacao": "inverno"}), None).unwrap();

@@ -253,6 +253,29 @@ fn pendente(r: &Value) -> bool {
 }
 
 fn executar_comando(req: Request) -> Result<Value, String> {
+    // Toda camada vem de uma área escolhida: sem área, o Brasil vira a área, e o comando para.
+    if !crate::guia::SEM_AREA.contains(&req.id.as_str()) && !nomes()?.iter().any(|n| n == AREA) {
+        return brasil_como_area(&req.id);
+    }
+    let id_do_tema = match req.id.as_str() {
+        "prodes" => prodes_do_bioma(&req)?,
+        "inpe-focos" => focos_do_periodo(&req)?,
+        "aneel-usinas" => usina_do_tipo(&req)?,
+        "ana-gestao" => camada_da_ana(&req)?,
+        "icesat2" => crate::icesat2::tema(req.str("variavel"))?,
+        id => id,
+    };
+    // Uma área maior que a medida para a camada falharia sem dizer o porquê: recusa antes de pedir
+    // qualquer dado ([`crate::limites`]). Num comando que agrupa temas, vale também o limite do
+    // tema escolhido.
+    for id in [req.id.as_str(), id_do_tema] {
+        if crate::limites::limite(id).is_some()
+            && let Some(c) = extensao(AREA)?
+            && let Some(e) = crate::limites::recusa(id, c)
+        {
+            return Err(e);
+        }
+    }
     if !SEM_RECORTE.contains(&req.id.as_str())
         && let Some(pendente) = afinar_area(true)?
     {
@@ -267,13 +290,6 @@ fn executar_comando(req: Request) -> Result<Value, String> {
             f => return Err(format!("fonte '{f}': use prodes ou gfw")),
         }
     }
-    let id_do_tema = match req.id.as_str() {
-        "prodes" => prodes_do_bioma(&req)?,
-        "inpe-focos" => focos_do_periodo(&req)?,
-        "aneel-usinas" => usina_do_tipo(&req)?,
-        "icesat2" => crate::icesat2::tema(req.str("variavel"))?,
-        id => id,
-    };
     if let Some(t) = TEMAS.iter().find(|t| t.id == id_do_tema && crate::comando_do_tema(t.id) == req.id) {
         if t.id == FOCOS_7_DIAS {
             return focos_7_dias(t);
@@ -472,6 +488,7 @@ fn comando_que_mudou(id: &str) -> Option<&'static str> {
         "aneel-eol" => "aneel-usinas com tipo eol",
         "aneel-ufv" => "aneel-usinas com tipo ufv",
         "aneel-ute" => "aneel-usinas com tipo ute",
+        "ana-seca-2015" => "ana-gestao com camada seca-2015",
         "sobre-autoria" => "sobre com parte autoria",
         "sobre-fontes" => "sobre com parte fontes",
         "sobre-contribuir" => "sobre com parte contribuir",
@@ -568,6 +585,33 @@ fn usina_do_tipo(req: &Request) -> Result<&'static str, String> {
         .find(|(v, _)| *v == t)
         .map(|(_, tema)| *tema)
         .ok_or_else(|| format!("tipo '{t}': use uhe, pch, cgh, eol, ufv ou ute"))
+}
+
+/// As camadas do comando `ana-gestao` e o tema do catálogo de cada uma.
+const CAMADAS_ANA: [(&str, &str); 11] = [
+    ("enquadramento", "ana-enquadramento"),
+    ("alocacao", "ana-alocacao"),
+    ("comites-estaduais", "ana-comites-estaduais"),
+    ("comites-interestaduais", "ana-comites-interestaduais"),
+    ("rnqa", "ana-rnqa"),
+    ("iqa", "ana-iqa"),
+    ("ete", "ana-ete"),
+    ("snisb", "ana-snisb"),
+    ("seca-2015", "ana-seca-2015"),
+    ("ish", "ana-ish"),
+    ("rimas", "ana-rimas"),
+];
+
+/// O tema da camada do comando `ana-gestao` (padrão: o enquadramento dos rios federais).
+fn camada_da_ana(req: &Request) -> Result<&'static str, String> {
+    let c = req.str("camada").map(str::trim).unwrap_or_default().to_lowercase();
+    if c.is_empty() {
+        return Ok(CAMADAS_ANA[0].1);
+    }
+    CAMADAS_ANA.iter().find(|(v, _)| *v == c).map(|(_, tema)| *tema).ok_or_else(|| {
+        let todas: Vec<&str> = CAMADAS_ANA.iter().map(|(v, _)| *v).collect();
+        format!("camada '{c}': use {}", todas.join(", "))
+    })
 }
 
 rustgis_plugin::export!(handle);
@@ -2140,6 +2184,11 @@ fn tema_proprio(t: &Tema) -> Result<Value, String> {
         host::run("edit.calculateField", json!({"layer": nome, "field": aptidao::CAMPO, "expression": aptidao::expressao()}))?;
         estilo_padrao(nome, aptidao::ESTILO, &aptidao::estilo());
     }
+    // Os solos, a geologia, a geomorfologia e a vegetação do BDiA, que vêm em páginas, ganham as
+    // cores por classe como pelo `service.add` ([`cores_do_bdia`]).
+    if r.get("already").is_none() {
+        cores_do_bdia(t, &r);
+    }
     // As camadas que o SGB pinta por classe vêm com as cores dele.
     if let (Some((estilo, texto)), Some(nome)) = (sgb::estilo_do_tema(t.id), r["layer"].as_str())
         && r.get("already").is_none()
@@ -2161,6 +2210,7 @@ fn tema_proprio(t: &Tema) -> Result<Value, String> {
     // no começo deste clique (o que roda de novo quando o download chega) como se o estilo fosse
     // do usuário: devolvê-lo no fim apagaria as cores do tema.
     let com_cores = t.id == aptidao::ID
+        || bdia::estilo_do_tema(t.id).is_some()
         || sgb::estilo_do_tema(t.id).is_some()
         || zee::estilo_do_tema(t.id).is_some()
         || transportes::estilo_do_tema(t.id).is_some();
@@ -2457,8 +2507,16 @@ fn siglas_das_rodovias(camada: &str) -> Result<(), String> {
     let provisoria = format!("{camada} (siglas, montando)");
     remover(&[&siglas, &provisoria])?;
     let _ = host::run("labels.enable", json!({"layer": camada, "on": false}));
-    let copia = host::run("gp.run", json!({"tool": "merge", "params": {"inputs": [camada]}}))?;
-    let copia = copia.get("layer").cloned().ok_or("o merge das siglas não disse a camada que fez")?;
+    // Só os trechos com sigla: os outros (a maioria, sem rótulo) fariam um grupo de dezenas de
+    // milhares de trechos no Dissolve, que ele recusa ("overlap too widely").
+    let com_sigla = host::run("select.byAttributes", json!({"layer": camada, "where": rodovias::COM_SIGLA_BC250}))?;
+    if com_sigla["selected"].as_u64().or_else(|| com_sigla["matched"].as_u64()) == Some(0) {
+        let _ = host::run("select.clear", json!({"layer": camada}));
+        return Ok(());
+    }
+    let copia = host::run("select.layerFromSelection", json!({"layer": camada}));
+    let _ = host::run("select.clear", json!({"layer": camada}));
+    let copia = copia?.get("layer").cloned().ok_or("a seleção das siglas não virou camada")?;
     host::run("layer.rename", json!({"layer": copia, "name": provisoria}))?;
     host::run("edit.addField", json!({"layer": provisoria, "name": "rotulo", "type": "text"}))?;
     host::run("edit.calculateField", json!({"layer": provisoria, "field": "rotulo", "expression": rodovias::ROTULO_BC250}))?;
@@ -2470,10 +2528,10 @@ fn siglas_das_rodovias(camada: &str) -> Result<(), String> {
     }
     // Uma feição por sigla (todos os trechos dela, uma multilinha): o rótulo vai no trecho mais
     // longo dela na vista, e a repetição espaça os outros. O Unsplit Line só juntava trechos por
-    // nós de grau 2, e a BC250 corta as rodovias em cada cruzamento com uma estrada de terra.
-    let juntas =
-        host::run("gp.run", json!({"tool": "geolibre:singlepart_to_multipart", "params": {"input": provisoria, "field": "rotulo"}}))?;
-    // As ferramentas da GeoLibre dizem as camadas que fizeram em "layers".
+    // nós de grau 2, e a BC250 corta as rodovias em cada cruzamento com uma estrada de terra. O
+    // Dissolve (sem unsplit) aceita os trechos que já chegam multilinha, que o SinglepartToMultipart
+    // da GeoLibre recusava.
+    let juntas = host::run("gp.run", json!({"tool": "dissolve", "params": {"input": provisoria, "field": "rotulo"}}))?;
     let juntas =
         juntas.get("layer").or_else(|| juntas["layers"].get(0)).cloned().ok_or("o agrupamento das siglas não disse a camada que fez")?;
     host::run("layer.rename", json!({"layer": juntas, "name": siglas}))?;
@@ -2803,10 +2861,39 @@ fn tema_proprio_de(t: &Tema) -> Result<Value, String> {
     };
     let mut pedidos = Vec::new();
     let mut total = 0;
+    // A última página de cada camada de um ArcGIS paginado, com o pedido de uma feição dela.
+    let mut sondas = Vec::new();
     for (k, r) in camadas.iter().zip(&respostas) {
         let n = crate::contagem(r.get("json"), r["text"].as_str()).map_err(|e| format!("{} ({k}): {e}", t.fonte))?;
         total += n;
-        pedidos.extend(crate::paginas(n, t.pagina).into_iter().map(|p| crate::pedido(t, k, c, p)));
+        let paginas = crate::paginas(n, t.pagina);
+        if t.tipo == "arcgis"
+            && paginas.len() > 1
+            && let Some(Some((inicio, _))) = paginas.last()
+        {
+            sondas.push((pedidos.len() + paginas.len() - 1, crate::pedido(t, k, c, Some((*inicio, 1)))));
+        }
+        pedidos.extend(paginas.into_iter().map(|p| crate::pedido(t, k, c, p)));
+    }
+    // O `returnCountOnly` de alguns ArcGIS conta mais do que a consulta devolve (a ANM), e a
+    // última página vinha vazia, que o RustGIS recusa ("unsupported file type"): uma feição dela,
+    // pedida antes, diz se ela existe.
+    if !sondas.is_empty() {
+        let urls: Vec<String> = sondas.iter().map(|(_, u)| u.clone()).collect();
+        let respostas = match buscar(&urls) {
+            Ok(Ok(r)) => r,
+            Ok(Err(p)) => return Ok(p),
+            Err(e) => return Err(crate::sem_resposta(t.servico, &e)),
+        };
+        let vazias: Vec<usize> = sondas
+            .iter()
+            .zip(&respostas)
+            .filter(|(_, r)| r["json"]["features"].as_array().is_some_and(Vec::is_empty))
+            .map(|((i, _), _)| *i)
+            .collect();
+        for i in vazias.into_iter().rev() {
+            pedidos.remove(i);
+        }
     }
     let onde = if area { "na área" } else { "na vista" };
     if total == 0 {
@@ -5329,6 +5416,25 @@ fn escolher_area(req: &Request) -> Result<Value, String> {
     Ok(r)
 }
 
+/// O primeiro clique de dados sem área de trabalho: o Brasil vira a área (marcado na árvore do
+/// painel), e o comando `id` para sem baixar nada, com o aviso [`crate::guia::brasil_como_area`].
+/// O contorno do Brasil vem do IBGE; no app, um pedido pendente volta a este comando depois.
+fn brasil_como_area(id: &str) -> Result<Value, String> {
+    let t = municipios::territorio("br").ok_or("o Brasil não está na árvore Limites políticos")?;
+    let mut r = area_municipal(&t)?;
+    if pendente(&r) {
+        return Ok(r);
+    }
+    desistir_do_desenho(&mut r)?;
+    r["panel"]["values"][retangulo::PICK] = Value::Null;
+    // A árvore só tem os nós depois que o painel abre: vão junto, antes do valor que marca o Brasil.
+    r["panel"]["items"][ARVORE]["nodes"] = municipios::arvore();
+    r["panel"]["values"][ARVORE] = json!("br");
+    let ate = crate::limites::limite(id).map(|l| crate::limites::milhar(l.km2));
+    avisar(&crate::guia::brasil_como_area(crate::guia::nome_do_comando(id), ate.as_deref()));
+    Ok(r)
+}
+
 /// O retângulo `v` ([`retangulo::caixa`]) como área: um polígono, sem as marcas da árvore.
 fn area_retangulo(v: &Value) -> Result<Value, String> {
     let c = retangulo::caixa(v)?;
@@ -5670,7 +5776,17 @@ fn campos_de(f: Fonte, codigos: &[String]) -> Result<Campos, String> {
         Fonte::Credito => {
             // O último ano completo: o anterior ao do mês corrente do Pix.
             let ano = esperar!(mes_corrente()) / 100 - 1;
-            let respostas = esperar!(buscar_com_tentativas(&urls_credito(ano, codigos)));
+            // Em 12/2026 os recursos por município do SICOR respondiam 500 a qualquer consulta,
+            // até sem filtro, e os por UF não: o erro diz que é do Banco Central.
+            let respostas = esperar!(buscar_com_tentativas(&urls_credito(ano, codigos)).map_err(|e| {
+                if e.contains("Erro desconhecido") {
+                    "o SICOR do Banco Central (olinda.bcb.gov.br) respondeu com um erro interno a 4 tentativas: \
+                     o crédito rural por município está fora do ar do lado do Banco Central; tente mais tarde"
+                        .to_string()
+                } else {
+                    e
+                }
+            }));
             campos_credito(&respostas, ano, codigos)
         }
         Fonte::Tse => campos_tse(codigos),
@@ -14582,7 +14698,7 @@ mod testes_janela {
 
 #[cfg(test)]
 mod testes_das_familias {
-    use super::{BIOMAS_PRODES, PERIODOS_FOCOS, TIPOS_USINAS, comando_que_mudou};
+    use super::{BIOMAS_PRODES, CAMADAS_ANA, PERIODOS_FOCOS, TIPOS_USINAS, comando_que_mudou};
     use crate::{TEMAS, comando_do_tema, dialogos};
 
     /// Cada bioma do comando prodes é um tema do catálogo que só vem por ele, e a janela conhece
@@ -14619,6 +14735,19 @@ mod testes_das_familias {
             assert!(dialogos::TIPOS_USINAS.iter().any(|(_, v)| *v == tipo), "{tipo}");
             assert!(comando_que_mudou(tema).is_some_and(|c| c.ends_with(tipo)), "{tema}");
         }
+    }
+
+    /// Cada camada do comando ana-gestao é um tema do catálogo que só vem por ele, e a janela
+    /// conhece as mesmas camadas.
+    #[test]
+    fn as_camadas_da_ana_sao_temas_agrupados() {
+        for (camada, tema) in CAMADAS_ANA {
+            assert!(TEMAS.iter().any(|t| t.id == tema), "{tema}");
+            assert_eq!(comando_do_tema(tema), "ana-gestao", "{tema}");
+            assert!(dialogos::CAMADAS_ANA.iter().any(|(_, v)| *v == camada), "{camada}");
+        }
+        assert_eq!(dialogos::CAMADAS_ANA.len(), CAMADAS_ANA.len());
+        assert_eq!(comando_que_mudou("ana-seca-2015"), Some("ana-gestao com camada seca-2015"));
     }
 
     /// Um script com um id de antes da 0.1.84 recebe o comando novo no erro.

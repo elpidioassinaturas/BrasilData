@@ -53,6 +53,7 @@ pub mod inde;
 pub mod indicadores;
 pub mod irrigacao;
 pub mod jaxa;
+pub mod limites;
 pub mod lugares;
 pub mod pocos;
 pub mod retangulo;
@@ -414,15 +415,27 @@ pub fn pedido_de_feicoes(t: &Tema, c: [f64; 4]) -> String {
 }
 
 /// O pedido que conta as feições de `camada` (de `t`) que cruzam `c`, com o filtro.
+///
+/// Num ArcGIS, o `returnCountOnly` pode contar mais do que a consulta devolve (a ANM: 134.054
+/// contra 133.821 num retângulo de 14°); o `tema_proprio_de` confere a última página antes. Os
+/// ids (`returnIdsOnly`) contariam certo, mas lê-los passa da cota de instruções do plugin nas
+/// camadas grandes (a BHO da ANA, os poços outorgados).
 pub fn pedido_de_contagem(t: &Tema, camada: &str, c: [f64; 4]) -> String {
     let u = consulta(t, camada, c);
     if t.tipo == "arcgis" { format!("{u}&returnCountOnly=true&f=json") } else { format!("{u}&resultType=hits") }
 }
 
-/// A contagem de uma resposta a [`pedido_de_contagem`]: o `count` de um ArcGIS (que diz o erro
-/// no corpo, com HTTP 200), ou o `numberMatched` do XML de um WFS.
+/// A contagem de uma resposta a [`pedido_de_contagem`]: os `objectIds` (ou o `count`) de um
+/// ArcGIS, que diz o erro no corpo, com HTTP 200; ou o `numberMatched` do XML de um WFS.
 pub fn contagem(json: Option<&serde_json::Value>, texto: Option<&str>) -> Result<u64, String> {
     if let Some(j) = json {
+        if let Some(ids) = j["objectIds"].as_array() {
+            return Ok(ids.len() as u64);
+        }
+        // Sem feição, o ArcGIS manda "objectIds": null.
+        if j.get("objectIds").is_some_and(serde_json::Value::is_null) && j.get("error").is_none() {
+            return Ok(0);
+        }
         if let Some(n) = j["count"].as_u64() {
             return Ok(n);
         }
@@ -654,7 +667,7 @@ mod tests {
         let t = |id: &str| TEMAS.iter().find(|t| t.id == id).unwrap();
         let c = [-42.97, -5.59, -42.6, -4.79];
         let car = t("car-imoveis");
-        assert!(car.pedido_proprio() && !t("geologia").pedido_proprio());
+        assert!(car.pedido_proprio() && !t("estados").pedido_proprio());
         assert_eq!(car.camadas(&["PI".into(), "MA".into()]), ["sicar:sicar_imoveis_pi", "sicar:sicar_imoveis_ma"]);
         let u = pedido(car, "sicar:sicar_imoveis_pi", c, Some((10_000, 10_000)));
         // BBOX(geo_area_imovel,-42.970000,...,'EPSG:4674') AND (status_imovel<>'CA')
@@ -698,10 +711,12 @@ mod tests {
             "{u}"
         );
         assert!(pedido_de_contagem(anm, anm.camada, c).ends_with("&returnCountOnly=true&f=json"));
-        // Nenhuma camada do catálogo traz CPF, CNPJ ou o nome do titular.
+        // Nenhuma camada do catálogo traz CPF, CNPJ ou o nome do titular. Nas barragens de MG,
+        // `nome` é o da estrutura (o antigo `nome_estru`).
         for t in TEMAS {
             let campos = t.campos.to_lowercase();
-            assert!(!campos.contains("cpf") && !campos.contains("cnpj") && !campos.split(',').any(|c| c == "nome"), "{}", t.id);
+            let nome_de_pessoa = t.id != "mg-barragens" && campos.split(',').any(|c| c == "nome");
+            assert!(!campos.contains("cpf") && !campos.contains("cnpj") && !nome_de_pessoa, "{}", t.id);
         }
     }
 
@@ -709,6 +724,8 @@ mod tests {
     fn a_contagem_vem_do_arcgis_ou_do_wfs_e_os_erros_dizem_por_que() {
         use serde_json::json;
         assert_eq!(contagem(Some(&json!({"count": 481})), None), Ok(481));
+        assert_eq!(contagem(Some(&json!({"objectIdFieldName": "OBJECTID", "objectIds": [3, 9, 12]})), None), Ok(3));
+        assert_eq!(contagem(Some(&json!({"objectIdFieldName": "OBJECTID", "objectIds": null})), None), Ok(0));
         assert!(contagem(Some(&json!({"error": {"message": "Invalid query"}})), None).unwrap_err().contains("Invalid query"));
         let xml = r#"<wfs:FeatureCollection numberMatched="19119" numberReturned="0" next="x">"#;
         assert_eq!(contagem(None, Some(xml)), Ok(19119));

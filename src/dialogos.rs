@@ -130,6 +130,21 @@ pub const CORES_SIAGAS: [(&str, &str); 5] = [
 pub const CORES_OUTORGAS: [(&str, &str); 4] =
     [("Finalidade do uso", "finalidade"), ("Situação da outorga", "situacao"), ("Vazão média", "vazao"), ("Nitrato", "nitrato")];
 
+/// As camadas de gestão e qualidade da água da ANA (o comando `ana-gestao`) e a `camada` de cada uma.
+pub const CAMADAS_ANA: [(&str, &str); 11] = [
+    ("Enquadramento dos rios federais", "enquadramento"),
+    ("Marcos regulatórios de alocação de água", "alocacao"),
+    ("Comitês de bacia estaduais", "comites-estaduais"),
+    ("Comitês de bacia interestaduais", "comites-interestaduais"),
+    ("Rede de qualidade da água (RNQA)", "rnqa"),
+    ("Índice de qualidade da água (IQA)", "iqa"),
+    ("Estações de tratamento de esgoto", "ete"),
+    ("Barragens (SNISB)", "snisb"),
+    ("Municípios com seca (2015)", "seca-2015"),
+    ("Segurança hídrica (ISH 2035)", "ish"),
+    ("Poços de monitoramento (RIMAS)", "rimas"),
+];
+
 /// Os tipos de usina da ANEEL (o comando `aneel-usinas`) e o `tipo` de cada um.
 pub const TIPOS_USINAS: [(&str, &str); 6] = [
     ("Hidrelétricas (UHE)", "uhe"),
@@ -665,6 +680,7 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("prodes", "bioma", &BIOMAS_PRODES),
     ("inpe-focos", "periodo", &PERIODOS_FOCOS),
     ("aneel-usinas", "tipo", &TIPOS_USINAS),
+    ("ana-gestao", "camada", &CAMADAS_ANA),
     ("icesat2", "variavel", &VARIAVEIS_ICESAT2),
     ("indicadores-data-commons", "tema", &TEMAS_DATA_COMMONS),
     ("sgb-siagas", "cor", &CORES_SIAGAS),

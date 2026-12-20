@@ -34,13 +34,15 @@ Fontes, a verificação de atualização e o **Sobre**: a autoria, a versão, a 
 as fontes dos dados e como contribuir. A janela do botão mostra a autoria ao abrir; no fim do
 painel, as abas **Autoria**, **Fontes dos dados** e **Como contribuir** mostram cada parte num clique.
 
-Os dados vêm para a **área de trabalho**. Um comando que precisa dela e não a acha para e diz onde
-clicar: na aba BrasilData, **Área de trabalho** abre o painel, e um clique no estado ou no município
-da árvore Limites políticos (a caixa de busca acha pelo nome) faz a área. O painel lembra o comando
-que esperava, e a área escolhida avisa que ele já pode rodar de novo. Num script, escolha a área
-antes: `plugin:brasildata/area-municipio={"nome": "Viçosa", "uf": "MG"}` ou
-`plugin:brasildata/escolher-area={"no": "uf:MG"}`; sem área, o comando falha logo, com a mesma
-explicação.
+Os dados vêm para a **área de trabalho**: toda camada vem de uma área escolhida. Na aba BrasilData,
+**Área de trabalho** abre o painel, e um clique no estado ou no município da árvore Limites
+políticos (a caixa de busca acha pelo nome) faz a área. Sem área, o primeiro clique numa camada põe
+o Brasil inteiro como área, marcado na árvore, e para sem baixar nada: o clique seguinte traz a
+camada do Brasil (ou diz até que área ela vem). Um projeto salvo guarda a área, que vale de novo
+quando ele é aberto. Num script, escolha a área antes:
+`plugin:brasildata/area-municipio={"nome": "Viçosa", "uf": "MG"}` ou
+`plugin:brasildata/escolher-area={"no": "uf:MG"}`; sem área, o comando põe o Brasil como área e
+para do mesmo jeito.
 
 Os comandos que têm escolhas abrem uma **janela** com os seus parâmetros; o **Executar** roda o
 comando e mostra embaixo o que ele fez. São eles:
@@ -108,7 +110,9 @@ A área de trabalho pode ser:
 - **um desenho**: **Área: desenho** liga a ferramenta (clique nos cantos e dê um duplo clique para
   fechar o polígono) e **Usar o desenho** faz dele a área;
 - **a seleção**: os polígonos selecionados da camada ativa, com **Área: seleção**;
-- **a vista**: sem área, os temas pedem o que está na vista do mapa.
+- **o Brasil**: sem área, o primeiro clique numa camada põe o Brasil inteiro como área e para sem
+  baixar nada; o clique seguinte traz a camada do Brasil inteiro (ou diz até que área ela vem).
+  Um projeto salvo guarda a área, que vale de novo quando ele é aberto.
 
 A **Grade do projeto** é o sistema de coordenadas e o tamanho das células em que os rasters chegam:
 - **relevo:** a Elevação, a Elevação a 15 m do GEM-15, o ANADEM e o GEDTM30 com as derivadas;
@@ -305,7 +309,7 @@ Algumas camadas só abrem num dos aplicativos, e a ajuda de cada botão diz quan
 ## Fontes
 
 <!-- fontes: início (gerado por scripts/gerar.py a partir do fontes.csv; não edite à mão) -->
-133 camadas de 25 fontes, na ordem do `fontes.csv`. *App web*: se o servidor permite pedidos do navegador (CORS); *Recorte*: se a camada é recortada pela área. A ficha de cada camada (o que é, período, escala, unidades, legenda, cuidados de uso) e um mapa exemplo estão em [docs/camadas](docs/camadas/README.md).
+143 camadas de 25 fontes, na ordem do `fontes.csv`. *App web*: se o servidor permite pedidos do navegador (CORS); *Recorte*: se a camada é recortada pela área. A ficha de cada camada (o que é, período, escala, unidades, legenda, cuidados de uso) e um mapa exemplo estão em [docs/camadas](docs/camadas/README.md).
 
 | Grupo | Camada | Fonte | Serviço | Licença | App web | Recorte |
 |---|---|---|---|---|---|---|
@@ -348,6 +352,16 @@ Algumas camadas só abrem num dos aplicativos, e a ajuda de cada botão diz quan
 | Água › Recursos hídricos | Captações superficiais (ANA) | ANA, Captações Superficiais, SNIRH | [ArcGIS REST](https://portal1.snirh.gov.br/server/rest/services/dados_abertos/Captacoes_Superficiais/FeatureServer) `0` | dados abertos; licença não declarada no serviço | não (sem CORS) | sim |
 | Água › Recursos hídricos | Pivôs centrais mapeados (ANA) | ANA, Pivôs Mapeados, SNIRH | [ArcGIS REST](https://portal1.snirh.gov.br/server/rest/services/dados_abertos/Pivos_Mapeados/FeatureServer) `0` | dados abertos; licença não declarada no serviço | sim (de uma cópia da ANA) | sim |
 | Água › Recursos hídricos | Municípios atingidos por seca em 2015 (ANA) | ANA, Municípios Atingidos por Eventos de Seca em 2015, SNIRH | [ArcGIS REST](https://portal1.snirh.gov.br/server/rest/services/dados_abertos/Municipios_Atingidos_por_Eventos_de_Seca_em_2015/FeatureServer) `0` | dados abertos; licença não declarada no serviço | não (sem CORS) | sim |
+| Água › Recursos hídricos | Enquadramento dos rios federais em classes (ANA) | ANA, Enquadramento dos Corpos d'Água (rios federais), SNIRH | [ArcGIS REST](https://www.snirh.gov.br/arcgis/rest/services/SNIRH2016/Enquadramento/FeatureServer) `0` | dados abertos; licença não declarada no serviço | sim | sim |
+| Água › Recursos hídricos | Trechos com marco regulatório ou alocação de água (ANA) | ANA, Marcos Regulatórios e Processos de Alocação de Água, SNIRH | [ArcGIS REST](https://www.snirh.gov.br/arcgis/rest/services/SPR/Marco_Regulatorio_Alocacao_de_Agua/MapServer) `0` | dados abertos; licença não declarada no serviço | sim | sim |
+| Água › Recursos hídricos | Comitês de bacia hidrográfica estaduais (ANA) | ANA, Comitês de Bacias Hidrográficas (2021), SNIRH | [ArcGIS REST](https://www.snirh.gov.br/arcgis/rest/services/SPR/Comites_2021/FeatureServer) `1` | dados abertos; licença não declarada no serviço | sim | não |
+| Água › Recursos hídricos | Comitês de bacia hidrográfica interestaduais (ANA) | ANA, Comitês de Bacias Hidrográficas (2021), SNIRH | [ArcGIS REST](https://www.snirh.gov.br/arcgis/rest/services/SPR/Comites_2021/FeatureServer) `0` | dados abertos; licença não declarada no serviço | sim | não |
+| Água › Recursos hídricos | Estações da Rede Nacional de Monitoramento da Qualidade da Água (RNQA, ANA) | ANA, Rede Nacional de Monitoramento da Qualidade da Água (RNQA), SNIRH | [ArcGIS REST](https://www.snirh.gov.br/arcgis/rest/services/SPR/RNQA_2020/FeatureServer) `0` | dados abertos; licença não declarada no serviço | sim | sim |
+| Água › Recursos hídricos | Índice de Qualidade da Água, média do último ano (IQA, ANA) | ANA, Indicadores de Qualidade da Água (IQA), SNIRH | [ArcGIS REST](https://www.snirh.gov.br/arcgis/rest/services/SPR/Indicadores_Qualidade_v31072023/FeatureServer) `16` | dados abertos; licença não declarada no serviço | sim | sim |
+| Água › Recursos hídricos | Estações de tratamento de esgoto (Atlas Esgotos 2020, ANA) | ANA, Atlas Esgotos, Estações de Tratamento de Esgoto (2020), SNIRH | [ArcGIS REST](https://www.snirh.gov.br/arcgis/rest/services/SPR/ETE_2019/FeatureServer) `0` | dados abertos; licença não declarada no serviço | sim | sim |
+| Água › Recursos hídricos | Barragens do Sistema Nacional de Informações sobre Segurança de Barragens (SNISB, ANA) | ANA, Sistema Nacional de Informações sobre Segurança de Barragens (SNISB), SNIRH | [ArcGIS REST](https://www.snirh.gov.br/arcgis/rest/services/IG/SNISB/FeatureServer) `0` | dados abertos; licença não declarada no serviço | sim | sim |
+| Água › Recursos hídricos | Índice de Segurança Hídrica 2035 por ottobacia (ISH, ANA) | ANA, Índice de Segurança Hídrica (ISH), Plano Nacional de Segurança Hídrica, SNIRH | [ArcGIS REST](https://www.snirh.gov.br/arcgis/rest/services/SPR/ISH_Dimens%C3%A3o_Humana/FeatureServer) `0` | dados abertos; licença não declarada no serviço | sim | sim |
+| Água › Recursos hídricos | Poços da Rede Integrada de Monitoramento das Águas Subterrâneas (RIMAS, SGB e ANA) | ANA, Rede Integrada de Monitoramento das Águas Subterrâneas (RIMAS), SNIRH | [ArcGIS REST](https://www.snirh.gov.br/arcgis/rest/services/SPR/Estacoes_RIMAS_2020/FeatureServer) `0` | dados abertos; licença não declarada no serviço | sim | sim |
 | Água › Recursos hídricos | Estresse hídrico de referência (Aqueduct 4.0, WRI) | Kuzma, S., M.F.P. Bierkens, S. Lakshman, T. Luo, L. Saccoccia, E.H. Sutanudjaja e R. Van Beek. 2023. Aqueduct 4.0: Updated decision-relevant global water risk indicators. Technical Note. Washington, DC: World Resources Institute. doi:10.46830/writn.23.00061. Estresse hídrico de referência (bws): retirada de água sobre a oferta renovável, por sub-bacia HydroBASINS de nível 6 e unidade administrativa, pelo serviço Aqueduct Water Risk (Baseline Annual) do ArcGIS Living Atlas (Esri). Campos: bws_raw, a razão; bws_score, de 0 a 5; bws_cat, a categoria (-1 árido e de pouco uso, -9999 sem dado); estresse, a categoria em português | [ArcGIS REST](https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/aqueduct_water_risk/FeatureServer) `1` | CC BY 4.0 (WRI) | sim | sim |
 | Água › Recursos hídricos | Outorgas de uso de recursos hídricos de MG (IGAM) | IDE-Sisema, Outorgas de direito de uso de recursos hídricos de Minas Gerais (IGAM, 01/1989 a 04/2024) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_2103_mg_outorgas_uso_recursos_hidricos_pto` | licença não declarada no serviço | sim | sim |
 | Água › Recursos hídricos | Usos insignificantes de recursos hídricos de MG (IGAM) | IDE-Sisema, Cadastros de uso insignificante de recursos hídricos de Minas Gerais (IGAM, 01/2021 a 03/2025) | [WFS](https://geoserver.meioambiente.mg.gov.br/wfs) `IDE:ide_2103_mg_uso_insignificante_recursos_hidricos_pto` | uso irrestrito (licenceUnrestricted nos metadados da IDE-Sisema) | sim | sim |

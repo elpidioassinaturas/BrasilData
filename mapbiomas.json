@@ -222,7 +222,7 @@
   "tipo": "anual",
   "anos": [
    1985,
-   2024
+   2025
   ],
   "resolucao": "30 m",
   "unidade": "t/ha",
@@ -714,12 +714,12 @@
    [
     13,
     "Franco siltosa",
-    "#abba7c"
+    "#298289"
    ],
    [
     14,
     "Silte",
-    "#298289"
+    "#abba7c"
    ]
   ]
  },
@@ -802,8 +802,8 @@
   "comando": "mapbiomas-solo",
   "id": "subgrupo-textural",
   "nome": "Subgrupo textural",
-  "chave": "soil_textural_subgroup",
-  "legenda": "soil_textural_subgroup_mapbiomas_textural_subgroup",
+  "chave": "soil_textural-subgroup-dv4fbh",
+  "legenda": "textural-subgroup-71a1fff2-826a-40a4-89e9-821daf156010",
   "tipo": "constante",
   "anos": null,
   "resolucao": "30 m",
@@ -843,47 +843,47 @@
   "classes": [
    [
     1,
-    "Fragmentos grossos",
+    "rock-0zhhjl",
     "#707070"
    ],
    [
     2,
-    "Muito argilosa",
+    "very-clay-s8hfqg",
     "#a83800"
    ],
    [
     3,
-    "Argilosa",
+    "clay-e00q9w",
     "#aa8686"
    ],
    [
     4,
-    "Média argilosa",
+    "clay-loam-1vw8ko",
     "#f4a582"
    ],
    [
     5,
-    "Siltosa",
+    "silt-tkowfq",
     "#298289"
    ],
    [
     6,
-    "Média siltosa",
+    "silty-loam-ipux2h",
     "#d7c5a5"
    ],
    [
     7,
-    "Média arenosa",
+    "sand-loam-53pq8b",
     "#f8d488"
    ],
    [
     8,
-    "Arenosa média",
+    "loamy-sand-dn8dzz",
     "#e4b074"
    ],
    [
     9,
-    "Muito arenosa",
+    "sandy-a6hs4h",
     "#fffe73"
    ]
   ]
@@ -2183,7 +2183,7 @@
   "comando": "mapbiomas-perda",
   "id": "acumulada",
   "nome": "Perda de vegetação nativa acumulada",
-  "chave": "desmatamento-copia-12xxov_annual-c5i7xj_accumulated-xir7yf",
+  "chave": "desmatamento-copia-12xxov_accumulated-61fe0o",
   "legenda": "desmatamento-copia-12xxov_annual-c5i7xj_accumulated-xir7yf",
   "tipo": "intervalo",
   "anos": [
@@ -2196,7 +2196,7 @@
   "classes": [
    [
     1,
-    "Perda de Vegetação Nativa acumulado",
+    "Perda de Vegetação Primária acumulada",
     "#a90404"
    ]
   ]
@@ -2405,48 +2405,6 @@
     1,
     "1987",
     "#010079"
-   ]
-  ]
- },
- {
-  "comando": "mapbiomas-perda",
-  "id": "frequencia",
-  "nome": "Frequência da perda de vegetação nativa",
-  "chave": "desmatamento-copia-12xxov_annual-c5i7xj_frequency-oab84y",
-  "legenda": "desmatamento-copia-12xxov_annual-c5i7xj_frequency-oab84y",
-  "tipo": "intervalo",
-  "anos": [
-   1987,
-   2025
-  ],
-  "resolucao": "30 m",
-  "unidade": "vezes",
-  "filtro": null,
-  "classes": [
-   [
-    2,
-    "1 vez",
-    "#faf3cd"
-   ],
-   [
-    3,
-    "2 vezes",
-    "#f9de44"
-   ],
-   [
-    4,
-    "3 vezes",
-    "#b76011"
-   ],
-   [
-    5,
-    "4 vezes",
-    "#600407"
-   ],
-   [
-    6,
-    "5 vezes ou mais",
-    "#040101"
    ]
   ]
  },
@@ -5341,12 +5299,12 @@
   "comando": "mapbiomas-atmosfera",
   "id": "chuva",
   "nome": "Precipitação anual",
-  "chave": "atmosphere_annual_precipitation",
-  "legenda": "atmosphere_annual_precipitation_mapbiomas_annual_precipitation",
+  "chave": "atmosfera-copia-pv0jeu_annual-precipitation-36tqw9",
+  "legenda": "annual-precipitation-rw7fup",
   "tipo": "anual",
   "anos": [
    1985,
-   2024
+   2025
   ],
   "resolucao": "11 km",
   "unidade": "mm",
@@ -5523,12 +5481,12 @@
   "comando": "mapbiomas-atmosfera",
   "id": "chuva-mes",
   "nome": "Precipitação mensal",
-  "chave": "atmosphere_monthly_precipitation",
-  "legenda": "atmosphere_monthly_precipitation_mapbiomas_monthly_precipitation",
+  "chave": "atmosfera-copia-pv0jeu_precipitacao-mensal-8ju3kx",
+  "legenda": "precipitacao-mensal-hk3i79og",
   "tipo": "mensal",
   "anos": [
    1985,
-   2024
+   2026
   ],
   "resolucao": "11 km",
   "unidade": "mm",
@@ -5538,39 +5496,39 @@
    "rotulo": "Mês",
    "opcoes": [
     [
-     "1",
+     "01",
      "Janeiro"
     ],
     [
-     "2",
+     "02",
      "Fevereiro"
     ],
     [
-     "3",
+     "03",
      "Março"
     ],
     [
-     "4",
+     "04",
      "Abril"
     ],
     [
-     "5",
+     "05",
      "Maio"
     ],
     [
-     "6",
+     "06",
      "Junho"
     ],
     [
-     "7",
+     "07",
      "Julho"
     ],
     [
-     "8",
+     "08",
      "Agosto"
     ],
     [
-     "9",
+     "09",
      "Setembro"
     ],
     [
@@ -5586,7 +5544,7 @@
      "Dezembro"
     ]
    ],
-   "padrao": "1"
+   "padrao": "01"
   },
   "classes": [
    [
@@ -5760,12 +5718,12 @@
   "comando": "mapbiomas-atmosfera",
   "id": "chuva-anomalia",
   "nome": "Anomalia mensal de precipitação",
-  "chave": "atmosphere_monthly-precipitation-anomaly-0mq6ai",
-  "legenda": "atmosphere_monthly_precipitation_anomaly_mapbiomas_precipitation_anomaly",
+  "chave": "atmosfera-copia-pv0jeu_anomalia-mensal-de-precipitacao-bvwv1v",
+  "legenda": "anomalia-de-precipitacao-fjvqu0gf",
   "tipo": "mensal",
   "anos": [
    1985,
-   2024
+   2026
   ],
   "resolucao": "11 km",
   "unidade": "mm",
@@ -5775,39 +5733,39 @@
    "rotulo": "Mês",
    "opcoes": [
     [
-     "1",
+     "01",
      "Janeiro"
     ],
     [
-     "2",
+     "02",
      "Fevereiro"
     ],
     [
-     "3",
+     "03",
      "Março"
     ],
     [
-     "4",
+     "04",
      "Abril"
     ],
     [
-     "5",
+     "05",
      "Maio"
     ],
     [
-     "6",
+     "06",
      "Junho"
     ],
     [
-     "7",
+     "07",
      "Julho"
     ],
     [
-     "8",
+     "08",
      "Agosto"
     ],
     [
-     "9",
+     "09",
      "Setembro"
     ],
     [
@@ -5823,7 +5781,7 @@
      "Dezembro"
     ]
    ],
-   "padrao": "1"
+   "padrao": "01"
   },
   "classes": [
    [
@@ -5833,162 +5791,314 @@
    ],
    [
     2,
-    "entre -100 e -85 mm",
+    "entre -100 e -94 mm",
     "#a10000"
    ],
    [
     3,
-    "entre -85 e -70 mm",
+    "entre -94 e -87 mm",
     "#b70000"
    ],
    [
     4,
-    "entre -70 e -59 mm",
+    "entre -87 e -81 mm",
     "#cd0000"
    ],
    [
     5,
-    "entre -59 e -50 mm",
+    "entre -81 e -74 mm",
     "#e20000"
    ],
    [
     6,
-    "entre -50 e -42 mm",
+    "entre -74 e -68 mm",
     "#f80000"
    ],
    [
     7,
-    "entre -42 e -35 mm",
+    "entre -68 e -61 mm",
     "#ff1500"
    ],
    [
     8,
-    "entre -35 e -29 mm",
+    "entre -61 e -55 mm",
     "#ff3400"
    ],
    [
     9,
-    "entre -29 e -24 mm",
+    "entre -55 e -48 mm",
     "#ff5300"
    ],
    [
     10,
-    "entre -24 e -19 mm",
+    "entre -48 e -42 mm",
     "#ff7300"
    ],
    [
     11,
-    "entre -19 e -15 mm",
+    "entre -42 e -35 mm",
     "#ff9200"
    ],
    [
     12,
-    "entre -15 e -11 mm",
+    "entre -35 e -29 mm",
     "#ffab12"
    ],
    [
     13,
-    "entre -11 e -8 mm",
+    "entre -29 e -23 mm",
     "#ffbc42"
    ],
    [
     14,
-    "entre -8 e -5 mm",
+    "entre -23 e -16 mm",
     "#ffcd72"
    ],
    [
     15,
-    "entre -5 e -3 mm",
+    "entre -16 e -10 mm",
     "#ffdea2"
    ],
    [
     16,
-    "entre -3 e -1 mm",
+    "entre -10 e -3 mm",
     "#ffefd2"
    ],
    [
     17,
-    "entre -1 e 1 mm",
+    "entre -3 e 3 mm",
     "#feffff"
    ],
    [
     18,
-    "entre 1 e 4 mm",
+    "entre 3 e 10 mm",
     "#eff7fa"
    ],
    [
     19,
-    "entre 4 e 7 mm",
+    "entre 10 e 16 mm",
     "#dff0f5"
    ],
    [
     20,
-    "entre 7 e 11 mm",
+    "entre 16 e 23 mm",
     "#d0e9f1"
    ],
    [
     21,
-    "entre 11 e 15 mm",
+    "entre 23 e 29 mm",
     "#c0e1ec"
    ],
    [
     22,
-    "entre 15 e 20 mm",
+    "entre 29 e 35 mm",
     "#b1dae7"
    ],
    [
     23,
-    "entre 20 e 25 mm",
+    "entre 35 e 42 mm",
     "#99ceea"
    ],
    [
     24,
-    "entre 25 e 30 mm",
+    "entre 42 e 48 mm",
     "#7ec0ee"
    ],
    [
     25,
-    "entre 30 e 37 mm",
+    "entre 48 e 55 mm",
     "#63b3f3"
    ],
    [
     26,
-    "entre 37 e 44 mm",
+    "entre 55 e 61 mm",
     "#48a5f8"
    ],
    [
     27,
-    "entre 44 e 52 mm",
+    "entre 61 e 68 mm",
     "#2d98fc"
    ],
    [
     28,
-    "entre 52 e 62 mm",
+    "entre 68 e 74 mm",
     "#1c84f5"
    ],
    [
     29,
-    "entre 62 e 74 mm",
+    "entre 74 e 81 mm",
     "#1669e0"
    ],
    [
     30,
-    "entre 74 e 89 mm",
+    "entre 81 e 87 mm",
     "#104eca"
    ],
    [
     31,
-    "entre 89 e 111 mm",
+    "entre 87 e 94 mm",
     "#0b33b4"
    ],
    [
     32,
-    "entre 111 3 150 mm",
+    "entre 94 e 100 mm",
     "#05189e"
    ],
    [
     33,
-    "superior a 150 mm",
+    "maior que 100 mm",
+    "#00008b"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "chuva-anomalia-ano",
+  "nome": "Anomalia anual de precipitação",
+  "chave": "atmosfera-copia-pv0jeu_monthly-precipitation-anomaly-9rbvl6",
+  "legenda": "precipitation-anomaly-a8phy6",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "11 km",
+  "unidade": "mm",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "menor que -1000 mm",
+    "#8b0000"
+   ],
+   [
+    2,
+    "entre -1000 e -920 mm",
+    "#a10000"
+   ],
+   [
+    3,
+    "entre -920 e -840 mm",
+    "#b70000"
+   ],
+   [
+    5,
+    "entre -840 e -760 mm",
+    "#e20000"
+   ],
+   [
+    6,
+    "entre -760 e -680 mm",
+    "#f80000"
+   ],
+   [
+    7,
+    "entre -680 e -600 mm",
+    "#ff1500"
+   ],
+   [
+    8,
+    "entre -600 e -520 mm",
+    "#ff3400"
+   ],
+   [
+    10,
+    "entre -520 e -440 mm",
+    "#ff7300"
+   ],
+   [
+    11,
+    "entre -440 e -360 mm",
+    "#ff9200"
+   ],
+   [
+    12,
+    "entre -360 e -280 mm",
+    "#ffab12"
+   ],
+   [
+    13,
+    "entre -280 e -200 mm",
+    "#ffbc42"
+   ],
+   [
+    15,
+    "entre -200 e -120 mm",
+    "#ffdea2"
+   ],
+   [
+    16,
+    "entre -120 e -40 mm",
+    "#ffefd2"
+   ],
+   [
+    17,
+    "entre -40 e 40 mm",
+    "#feffff"
+   ],
+   [
+    18,
+    "entre 40 e 120 mm",
+    "#eff7fa"
+   ],
+   [
+    19,
+    "entre 120 e 200 mm",
+    "#dff0f5"
+   ],
+   [
+    21,
+    "entre 200 e 280 mm",
+    "#c0e1ec"
+   ],
+   [
+    22,
+    "entre 280 e 360 mm",
+    "#b1dae7"
+   ],
+   [
+    23,
+    "entre 360 e 440 mm",
+    "#99ceea"
+   ],
+   [
+    24,
+    "entre 440 e 520 mm",
+    "#7ec0ee"
+   ],
+   [
+    26,
+    "entre 520 e 600 mm",
+    "#48a5f8"
+   ],
+   [
+    27,
+    "entre 600 e 680 mm",
+    "#2d98fc"
+   ],
+   [
+    28,
+    "entre 680 e 760 mm",
+    "#1c84f5"
+   ],
+   [
+    29,
+    "entre 760 e 840 mm",
+    "#1669e0"
+   ],
+   [
+    31,
+    "entre 840 e 920 mm",
+    "#0b33b4"
+   ],
+   [
+    32,
+    "entre 920 e 1000 mm",
+    "#05189e"
+   ],
+   [
+    33,
+    "maior que 1000 mm",
     "#00008b"
    ]
   ]
@@ -5997,12 +6107,12 @@
   "comando": "mapbiomas-atmosfera",
   "id": "dias-sem-chuva",
   "nome": "Dias sem chuva no ano",
-  "chave": "atmosphere_annual_number_of_days_without_rain",
-  "legenda": "atmosphere_annual_number_of_days_without_rain_mapbiomas_annual_number_of_days_without_rain",
+  "chave": "atmosfera-copia-pv0jeu_annual-number-of-days-without-rain-ti4pvs",
+  "legenda": "annual-number-of-days-without-rain-lsxawv",
   "tipo": "anual",
   "anos": [
    1998,
-   2024
+   2025
   ],
   "resolucao": "11 km",
   "unidade": "dias",
@@ -6179,12 +6289,12 @@
   "comando": "mapbiomas-atmosfera",
   "id": "dias-sem-chuva-mes",
   "nome": "Dias sem chuva no mês",
-  "chave": "atmosphere_monthly_number_of_days_without_rain",
-  "legenda": "atmosphere_monthly_number_of_days_without_rain_mapbiomas_monthly_number_of_days_without_rain",
+  "chave": "atmosfera-copia-pv0jeu_numero-mensal-de-dias-sem-chuva-7pcbny",
+  "legenda": "numero-mensal-de-dias-sem-chuva-vwphbm72",
   "tipo": "mensal",
   "anos": [
-   1985,
-   2024
+   1998,
+   2026
   ],
   "resolucao": "11 km",
   "unidade": "dias",
@@ -6194,39 +6304,39 @@
    "rotulo": "Mês",
    "opcoes": [
     [
-     "1",
+     "01",
      "Janeiro"
     ],
     [
-     "2",
+     "02",
      "Fevereiro"
     ],
     [
-     "3",
+     "03",
      "Março"
     ],
     [
-     "4",
+     "04",
      "Abril"
     ],
     [
-     "5",
+     "05",
      "Maio"
     ],
     [
-     "6",
+     "06",
      "Junho"
     ],
     [
-     "7",
+     "07",
      "Julho"
     ],
     [
-     "8",
+     "08",
      "Agosto"
     ],
     [
-     "9",
+     "09",
      "Setembro"
     ],
     [
@@ -6242,7 +6352,7 @@
      "Dezembro"
     ]
    ],
-   "padrao": "1"
+   "padrao": "01"
   },
   "classes": [
    [
@@ -6411,12 +6521,12 @@
   "comando": "mapbiomas-atmosfera",
   "id": "chuva-persistente",
   "nome": "Dias com chuva persistente no ano",
-  "chave": "atmosphere_annual_number_of_days_with_persistent_rain",
-  "legenda": "atmosphere_annual_number_of_days_with_persistent_rain_mapbiomas_annual_number_of_days_with_persistent_rain",
+  "chave": "atmosfera-copia-pv0jeu_annual-number-of-days-with-persistent-rain-g9ry12",
+  "legenda": "numero-anual-de-dias-com-chuva-persistente-p676e3",
   "tipo": "anual",
   "anos": [
-   1985,
-   2024
+   1998,
+   2025
   ],
   "resolucao": "11 km",
   "unidade": "dias",
@@ -6424,57 +6534,167 @@
   "classes": [
    [
     1,
-    "menos de 2 dias",
+    "0 dias de chuva",
     "#f0f921"
    ],
    [
     2,
-    "entre 3 e 5 dias",
-    "#f9dd25"
+    "1 dias de chuva",
+    "#f5eb27"
    ],
    [
     3,
-    "entre 6 e 8 dias",
-    "#fdab33"
+    "2 dias de chuva",
+    "#f9dd25"
    ],
    [
     4,
-    "entre 9 e 11 dias",
-    "#f48948"
+    "3 dias de chuva",
+    "#fcd025"
    ],
    [
     5,
-    "entre 12 e 14 dias",
-    "#df6263"
+    "4 dias de chuva",
+    "#fdc328"
    ],
    [
     6,
-    "entre 15 e 17 dias",
-    "#cb4679"
+    "5 dias de chuva",
+    "#feb72d"
    ],
    [
     7,
-    "entre 18 e 20 dias",
-    "#b22b8f"
+    "6 dias de chuva",
+    "#fdab33"
    ],
    [
     8,
-    "entre 21 e 23 dias",
-    "#9410a2"
+    "7 dias de chuva",
+    "#fb9f3a"
    ],
    [
     9,
-    "entre 24 e 26 dias",
-    "#7100a8"
+    "8 dias de chuva",
+    "#f89441"
    ],
    [
     10,
-    "entre 27 e 29 dias",
-    "#4b03a1"
+    "9 dias de chuva",
+    "#f48948"
    ],
    [
     11,
-    "maior que 30 dias",
+    "10 dias de chuva",
+    "#f07f4f"
+   ],
+   [
+    12,
+    "11 dias de chuva",
+    "#eb7556"
+   ],
+   [
+    13,
+    "12 dias de chuva",
+    "#e56b5d"
+   ],
+   [
+    14,
+    "13 dias de chuva",
+    "#df6263"
+   ],
+   [
+    15,
+    "14 dias de chuva",
+    "#d9586a"
+   ],
+   [
+    16,
+    "15 dias de chuva",
+    "#d24f71"
+   ],
+   [
+    17,
+    "16 dias de chuva",
+    "#cb4679"
+   ],
+   [
+    18,
+    "17 dias de chuva",
+    "#c33d80"
+   ],
+   [
+    19,
+    "18 dias de chuva",
+    "#bb3488"
+   ],
+   [
+    20,
+    "19 dias de chuva",
+    "#b22b8f"
+   ],
+   [
+    21,
+    "20 dias de chuva",
+    "#a82296"
+   ],
+   [
+    22,
+    "21 dias de chuva",
+    "#9e199d"
+   ],
+   [
+    23,
+    "22 dias de chuva",
+    "#9410a2"
+   ],
+   [
+    24,
+    "23 dias de chuva",
+    "#8808a6"
+   ],
+   [
+    25,
+    "24 dias de chuva",
+    "#7d03a8"
+   ],
+   [
+    26,
+    "25 dias de chuva",
+    "#7100a8"
+   ],
+   [
+    27,
+    "26 dias de chuva",
+    "#6400a7"
+   ],
+   [
+    28,
+    "27 dias de chuva",
+    "#5801a4"
+   ],
+   [
+    29,
+    "28 dias de chuva",
+    "#4b03a1"
+   ],
+   [
+    30,
+    "29–29 dias de chuva",
+    "#3e049c"
+   ],
+   [
+    31,
+    "29–60 dias de chuva",
+    "#2f0596"
+   ],
+   [
+    32,
+    "60–90 dias de chuva",
+    "#20068f"
+   ],
+   [
+    33,
+    "90–366 dias de chuva",
     "#0d0887"
    ]
   ]
@@ -6483,12 +6703,12 @@
   "comando": "mapbiomas-atmosfera",
   "id": "chuva-persistente-mes",
   "nome": "Dias com chuva persistente no mês",
-  "chave": "atmosphere_monthly_number_of_days_with_persistent_rain",
-  "legenda": "atmosphere_monthly_number_of_days_with_persistent_rain_mapbiomas_monthly_number_of_days_with_persistent_rain",
+  "chave": "atmosfera-copia-pv0jeu_numero-mensal-de-dias-com-chuva-persistente-j2a494",
+  "legenda": "numero-mensal-de-dias-com-chuva-persistente-x8263mg3",
   "tipo": "mensal",
   "anos": [
-   1985,
-   2024
+   1998,
+   2026
   ],
   "resolucao": "11 km",
   "unidade": "dias",
@@ -6498,39 +6718,39 @@
    "rotulo": "Mês",
    "opcoes": [
     [
-     "1",
+     "01",
      "Janeiro"
     ],
     [
-     "2",
+     "02",
      "Fevereiro"
     ],
     [
-     "3",
+     "03",
      "Março"
     ],
     [
-     "4",
+     "04",
      "Abril"
     ],
     [
-     "5",
+     "05",
      "Maio"
     ],
     [
-     "6",
+     "06",
      "Junho"
     ],
     [
-     "7",
+     "07",
      "Julho"
     ],
     [
-     "8",
+     "08",
      "Agosto"
     ],
     [
-     "9",
+     "09",
      "Setembro"
     ],
     [
@@ -6546,181 +6766,181 @@
      "Dezembro"
     ]
    ],
-   "padrao": "1"
+   "padrao": "01"
   },
   "classes": [
    [
     1,
-    "0 dias de chuva persistente",
-    "#f0f921"
+    "0 dias",
+    "#f2d43c"
    ],
    [
     2,
-    "1 dia de chuva persistente",
-    "#f5eb27"
+    "1 dia",
+    "#f1dd67"
    ],
    [
     3,
-    "2 dias de chuva persistente",
-    "#f9dd25"
+    "2 dias",
+    "#efe58c"
    ],
    [
     4,
-    "3 dias de chuva persistente",
-    "#fcd025"
+    "3 dias",
+    "#e8e494"
    ],
    [
     5,
-    "4 dias de chuva persistente",
-    "#fdc229"
+    "4 dias",
+    "#e1e29c"
    ],
    [
     6,
-    "5 dias de chuva persistente",
-    "#fdb52e"
+    "5 dias",
+    "#dae1a3"
    ],
    [
     7,
-    "6 dias de chuva persistente",
-    "#fca934"
+    "6 dias",
+    "#d2dfab"
    ],
    [
     8,
-    "7 dias de chuva persistente",
-    "#fa9e3b"
+    "7 dias",
+    "#cbddb3"
    ],
    [
     9,
-    "8 dias de chuva persistente",
-    "#f79143"
+    "8 dias",
+    "#c4dcba"
    ],
    [
     10,
-    "9 dias de chuva persistente",
-    "#f3874a"
+    "9 dias",
+    "#bddac1"
    ],
    [
     11,
-    "10 dias de chuva persistente",
-    "#ef7c51"
+    "10 dias",
+    "#b6d9c9"
    ],
    [
     12,
-    "11 dias de chuva persistente",
-    "#e97257"
+    "11 dias",
+    "#afd7d0"
    ],
    [
     13,
-    "12 dias de chuva persistente",
-    "#e3685f"
+    "12 dias",
+    "#a7d5d8"
    ],
    [
     14,
-    "13 dias de chuva persistente",
-    "#dd5e66"
+    "13 dias",
+    "#a0d4e0"
    ],
    [
     15,
-    "14 dias de chuva persistente",
-    "#d6556d"
+    "14 dias",
+    "#99d2e7"
    ],
    [
     16,
-    "15 dias de chuva persistente",
-    "#cf4c74"
+    "15 dias",
+    "#92d0ef"
    ],
    [
     17,
-    "16 dias de chuva persistente",
-    "#c7427c"
+    "16 dias",
+    "#8acff7"
    ],
    [
     18,
-    "17 dias de chuva persistente",
-    "#bf3984"
+    "17 dias",
+    "#84caf9"
    ],
    [
     19,
-    "18 dias de chuva persistente",
-    "#b6308b"
+    "18 dias",
+    "#7fc4f7"
    ],
    [
     20,
-    "19 dias de chuva persistente",
-    "#ad2793"
+    "19 dias",
+    "#7bbdf6"
    ],
    [
     21,
-    "20 dias de chuva persistente",
-    "#a21d9a"
+    "20 dias",
+    "#76b5f4"
    ],
    [
     22,
-    "21 dias de chuva persistente",
-    "#9814a0"
+    "21 dias",
+    "#71aef2"
    ],
    [
     23,
-    "22 dias de chuva persistente",
-    "#8d0ba5"
+    "22 dias",
+    "#6ca7f1"
    ],
    [
     24,
-    "23 dias de chuva persistente",
-    "#8104a7"
+    "23 dias",
+    "#67a1ef"
    ],
    [
     25,
-    "24 dias de chuva persistente",
-    "#7401a8"
+    "24 dias",
+    "#639aed"
    ],
    [
     26,
-    "25 dias de chuva persistente",
-    "#6700a8"
+    "25 dias",
+    "#5e93eb"
    ],
    [
     27,
-    "26 dias de chuva persistente",
-    "#5b01a5"
+    "26 dias",
+    "#598ce9"
    ],
    [
     28,
-    "27 dias de chuva persistente",
-    "#4e02a2"
+    "27 dias",
+    "#5585e8"
    ],
    [
     29,
-    "28 dias de chuva persistente",
-    "#3f049c"
+    "28 dias",
+    "#507ee6"
    ],
    [
     30,
-    "29 dias de chuva persistente",
-    "#310597"
+    "29 dias",
+    "#4b77e4"
    ],
    [
     31,
-    "30 dias de chuva persistente",
-    "#220690"
+    "30 dias",
+    "#4670e3"
    ],
    [
     32,
-    "31 dias de chuva persistente",
-    "#0d0887"
+    "31 dias",
+    "#4169e1"
    ]
   ]
  },
  {
   "comando": "mapbiomas-atmosfera",
   "id": "temperatura",
-  "nome": "Temperatura média anual do ar",
-  "chave": "atmosphere_annual_mean_air_temperature",
-  "legenda": "atmosphere_annual_mean_air_temperature_mapbiomas_annual_mean_air_temperature",
+  "nome": "Temperatura média anual",
+  "chave": "atmosfera-copia-pv0jeu_annual-mean-surface-temperature-7fvurb",
+  "legenda": "annual-land-surface-temperature-4y02oq",
   "tipo": "anual",
   "anos": [
    1985,
-   2024
+   2025
   ],
   "resolucao": "11 km",
   "unidade": "°C",
@@ -6728,181 +6948,181 @@
   "classes": [
    [
     1,
-    "entre 12.0 e 18.2 °C",
-    "#313695"
+    "entre 12.0 e 18.4 °C",
+    "#30123b"
    ],
    [
     2,
-    "entre 18.2 e 19.5 °C",
-    "#374a9f"
+    "entre 18.4 e 19.8 °C",
+    "#392a73"
    ],
    [
     3,
-    "entre 19.5 e 20.7 °C",
-    "#3e5ea8"
+    "entre 19.8 e 21.1 °C",
+    "#4040a2"
    ],
    [
     4,
-    "entre 20.7 e 21.7 °C",
-    "#4471b2"
+    "entre 21.1 e 22.3 °C",
+    "#4456c7"
    ],
    [
     5,
-    "entre 21.7 e 22.5 °C",
-    "#5183bb"
+    "entre 22.3 e 23.1 °C",
+    "#466be3"
    ],
    [
     6,
-    "entre 22.5 e 23.0 °C",
-    "#6095c4"
+    "entre 23.1 e 23.7 °C",
+    "#4680f6"
    ],
    [
     7,
-    "entre 23.0 e 23.5 °C",
-    "#6ea6ce"
+    "entre 23.7 e 24.1 °C",
+    "#4294ff"
    ],
    [
     8,
-    "entre 23.5 e 23.9 °C",
-    "#7fb6d6"
+    "entre 24.1 e 24.4 °C",
+    "#37a8fa"
    ],
    [
     9,
-    "entre 23.9 e 24.2 °C",
-    "#90c3dd"
+    "entre 24.4 e 24.6 °C",
+    "#28bceb"
    ],
    [
     10,
-    "entre 24.2 e 24.4 °C",
-    "#a1d1e5"
+    "entre 24.6 e 24.8 °C",
+    "#1ccdd8"
    ],
    [
     11,
-    "entre 24.4 e 24.6 °C",
-    "#b2ddeb"
+    "entre 24.8 e 24.9 °C",
+    "#18ddc2"
    ],
    [
     12,
-    "entre 24.6 e 24.8 °C",
-    "#c3e5f0"
+    "entre 24.9 e 25.0 °C",
+    "#1fe9af"
    ],
    [
     13,
-    "entre 24.8 e 24.9 °C",
-    "#d4edf4"
+    "entre 25.0 e 25.1 °C",
+    "#32f298"
    ],
    [
     14,
-    "entre 24.9 e 25.0 °C",
-    "#e2f4f4"
+    "entre 25.1 e 25.2 °C",
+    "#4ef97d"
    ],
    [
     15,
-    "entre 25.0 e 25.1 °C",
-    "#ecf8e2"
+    "entre 25.2 e 25.3 °C",
+    "#6dfe62"
    ],
    [
     16,
-    "entre 25.1 e 25.2 °C",
-    "#f6fbd0"
+    "entre 25.3 e 25.4 °C",
+    "#8bff4b"
    ],
    [
     17,
-    "entre 25.2 e 25.3 °C",
-    "#fffebe"
+    "entre 25.4 e 25.5 °C",
+    "#a4fc3c"
    ],
    [
     18,
-    "entre 25.3 e 25.4 °C",
-    "#fff5af"
+    "entre 25.5 e 25.6 °C",
+    "#b9f635"
    ],
    [
     19,
-    "entre 25.4 e 25.5 °C",
-    "#feeba1"
+    "entre 25.6 e 25.7 °C",
+    "#cdec34"
    ],
    [
     20,
-    "entre 25.5 e 25.6 °C",
-    "#fee192"
+    "entre 25.7 e 25.9 °C",
+    "#dfdf37"
    ],
    [
     21,
-    "entre 25.6 e 25.7 °C",
-    "#fed283"
+    "entre 25.9 e 26.0 °C",
+    "#eecf3a"
    ],
    [
     22,
-    "entre 25.7 e 25.8 °C",
-    "#fdc374"
+    "entre 26.0 e 26.1 °C",
+    "#f8be39"
    ],
    [
     23,
-    "entre 25.8 e 25.9 °C",
-    "#fdb366"
+    "entre 26.1 e 26.2 °C",
+    "#fdac34"
    ],
    [
     24,
-    "entre 25.9 e 26.0 °C",
-    "#fba05b"
+    "entre 26.2 e 26.4 °C",
+    "#fe962b"
    ],
    [
     25,
-    "entre 26.0 e 26.1 °C",
-    "#f88c51"
+    "entre 26.4 e 26.6 °C",
+    "#fb7e21"
    ],
    [
     26,
-    "entre 26.1 e 26.2 °C",
-    "#f57748"
+    "entre 26.6 e 26.8 °C",
+    "#f46617"
    ],
    [
     27,
-    "entre 26.2 e 26.3 °C",
-    "#ef633f"
+    "entre 26.8 e 27.0 °C",
+    "#eb500e"
    ],
    [
     28,
-    "entre 26.3 e 26.5 °C",
-    "#e65036"
+    "entre 27.0 e 27.2 °C",
+    "#df3f08"
    ],
    [
     29,
-    "entre 26.5 e 26.6 °C",
-    "#dd3d2d"
+    "entre 27.2 e 27.5 °C",
+    "#d02f05"
    ],
    [
     30,
-    "entre 26.6 e 26.8 °C",
-    "#d22b27"
+    "entre 27.5 e 27.9 °C",
+    "#be2102"
    ],
    [
     31,
-    "entre 26.8 e 27.1 °C",
-    "#c21c27"
+    "entre 27.9 e 28.4 °C",
+    "#a91601"
    ],
    [
     32,
-    "entre 27.1 e 27.5 °C",
-    "#b30d26"
+    "entre 28.4 e 29.2 °C",
+    "#920b01"
    ],
    [
     33,
-    "entre 27.5 e 31.0 °C",
-    "#a50026"
+    "entre 29.2 e 34.0 °C",
+    "#7a0403"
    ]
   ]
  },
  {
   "comando": "mapbiomas-atmosfera",
   "id": "temperatura-mes",
-  "nome": "Temperatura média mensal do ar",
-  "chave": "atmosphere_monthly_mean_air_temperature",
-  "legenda": "atmosphere_monthly_mean_air_temperature_mapbiomas_monthly_mean_air_temperature",
+  "nome": "Temperatura média mensal",
+  "chave": "atmosfera-copia-pv0jeu_temperatura-media-mensal-9y243y",
+  "legenda": "temperatura-media-mensal-do-ar-c-7hoqgm7q",
   "tipo": "mensal",
   "anos": [
    1985,
-   2024
+   2026
   ],
   "resolucao": "11 km",
   "unidade": "°C",
@@ -6912,39 +7132,39 @@
    "rotulo": "Mês",
    "opcoes": [
     [
-     "1",
+     "01",
      "Janeiro"
     ],
     [
-     "2",
+     "02",
      "Fevereiro"
     ],
     [
-     "3",
+     "03",
      "Março"
     ],
     [
-     "4",
+     "04",
      "Abril"
     ],
     [
-     "5",
+     "05",
      "Maio"
     ],
     [
-     "6",
+     "06",
      "Junho"
     ],
     [
-     "7",
+     "07",
      "Julho"
     ],
     [
-     "8",
+     "08",
      "Agosto"
     ],
     [
-     "9",
+     "09",
      "Setembro"
     ],
     [
@@ -6960,173 +7180,168 @@
      "Dezembro"
     ]
    ],
-   "padrao": "1"
+   "padrao": "01"
   },
   "classes": [
    [
     1,
-    "entre 6.0 e 17.0 °C",
-    "#313695"
+    "entre 17.0 e 19.6 °C",
+    "#392a73"
    ],
    [
     2,
-    "entre 17.0 e 19.4 °C",
-    "#374a9f"
+    "entre 19.6 e 21.1 °C",
+    "#4040a2"
    ],
    [
     3,
-    "entre 19.4 e 20.7 °C",
-    "#3e5ea8"
+    "entre 21.1 e 22.2 °C",
+    "#4456c7"
    ],
    [
     4,
-    "entre 20.7 e 21.6 °C",
-    "#4471b2"
+    "entre 22.2 e 22.9 °C",
+    "#466be3"
    ],
    [
     5,
-    "entre 21.6 e 22.4 °C",
-    "#5183bb"
+    "entre 22.9 e 23.5 °C",
+    "#4680f6"
    ],
    [
     6,
-    "entre 22.4 e 23.0 °C",
-    "#6095c4"
+    "entre 23.5 e 23.8 °C",
+    "#4294ff"
    ],
    [
     7,
-    "entre 23.0 e 23.4 °C",
-    "#6ea6ce"
+    "entre 23.8 e 24.1 °C",
+    "#37a8fa"
    ],
    [
     8,
-    "entre 23.4 e 23.7 °C",
-    "#7fb6d6"
+    "entre 24.1 e 24.3 °C",
+    "#28bceb"
    ],
    [
     9,
-    "entre 23.7 e 24.0 °C",
-    "#90c3dd"
+    "entre 24.3 e 24.5 °C",
+    "#1ccdd8"
    ],
    [
     10,
-    "entre 24.0 e 24.2 °C",
-    "#a1d1e5"
+    "entre 24.5 e 24.7 °C",
+    "#18ddc2"
    ],
    [
     11,
-    "entre 24.2 e 24.4 °C",
-    "#b2ddeb"
+    "entre 24.7 e 24.8 °C",
+    "#1fe9af"
    ],
    [
     12,
-    "entre 24.4 e 24.5 °C",
-    "#c3e5f0"
+    "entre 24.8 e 24.9 °C",
+    "#32f298"
    ],
    [
     13,
-    "entre 24.5 e 24.7 °C",
-    "#d4edf4"
+    "entre 24.9 e 25.1 °C",
+    "#4ef97d"
    ],
    [
     14,
-    "entre 24.7 e 24.8 °C",
-    "#e2f4f4"
+    "entre 25.1 e 25.2 °C",
+    "#6dfe62"
    ],
    [
     15,
-    "entre 24.8 e 24.9 °C",
-    "#ecf8e2"
+    "entre 25.2 e 25.3 °C",
+    "#8bff4b"
    ],
    [
     16,
-    "entre 24.9 e 25.0 °C",
-    "#f6fbd0"
+    "entre 25.3 e 25.4 °C",
+    "#a4fc3c"
    ],
    [
     17,
-    "entre 25.0 e 25.2 °C",
-    "#fffebe"
+    "entre 25.4 e 25.6 °C",
+    "#b9f635"
    ],
    [
     18,
-    "entre 25.2 e 25.3 °C",
-    "#fff5af"
+    "entre 25.6 e 25.7 °C",
+    "#cdec34"
    ],
    [
     19,
-    "entre 25.3 e 25.4 °C",
-    "#feeba1"
+    "entre 25.7 e 25.8 °C",
+    "#dfdf37"
    ],
    [
     20,
-    "entre 25.4 e 25.5 °C",
-    "#fee192"
+    "entre 25.8 e 26.0 °C",
+    "#eecf3a"
    ],
    [
     21,
-    "entre 25.5 e 25.6 °C",
-    "#fed283"
+    "entre 26.0 e 26.1 °C",
+    "#f8be39"
    ],
    [
     22,
-    "entre 25.6 e 25.8 °C",
-    "#fdc374"
+    "entre 26.1 e 26.3 °C",
+    "#fdac34"
    ],
    [
     23,
-    "entre 25.8 e 25.9 °C",
-    "#fdb366"
+    "entre 26.3 e 26.5 °C",
+    "#fe962b"
    ],
    [
     24,
-    "entre 25.9 e 26.1 °C",
-    "#fba05b"
+    "entre 26.5 e 26.8 °C",
+    "#fb7e21"
    ],
    [
     25,
-    "entre 26.1 e 26.2 °C",
-    "#f88c51"
+    "entre 26.8 e 27.0 °C",
+    "#f46617"
    ],
    [
     26,
-    "entre 26.2 e 26.4 °C",
-    "#f57748"
+    "entre 27.0 e 27.3 °C",
+    "#eb500e"
    ],
    [
     27,
-    "entre 26.4 e 26.7 °C",
-    "#ef633f"
+    "entre 27.3 y 27.7 °C",
+    "#df3f08"
    ],
    [
     28,
-    "entre 26.7 e 26.9 °C",
-    "#e65036"
+    "entre 27.7 e 28.2 °C",
+    "#d02f05"
    ],
    [
     29,
-    "entre 26.9 e 27.2 °C",
-    "#dd3d2d"
+    "entre 28.2 e 28.7 °C",
+    "#be2102"
    ],
    [
     30,
-    "entre 27.2 e 27.6 °C",
-    "#d22b27"
+    "entre 28.7 e 29.5 °C",
+    "#a91601"
    ],
    [
     31,
-    "entre 27.6 e 28.1 °C",
-    "#c21c27"
+    "entre 29.5 e 30.7 °C",
+    "#920b01"
    ],
    [
     32,
-    "entre 28.1 e 28.8 °C",
-    "#b30d26"
-   ],
-   [
-    33,
-    "entre 28.8 e 34.0 °C",
-    "#a50026"
+    "entre 30.7 e 39.0 °C",
+    "#7a0403"
    ]
   ]
  },
@@ -7134,12 +7349,12 @@
   "comando": "mapbiomas-atmosfera",
   "id": "minima",
   "nome": "Temperatura mínima anual do ar",
-  "chave": "atmosphere_annual_minimum_air_temperature",
-  "legenda": "atmosphere_annual_minimum_air_temperature_mapbiomas_annual_minimum_air_temperature",
+  "chave": "atmosfera-copia-pv0jeu_temperatura-minima-anual-do-ar-22jn2v",
+  "legenda": "temperatura-minima-anual-do-ar-c-vn92onni",
   "tipo": "anual",
   "anos": [
    1985,
-   2024
+   2025
   ],
   "resolucao": "11 km",
   "unidade": "°C",
@@ -7316,12 +7531,12 @@
   "comando": "mapbiomas-atmosfera",
   "id": "minima-mes",
   "nome": "Temperatura mínima mensal do ar",
-  "chave": "atmosphere_monthly_minimum_air_temperature",
-  "legenda": "atmosphere_monthly_minimum_air_temperature_mapbiomas_monthly_minimum_air_temperature",
+  "chave": "atmosfera-copia-pv0jeu_temperatura-minima-mensal-do-ar-h0b18w",
+  "legenda": "temperatura-minima-mensal-do-ar-c-i7oal8uw",
   "tipo": "mensal",
   "anos": [
    1985,
-   2024
+   2026
   ],
   "resolucao": "11 km",
   "unidade": "°C",
@@ -7331,39 +7546,39 @@
    "rotulo": "Mês",
    "opcoes": [
     [
-     "1",
+     "01",
      "Janeiro"
     ],
     [
-     "2",
+     "02",
      "Fevereiro"
     ],
     [
-     "3",
+     "03",
      "Março"
     ],
     [
-     "4",
+     "04",
      "Abril"
     ],
     [
-     "5",
+     "05",
      "Maio"
     ],
     [
-     "6",
+     "06",
      "Junho"
     ],
     [
-     "7",
+     "07",
      "Julho"
     ],
     [
-     "8",
+     "08",
      "Agosto"
     ],
     [
-     "9",
+     "09",
      "Setembro"
     ],
     [
@@ -7379,7 +7594,7 @@
      "Dezembro"
     ]
    ],
-   "padrao": "1"
+   "padrao": "01"
   },
   "classes": [
    [
@@ -7553,179 +7768,179 @@
   "comando": "mapbiomas-atmosfera",
   "id": "maxima",
   "nome": "Temperatura máxima anual do ar",
-  "chave": "atmosphere_annual_maximum_air_temperature",
-  "legenda": "atmosphere_annual_maximum_air_temperature_mapbiomas_annual_maximum_air_temperature",
+  "chave": "atmosfera-copia-pv0jeu_temperatura-maxima-anual-do-ar-eqvo0d",
+  "legenda": "temperatura-maxima-anual-do-ar-c-9s7jic4v",
   "tipo": "anual",
   "anos": [
    1985,
-   2024
+   2025
   ],
   "resolucao": "11 km",
   "unidade": "°C",
   "filtro": null,
   "classes": [
    [
-    40,
+    1,
     "entre 22.0 e 27.9 °C",
     "#313695"
    ],
    [
-    1,
+    2,
     "entre 27.9 e 29.0 °C",
     "#374a9f"
    ],
    [
-    2,
+    3,
     "entre 29.0 e 29.7 °C",
     "#3e5ea8"
    ],
    [
-    3,
+    4,
     "entre 29.7 e 30.2 °C",
     "#4471b2"
    ],
    [
-    4,
+    5,
     "entre 30.2 e 30.6 °C",
     "#5183bb"
    ],
    [
-    5,
+    6,
     "entre 30.6 e 30.9 °C",
     "#6095c4"
    ],
    [
-    6,
+    7,
     "entre 30.9 e 31.1 °C",
     "#6ea6ce"
    ],
    [
-    7,
+    8,
     "entre 31.1 e 31.3 °C",
     "#7fb6d6"
    ],
    [
-    8,
+    9,
     "entre 31.3 e 31.5 °C",
     "#90c3dd"
    ],
    [
-    9,
+    10,
     "entre 31.5 e 31.6 °C",
     "#a1d1e5"
    ],
    [
-    10,
+    11,
     "entre 31.6 e 31.7 °C",
     "#b2ddeb"
    ],
    [
-    11,
+    12,
     "entre 31.7 e 31.8 °C",
     "#c3e5f0"
    ],
    [
-    12,
+    13,
     "entre 31.8 e 31.9 °C",
     "#d4edf4"
    ],
    [
-    13,
+    14,
     "entre 31.9 e 32.1 °C",
     "#e2f4f4"
    ],
    [
-    14,
+    15,
     "entre 32.1 e 32.2 °C",
     "#ecf8e2"
    ],
    [
-    15,
+    16,
     "entre 32.2 e 32.3 °C",
     "#f6fbd0"
    ],
    [
-    16,
+    17,
     "entre 32.3 e 32.4 °C",
     "#fffebe"
    ],
    [
-    17,
+    18,
     "entre 32.4 e 32.5 °C",
     "#fff5af"
    ],
    [
-    18,
+    19,
     "entre 32.5 e 32.6 °C",
     "#feeba1"
    ],
    [
-    19,
+    20,
     "entre 32.6 e 32.7 °C",
     "#fee192"
    ],
    [
-    20,
+    21,
     "entre 32.7 e 32.8 °C",
     "#fed283"
    ],
    [
-    21,
+    22,
     "entre 32.8 e 32.9 °C",
     "#fdc374"
    ],
    [
-    22,
+    23,
     "entre 32.9 e 33.1 °C",
     "#fdb366"
    ],
    [
-    23,
+    24,
     "entre 33.1 e 33.2 °C",
     "#fba05b"
    ],
    [
-    24,
+    25,
     "entre 33.2 e 33.3 °C",
     "#f88c51"
    ],
    [
-    25,
+    26,
     "entre 33.3 e 33.5 °C",
     "#f57748"
    ],
    [
-    26,
+    27,
     "entre 33.5 e 33.6 °C",
     "#ef633f"
    ],
    [
-    27,
+    28,
     "entre 33.6 e 33.8 °C",
     "#e65036"
    ],
    [
-    28,
+    29,
     "entre 33.8 e 34.0 °C",
     "#dd3d2d"
    ],
    [
-    29,
+    30,
     "entre 34.0 e 34.3 °C",
     "#d22b27"
    ],
    [
-    30,
+    31,
     "entre 34.3 e 34.6 °C",
     "#c21c27"
    ],
    [
-    31,
+    32,
     "entre 34.6 e 35.1 °C",
     "#b30d26"
    ],
    [
-    32,
+    33,
     "entre 35.1 e 39.0 °C",
     "#a50026"
    ]
@@ -7735,12 +7950,12 @@
   "comando": "mapbiomas-atmosfera",
   "id": "maxima-mes",
   "nome": "Temperatura máxima mensal do ar",
-  "chave": "atmosphere_monthly_maximum_air_temperature",
-  "legenda": "atmosphere_monthly_maximum_air_temperature_mapbiomas_monthly_maximum_air_temperature",
+  "chave": "atmosfera-copia-pv0jeu_temperatura-maxima-mensal-do-ar-w6bexv",
+  "legenda": "temperatura-maxima-mensal-do-ar-c-f9b34f0d-6182-49c1-8df7-dcdc2aa983c8",
   "tipo": "mensal",
   "anos": [
    1985,
-   2024
+   2026
   ],
   "resolucao": "11 km",
   "unidade": "°C",
@@ -7750,39 +7965,39 @@
    "rotulo": "Mês",
    "opcoes": [
     [
-     "1",
+     "01",
      "Janeiro"
     ],
     [
-     "2",
+     "02",
      "Fevereiro"
     ],
     [
-     "3",
+     "03",
      "Março"
     ],
     [
-     "4",
+     "04",
      "Abril"
     ],
     [
-     "5",
+     "05",
      "Maio"
     ],
     [
-     "6",
+     "06",
      "Junho"
     ],
     [
-     "7",
+     "07",
      "Julho"
     ],
     [
-     "8",
+     "08",
      "Agosto"
     ],
     [
-     "9",
+     "09",
      "Setembro"
     ],
     [
@@ -7798,7 +8013,7 @@
      "Dezembro"
     ]
    ],
-   "padrao": "1"
+   "padrao": "01"
   },
   "classes": [
    [
@@ -7963,422 +8178,120 @@
    ],
    [
     33,
-    "entre 37.3 e 49.0 °C",
+    "entre 37.3 e 52 °C",
     "#a50026"
    ]
   ]
  },
  {
   "comando": "mapbiomas-atmosfera",
-  "id": "superficie",
-  "nome": "Temperatura média anual da superfície",
-  "chave": "atmosphere_annual_mean_surface_temperature",
-  "legenda": "atmosphere_annual_mean_surface_temperature_mapbiomas_annual_land_surface_temperature",
+  "id": "anomalia",
+  "nome": "Anomalia anual de temperatura do ar",
+  "chave": "atmosfera-copia-pv0jeu_anomalia-anual-de-temperatura-do-ar-7q0ra5",
+  "legenda": "anomalia-de-temperatura-c-5ffwt9ba",
   "tipo": "anual",
   "anos": [
    1985,
-   2024
+   2025
   ],
   "resolucao": "11 km",
   "unidade": "°C",
   "filtro": null,
   "classes": [
    [
-    1,
-    "entre 13.0 e 18.4 °C",
-    "#30123b"
-   ],
-   [
-    2,
-    "entre 18.4 e 19.8 °C",
-    "#392a73"
-   ],
-   [
-    3,
-    "entre 19.8 e 21.1 °C",
-    "#4040a2"
-   ],
-   [
-    4,
-    "entre 21.1 e 22.3 °C",
-    "#4456c7"
-   ],
-   [
-    5,
-    "entre 22.3 e 23.1 °C",
-    "#466be3"
-   ],
-   [
-    6,
-    "entre 23.1 e 23.7 °C",
-    "#4680f6"
-   ],
-   [
-    7,
-    "entre 23.7 e 24.1 °C",
-    "#4294ff"
-   ],
-   [
     8,
-    "entre 24.1 e 24.4 °C",
-    "#37a8fa"
+    "entre -2.6 e -2.3 °C",
+    "#0000e6"
    ],
    [
     9,
-    "entre 24.4 e 24.6 °C",
-    "#28bceb"
+    "entre -2.3 e -2.0 °C",
+    "#0000fd"
    ],
    [
     10,
-    "entre 24.6 e 24.8 °C",
-    "#1ccdd8"
+    "entre -2.0 e -1.8 °C",
+    "#1d1dff"
    ],
    [
     11,
-    "entre 24.8 e 24.9 °C",
-    "#18ddc2"
+    "entre -1.8 e -1.5 °C",
+    "#3d3dff"
    ],
    [
     12,
-    "entre 24.9 e 25.0 °C",
-    "#1fe9af"
+    "entre -1.5 e -1.2 °C",
+    "#5d5dff"
    ],
    [
     13,
-    "entre 25.0 e 25.1 °C",
-    "#32f298"
+    "entre -1.2 e -1.0 °C",
+    "#7d7dff"
    ],
    [
     14,
-    "entre 25.1 e 25.2 °C",
-    "#4ef97d"
+    "entre -1.0 e -0.7 °C",
+    "#9d9dff"
    ],
    [
     15,
-    "entre 25.2 e 25.3 °C",
-    "#6dfe62"
+    "entre -0.7 e -0.4 °C",
+    "#bdbdff"
    ],
    [
     16,
-    "entre 25.3 e 25.4 °C",
-    "#8bff4b"
+    "entre -0.4 e -0.1 °C",
+    "#ddddff"
    ],
    [
     17,
-    "entre 25.4 e 25.5 °C",
-    "#a4fc3c"
+    "entre -0.1 e 0.1 °C",
+    "#fdfdff"
    ],
    [
     18,
-    "entre 25.5 e 25.6 °C",
-    "#b9f635"
+    "entre 0.1 e 0.5 °C",
+    "#ffe1e1"
    ],
    [
     19,
-    "entre 25.6 e 25.7 °C",
-    "#cdec34"
+    "entre 0.5 e 0.8 °C",
+    "#ffc1c1"
    ],
    [
     20,
-    "entre 25.7 e 25.9 °C",
-    "#dfdf37"
+    "entre 0.8 e 1.1 °C",
+    "#ffa1a1"
    ],
    [
     21,
-    "entre 25.9 e 26.0 °C",
-    "#eecf3a"
+    "entre 1.1 e 1.5 °C",
+    "#ff8181"
    ],
    [
     22,
-    "entre 26.0 e 26.1 °C",
-    "#f8be39"
+    "entre 1.5 e 1.8 °C",
+    "#ff6161"
    ],
    [
     23,
-    "entre 26.1 e 26.2 °C",
-    "#fdac34"
+    "entre 1.8 e 2.1 °C",
+    "#ff4141"
    ],
    [
     24,
-    "entre 26.2 e 26.4 °C",
-    "#fe962b"
+    "entre 2.1 e 2.5 °C",
+    "#ff2121"
    ],
    [
     25,
-    "entre 26.4 e 26.6 °C",
-    "#fb7e21"
+    "entre 2.5 e 2.8 °C",
+    "#ff0101"
    ],
    [
     26,
-    "entre 26.6 e 26.8 °C",
-    "#f46617"
-   ],
-   [
-    27,
-    "entre 26.8 e 27.0 °C",
-    "#eb500e"
-   ],
-   [
-    28,
-    "entre 27.0 e 27.2 °C",
-    "#df3f08"
-   ],
-   [
-    29,
-    "entre 27.2 e 27.5 °C",
-    "#d02f05"
-   ],
-   [
-    30,
-    "entre 27.5 e 27.9 °C",
-    "#be2102"
-   ],
-   [
-    31,
-    "entre 27.9 e 28.4 °C",
-    "#a91601"
-   ],
-   [
-    32,
-    "entre 28.4 e 29.2 °C",
-    "#920b01"
-   ],
-   [
-    33,
-    "entre 29.2 e 34.0 °C",
-    "#7a0403"
-   ]
-  ]
- },
- {
-  "comando": "mapbiomas-atmosfera",
-  "id": "superficie-mes",
-  "nome": "Temperatura média mensal da superfície",
-  "chave": "atmosphere_monthly_mean_land_surface_temperature",
-  "legenda": "atmosphere_monthly_mean_land_surface_temperature_mapbiomas_monthly_land_surface_temperature",
-  "tipo": "mensal",
-  "anos": [
-   1985,
-   2024
-  ],
-  "resolucao": "11 km",
-  "unidade": "°C",
-  "filtro": {
-   "chave": "month",
-   "param": "mes",
-   "rotulo": "Mês",
-   "opcoes": [
-    [
-     "1",
-     "Janeiro"
-    ],
-    [
-     "2",
-     "Fevereiro"
-    ],
-    [
-     "3",
-     "Março"
-    ],
-    [
-     "4",
-     "Abril"
-    ],
-    [
-     "5",
-     "Maio"
-    ],
-    [
-     "6",
-     "Junho"
-    ],
-    [
-     "7",
-     "Julho"
-    ],
-    [
-     "8",
-     "Agosto"
-    ],
-    [
-     "9",
-     "Setembro"
-    ],
-    [
-     "10",
-     "Outubro"
-    ],
-    [
-     "11",
-     "Novembro"
-    ],
-    [
-     "12",
-     "Dezembro"
-    ]
-   ],
-   "padrao": "1"
-  },
-  "classes": [
-   [
-    1,
-    "entre 17.0 e 19.6 °C",
-    "#392a73"
-   ],
-   [
-    2,
-    "entre 19.6 e 21.1 °C",
-    "#4040a2"
-   ],
-   [
-    3,
-    "entre 21.1 e 22.2 °C",
-    "#4456c7"
-   ],
-   [
-    4,
-    "entre 22.2 e 22.9 °C",
-    "#466be3"
-   ],
-   [
-    5,
-    "entre 22.9 e 23.5 °C",
-    "#4680f6"
-   ],
-   [
-    6,
-    "entre 23.5 e 23.8 °C",
-    "#4294ff"
-   ],
-   [
-    7,
-    "entre 23.8 e 24.1 °C",
-    "#37a8fa"
-   ],
-   [
-    8,
-    "entre 24.1 e 24.3 °C",
-    "#28bceb"
-   ],
-   [
-    9,
-    "entre 24.3 e 24.5 °C",
-    "#1ccdd8"
-   ],
-   [
-    10,
-    "entre 24.5 e 24.7 °C",
-    "#18ddc2"
-   ],
-   [
-    11,
-    "entre 24.7 e 24.8 °C",
-    "#1fe9af"
-   ],
-   [
-    12,
-    "entre 24.8 e 24.9 °C",
-    "#32f298"
-   ],
-   [
-    13,
-    "entre 24.9 e 25.1 °C",
-    "#4ef97d"
-   ],
-   [
-    14,
-    "entre 25.1 e 25.2 °C",
-    "#6dfe62"
-   ],
-   [
-    15,
-    "entre 25.2 e 25.3 °C",
-    "#8bff4b"
-   ],
-   [
-    16,
-    "entre 25.3 e 25.4 °C",
-    "#a4fc3c"
-   ],
-   [
-    17,
-    "entre 25.4 e 25.6 °C",
-    "#b9f635"
-   ],
-   [
-    18,
-    "entre 25.6 e 25.7 °C",
-    "#cdec34"
-   ],
-   [
-    19,
-    "entre 25.7 e 25.8 °C",
-    "#dfdf37"
-   ],
-   [
-    20,
-    "entre 25.8 e 26.0 °C",
-    "#eecf3a"
-   ],
-   [
-    21,
-    "entre 26.0 e 26.1 °C",
-    "#f8be39"
-   ],
-   [
-    22,
-    "entre 26.1 e 26.3 °C",
-    "#fdac34"
-   ],
-   [
-    23,
-    "entre 26.3 e 26.5 °C",
-    "#fe962b"
-   ],
-   [
-    24,
-    "entre 26.5 e 26.8 °C",
-    "#fb7e21"
-   ],
-   [
-    25,
-    "entre 26.8 e 27.0 °C",
-    "#f46617"
-   ],
-   [
-    26,
-    "entre 27.0 e 27.3 °C",
-    "#eb500e"
-   ],
-   [
-    27,
-    "entre 27.3 y 27.7 °C",
-    "#df3f08"
-   ],
-   [
-    28,
-    "entre 27.7 e 28.2 °C",
-    "#d02f05"
-   ],
-   [
-    29,
-    "entre 28.2 e 28.7 °C",
-    "#be2102"
-   ],
-   [
-    30,
-    "entre 28.7 e 29.5 °C",
-    "#a91601"
-   ],
-   [
-    31,
-    "entre 29.5 e 30.7 °C",
-    "#920b01"
-   ],
-   [
-    32,
-    "entre 30.7 e 39.0 °C",
-    "#7a0403"
+    "entre 2.8 e 3.2 °C",
+    "#f00000"
    ]
   ]
  },
@@ -8386,12 +8299,12 @@
   "comando": "mapbiomas-atmosfera",
   "id": "anomalia-mes",
   "nome": "Anomalia mensal de temperatura",
-  "chave": "atmosphere_monthly_temperature_anomaly",
-  "legenda": "atmosphere_monthly_temperature_anomaly_mapbiomas_temperature_anomaly",
+  "chave": "atmosfera-copia-pv0jeu_anomalia-mensal-de-temperatura-jxobnl",
+  "legenda": "anomalia-de-temperatura-c-ix7yh49t",
   "tipo": "mensal",
   "anos": [
    1985,
-   2024
+   2026
   ],
   "resolucao": "11 km",
   "unidade": "°C",
@@ -8401,39 +8314,39 @@
    "rotulo": "Mês",
    "opcoes": [
     [
-     "1",
+     "01",
      "Janeiro"
     ],
     [
-     "2",
+     "02",
      "Fevereiro"
     ],
     [
-     "3",
+     "03",
      "Março"
     ],
     [
-     "4",
+     "04",
      "Abril"
     ],
     [
-     "5",
+     "05",
      "Maio"
     ],
     [
-     "6",
+     "06",
      "Junho"
     ],
     [
-     "7",
+     "07",
      "Julho"
     ],
     [
-     "8",
+     "08",
      "Agosto"
     ],
     [
-     "9",
+     "09",
      "Setembro"
     ],
     [
@@ -8449,7 +8362,7 @@
      "Dezembro"
     ]
    ],
-   "padrao": "1"
+   "padrao": "01"
   },
   "classes": [
    [
@@ -8621,10 +8534,194 @@
  },
  {
   "comando": "mapbiomas-atmosfera",
+  "id": "onda-de-calor",
+  "nome": "Dias de onda de calor no ano",
+  "chave": "atmosfera-copia-pv0jeu_dias-de-onda-de-calor-anual-rpt2ok",
+  "legenda": "numero-anual-de-dias-de-onda-de-calor-v1-so35fr",
+  "tipo": "anual",
+  "anos": [
+   1985,
+   2025
+  ],
+  "resolucao": "11 km",
+  "unidade": "dias",
+  "filtro": null,
+  "classes": [
+   [
+    1,
+    "menos de 25 dias",
+    "#f2fb88"
+   ],
+   [
+    2,
+    "25-49 dias",
+    "#ed8359"
+   ],
+   [
+    14,
+    "50-74 dias",
+    "#e37362"
+   ],
+   [
+    15,
+    "75-99 dias",
+    "#d9646b"
+   ],
+   [
+    16,
+    "100-125 dias",
+    "#cf5574"
+   ],
+   [
+    17,
+    "126-150 dias",
+    "#c4457d"
+   ],
+   [
+    18,
+    "151-175 dias",
+    "#ba3686"
+   ],
+   [
+    19,
+    "176-200 dias",
+    "#b0278f"
+   ],
+   [
+    20,
+    "201-225",
+    "#a61798"
+   ],
+   [
+    21,
+    "226 dias ou mais",
+    "#9c08a1"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
+  "id": "onda-de-calor-mes",
+  "nome": "Dias de onda de calor no mês",
+  "chave": "atmosfera-copia-pv0jeu_dias-de-onda-de-calor-mensal-lzg3pj",
+  "legenda": "numero-mensal-de-dias-de-onda-de-calor-b73371fd-9526-45c3-8500-e6683e77b986",
+  "tipo": "mensal",
+  "anos": [
+   1985,
+   2026
+  ],
+  "resolucao": "11 km",
+  "unidade": "dias",
+  "filtro": {
+   "chave": "month",
+   "param": "mes",
+   "rotulo": "Mês",
+   "opcoes": [
+    [
+     "01",
+     "Janeiro"
+    ],
+    [
+     "02",
+     "Fevereiro"
+    ],
+    [
+     "03",
+     "Março"
+    ],
+    [
+     "04",
+     "Abril"
+    ],
+    [
+     "05",
+     "Maio"
+    ],
+    [
+     "06",
+     "Junho"
+    ],
+    [
+     "07",
+     "Julho"
+    ],
+    [
+     "08",
+     "Agosto"
+    ],
+    [
+     "09",
+     "Setembro"
+    ],
+    [
+     "10",
+     "Outubro"
+    ],
+    [
+     "11",
+     "Novembro"
+    ],
+    [
+     "12",
+     "Dezembro"
+    ]
+   ],
+   "padrao": "01"
+  },
+  "classes": [
+   [
+    1,
+    "0-3 dias",
+    "#0796e9"
+   ],
+   [
+    2,
+    "4-7 dias",
+    "#4586b9"
+   ],
+   [
+    3,
+    "8-11 dias",
+    "#837589"
+   ],
+   [
+    4,
+    "12-15 dias",
+    "#c16459"
+   ],
+   [
+    5,
+    "16-18 dias",
+    "#dc5347"
+   ],
+   [
+    6,
+    "19-22 dias",
+    "#e64044"
+   ],
+   [
+    7,
+    "23-26 dias",
+    "#ce2b5f"
+   ],
+   [
+    8,
+    "27-30 dias",
+    "#b5177a"
+   ],
+   [
+    9,
+    "31 dias",
+    "#9d0295"
+   ]
+  ]
+ },
+ {
+  "comando": "mapbiomas-atmosfera",
   "id": "tendencia-media",
   "nome": "Taxa de variação da temperatura média",
-  "chave": "atmosphere_mean_temperature_rate_of_change",
-  "legenda": "atmosphere_mean_temperature_rate_of_change_mapbiomas_temperature_rate_of_change",
+  "chave": "atmosfera-copia-pv0jeu_mean-temperature-rate-of-change-xyz7ax",
+  "legenda": "temperature-rate-of-change-mqfsy9",
   "tipo": "constante",
   "anos": null,
   "resolucao": "11 km",
@@ -8727,8 +8824,8 @@
   "comando": "mapbiomas-atmosfera",
   "id": "tendencia-minima",
   "nome": "Taxa de variação da temperatura mínima",
-  "chave": "atmosphere_minimum_temperature_rate_of_change",
-  "legenda": "atmosphere_minimum_temperature_rate_of_change_mapbiomas_temperature_rate_of_change",
+  "chave": "atmosfera-copia-pv0jeu_minimum-temperature-rate-of-change-apvc96",
+  "legenda": "temperature-rate-of-change-07np6v",
   "tipo": "constante",
   "anos": null,
   "resolucao": "11 km",
@@ -8831,8 +8928,8 @@
   "comando": "mapbiomas-atmosfera",
   "id": "tendencia-maxima",
   "nome": "Taxa de variação da temperatura máxima",
-  "chave": "atmosphere_maximum_temperature_rate_of_change",
-  "legenda": "atmosphere_maximum_temperature_rate_of_change_mapbiomas_temperature_rate_of_change",
+  "chave": "atmosfera-copia-pv0jeu_maximum-temperature-rate-of-change-kdcn2a",
+  "legenda": "temperature-rate-of-change-1hl09k",
   "tipo": "constante",
   "anos": null,
   "resolucao": "11 km",
@@ -8933,433 +9030,14 @@
  },
  {
   "comando": "mapbiomas-atmosfera",
-  "id": "vpd",
-  "nome": "Déficit de pressão de vapor anual",
-  "chave": "atmosphere_annual_vapor_pressure_deficit",
-  "legenda": "atmosphere_annual_vapor_pressure_deficit_mapbiomas_annual_vapor_pressure_deficit",
-  "tipo": "anual",
-  "anos": [
-   1985,
-   2024
-  ],
-  "resolucao": "11 km",
-  "unidade": "kPa",
-  "filtro": null,
-  "classes": [
-   [
-    1,
-    "entre 0.00 e 0.31 kPa",
-    "#3cb371"
-   ],
-   [
-    2,
-    "entre 0.31 e 0.33 kPa",
-    "#36bb80"
-   ],
-   [
-    3,
-    "entre 0.33 e 0.36 kPa",
-    "#2fc38f"
-   ],
-   [
-    4,
-    "entre 0.36 e 0.38 kPa",
-    "#29cb9e"
-   ],
-   [
-    5,
-    "entre 0.38 e 0.41 kPa",
-    "#23d3ac"
-   ],
-   [
-    6,
-    "entre 0.41 e 0.44 kPa",
-    "#1ddbbb"
-   ],
-   [
-    7,
-    "entre 0.44 e 0.47 kPa",
-    "#16e3ca"
-   ],
-   [
-    8,
-    "entre 0.47 e 0.50 kPa",
-    "#10ebd9"
-   ],
-   [
-    9,
-    "entre 0.50 e 0.53 kPa",
-    "#0af3e8"
-   ],
-   [
-    10,
-    "entre 0.53 e 0.56 kPa",
-    "#04fbf7"
-   ],
-   [
-    11,
-    "entre 0.56 e 0.59 kPa",
-    "#12fcee"
-   ],
-   [
-    12,
-    "entre 0.59 e 0.62 kPa",
-    "#3af6c6"
-   ],
-   [
-    13,
-    "entre 0.62 e 0.65 kPa",
-    "#62f09e"
-   ],
-   [
-    14,
-    "entre 0.65 e 0.68 kPa",
-    "#8ae976"
-   ],
-   [
-    15,
-    "entre 0.68 e 0.70 kPa",
-    "#b2e34e"
-   ],
-   [
-    16,
-    "entre 0.70 e 0.73 kPa",
-    "#dadd26"
-   ],
-   [
-    17,
-    "entre 0.73 e 0.76 kPa",
-    "#ffd600"
-   ],
-   [
-    18,
-    "entre 0.76 e 0.79 kPa",
-    "#ffbf00"
-   ],
-   [
-    19,
-    "entre 0.79 e 0.82 kPa",
-    "#ffa800"
-   ],
-   [
-    20,
-    "entre 0.82 e 0.86 kPa",
-    "#ff9100"
-   ],
-   [
-    21,
-    "entre 0.86 e 0.89 kPa",
-    "#ff7a00"
-   ],
-   [
-    22,
-    "entre 0.89 e 0.92 kPa",
-    "#ff6300"
-   ],
-   [
-    23,
-    "entre 0.92 e 0.96 kPa",
-    "#ff4c00"
-   ],
-   [
-    24,
-    "entre 0.96 e 1.00 kPa",
-    "#f94202"
-   ],
-   [
-    25,
-    "entre 1.00 e 1.04 kPa",
-    "#f13f06"
-   ],
-   [
-    26,
-    "entre 1.04 e 1.08 kPa",
-    "#e93b0a"
-   ],
-   [
-    27,
-    "entre 1.08 e 1.13 kPa",
-    "#e1380d"
-   ],
-   [
-    28,
-    "entre 1.13 e 1.19 kPa",
-    "#d93411"
-   ],
-   [
-    29,
-    "entre 1.19 e 1.25 kPa",
-    "#d13014"
-   ],
-   [
-    30,
-    "entre 1.25 e 1.33 kPa",
-    "#c92d18"
-   ],
-   [
-    31,
-    "entre 1.33 e 1.43 kPa",
-    "#c1291b"
-   ],
-   [
-    32,
-    "entre 1.43 e 1.58 kPa",
-    "#b9251f"
-   ],
-   [
-    33,
-    "entre 1.58 e 2.50 kPa",
-    "#b22222"
-   ]
-  ]
- },
- {
-  "comando": "mapbiomas-atmosfera",
-  "id": "vpd-mes",
-  "nome": "Déficit de pressão de vapor mensal",
-  "chave": "atmosphere_monthly_vapor_pressure_deficit",
-  "legenda": "atmosphere_monthly_vapor_pressure_deficit_mapbiomas_monthly_vapor_pressure_deficit",
-  "tipo": "mensal",
-  "anos": [
-   1985,
-   2024
-  ],
-  "resolucao": "11 km",
-  "unidade": "kPa",
-  "filtro": {
-   "chave": "month",
-   "param": "mes",
-   "rotulo": "Mês",
-   "opcoes": [
-    [
-     "1",
-     "Janeiro"
-    ],
-    [
-     "2",
-     "Fevereiro"
-    ],
-    [
-     "3",
-     "Março"
-    ],
-    [
-     "4",
-     "Abril"
-    ],
-    [
-     "5",
-     "Maio"
-    ],
-    [
-     "6",
-     "Junho"
-    ],
-    [
-     "7",
-     "Julho"
-    ],
-    [
-     "8",
-     "Agosto"
-    ],
-    [
-     "9",
-     "Setembro"
-    ],
-    [
-     "10",
-     "Outubro"
-    ],
-    [
-     "11",
-     "Novembro"
-    ],
-    [
-     "12",
-     "Dezembro"
-    ]
-   ],
-   "padrao": "1"
-  },
-  "classes": [
-   [
-    1,
-    "entre 0.0 e 0.25 kPa",
-    "#3cb371"
-   ],
-   [
-    2,
-    "entre 0.25 e 0.27 kPa",
-    "#36bb80"
-   ],
-   [
-    3,
-    "entre 0.27 e 0.3 kPa",
-    "#2fc38f"
-   ],
-   [
-    4,
-    "entre 0.3 e 0.31 kPa",
-    "#29cb9e"
-   ],
-   [
-    5,
-    "entre 0.31 e 0.33 kPa",
-    "#23d3ac"
-   ],
-   [
-    6,
-    "entre 0.33 e 0.35 kPa",
-    "#1ddbbb"
-   ],
-   [
-    7,
-    "entre 0.35 e 0.36 kPa",
-    "#16e3ca"
-   ],
-   [
-    8,
-    "entre 0.36 e 0.38 kPa",
-    "#10ebd9"
-   ],
-   [
-    9,
-    "entre 0.38 e 0.4 kPa",
-    "#0af3e8"
-   ],
-   [
-    10,
-    "entre 0.4 e 0.43 kPa",
-    "#04fbf7"
-   ],
-   [
-    11,
-    "entre 0.43 e 0.45 kPa",
-    "#12fcee"
-   ],
-   [
-    12,
-    "entre 0.45 e 0.48 kPa",
-    "#3af6c6"
-   ],
-   [
-    13,
-    "entre 0.48 e 0.5 kPa",
-    "#62f09e"
-   ],
-   [
-    14,
-    "entre 0.5 e 0.53 kPa",
-    "#8ae976"
-   ],
-   [
-    15,
-    "entre 0.53 e 0.56 kPa",
-    "#b2e34e"
-   ],
-   [
-    16,
-    "entre 0.56 e 0.6 kPa",
-    "#dadd26"
-   ],
-   [
-    17,
-    "entre 0.6 e 0.63 kPa",
-    "#ffd600"
-   ],
-   [
-    18,
-    "entre 0.63 e 0.67 kPa",
-    "#ffbf00"
-   ],
-   [
-    19,
-    "entre 0.67 e 0.71 kPa",
-    "#ffa800"
-   ],
-   [
-    20,
-    "entre 0.71 e 0.76 kPa",
-    "#ff9100"
-   ],
-   [
-    21,
-    "entre 0.76 e 0.81 kPa",
-    "#ff7a00"
-   ],
-   [
-    22,
-    "entre 0.81 e 0.87 kPa",
-    "#ff6300"
-   ],
-   [
-    23,
-    "entre 0.87 e 0.93 kPa",
-    "#ff4c00"
-   ],
-   [
-    24,
-    "entre 0.93 e 1.0 kPa",
-    "#f94202"
-   ],
-   [
-    25,
-    "entre 1.0 e 1.08 kPa",
-    "#f13f06"
-   ],
-   [
-    26,
-    "entre 1.08 e 1.17 kPa",
-    "#e93b0a"
-   ],
-   [
-    27,
-    "entre 1.17 e 1.27 kPa",
-    "#e1380d"
-   ],
-   [
-    28,
-    "entre 1.27 e 1.38 kPa",
-    "#d93411"
-   ],
-   [
-    29,
-    "entre 1.38 e 1.51 kPa",
-    "#d13014"
-   ],
-   [
-    30,
-    "entre 1.51 e 1.67 kPa",
-    "#c92d18"
-   ],
-   [
-    31,
-    "entre 1.67 e 1.85 kPa",
-    "#c1291b"
-   ],
-   [
-    32,
-    "entre 1.85 e 2.13 kPa",
-    "#b9251f"
-   ],
-   [
-    33,
-    "entre 2.13 e 4.0 kPa",
-    "#b22222"
-   ]
-  ]
- },
- {
-  "comando": "mapbiomas-atmosfera",
   "id": "mp10",
   "nome": "Material particulado inalável anual (MP10)",
-  "chave": "atmosphere_annual-inhalable-particulate-matter-pm10-wqxeyo",
-  "legenda": "atmosphere_annual_inhalable_particulate_matter_pm10_mapbiomas_annual_inhalable_particulate_matter_pm10",
+  "chave": "atmosfera-copia-pv0jeu_annual-inhalable-particulate-matter-pm10-hg2tu7",
+  "legenda": "annual-inhalable-particulate-matter-pm10-5z2fgz",
   "tipo": "anual",
   "anos": [
    2003,
-   2024
+   2025
   ],
   "resolucao": "11 km",
   "unidade": "µg/m³",
@@ -9536,12 +9214,12 @@
   "comando": "mapbiomas-atmosfera",
   "id": "mp10-mes",
   "nome": "Material particulado inalável mensal (MP10)",
-  "chave": "atmosphere_monthly_inhalable_particulate_matter_pm10",
-  "legenda": "atmosphere_monthly_inhalable_particulate_matter_pm10_mapbiomas_monthly_inhalable_particulate_matter_pm10",
+  "chave": "atmosfera-copia-pv0jeu_material-particulado-inalavel-mensal-mp10-7hokmh",
+  "legenda": "material-particulado-inalavel-mensal-mp-10-ty8lildm",
   "tipo": "mensal",
   "anos": [
    2003,
-   2024
+   2025
   ],
   "resolucao": "11 km",
   "unidade": "µg/m³",
@@ -9551,39 +9229,39 @@
    "rotulo": "Mês",
    "opcoes": [
     [
-     "1",
+     "01",
      "Janeiro"
     ],
     [
-     "2",
+     "02",
      "Fevereiro"
     ],
     [
-     "3",
+     "03",
      "Março"
     ],
     [
-     "4",
+     "04",
      "Abril"
     ],
     [
-     "5",
+     "05",
      "Maio"
     ],
     [
-     "6",
+     "06",
      "Junho"
     ],
     [
-     "7",
+     "07",
      "Julho"
     ],
     [
-     "8",
+     "08",
      "Agosto"
     ],
     [
-     "9",
+     "09",
      "Setembro"
     ],
     [
@@ -9599,7 +9277,7 @@
      "Dezembro"
     ]
    ],
-   "padrao": "1"
+   "padrao": "01"
   },
   "classes": [
    [
@@ -9773,12 +9451,12 @@
   "comando": "mapbiomas-atmosfera",
   "id": "mp25",
   "nome": "Material particulado fino anual (MP2,5)",
-  "chave": "atmosphere_annual-fine-particulate-matter-pm2-5-3vti6d",
-  "legenda": "atmosphere_annual_fine_particulate_matter_pm2_5_mapbiomas_annual_fine_particulate_matter_pm25",
+  "chave": "atmosfera-copia-pv0jeu_annual-fine-particulate-matter-pm2-5-59as8a",
+  "legenda": "annual-fine-particulate-matter-pm2-5-9uj0g6",
   "tipo": "anual",
   "anos": [
    2003,
-   2024
+   2025
   ],
   "resolucao": "11 km",
   "unidade": "µg/m³",
@@ -9955,12 +9633,12 @@
   "comando": "mapbiomas-atmosfera",
   "id": "mp25-mes",
   "nome": "Material particulado fino mensal (MP2,5)",
-  "chave": "atmosphere_monthly_fine_particulate_matter_pm2_5",
-  "legenda": "atmosphere_monthly_fine_particulate_matter_pm2_5_mapbiomas_monthly_fine_particulate_matter_pm25",
+  "chave": "atmosfera-copia-pv0jeu_material-particulado-fino-mensal-mp2-5-zq20x2",
+  "legenda": "material-particulado-fino-mensal-mp-2-5-k5ztty0e",
   "tipo": "mensal",
   "anos": [
    2003,
-   2024
+   2025
   ],
   "resolucao": "11 km",
   "unidade": "µg/m³",
@@ -9970,39 +9648,39 @@
    "rotulo": "Mês",
    "opcoes": [
     [
-     "1",
+     "01",
      "Janeiro"
     ],
     [
-     "2",
+     "02",
      "Fevereiro"
     ],
     [
-     "3",
+     "03",
      "Março"
     ],
     [
-     "4",
+     "04",
      "Abril"
     ],
     [
-     "5",
+     "05",
      "Maio"
     ],
     [
-     "6",
+     "06",
      "Junho"
     ],
     [
-     "7",
+     "07",
      "Julho"
     ],
     [
-     "8",
+     "08",
      "Agosto"
     ],
     [
-     "9",
+     "09",
      "Setembro"
     ],
     [
@@ -10018,172 +9696,172 @@
      "Dezembro"
     ]
    ],
-   "padrao": "1"
+   "padrao": "01"
   },
   "classes": [
    [
     1,
-    "entre 1.0 e 1.2 mm",
+    "entre 1.0 e 1.2 μg/m3",
     "#ffffff"
    ],
    [
     2,
-    "entre 1.2 e 1.5 mm",
+    "entre 1.2 e 1.5 μg/m3",
     "#ffffdf"
    ],
    [
     3,
-    "entre 1.5 e 1.8 mm",
+    "entre 1.5 e 1.8 μg/m3",
     "#ffffc0"
    ],
    [
     4,
-    "entre 1.8 e 2.2 mm",
+    "entre 1.8 e 2.2 μg/m3",
     "#ffffa0"
    ],
    [
     5,
-    "entre 2.2 e 2.7 mm",
+    "entre 2.2 e 2.7 μg/m3",
     "#ffff81"
    ],
    [
     6,
-    "entre 2.7 e 3.4 mm",
+    "entre 2.7 e 3.4 μg/m3",
     "#ffff61"
    ],
    [
     7,
-    "entre 3.4 e 4.1 mm",
+    "entre 3.4 e 4.1 μg/m3",
     "#ffff42"
    ],
    [
     8,
-    "entre 4.1 e 5.0 mm",
+    "entre 4.1 e 5.0 μg/m3",
     "#ffff22"
    ],
    [
     9,
-    "entre 5.0 e 6.1 mm",
+    "entre 5.0 e 6.1 μg/m3",
     "#ffff03"
    ],
    [
     10,
-    "entre 6.1 e 7.5 mm",
+    "entre 6.1 e 7.5 μg/m3",
     "#ffec00"
    ],
    [
     11,
-    "entre 7.5 e 9.2 mm",
+    "entre 7.5 e 9.2 μg/m3",
     "#ffd700"
    ],
    [
     12,
-    "entre 9.2 e 11.0 mm",
+    "entre 9.2 e 11.0 μg/m3",
     "#ffc200"
    ],
    [
     13,
-    "entre 11.0 e 14.0 mm",
+    "entre 11.0 e 14.0 μg/m3",
     "#ffad00"
    ],
    [
     14,
-    "entre 14.0 e 17.0 mm",
+    "entre 14.0 e 17.0 μg/m3",
     "#ff9800"
    ],
    [
     15,
-    "entre 17.0 e 21.0 mm",
+    "entre 17.0 e 21.0 μg/m3",
     "#ff8300"
    ],
    [
     16,
-    "entre 21.0 e 25.0 mm",
+    "entre 21.0 e 25.0 μg/m3",
     "#ff6e00"
    ],
    [
     17,
-    "entre 25.0 e 31.0 mm",
+    "entre 25.0 e 31.0 μg/m3",
     "#ff5900"
    ],
    [
     18,
-    "entre 31.0 e 38.0 mm",
+    "entre 31.0 e 38.0 μg/m3",
     "#ff4400"
    ],
    [
     19,
-    "entre 38.0 e 46.0 mm",
+    "entre 38.0 e 46.0 μg/m3",
     "#ff2f00"
    ],
    [
     20,
-    "entre 46.0 e 56.0 mm",
+    "entre 46.0 e 56.0 μg/m3",
     "#ff1a00"
    ],
    [
     21,
-    "entre 56.0 e 69.0 mm",
+    "entre 56.0 e 69.0 μg/m3",
     "#ff0500"
    ],
    [
     22,
-    "entre 69.0 e 84.0 mm",
+    "entre 69.0 e 84.0 μg/m3",
     "#ef0000"
    ],
    [
     23,
-    "entre 84.0 e 103.0 mm",
+    "entre 84.0 e 103.0 μg/m3",
     "#da0000"
    ],
    [
     24,
-    "entre 103.0 e 126.0 mm",
+    "entre 103.0 e 126.0 μg/m3",
     "#c50000"
    ],
    [
     25,
-    "entre 126.0 e 154.0 mm",
+    "entre 126.0 e 154.0 μg/m3",
     "#b00000"
    ],
    [
     26,
-    "entre 154.0 e 189.0 mm",
+    "entre 154.0 e 189.0 μg/m3",
     "#9b0000"
    ],
    [
     27,
-    "entre 189.0 e 231.0 mm",
+    "entre 189.0 e 231.0 μg/m3",
     "#860000"
    ],
    [
     28,
-    "entre 231.0 e 283.0 mm",
+    "entre 231.0 e 283.0 μg/m3",
     "#710000"
    ],
    [
     29,
-    "entre 283.0 e 346.0 mm",
+    "entre 283.0 e 346.0 μg/m3",
     "#5c0000"
    ],
    [
     30,
-    "entre 346.0 e 423.0 mm",
+    "entre 346.0 e 423.0 μg/m3",
     "#470000"
    ],
    [
     31,
-    "entre 423.0 e 518.0 mm",
+    "entre 423.0 e 518.0 μg/m3",
     "#320000"
    ],
    [
     32,
-    "entre 518.0 e 634.0 mm",
+    "entre 518.0 e 634.0 μg/m3",
     "#1d0000"
    ],
    [
     33,
-    "entre 634.0 e 775.0 mm",
+    "entre 634.0 e 775.0 μg/m3",
     "#0b0000"
    ]
   ]
