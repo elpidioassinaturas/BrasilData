@@ -100,6 +100,7 @@ pub mod risco_fogo;
 pub mod rodovias;
 pub mod saude;
 pub mod sem_nuvens;
+pub mod setores_tema;
 pub mod sgb;
 pub mod soildata;
 pub mod soilgrids;

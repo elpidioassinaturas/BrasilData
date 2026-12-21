@@ -961,9 +961,30 @@
     {
       "id": "censo-setores",
       "label": "Setores censitários (IBGE)",
-      "help": "Os setores censitários de 2022 da área, com pessoas e domicílios (IBGE, agregados por setores): o GeoPackage de cada UF, recortado pela área, com os campos v0001 a v0007 do IBGE renomeados (pessoas, domicilios, dom_particulares, dom_coletivos, media_moradores, prop_imputados, dom_part_ocupados; o código de cada um fica na tabela Fontes). No app web, um segundo clique recorta. Período: Censo Demográfico 2022 (data de referência: 31/07/2022). Resolução ou escala: setores censitários (de quarteirões nas cidades a dezenas de km² no campo). Unidades: pessoas e domicílios (contagens); moradores por domicílio (média); área em km². Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/censo-setores.md",
+      "help": "Os setores censitários de 2022 da área, com pessoas e domicílios (IBGE, agregados por setores): o GeoPackage de cada UF, recortado pela área, com os campos v0001 a v0007 do IBGE renomeados (pessoas, domicilios, dom_particulares, dom_coletivos, media_moradores, prop_imputados, dom_part_ocupados; o código de cada um fica na tabela Fontes). Com um tema, a camada ganha o valor dele (água, esgoto, lixo, alfabetização, cor ou raça, idade ou renda) e é pintada por ele. No app web, um segundo clique recorta. Período: Censo Demográfico 2022 (data de referência: 31/07/2022). Resolução ou escala: setores censitários (de quarteirões nas cidades a dezenas de km² no campo). Unidades: pessoas e domicílios (contagens); moradores por domicílio (média); área em km². Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/censo-setores.md",
       "icon": "polygon_layer",
-      "params": "{}"
+      "params": "{\"tema\"?: \"basico\" (padrão) | \"agua\" | \"esgoto\" | \"lixo\" | \"alfabetizacao\" | \"negros\" | \"criancas\" | \"idosos\" | \"renda\" (só no desktop)}",
+      "form": [
+        {
+          "name": "tema",
+          "label": "Tema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Pessoas e domicílios",
+            "Água da rede geral (%)",
+            "Esgoto na rede geral ou pluvial (%)",
+            "Lixo coletado no domicílio (%)",
+            "Alfabetização de 15 anos ou mais (%)",
+            "Pretos e pardos (%)",
+            "Crianças de 0 a 14 anos (%)",
+            "Pessoas de 60 anos ou mais (%)",
+            "Renda média do responsável (R$, só no desktop)"
+          ],
+          "default": "Pessoas e domicílios",
+          "help": "O que mostrar em cada setor. Onde o IBGE omite o número por sigilo, o setor fica sem valor."
+        }
+      ]
     },
     {
       "id": "ghsl",

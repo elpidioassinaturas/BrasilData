@@ -815,6 +815,15 @@ pub fn composicao(nome: &str) -> bool {
 /// subtítulo, depois do nome da camada) e a rampa de cores. Vale o primeiro que a camada tem (os
 /// campos de cada fonte de indicadores).
 pub const COROPLETICOS: &[(&str, &str, &str)] = &[
+    // Os temas dos setores vêm antes da densidade, que toda camada de setores tem.
+    ("agua_rede_pct", "domicílios com água da rede geral (%)", "Blues"),
+    ("esgoto_rede_pct", "domicílios com esgoto na rede geral ou pluvial (%)", "Purples"),
+    ("lixo_coletado_pct", "domicílios com lixo coletado (%)", "Greens"),
+    ("alfabetizados_pct", "pessoas de 15 anos ou mais alfabetizadas (%)", "Blues"),
+    ("negros_pct", "moradores pretos e pardos (%)", "Oranges"),
+    ("criancas_pct", "moradores de 0 a 14 anos (%)", "YlGn"),
+    ("idosos_pct", "moradores de 60 anos ou mais (%)", "Purples"),
+    ("renda_resp", "rendimento médio mensal do responsável (R$)", "YlGn"),
     ("dens_hab_km2", "densidade demográfica (hab/km²)", "YlOrRd"),
     ("dens_2022", "densidade demográfica em 2022 (hab/km²)", "YlOrRd"),
     ("estab_2017", "estabelecimentos agropecuários em 2017", "YlGn"),
