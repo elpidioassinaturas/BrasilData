@@ -462,6 +462,52 @@ pub const RETORNOS_GLOFAS: [(&str, &str); 7] = [
 ];
 
 /// As escolhas do tema dos setores censitários e o `tema` de cada uma.
+pub const FONTES_ESTACOES: [(&str, &str); 2] =
+    [("Chuva agora (CEMADEN)", "cemaden"), ("Médias e série mensal, 2000 a 2024 (INMET)", "inmet")];
+pub const TEMAS_SAUDE: [(&str, &str); 11] = {
+    let (a, n) = (&crate::consulta::AGENTES, &crate::contagem::NASCIMENTOS);
+    [
+        ("Nascimentos, óbitos e leitos (DATASUS)", "retrato"),
+        ("Óbitos por causa (SIM)", "obitos"),
+        (n[0].0, n[0].1),
+        (n[1].0, n[1].1),
+        (n[2].0, n[2].1),
+        (n[3].0, n[3].1),
+        (a[0].0, a[0].1),
+        (a[1].0, a[1].1),
+        (a[2].0, a[2].1),
+        (a[3].0, a[3].1),
+        (a[4].0, a[4].1),
+    ]
+};
+/// As causas do SIM, sem as faixas da CID-10.
+pub const CAUSAS_DE_OBITO: [(&str, &str); 15] = {
+    let mut out = [("", ""); 15];
+    let mut i = 0;
+    while i < 15 {
+        out[i] = (crate::contagem::CAUSAS[i].0, crate::contagem::CAUSAS[i].1);
+        i += 1;
+    }
+    out
+};
+/// Os gases do SEEG: o retrato de sempre, com todos, ou um só.
+pub const GASES_SEEG: [(&str, &str); 5] = {
+    let g = &crate::contagem::GASES;
+    [("Todos, em 2025 (retrato)", "retrato"), g[0], g[1], g[2], g[3]]
+};
+/// Os indicadores do censo-municipios: os de sempre (2022 e 2017) e os da amostra de 2010.
+pub const INDICADORES_2010: [(&str, &str); 7] = {
+    let i = &crate::consulta::INDICADORES;
+    [
+        ("População de 2022 e agropecuária de 2017", "atual"),
+        (i[0].rotulo, i[0].id),
+        (i[1].rotulo, i[1].id),
+        (i[2].rotulo, i[2].id),
+        (i[3].rotulo, i[3].id),
+        (i[4].rotulo, i[4].id),
+        (i[5].rotulo, i[5].id),
+    ]
+};
 pub const TEMAS_SETORES: [(&str, &str); 9] = [
     ("Pessoas e domicílios", "basico"),
     ("Água da rede geral (%)", "agua"),
@@ -744,6 +790,17 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("vazao-referencia", "vazao", &VAZOES),
     ("ghsl", "camada", &CAMADAS_GHSL),
     ("censo-setores", "tema", &TEMAS_SETORES),
+    ("indicadores-saude", "tema", &TEMAS_SAUDE),
+    ("indicadores-saude", "causa", &CAUSAS_DE_OBITO),
+    ("indicadores-saude", "sexo", &crate::contagem::SEXOS),
+    ("indicadores-saude", "idade", &crate::contagem::IDADES),
+    ("indicadores-seeg", "gas", &GASES_SEEG),
+    ("indicadores-seeg", "setor", &crate::contagem::SETORES),
+    ("cemaden-chuva", "fonte", &FONTES_ESTACOES),
+    ("censo-municipios", "indicador", &INDICADORES_2010),
+    ("censo-municipios", "sexo", &crate::consulta::SEXOS),
+    ("censo-municipios", "cor", &crate::consulta::CORES),
+    ("censo-municipios", "situacao", &crate::consulta::SITUACOES),
     ("agroindustria", "tipo", &TIPOS_AGRO),
     ("fbds-hidrografia", "camada", &CAMADAS_FBDS),
     ("pastagens-gpw", "camada", &CAMADAS_GPW),
