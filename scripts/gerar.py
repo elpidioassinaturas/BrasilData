@@ -93,6 +93,8 @@ CAMADAS_METANO_EMIT = ["Plumas confirmadas (contornos, todas as datas)", "Realce
 CAMADAS_AGUA = ["Ocorrência (% dos meses com água, 1984–2020)", "Recorrência (% dos anos em que a água voltou)", "Meses com água em 2020", "Mudança da ocorrência (1984–1999 a 2000–2020)", "Transições (permanente, sazonal, nova, perdida...)"]
 VAZOES = ["Q95 (a vazão superada em 95% do tempo)", "Vazão média de longo termo"]
 RETORNOS_GLOFAS = ["10 anos", "20 anos", "50 anos", "75 anos", "100 anos", "200 anos", "500 anos"]
+TEMAS_SAUDE = ["Nascimentos, óbitos e leitos (DATASUS)", "SRAG: todos os casos", "SRAG: covid-19", "SRAG: influenza", "SRAG: outro vírus respiratório", "SRAG: não especificado"]
+INDICADORES_2010 = ["População de 2022 e agropecuária de 2017", "2010: renda domiciliar por pessoa (R$)", "2010: pobreza: renda por pessoa até R$ 140 (%)", "2010: analfabetismo, 15 anos ou mais (%)", "2010: ensino médio completo ou mais, 25 anos ou mais (%)", "2010: ensino superior completo, 25 anos ou mais (%)", "2010: pessoas ocupadas, 15 anos ou mais (%)"]
 TEMAS_SETORES = ["Pessoas e domicílios", "Água da rede geral (%)", "Esgoto na rede geral ou pluvial (%)", "Lixo coletado no domicílio (%)", "Alfabetização de 15 anos ou mais (%)", "Pretos e pardos (%)", "Crianças de 0 a 14 anos (%)", "Pessoas de 60 anos ou mais (%)", "Renda média do responsável (R$, só no desktop)"]
 CAMADAS_GHSL = ["População (habitantes por km²)", "Área construída (% da célula)", "Altura das construções (2018)", "Grau de urbanização (classes da ONU)"]
 CAMADAS_GPW = ["Classe dominante (cultivada, natural, arbustiva)", "Probabilidade de pastagem cultivada", "Probabilidade de pastagem natural ou seminatural"]
@@ -641,9 +643,17 @@ EM_MENUS = [
         {
             "id": "censo-municipios",
             "label": "Censos por município (IBGE)",
-            "help": "População, área e densidade de 2022 (Censo Demográfico) e estabelecimentos agropecuários e agricultura familiar de 2017 (Censo Agropecuário), do IBGE. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem.",
+            "help": "População, área e densidade de 2022 (Censo Demográfico) e estabelecimentos agropecuários e agricultura familiar de 2017 (Censo Agropecuário), do IBGE. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem. Com um indicador de 2010, lê os microdados da amostra daquele Censo (renda, pobreza, analfabetismo, ensino, ocupação) e aceita o recorte por sexo, cor ou raça, área urbana ou rural e idade; só no computador, com o RustGIS 0.11.0 ou mais novo.",
             "icon": "field",
-            "params": "{}",
+            "params": "{\"indicador\"?: \"atual\" (padrão: 2022 e 2017) | da amostra de 2010, só no computador: \"renda\" | \"pobreza\" | \"analfabetismo\" | \"ensino-medio\" | \"ensino-superior\" | \"ocupadas\", e o recorte dela: \"sexo\"?: \"homens\" | \"mulheres\", \"cor\"?: \"branca\" | \"negra\" | \"preta\" | \"parda\" | \"indigena\", \"situacao\"?: \"urbana\" | \"rural\", \"idade_min\"?, \"idade_max\"?: anos}",
+            "form": [
+                {"name": "indicador", "label": "Indicador", "kind": "choice", "required": True, "choices": INDICADORES_2010, "default": INDICADORES_2010[0], "help": "Os de 2010 saem dos microdados da amostra do Censo, só no RustGIS do computador, e aceitam o recorte abaixo."},
+                {"name": "sexo", "label": "Sexo (2010)", "kind": "choice", "choices": ["Todos", "Homens", "Mulheres"], "default": "Todos"},
+                {"name": "cor", "label": "Cor ou raça (2010)", "kind": "choice", "choices": ["Todas", "Branca", "Preta ou parda", "Preta", "Parda", "Indígena"], "default": "Todas"},
+                {"name": "situacao", "label": "Situação (2010)", "kind": "choice", "choices": ["Urbana e rural", "Urbana", "Rural"], "default": "Urbana e rural"},
+                {"name": "idade_min", "label": "Idade mínima (2010)", "kind": "number", "help": "Em anos. Vazio: sem limite."},
+                {"name": "idade_max", "label": "Idade máxima (2010)", "kind": "number", "help": "Em anos. Vazio: sem limite."},
+            ],
         },
     ),
     (
@@ -768,9 +778,13 @@ EM_MENUS = [
         {
             "id": "indicadores-saude",
             "label": "Indicadores de saúde (DATASUS)",
-            "help": "Indicadores de saúde por município, do DATASUS, num retrato que vem com o plugin: nascidos vivos e, entre eles, a parte com baixo peso, por cesárea, de mãe adolescente e com 7 ou mais consultas de pré-natal (SINASC); óbitos, a taxa de mortalidade por mil habitantes e a parte por causas externas, doenças do aparelho circulatório, neoplasias e doenças respiratórias (SIM); a mortalidade infantil por mil nascidos vivos, em 3 anos; e os leitos existentes e do SUS do CNES, por mil habitantes. Por local de residência. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem; o layout faz o mapa da mortalidade infantil.",
+            "help": "Indicadores de saúde por município, do DATASUS, num retrato que vem com o plugin: nascidos vivos e, entre eles, a parte com baixo peso, por cesárea, de mãe adolescente e com 7 ou mais consultas de pré-natal (SINASC); óbitos, a taxa de mortalidade por mil habitantes e a parte por causas externas, doenças do aparelho circulatório, neoplasias e doenças respiratórias (SIM); a mortalidade infantil por mil nascidos vivos, em 3 anos; e os leitos existentes e do SUS do CNES, por mil habitantes. Por local de residência. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem; o layout faz o mapa da mortalidade infantil. Com a SRAG, os casos e os óbitos do ano, do banco semanal do Ministério da Saúde; só no computador, com o RustGIS 0.11.0 ou mais novo.",
             "icon": "field",
-            "params": "{}",
+            "params": "{\"tema\"?: \"retrato\" (padrão) | \"srag\" | \"srag-covid\" | \"srag-influenza\" | \"srag-outro-virus\" | \"srag-nao-especificado\", \"ano\"?: da SRAG, de 2019 em diante (padrão: o mais recente)}",
+            "form": [
+                {"name": "tema", "label": "Tema", "kind": "choice", "required": True, "choices": TEMAS_SAUDE, "default": TEMAS_SAUDE[0], "help": "A SRAG (síndrome respiratória aguda grave) sai do banco que o Ministério da Saúde atualiza toda semana, só no RustGIS do computador."},
+                {"name": "ano", "label": "Ano da SRAG (vazio: o último)", "kind": "number", "help": "De 2019 em diante. O ano corrente ainda está incompleto."},
+            ],
         },
     ),
     (
@@ -1700,10 +1714,13 @@ EM_MENUS = [
         "Chuva observada",
         {
             "id": "cemaden-chuva",
-            "label": "Chuva nas estações (CEMADEN)",
-            "help": "A chuva medida agora nas estações da rede do CEMADEN (pluviômetros automáticos, do semiárido e das estações hidrológicas, geotécnicas e agrometeorológicas): os acumulados de 1, 3, 6, 12, 24, 48, 72 e 96 horas e a hora da última leitura (UTC), atualizados a cada 10 minutos, com as cores da chuva em 24 horas. Só as estações dentro da área, recortadas por ela; sem área, as da vista. Os valores vêm do serviço do mapa interativo do CEMADEN, por estado (até 6 estados por vez), e as coordenadas, da lista das estações que vem no plugin: uma estação instalada depois desta versão fica de fora, e o aviso diz quantas. Só no app desktop: o servidor não aceita pedidos do app web.",
+            "label": "Chuva nas estações (CEMADEN e INMET)",
+            "help": "A chuva medida agora nas estações da rede do CEMADEN (pluviômetros automáticos, do semiárido e das estações hidrológicas, geotécnicas e agrometeorológicas): os acumulados de 1, 3, 6, 12, 24, 48, 72 e 96 horas e a hora da última leitura (UTC), atualizados a cada 10 minutos, com as cores da chuva em 24 horas. Só as estações dentro da área, recortadas por ela; sem área, as da vista. Os valores vêm do serviço do mapa interativo do CEMADEN, por estado (até 6 estados por vez), e as coordenadas, da lista das estações que vem no plugin: uma estação instalada depois desta versão fica de fora, e o aviso diz quantas. Só no app desktop: o servidor não aceita pedidos do app web. Com o INMET, a chuva média do ano e a temperatura das estações automáticas, de 2000 a 2024, e a tabela com os meses; só no computador, com o RustGIS 0.11.0 ou mais novo.",
             "icon": "point_layer",
-            "params": "{}",
+            "params": "{\"fonte\"?: \"cemaden\" (padrão: a chuva agora) | \"inmet\" (médias e série mensal de chuva e temperatura, 2000 a 2024; só no computador)}",
+            "form": [
+                {"name": "fonte", "label": "Dados", "kind": "choice", "required": True, "choices": ["Chuva agora (CEMADEN)", "Médias e série mensal, 2000 a 2024 (INMET)"], "default": "Chuva agora (CEMADEN)", "help": "As do INMET trazem a chuva média do ano e a temperatura de cada estação automática da área, e uma tabela com os meses. Alguns MB por estação."},
+            ],
         },
     ),
     (
@@ -2763,6 +2780,19 @@ def manifesto(linhas: list[dict], fichas: dict[str, dict]) -> str:
         "minRustgisVersion": "0.10.0",
         "permissions": ["edit", "files", "network"],
         "commands": comandos,
+        "tools": [
+            {
+                "id": "consulta-microdados",
+                "name": "Consulta a microdados",
+                "summary": "Usada pelos comandos Censo por município e Indicadores de saúde: lê os microdados do Censo 2010 ou da SRAG e soma por município.",
+                "toolbox": "BrasilData",
+                "params": [
+                    {"name": "consulta", "label": "Consulta (JSON)", "kind": "text", "required": True},
+                    {"name": "rodape", "label": "Fim do arquivo (base64)", "kind": "text", "required": True},
+                    {"name": "dados", "label": "Faixas do arquivo (base64)", "kind": "text"},
+                ],
+            }
+        ],
         "panel": painel,
         "tab": {"label": "BrasilData", "groups": [{"label": g, "items": i} for g, i in grupos.items()]},
     }

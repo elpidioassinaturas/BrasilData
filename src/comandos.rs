@@ -84,7 +84,7 @@ use crate::wapor;
 use crate::worldcover;
 use crate::zee;
 use crate::zoom;
-use crate::{agro, blocos, datacommons, fbds, ghsl, glofas, gpw, gsw, modis, setores_tema};
+use crate::{agro, blocos, consulta, datacommons, fbds, ghsl, glofas, gpw, gsw, inmet, modis, setores_tema};
 // A Chuva agora (PARDIG) fica em comandos/agora.rs.
 mod agora;
 mod hiper;
@@ -113,6 +113,9 @@ const DESENHO: &str = "BrasilData: área (desenho)";
 /// manda as escolhas pelo texto), e a resposta leva os avisos do comando como o `report` que a
 /// janela mostra ([`dialogos::com_relato`]).
 fn handle(mut req: Request) -> Result<Value, String> {
+    if req.kind == rustgis_plugin::Kind::Tool {
+        return consulta::ferramenta(&req);
+    }
     if req.id == "painel" {
         return executar(req);
     }
@@ -401,6 +404,9 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "amostra-sistematica" => amostra_sistematica(&req),
         "indicadores" => indicadores(&fontes_de(&req)?),
         "indicadores-todos" => indicadores(&indicadores::TODAS),
+        "censo-municipios" if req.str("indicador").is_some_and(|i| i != "atual") => {
+            com_consulta(Fonte::Censo2010, consulta_censo2010(&req)?)
+        }
         "censo-municipios" => indicadores(&[Fonte::Censo]),
         "censo-agro" => indicadores(&[Fonte::Agro]),
         "censo-agroecologia" => indicadores(&[Fonte::Agroeco]),
@@ -408,6 +414,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "indicadores-credito" => indicadores(&[Fonte::Credito]),
         "indicadores-tse" => indicadores(&[Fonte::Tse]),
         "indicadores-caged" => indicadores(&[Fonte::Caged]),
+        "indicadores-saude" if req.str("tema").is_some_and(|t| t != "retrato") => com_consulta(Fonte::Srag, consulta_srag(&req)?),
         "indicadores-saude" => indicadores(&[Fonte::Saude]),
         "indicadores-seeg" => indicadores(&[Fonte::Seeg]),
         "indicadores-data-commons" => indicadores(&fontes_data_commons(&req)?),
@@ -424,6 +431,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "servidores-inde" => servidores_da_inde(&req),
         "vazao-estacoes" => vazao_nas_estacoes(),
         "vazao-referencia" => vazao_de_referencia(&req),
+        "cemaden-chuva" if req.str("fonte") == Some("inmet") => medias_inmet(),
         "cemaden-chuva" => chuva_cemaden(),
         "cemaden-alertas" => alertas_cemaden(),
         id if gedi::Variavel::do_comando(id).is_some() => {
@@ -2973,7 +2981,7 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
                 .filter_map(Value::as_str)
                 .map(|f| f.split(" (").next().unwrap_or(f).to_string())
                 .collect();
-            for f in indicadores::TODAS {
+            for f in indicadores::TODAS.into_iter().chain(indicadores::DE_CONSULTA) {
                 if campos.iter().any(|c| f.eh_campo(c)) {
                     lista.push(json!({"layer": n, "source": f.citacao(), "license": f.licenca()}));
                 }
@@ -3019,6 +3027,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": car::CITACAO, "license": car::LICENCA}));
         } else if n == ana::VAZAO {
             lista.push(json!({"layer": n, "source": ana::CITACAO, "license": ana::LICENCA}));
+        } else if n == inmet::CAMADA {
+            lista.push(json!({"layer": n, "source": inmet::CITACAO, "license": inmet::LICENCA}));
         } else if n == cemaden::CHUVA {
             lista.push(json!({"layer": n, "source": cemaden::CITACAO, "license": cemaden::LICENCA}));
         } else if n == cemaden::ALERTAS {
@@ -5580,12 +5590,18 @@ fn indicadores(fontes: &[Fonte]) -> Result<Value, String> {
     // dos vizinhos não ficam soltos na parte mascarada.
     if nomes()?.iter().any(|n| n == AREA) {
         let _ = host::run("layer.mask", json!({"layer": nome, "mask": AREA}));
-        let area = host::features(AREA, false)?;
-        let geometrias: Vec<&Value> = area["features"].as_array().into_iter().flatten().map(|f| &f["geometry"]).collect();
-        let na_area: Vec<&String> = codigos
-            .iter()
-            .filter(|cd| censo::ponto_do_municipio(cd).is_some_and(|p| geometrias.iter().any(|g| censo::dentro(p, g))))
-            .collect();
+        // Numa área do painel, os municípios já são os dela: testar os 142 da Zona da Mata contra o
+        // contorno detalhado estourava a cota de instruções.
+        let na_area: Vec<&String> = if no_retangulo.is_none() {
+            codigos.iter().collect()
+        } else {
+            let area = host::features(AREA, false)?;
+            let geometrias: Vec<&Value> = area["features"].as_array().into_iter().flatten().map(|f| &f["geometry"]).collect();
+            codigos
+                .iter()
+                .filter(|cd| censo::ponto_do_municipio(cd).is_some_and(|p| geometrias.iter().any(|g| censo::dentro(p, g))))
+                .collect()
+        };
         if !existentes.iter().any(|e| e == "na_area") {
             host::run("edit.addField", json!({"layer": nome, "name": "na_area", "type": "long"}))?;
         }
@@ -5648,6 +5664,92 @@ fn campos_sidra(lista: &[censo::Variavel], codigos: &[String]) -> Result<Result<
     Ok(Ok(out))
 }
 
+thread_local! {
+    /// A consulta a microdados do comando corrente, para [`campos_de`].
+    static CONSULTA: std::cell::RefCell<Value> = const { std::cell::RefCell::new(Value::Null) };
+    /// O que ela conta (o agente e o ano, ou quem entrou), para o campo `…_recorte` da camada.
+    static RECORTE: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+}
+
+/// Os indicadores de uma fonte de microdados com a consulta `q`, e a camada pintada por eles.
+fn com_consulta(f: Fonte, q: Value) -> Result<Value, String> {
+    let campo = match f {
+        Fonte::Srag => "srag_casos".to_string(),
+        _ => q["campo"].as_str().unwrap_or_default().to_string(),
+    };
+    RECORTE.with(|r| *r.borrow_mut() = consulta::recorte_censo(&q));
+    CONSULTA.with(|c| *c.borrow_mut() = q);
+    let r = indicadores(&[f])?;
+    if let Some(nome) = r["layer"].as_str() {
+        let texto = format!("{}_recorte", f.id());
+        // De uma vez para todos: num CASE por município, o texto repetido passava do limite da
+        // expressão. O campo que já existe só muda de valor.
+        let _ = host::run("edit.addField", json!({"layer": nome, "name": texto, "type": "text"}));
+        let recorte = RECORTE.with(|r| r.borrow().replace('\'', ""));
+        host::run("edit.calculateField", json!({"layer": nome, "field": texto, "expression": format!("'{recorte}'")}))?;
+        let rampa = layout::COROPLETICOS.iter().find(|c| c.0 == campo).map_or("YlOrRd", |c| c.2);
+        // Uma área com um município só, ou com um valor só, não dá para as classes.
+        let _ = host::run(
+            "layer.symbology",
+            json!({"layer": nome, "type": "graduated", "field": campo, "classes": 5, "method": "naturalBreaks", "ramp": rampa}),
+        );
+    }
+    Ok(r)
+}
+
+fn consulta_srag(req: &Request) -> Result<Value, String> {
+    let agente = req.str("tema").unwrap_or("srag");
+    if !consulta::AGENTES.iter().any(|a| a.1 == agente) {
+        return Err(format!("o tema '{agente}' não existe: use retrato, {}", consulta::AGENTES.map(|a| a.1).join(", ")));
+    }
+    Ok(json!({"fonte": "srag", "agente": agente, "ano": req.f64("ano").map(|a| a as i64)}))
+}
+
+fn consulta_censo2010(req: &Request) -> Result<Value, String> {
+    let v = req.str("indicador").unwrap_or("renda");
+    let ind = consulta::indicador(v)
+        .ok_or_else(|| format!("o indicador '{v}' não existe: use {}", consulta::INDICADORES.map(|i| i.id).join(", ")))?;
+    let mut q = json!({"fonte": "censo2010", "indicador": ind.id, "campo": ind.campo(), "url": consulta::URL_CENSO_2010});
+    let listas: [(&str, &[(&str, &str)]); 3] = [("sexo", &consulta::SEXOS), ("cor", &consulta::CORES), ("situacao", &consulta::SITUACOES)];
+    for (nome, lista) in listas {
+        if let Some(v) = req.str(nome) {
+            if !lista.iter().any(|(_, x)| *x == v) {
+                return Err(format!("{nome}: '{v}' não existe; use {}", lista.iter().map(|x| x.1).collect::<Vec<_>>().join(", ")));
+            }
+            q[nome] = json!(v);
+        }
+    }
+    for nome in ["idade_min", "idade_max"] {
+        if let Some(x) = req.f64(nome) {
+            q[nome] = json!(x);
+        }
+    }
+    if let (Some(a), Some(b)) = (req.f64("idade_min"), req.f64("idade_max"))
+        && a > b
+    {
+        return Err("a idade mínima é maior que a máxima".into());
+    }
+    Ok(q)
+}
+
+/// Os casos de SRAG: o endereço da versão da semana vem da página do portal.
+fn campos_srag(mut q: Value, codigos: &[String]) -> Result<Campos, String> {
+    let r = host::call("host.fetch", json!({"url": consulta::PAGINA_SRAG, "json": false}))?;
+    if r.get("pending").and_then(Value::as_bool) == Some(true) {
+        return Ok(Err(r));
+    }
+    let ano = q["ano"].as_i64();
+    let (ano, url, versao) = consulta::arquivo_srag(r["text"].as_str().unwrap_or_default(), ano).ok_or_else(|| match ano {
+        Some(a) => format!("o Ministério da Saúde não tem o banco da SRAG de {a} (há de 2019 em diante)"),
+        None => "a página do Ministério da Saúde não mostra os bancos da SRAG".to_string(),
+    })?;
+    let recorte = consulta::recorte_srag(q["agente"].as_str().unwrap_or_default(), ano, &versao);
+    q["url"] = json!(url);
+    q["agente"] = json!(consulta::AGENTES.iter().find(|a| q["agente"].as_str() == Some(a.1)).and_then(|a| a.2));
+    RECORTE.with(|r| *r.borrow_mut() = recorte);
+    consulta::consultar(q, codigos)
+}
+
 /// Os campos de uma fonte nos municípios `codigos`.
 fn campos_de(f: Fonte, codigos: &[String]) -> Result<Campos, String> {
     use indicadores::*;
@@ -5678,6 +5780,10 @@ fn campos_de(f: Fonte, codigos: &[String]) -> Result<Campos, String> {
         Fonte::Caged => campos_caged(codigos),
         Fonte::Saude => campos_saude(codigos),
         Fonte::Seeg => indicadores::campos_seeg(codigos),
+        Fonte::Srag => return campos_srag(CONSULTA.with(|c| c.borrow().clone()), codigos),
+        Fonte::Censo2010 => {
+            esperar!(consulta::consultar(CONSULTA.with(|c| c.borrow().clone()), codigos))
+        }
         Fonte::Ibama => {
             // O último ano completo: o anterior ao do mês corrente do Pix.
             let ano = esperar!(mes_corrente()) / 100 - 1;
@@ -5857,8 +5963,7 @@ fn censo_setores(tema: Option<&setores_tema::Tema>) -> Result<Value, String> {
 /// está aqui (`false`: ainda baixa).
 fn pedir_tabela_do_tema(t: &setores_tema::Tema) -> Result<bool, String> {
     let nome = t.tabela();
-    let p = host::run("info.project", json!({}))?;
-    if p["tables"].as_array().into_iter().flatten().any(|x| x["name"].as_str() == Some(&nome)) {
+    if tem_tabela(&nome)? {
         return Ok(true);
     }
     let campos: Vec<&str> = std::iter::once(t.arquivo.chave()).chain(t.colunas.iter().copied()).collect();
@@ -6590,7 +6695,7 @@ unsafe extern "C" {
 /// Um pedido ao RustGIS (`{"op", "params"}`, já em texto), com a resposta em bytes
 /// (`{"ok": ...}` ou `{"error": ...}`), como o `host::call` do SDK faz, mas sem ler a resposta
 /// como JSON nem montar o pedido como `Value`.
-fn chamar_cru(req: &str) -> Result<Vec<u8>, String> {
+pub fn chamar_cru(req: &str) -> Result<Vec<u8>, String> {
     // SAFETY: como no SDK: o RustGIS lê `len` bytes de `req`, que vive durante a chamada, e
     // escreve em `buf` exatamente os `len` bytes da resposta que mediu.
     let n = unsafe { host_call(req.as_ptr(), req.len()) };
@@ -6675,6 +6780,66 @@ fn buscar_bytes_parcial(urls: &[String]) -> Result<Result<RespostasParciais, Val
         Some(e) if respostas.iter().all(Option::is_none) => Err(e),
         _ => Ok(Ok(respostas)),
     }
+}
+
+/// As médias e a série mensal das estações automáticas do INMET dentro da área.
+fn medias_inmet() -> Result<Value, String> {
+    let c = area_exigida(None)?;
+    let r = host::call("host.fetch", json!({"url": inmet::URL_ESTACOES}))?;
+    if r.get("pending").and_then(Value::as_bool) == Some(true) {
+        return Ok(r);
+    }
+    let mut estacoes = inmet::estacoes(&r["json"], c);
+    let ponto = |e: &inmet::Estacao, p: Value| geojson::feature(json!({"type": "Point", "coordinates": e.ponto}), p).to_string();
+    // Só as de dentro da área: as leituras de cada estação custam alguns MB.
+    if !estacoes.is_empty() {
+        let pontos: Vec<String> = estacoes.iter().map(|e| ponto(e, json!({"codigo": e.codigo}))).collect();
+        let dentro = if por_feicoes(inmet::CAMADA, &pontos, true)? == 0 { Value::Null } else { host::features(inmet::CAMADA, false)? };
+        let ficam: Vec<&str> =
+            dentro["features"].as_array().into_iter().flatten().filter_map(|f| f["properties"]["codigo"].as_str()).collect();
+        estacoes.retain(|e| ficam.contains(&e.codigo.as_str()));
+        remover(&[inmet::CAMADA])?;
+    }
+    if estacoes.is_empty() {
+        avisar("Médias das estações: nenhuma estação automática do INMET dentro da área");
+        return Ok(json!({"layer": null, "features": 0}));
+    }
+    let codigos: Vec<&str> = estacoes.iter().map(|e| e.codigo.as_str()).collect();
+    let somas = match consulta::somas(json!({"fonte": "inmet", "url": inmet::URL_LEITURAS, "estacoes": codigos}))? {
+        Ok(s) => s,
+        Err(pendente) => return Ok(pendente),
+    };
+    let meses = inmet::meses(&somas);
+    let total = estacoes.len();
+    estacoes.retain(|e| meses.contains_key(&e.codigo));
+    if estacoes.is_empty() {
+        avisar(&format!("Médias das estações: nenhuma das {total} estações do INMET na área tem leituras até 2024"));
+        return Ok(json!({"layer": null, "features": 0}));
+    }
+    let feicoes: Vec<String> = estacoes.iter().map(|e| inmet::feicao(e, &meses[&e.codigo]).to_string()).collect();
+    por_feicoes(inmet::CAMADA, &feicoes, false)?;
+    // Com poucas estações, ou sem média em nenhuma, as classes não saem: fica o símbolo de sempre.
+    let _ = host::run(
+        "layer.symbology",
+        json!({"layer": inmet::CAMADA, "type": "graduated", "field": "chuva_anual", "classes": 5, "method": "naturalBreaks", "ramp": "Blues"}),
+    );
+    if tem_tabela(inmet::SERIE)? {
+        host::run("table.remove", json!({"table": inmet::SERIE}))?;
+    }
+    host::run(
+        "layer.addDataText",
+        json!({"fileName": "inmet.csv", "text": inmet::csv(&estacoes, &meses), "name": inmet::SERIE, "zoom": false}),
+    )?;
+    let sem = total - estacoes.len();
+    let novas = if sem > 0 { format!("; {sem} sem leituras até 2024 ficaram de fora") } else { String::new() };
+    avisar(&format!("Médias das estações do INMET: {} na área{novas}. A série mensal está na tabela \"{}\"", estacoes.len(), inmet::SERIE));
+    Ok(json!({"layer": inmet::CAMADA, "table": inmet::SERIE, "features": estacoes.len(), "withoutReadings": sem}))
+}
+
+/// Se o projeto tem a tabela avulsa `nome`.
+fn tem_tabela(nome: &str) -> Result<bool, String> {
+    let p = host::run("info.project", json!({}))?;
+    Ok(p["tables"].as_array().into_iter().flatten().any(|x| x["name"].as_str() == Some(nome)))
 }
 
 /// A chuva medida nas estações do CEMADEN na área: os acumulados de 1 a 96 horas e os 10

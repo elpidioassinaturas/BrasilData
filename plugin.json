@@ -1020,9 +1020,76 @@
     {
       "id": "censo-municipios",
       "label": "Censos por município (IBGE)",
-      "help": "População, área e densidade de 2022 (Censo Demográfico) e estabelecimentos agropecuários e agricultura familiar de 2017 (Censo Agropecuário), do IBGE. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem. Período: 2022 (população) e 2017 (estabelecimentos). Resolução ou escala: município. Unidades: habitantes; km²; habitantes por km²; número de estabelecimentos; ha. Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/censo-municipios.md",
+      "help": "População, área e densidade de 2022 (Censo Demográfico) e estabelecimentos agropecuários e agricultura familiar de 2017 (Censo Agropecuário), do IBGE. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem. Com um indicador de 2010, lê os microdados da amostra daquele Censo (renda, pobreza, analfabetismo, ensino, ocupação) e aceita o recorte por sexo, cor ou raça, área urbana ou rural e idade; só no computador, com o RustGIS 0.11.0 ou mais novo. Período: 2022 (população) e 2017 (estabelecimentos); 2010 (indicadores da amostra). Resolução ou escala: município. Unidades: habitantes; km²; habitantes por km²; número de estabelecimentos; ha. Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/censo-municipios.md",
       "icon": "field",
-      "params": "{}"
+      "params": "{\"indicador\"?: \"atual\" (padrão: 2022 e 2017) | da amostra de 2010, só no computador: \"renda\" | \"pobreza\" | \"analfabetismo\" | \"ensino-medio\" | \"ensino-superior\" | \"ocupadas\", e o recorte dela: \"sexo\"?: \"homens\" | \"mulheres\", \"cor\"?: \"branca\" | \"negra\" | \"preta\" | \"parda\" | \"indigena\", \"situacao\"?: \"urbana\" | \"rural\", \"idade_min\"?, \"idade_max\"?: anos}",
+      "form": [
+        {
+          "name": "indicador",
+          "label": "Indicador",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "População de 2022 e agropecuária de 2017",
+            "2010: renda domiciliar por pessoa (R$)",
+            "2010: pobreza: renda por pessoa até R$ 140 (%)",
+            "2010: analfabetismo, 15 anos ou mais (%)",
+            "2010: ensino médio completo ou mais, 25 anos ou mais (%)",
+            "2010: ensino superior completo, 25 anos ou mais (%)",
+            "2010: pessoas ocupadas, 15 anos ou mais (%)"
+          ],
+          "default": "População de 2022 e agropecuária de 2017",
+          "help": "Os de 2010 saem dos microdados da amostra do Censo, só no RustGIS do computador, e aceitam o recorte abaixo."
+        },
+        {
+          "name": "sexo",
+          "label": "Sexo (2010)",
+          "kind": "choice",
+          "choices": [
+            "Todos",
+            "Homens",
+            "Mulheres"
+          ],
+          "default": "Todos"
+        },
+        {
+          "name": "cor",
+          "label": "Cor ou raça (2010)",
+          "kind": "choice",
+          "choices": [
+            "Todas",
+            "Branca",
+            "Preta ou parda",
+            "Preta",
+            "Parda",
+            "Indígena"
+          ],
+          "default": "Todas"
+        },
+        {
+          "name": "situacao",
+          "label": "Situação (2010)",
+          "kind": "choice",
+          "choices": [
+            "Urbana e rural",
+            "Urbana",
+            "Rural"
+          ],
+          "default": "Urbana e rural"
+        },
+        {
+          "name": "idade_min",
+          "label": "Idade mínima (2010)",
+          "kind": "number",
+          "help": "Em anos. Vazio: sem limite."
+        },
+        {
+          "name": "idade_max",
+          "label": "Idade máxima (2010)",
+          "kind": "number",
+          "help": "Em anos. Vazio: sem limite."
+        }
+      ]
     },
     {
       "id": "indicadores-pix",
@@ -1132,9 +1199,33 @@
     {
       "id": "indicadores-saude",
       "label": "Indicadores de saúde (DATASUS)",
-      "help": "Indicadores de saúde por município, do DATASUS, num retrato que vem com o plugin: nascidos vivos e, entre eles, a parte com baixo peso, por cesárea, de mãe adolescente e com 7 ou mais consultas de pré-natal (SINASC); óbitos, a taxa de mortalidade por mil habitantes e a parte por causas externas, doenças do aparelho circulatório, neoplasias e doenças respiratórias (SIM); a mortalidade infantil por mil nascidos vivos, em 3 anos; e os leitos existentes e do SUS do CNES, por mil habitantes. Por local de residência. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem; o layout faz o mapa da mortalidade infantil. Período: o último ano fechado do SIM e do SINASC (a mortalidade infantil soma os 3 últimos anos); os leitos, o último mês do CNES. Resolução ou escala: município. Unidades: número de nascidos e de óbitos; % dos nascidos ou dos óbitos com a informação preenchida; óbitos por mil habitantes; óbitos de menores de 1 ano por mil nascidos vivos; leitos e leitos do SUS por mil habitantes. Licença: dados abertos do Ministério da Saúde e do IBGE, com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/indicadores-saude.md",
+      "help": "Indicadores de saúde por município, do DATASUS, num retrato que vem com o plugin: nascidos vivos e, entre eles, a parte com baixo peso, por cesárea, de mãe adolescente e com 7 ou mais consultas de pré-natal (SINASC); óbitos, a taxa de mortalidade por mil habitantes e a parte por causas externas, doenças do aparelho circulatório, neoplasias e doenças respiratórias (SIM); a mortalidade infantil por mil nascidos vivos, em 3 anos; e os leitos existentes e do SUS do CNES, por mil habitantes. Por local de residência. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem; o layout faz o mapa da mortalidade infantil. Com a SRAG, os casos e os óbitos do ano, do banco semanal do Ministério da Saúde; só no computador, com o RustGIS 0.11.0 ou mais novo. Período: o último ano fechado do SIM e do SINASC (a mortalidade infantil soma os 3 últimos anos); os leitos, o último mês do CNES; a SRAG, de 2019 ao ano corrente, atualizada toda semana. Resolução ou escala: município. Unidades: número de nascidos e de óbitos; % dos nascidos ou dos óbitos com a informação preenchida; óbitos por mil habitantes; óbitos de menores de 1 ano por mil nascidos vivos; leitos e leitos do SUS por mil habitantes. Licença: dados abertos do Ministério da Saúde e do IBGE, com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/indicadores-saude.md",
       "icon": "field",
-      "params": "{}"
+      "params": "{\"tema\"?: \"retrato\" (padrão) | \"srag\" | \"srag-covid\" | \"srag-influenza\" | \"srag-outro-virus\" | \"srag-nao-especificado\", \"ano\"?: da SRAG, de 2019 em diante (padrão: o mais recente)}",
+      "form": [
+        {
+          "name": "tema",
+          "label": "Tema",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Nascimentos, óbitos e leitos (DATASUS)",
+            "SRAG: todos os casos",
+            "SRAG: covid-19",
+            "SRAG: influenza",
+            "SRAG: outro vírus respiratório",
+            "SRAG: não especificado"
+          ],
+          "default": "Nascimentos, óbitos e leitos (DATASUS)",
+          "help": "A SRAG (síndrome respiratória aguda grave) sai do banco que o Ministério da Saúde atualiza toda semana, só no RustGIS do computador."
+        },
+        {
+          "name": "ano",
+          "label": "Ano da SRAG (vazio: o último)",
+          "kind": "number",
+          "help": "De 2019 em diante. O ano corrente ainda está incompleto."
+        }
+      ]
     },
     {
       "id": "indicadores-data-commons",
@@ -2895,10 +2986,24 @@
     },
     {
       "id": "cemaden-chuva",
-      "label": "Chuva nas estações (CEMADEN)",
-      "help": "A chuva medida agora nas estações da rede do CEMADEN (pluviômetros automáticos, do semiárido e das estações hidrológicas, geotécnicas e agrometeorológicas): os acumulados de 1, 3, 6, 12, 24, 48, 72 e 96 horas e a hora da última leitura (UTC), atualizados a cada 10 minutos, com as cores da chuva em 24 horas. Só as estações dentro da área, recortadas por ela; sem área, as da vista. Os valores vêm do serviço do mapa interativo do CEMADEN, por estado (até 6 estados por vez), e as coordenadas, da lista das estações que vem no plugin: uma estação instalada depois desta versão fica de fora, e o aviso diz quantas. Só no app desktop: o servidor não aceita pedidos do app web. Período: agora: os acumulados de 1, 3, 6, 12, 24, 48, 72 e 96 horas até a última leitura, atualizados a cada 10 minutos. Resolução ou escala: pontos (a posição de cada estação); leituras a cada 10 minutos com chuva e a cada hora sem. Unidades: mm (chuva_10min, chuva_1h a chuva_96h); leitura_utc em UTC (aaaa-mm-dd hh:mm). Licença: licença não declarada para os dados; citar a fonte (o conteúdo do portal do CEMADEN é CC BY-ND 3.0). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/cemaden-chuva.md",
+      "label": "Chuva nas estações (CEMADEN e INMET)",
+      "help": "A chuva medida agora nas estações da rede do CEMADEN (pluviômetros automáticos, do semiárido e das estações hidrológicas, geotécnicas e agrometeorológicas): os acumulados de 1, 3, 6, 12, 24, 48, 72 e 96 horas e a hora da última leitura (UTC), atualizados a cada 10 minutos, com as cores da chuva em 24 horas. Só as estações dentro da área, recortadas por ela; sem área, as da vista. Os valores vêm do serviço do mapa interativo do CEMADEN, por estado (até 6 estados por vez), e as coordenadas, da lista das estações que vem no plugin: uma estação instalada depois desta versão fica de fora, e o aviso diz quantas. Só no app desktop: o servidor não aceita pedidos do app web. Com o INMET, a chuva média do ano e a temperatura das estações automáticas, de 2000 a 2024, e a tabela com os meses; só no computador, com o RustGIS 0.11.0 ou mais novo. Período: agora: os acumulados de 1, 3, 6, 12, 24, 48, 72 e 96 horas até a última leitura, atualizados a cada 10 minutos; as do INMET, de 2000 a 2024. Resolução ou escala: pontos (a posição de cada estação); leituras a cada 10 minutos com chuva e a cada hora sem. Unidades: mm (chuva_10min, chuva_1h a chuva_96h); leitura_utc em UTC (aaaa-mm-dd hh:mm); do INMET, chuva_anual em mm e temp_media em °C. Licença: licença não declarada para os dados; citar a fonte (o conteúdo do portal do CEMADEN é CC BY-ND 3.0); INMET: dados públicos, a cópia é CC BY 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/cemaden-chuva.md",
       "icon": "point_layer",
-      "params": "{}"
+      "params": "{\"fonte\"?: \"cemaden\" (padrão: a chuva agora) | \"inmet\" (médias e série mensal de chuva e temperatura, 2000 a 2024; só no computador)}",
+      "form": [
+        {
+          "name": "fonte",
+          "label": "Dados",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Chuva agora (CEMADEN)",
+            "Médias e série mensal, 2000 a 2024 (INMET)"
+          ],
+          "default": "Chuva agora (CEMADEN)",
+          "help": "As do INMET trazem a chuva média do ano e a temperatura de cada estação automática da área, e uma tabela com os meses. Alguns MB por estação."
+        }
+      ]
     },
     {
       "id": "pardig-agora",
@@ -4869,6 +4974,33 @@
           ],
           "default": "Autoria",
           "help": "A parte do texto Sobre que a aba mostra."
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "consulta-microdados",
+      "name": "Consulta a microdados",
+      "summary": "Usada pelos comandos Censo por município e Indicadores de saúde: lê os microdados do Censo 2010 ou da SRAG e soma por município.",
+      "toolbox": "BrasilData",
+      "params": [
+        {
+          "name": "consulta",
+          "label": "Consulta (JSON)",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "rodape",
+          "label": "Fim do arquivo (base64)",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "dados",
+          "label": "Faixas do arquivo (base64)",
+          "kind": "text"
         }
       ]
     }

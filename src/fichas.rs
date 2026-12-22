@@ -28,6 +28,8 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         (indicadores::Fonte::Eleitos, "indicadores-data-commons"),
         (indicadores::Fonte::Violencia, "indicadores-data-commons"),
         (indicadores::Fonte::Religiao, "indicadores-data-commons"),
+        (indicadores::Fonte::Srag, "indicadores-saude"),
+        (indicadores::Fonte::Censo2010, "censo-municipios"),
     ];
     if n == "Indicadores por município" {
         return por_fonte.iter().find(|(f, _)| f.citacao() == fonte).map(|(_, id)| *id);
@@ -46,7 +48,7 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         "vazao-estacoes"
     } else if crate::vazoes::da_camada(nome).is_some() {
         "vazao-referencia"
-    } else if nome == cemaden::CHUVA {
+    } else if nome == cemaden::CHUVA || nome == crate::inmet::CAMADA {
         "cemaden-chuva"
     } else if nome == cemaden::ALERTAS {
         "cemaden-alertas"
@@ -201,6 +203,7 @@ mod tests {
             ("BrasilData: Vazão Q95 dos rios, L/s·km² (UFRGS)", "vazao-referencia"),
             ("BrasilData: Vazão média dos rios, L/s·km² (UFRGS, principais)", "vazao-referencia"),
             ("BrasilData: Chuva nas estações (CEMADEN)", "cemaden-chuva"),
+            ("BrasilData: Médias das estações (INMET, 2000 a 2024)", "cemaden-chuva"),
             ("BrasilData: Alertas vigentes (CEMADEN)", "cemaden-alertas"),
             ("BrasilData: Radar HV em dB (NISAR, 01/11/2026)", "nisar"),
             ("BrasilData: Razão HV/HH em dB (NISAR, 01/11/2026)", "nisar"),

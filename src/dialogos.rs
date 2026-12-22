@@ -462,6 +462,32 @@ pub const RETORNOS_GLOFAS: [(&str, &str); 7] = [
 ];
 
 /// As escolhas do tema dos setores censitários e o `tema` de cada uma.
+pub const FONTES_ESTACOES: [(&str, &str); 2] =
+    [("Chuva agora (CEMADEN)", "cemaden"), ("Médias e série mensal, 2000 a 2024 (INMET)", "inmet")];
+pub const TEMAS_SAUDE: [(&str, &str); 6] = {
+    let a = &crate::consulta::AGENTES;
+    [
+        ("Nascimentos, óbitos e leitos (DATASUS)", "retrato"),
+        (a[0].0, a[0].1),
+        (a[1].0, a[1].1),
+        (a[2].0, a[2].1),
+        (a[3].0, a[3].1),
+        (a[4].0, a[4].1),
+    ]
+};
+/// Os indicadores do censo-municipios: os de sempre (2022 e 2017) e os da amostra de 2010.
+pub const INDICADORES_2010: [(&str, &str); 7] = {
+    let i = &crate::consulta::INDICADORES;
+    [
+        ("População de 2022 e agropecuária de 2017", "atual"),
+        (i[0].rotulo, i[0].id),
+        (i[1].rotulo, i[1].id),
+        (i[2].rotulo, i[2].id),
+        (i[3].rotulo, i[3].id),
+        (i[4].rotulo, i[4].id),
+        (i[5].rotulo, i[5].id),
+    ]
+};
 pub const TEMAS_SETORES: [(&str, &str); 9] = [
     ("Pessoas e domicílios", "basico"),
     ("Água da rede geral (%)", "agua"),
@@ -744,6 +770,12 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("vazao-referencia", "vazao", &VAZOES),
     ("ghsl", "camada", &CAMADAS_GHSL),
     ("censo-setores", "tema", &TEMAS_SETORES),
+    ("indicadores-saude", "tema", &TEMAS_SAUDE),
+    ("cemaden-chuva", "fonte", &FONTES_ESTACOES),
+    ("censo-municipios", "indicador", &INDICADORES_2010),
+    ("censo-municipios", "sexo", &crate::consulta::SEXOS),
+    ("censo-municipios", "cor", &crate::consulta::CORES),
+    ("censo-municipios", "situacao", &crate::consulta::SITUACOES),
     ("agroindustria", "tipo", &TIPOS_AGRO),
     ("fbds-hidrografia", "camada", &CAMADAS_FBDS),
     ("pastagens-gpw", "camada", &CAMADAS_GPW),
