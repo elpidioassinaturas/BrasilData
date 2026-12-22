@@ -5705,6 +5705,9 @@ fn com_consulta(f: Fonte, q: Value) -> Result<Value, String> {
             "layer.symbology",
             json!({"layer": nome, "type": "graduated", "field": campo, "classes": 5, "method": "naturalBreaks", "ramp": rampa}),
         );
+        // Na janela, o comando roda de novo a cada download e guarda a cor única da camada que
+        // acaba de chegar: devolvida no fim, ela cobriria as classes.
+        let _ = host::run("style.remove", json!({"name": estilo::guardado(nome)}));
     }
     Ok(r)
 }
@@ -6840,6 +6843,8 @@ fn medias_inmet() -> Result<Value, String> {
         "layer.symbology",
         json!({"layer": inmet::CAMADA, "type": "graduated", "field": "chuva_anual", "classes": 5, "method": "naturalBreaks", "ramp": "YlGnBu"}),
     );
+    // As classes da área nova valem mais que o estilo da camada anterior.
+    let _ = host::run("style.remove", json!({"name": estilo::guardado(inmet::CAMADA)}));
     if tem_tabela(inmet::SERIE)? {
         host::run("table.remove", json!({"table": inmet::SERIE}))?;
     }
