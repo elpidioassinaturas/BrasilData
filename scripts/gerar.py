@@ -93,6 +93,7 @@ CAMADAS_METANO_EMIT = ["Plumas confirmadas (contornos, todas as datas)", "Realce
 CAMADAS_AGUA = ["Ocorrência (% dos meses com água, 1984–2020)", "Recorrência (% dos anos em que a água voltou)", "Meses com água em 2020", "Mudança da ocorrência (1984–1999 a 2000–2020)", "Transições (permanente, sazonal, nova, perdida...)"]
 VAZOES = ["Q95 (a vazão superada em 95% do tempo)", "Vazão média de longo termo"]
 RETORNOS_GLOFAS = ["10 anos", "20 anos", "50 anos", "75 anos", "100 anos", "200 anos", "500 anos"]
+TEMAS_SETORES = ["Pessoas e domicílios", "Água da rede geral (%)", "Esgoto na rede geral ou pluvial (%)", "Lixo coletado no domicílio (%)", "Alfabetização de 15 anos ou mais (%)", "Pretos e pardos (%)", "Crianças de 0 a 14 anos (%)", "Pessoas de 60 anos ou mais (%)", "Renda média do responsável (R$, só no desktop)"]
 CAMADAS_GHSL = ["População (habitantes por km²)", "Área construída (% da célula)", "Altura das construções (2018)", "Grau de urbanização (classes da ONU)"]
 CAMADAS_GPW = ["Classe dominante (cultivada, natural, arbustiva)", "Probabilidade de pastagem cultivada", "Probabilidade de pastagem natural ou seminatural"]
 TIPOS_AGRO = ["Silos e armazéns de grãos (CONAB)", "Frigoríficos e laticínios federais (SIF)", "Frigoríficos e laticínios estaduais e municipais (SISBI)", "Usinas de açúcar e etanol (ANP)"]
@@ -611,9 +612,12 @@ EM_MENUS = [
         {
             "id": "censo-setores",
             "label": "Setores censitários (IBGE)",
-            "help": "Os setores censitários de 2022 da área, com pessoas e domicílios (IBGE, agregados por setores): o GeoPackage de cada UF, recortado pela área, com os campos v0001 a v0007 do IBGE renomeados (pessoas, domicilios, dom_particulares, dom_coletivos, media_moradores, prop_imputados, dom_part_ocupados; o código de cada um fica na tabela Fontes). No app web, um segundo clique recorta.",
+            "help": "Os setores censitários de 2022 da área, com pessoas e domicílios (IBGE, agregados por setores): o GeoPackage de cada UF, recortado pela área, com os campos v0001 a v0007 do IBGE renomeados (pessoas, domicilios, dom_particulares, dom_coletivos, media_moradores, prop_imputados, dom_part_ocupados; o código de cada um fica na tabela Fontes). Com um tema, a camada ganha o valor dele (água, esgoto, lixo, alfabetização, cor ou raça, idade ou renda) e é pintada por ele. No app web, um segundo clique recorta.",
             "icon": "polygon_layer",
-            "params": "{}",
+            "params": "{\"tema\"?: \"basico\" (padrão) | \"agua\" | \"esgoto\" | \"lixo\" | \"alfabetizacao\" | \"negros\" | \"criancas\" | \"idosos\" | \"renda\" (só no desktop)}",
+            "form": [
+                {"name": "tema", "label": "Tema", "kind": "choice", "required": True, "choices": TEMAS_SETORES, "default": TEMAS_SETORES[0], "help": "O que mostrar em cada setor. Onde o IBGE omite o número por sigilo, o setor fica sem valor."},
+            ],
         },
     ),
     (

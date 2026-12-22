@@ -461,6 +461,19 @@ pub const RETORNOS_GLOFAS: [(&str, &str); 7] = [
     ("500 anos", "500"),
 ];
 
+/// As escolhas do tema dos setores censitários e o `tema` de cada uma.
+pub const TEMAS_SETORES: [(&str, &str); 9] = [
+    ("Pessoas e domicílios", "basico"),
+    ("Água da rede geral (%)", "agua"),
+    ("Esgoto na rede geral ou pluvial (%)", "esgoto"),
+    ("Lixo coletado no domicílio (%)", "lixo"),
+    ("Alfabetização de 15 anos ou mais (%)", "alfabetizacao"),
+    ("Pretos e pardos (%)", "negros"),
+    ("Crianças de 0 a 14 anos (%)", "criancas"),
+    ("Pessoas de 60 anos ou mais (%)", "idosos"),
+    ("Renda média do responsável (R$, só no desktop)", "renda"),
+];
+
 /// As escolhas da camada do GHSL e o `camada` de cada uma.
 pub const CAMADAS_GHSL: [(&str, &str); 4] = [
     ("População (habitantes por km²)", "populacao"),
@@ -730,6 +743,7 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("agua-superficial", "camada", &CAMADAS_AGUA),
     ("vazao-referencia", "vazao", &VAZOES),
     ("ghsl", "camada", &CAMADAS_GHSL),
+    ("censo-setores", "tema", &TEMAS_SETORES),
     ("agroindustria", "tipo", &TIPOS_AGRO),
     ("fbds-hidrografia", "camada", &CAMADAS_FBDS),
     ("pastagens-gpw", "camada", &CAMADAS_GPW),

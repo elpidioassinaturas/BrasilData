@@ -84,7 +84,7 @@ use crate::wapor;
 use crate::worldcover;
 use crate::zee;
 use crate::zoom;
-use crate::{agro, blocos, datacommons, fbds, ghsl, glofas, gpw, gsw, modis};
+use crate::{agro, blocos, datacommons, fbds, ghsl, glofas, gpw, gsw, modis, setores_tema};
 // A Chuva agora (PARDIG) fica em comandos/agora.rs.
 mod agora;
 mod hiper;
@@ -411,7 +411,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "indicadores-saude" => indicadores(&[Fonte::Saude]),
         "indicadores-seeg" => indicadores(&[Fonte::Seeg]),
         "indicadores-data-commons" => indicadores(&fontes_data_commons(&req)?),
-        "censo-setores" => censo_setores(),
+        "censo-setores" => censo_setores(setores_tema::ler(req.str("tema"))?),
         "saude-estabelecimentos" => estabelecimentos_de_saude(),
         "solo-pontos" => pontos_de_solo(&req),
         "mapbiomas-solo-pontos" => pontos_de_treino_mapbiomas(&req),
@@ -3149,7 +3149,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
         } else if n == HAND {
             lista.push(json!({"layer": n, "source": CITACAO_HAND, "license": "a do Copernicus DEM de que foi feito: uso livre e gratuito, com esta citação"}));
         } else if n.starts_with(&format!("{PREFIXO}{CENSO_SETORES}")) {
-            lista.push(json!({"layer": n, "source": format!("IBGE, Censo Demográfico 2022, agregados por setores censitários (malha com atributos). {}", censo::CAMPOS_DOS_SETORES), "license": "uso livre com citação da fonte"}));
+            let tema = setores_tema::da_camada(&n).map(|t| format!(" {}.", t.citacao())).unwrap_or_default();
+            lista.push(json!({"layer": n, "source": format!("IBGE, Censo Demográfico 2022, agregados por setores censitários (malha com atributos).{tema} {}", censo::CAMPOS_DOS_SETORES), "license": "uso livre com citação da fonte"}));
         }
     }
     let texto = if lista.is_empty() {
@@ -5771,7 +5772,7 @@ fn fontes_de(req: &Request) -> Result<Vec<Fonte>, String> {
 /// Os setores censitários de 2022 da área, com a população e os domicílios: o GeoPackage de cada
 /// UF que a área cruza, recortado por ela. No app web a baixa é do RustGIS e chega depois; um
 /// segundo clique recorta.
-fn censo_setores() -> Result<Value, String> {
+fn censo_setores(tema: Option<&setores_tema::Tema>) -> Result<Value, String> {
     let c = area_exigida(None)?;
     let ufs = match ufs_da_area(c)? {
         Ok(u) => u,
@@ -5780,11 +5781,19 @@ fn censo_setores() -> Result<Value, String> {
     if ufs.is_empty() {
         return Err("nenhum município do IBGE na área".into());
     }
+    // A tabela do tema e as malhas são pedidas juntas: no app web, um segundo clique acha tudo.
+    let tabela_vem = match tema {
+        Some(t) => !pedir_tabela_do_tema(t)?,
+        None => false,
+    };
     let mut feitas = Vec::new();
     let mut baixando = Vec::new();
     for uf in &ufs {
-        let nome = format!("{PREFIXO}{CENSO_SETORES} ({uf})");
-        let bruto = format!("{nome} (sem recorte)");
+        let nome = match tema {
+            Some(t) => format!("{PREFIXO}{CENSO_SETORES}: {} ({uf})", t.nome),
+            None => format!("{PREFIXO}{CENSO_SETORES} ({uf})"),
+        };
+        let bruto = format!("{PREFIXO}{CENSO_SETORES} ({uf}) (sem recorte)");
         if feicoes_da_camada(&bruto)?.is_none() {
             let r = host::run("layer.addUrl", json!({"url": censo::url_setores(uf), "name": bruto, "zoom": false}))?;
             if r.get("pending").and_then(Value::as_bool) == Some(true) {
@@ -5793,6 +5802,10 @@ fn censo_setores() -> Result<Value, String> {
                 continue;
             }
         }
+        if tabela_vem {
+            baixando.push(uf.clone());
+            continue;
+        }
         remover(&[&nome])?;
         let r = host::run("gp.run", json!({"tool": "clip", "params": {"input": bruto, "clip": AREA}}))?;
         let recortada = r.get("layer").cloned().ok_or("o clip não disse a camada que fez")?;
@@ -5800,8 +5813,16 @@ fn censo_setores() -> Result<Value, String> {
         remover(&[&bruto])?;
         let juntadas = juntar_partes_dos_setores(&nome)?;
         nomear_campos_dos_setores(&nome)?;
+        if let Some(t) = tema {
+            por_tema_nos_setores(&nome, t)?;
+        }
         let n = feicoes_da_camada(&nome)?.unwrap_or(0);
         feitas.push(json!({"layer": nome, "features": n, "joined": juntadas}));
+    }
+    if let Some(t) = tema
+        && baixando.is_empty()
+    {
+        host::run("table.remove", json!({"table": t.tabela()}))?;
     }
     if !baixando.is_empty() {
         avisar(&format!(
@@ -5823,12 +5844,53 @@ fn censo_setores() -> Result<Value, String> {
             )
         };
         avisar(&format!(
-            "Setores censitários de 2022 recortados pela área ({}).{partes} {}",
+            "Setores censitários de 2022 recortados pela área ({}).{partes} {}{}",
             feitas.iter().map(|f| format!("{}: {}", f["layer"].as_str().unwrap_or(""), f["features"])).collect::<Vec<_>>().join("; "),
+            tema.map(|t| format!("{}: {}; sem valor onde o IBGE omite o número por sigilo. ", t.campo, t.o_que)).unwrap_or_default(),
             censo::CAMPOS_DOS_SETORES
         ));
     }
     Ok(json!({"layers": feitas, "downloading": baixando}))
+}
+
+/// Põe no projeto a tabela do tema `t` ([`setores_tema`]), só com as colunas dele. Diz se ela já
+/// está aqui (`false`: ainda baixa).
+fn pedir_tabela_do_tema(t: &setores_tema::Tema) -> Result<bool, String> {
+    let nome = t.tabela();
+    let p = host::run("info.project", json!({}))?;
+    if p["tables"].as_array().into_iter().flatten().any(|x| x["name"].as_str() == Some(&nome)) {
+        return Ok(true);
+    }
+    let campos: Vec<&str> = std::iter::once(t.arquivo.chave()).chain(t.colunas.iter().copied()).collect();
+    let r = host::run("layer.addUrl", json!({"url": t.arquivo.url(), "name": nome, "fields": campos, "zoom": false}))?;
+    Ok(r.get("pending").and_then(Value::as_bool) != Some(true))
+}
+
+/// Junta à camada de setores `camada` as colunas do tema `t`, faz a conta no campo dele e pinta a
+/// camada por ele, em quantis. As colunas vêm como texto, com `X` onde o IBGE omite o valor: a conta
+/// deixa esses setores sem valor.
+fn por_tema_nos_setores(camada: &str, t: &setores_tema::Tema) -> Result<(), String> {
+    let junta = format!("{camada} (junção)");
+    host::run(
+        "gp.run",
+        json!({"tool": "joinField", "params": {"target": camada, "targetField": "CD_SETOR", "joinTable": t.tabela(),
+            "joinField": t.arquivo.chave(), "fields": t.colunas.join(","), "output": junta}}),
+    )?;
+    remover(&[camada])?;
+    host::run("layer.rename", json!({"layer": junta, "name": camada}))?;
+    host::run("edit.addField", json!({"layer": camada, "name": t.campo, "type": "double"}))?;
+    host::run("edit.calculateField", json!({"layer": camada, "field": t.campo, "expression": t.conta}))?;
+    for c in t.colunas {
+        host::run("edit.deleteField", json!({"layer": camada, "field": c}))?;
+    }
+    let rampa = layout::COROPLETICOS.iter().find(|c| c.0 == t.campo).map(|c| c.2).unwrap_or("YlOrRd");
+    // Quebras naturais: com muitos setores em 100%, os quantis repetem limites e perdem classes. Uma
+    // área com um valor só não dá para as classes, e a camada fica com a cor de sempre.
+    let _ = host::run(
+        "layer.symbology",
+        json!({"layer": camada, "type": "graduated", "field": t.campo, "classes": 5, "method": "naturalBreaks", "ramp": rampa}),
+    );
+    Ok(())
 }
 
 /// Junta numa feição só as linhas de um mesmo setor. A malha com atributos do IBGE grava cada parte
@@ -13709,7 +13771,12 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
     // quantis com muitas feições, quebras naturais com poucas (os quantis de 9 municípios repetem
     // limites). O que a variável é vai no subtítulo: um título na legenda tiraria uma classe da
     // caixa, que tem a altura das linhas.
-    let metodo = if dados.and_then(|l| l["features"].as_u64()).is_some_and(|n| n >= 30) { "quantile" } else { "naturalBreaks" };
+    // Os temas dos setores também vão em quebras naturais: muitos setores têm 100%.
+    let metodo = if setores_tema::da_camada(&principal).is_none() && dados.and_then(|l| l["features"].as_u64()).is_some_and(|n| n >= 30) {
+        "quantile"
+    } else {
+        "naturalBreaks"
+    };
     if let Some(l) = dados
         && let Some((campo, o_que_e, rampa)) = layout::coropletico(l)
         && host::run(
