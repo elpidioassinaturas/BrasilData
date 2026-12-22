@@ -10,6 +10,7 @@
 //!
 //! - **srag**: o Sivep-Gripe, um arquivo por ano, com o filtro de caso do Ministério da Saúde.
 //! - **inmet**: as leituras horárias das estações automáticas, somadas por estação e mês ([`crate::inmet`]).
+//! - **soma**: óbitos, nascidos e emissões já somados por município ([`crate::contagem`]).
 //! - **censo2010**: os microdados de pessoas da amostra do Censo 2010, em Parquet pelo censobr
 //!   (Ipea), com o peso amostral e à escolha do recorte (sexo, cor ou raça, situação, idade).
 
@@ -89,12 +90,17 @@ pub fn passo(q: &Value, rodape: &str, dados: Option<&str>) -> Result<Vec<Value>,
     let ind = indicador(q["indicador"].as_str().unwrap_or_default());
     let recorte = Recorte::de(q);
     let agente = q["agente"].as_i64();
+    let soma = q["fonte"].as_str() == Some("soma");
     let srag_ = q["fonte"].as_str() == Some("srag");
     if dados.is_none() {
         let (grupos, colunas) = if !estacoes.is_empty() {
             let tem = |a: &[u8], b: &[u8]| estacoes.iter().any(|e| a <= e.as_bytes() && e.as_bytes() <= b);
             let grupos = arquivo.grupos_com("station_id", |l| !matches!(l, Limites::Texto(a, b) if !tem(a, b)))?;
             (grupos, vec!["record_id", "p", "temp_db"])
+        } else if soma {
+            let tem = |a: f64, b: f64| municipios.iter().any(|m| a <= f64::from(*m) && f64::from(*m) <= b);
+            let grupos = arquivo.grupos_com("mun", |l| !matches!(l, Limites::Numero(a, b) if !tem(a, b)))?;
+            (grupos, crate::contagem::colunas(q))
         } else if srag_ {
             ((0..arquivo.grupos()).collect(), colunas_srag(agente))
         } else {
@@ -114,7 +120,9 @@ pub fn passo(q: &Value, rodape: &str, dados: Option<&str>) -> Result<Vec<Value>,
         let (chuva, temperatura) = (arquivo.valores(g, "p", numero)?, arquivo.valores(g, "temp_db", numero)?);
         return Ok(crate::inmet::somar_meses(&estacoes, &mes, &chuva, &temperatura));
     }
-    let linhas = if srag_ {
+    let linhas = if soma {
+        contagem_do_grupo(&arquivo, g, &municipios, q)?
+    } else if srag_ {
         srag(&arquivo, g, &municipios, agente)?
     } else {
         censo2010(&arquivo, g, &municipios, ind.ok_or("indicador desconhecido")?, &recorte)?
@@ -126,6 +134,28 @@ pub fn passo(q: &Value, rodape: &str, dados: Option<&str>) -> Result<Vec<Value>,
             campos
         })
         .collect())
+}
+
+/// A soma e a base de uma consulta de [`crate::contagem`] num grupo de linhas.
+fn contagem_do_grupo(a: &Arquivo, g: usize, municipios: &[u32], q: &Value) -> Result<Vec<(u32, Value)>, String> {
+    let mut colunas = BTreeMap::new();
+    for c in crate::contagem::colunas(q) {
+        colunas.insert(c, a.valores(g, c, numero)?);
+    }
+    let ler = |c: &str| colunas.get(c).map(Vec::as_slice).unwrap_or_default();
+    let (mun, valor) = (ler("mun"), ler(q["valor"].as_str().unwrap_or_default()));
+    let entra = crate::contagem::passam(&q["filtros"], mun.len(), ler);
+    let base = if q["base"].is_array() { crate::contagem::passam(&q["base"], mun.len(), ler) } else { vec![false; mun.len()] };
+    let pesos: Vec<f64> = q["pesos"][1].as_array().into_iter().flatten().filter_map(Value::as_f64).collect();
+    let quem = ler(q["pesos"][0].as_str().unwrap_or_default());
+    let mut soma: BTreeMap<u32, (f64, f64)> = BTreeMap::new();
+    for i in (0..mun.len()).filter(|i| (entra[*i] || base[*i]) && municipios.contains(&(mun[*i] as u32))) {
+        let peso = if pesos.is_empty() { 1.0 } else { pesos.get(quem[i] as usize).copied().unwrap_or(0.0) };
+        let s = soma.entry(mun[i] as u32).or_default();
+        s.0 += if entra[i] { valor[i] * peso } else { 0.0 };
+        s.1 += if base[i] { valor[i] } else { 0.0 };
+    }
+    Ok(soma.into_iter().map(|(cd, (total, base))| (cd, json!({"total": total, "base": base}))).collect())
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -492,6 +522,17 @@ fn baixar(url: &str, mut p: Value) -> Result<Result<String, Value>, String> {
 #[cfg(target_arch = "wasm32")]
 pub fn consultar(mut q: Value, codigos: &[String]) -> Result<Result<PorMunicipio, Value>, String> {
     q["municipios"] = json!(codigos);
+    if q["fonte"].as_str() == Some("soma") {
+        let pop = crate::indicadores::populacao(codigos);
+        let pedido = q.clone();
+        return Ok(somas(q)?.map(|s| {
+            let v = |cd: &str, k: &str| s.get(cd).and_then(|m| m.get(k)).copied().unwrap_or(0.0);
+            codigos
+                .iter()
+                .map(|cd| (cd.clone(), crate::contagem::campos(&pedido, v(cd, "total"), v(cd, "base"), pop.get(cd).copied())))
+                .collect()
+        }));
+    }
     let ind = indicador(q["indicador"].as_str().unwrap_or_default());
     Ok(somas(q)?.map(|s| campos(codigos, &s, ind)))
 }

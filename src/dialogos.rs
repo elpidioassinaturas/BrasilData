@@ -464,16 +464,36 @@ pub const RETORNOS_GLOFAS: [(&str, &str); 7] = [
 /// As escolhas do tema dos setores censitários e o `tema` de cada uma.
 pub const FONTES_ESTACOES: [(&str, &str); 2] =
     [("Chuva agora (CEMADEN)", "cemaden"), ("Médias e série mensal, 2000 a 2024 (INMET)", "inmet")];
-pub const TEMAS_SAUDE: [(&str, &str); 6] = {
-    let a = &crate::consulta::AGENTES;
+pub const TEMAS_SAUDE: [(&str, &str); 11] = {
+    let (a, n) = (&crate::consulta::AGENTES, &crate::contagem::NASCIMENTOS);
     [
         ("Nascimentos, óbitos e leitos (DATASUS)", "retrato"),
+        ("Óbitos por causa (SIM)", "obitos"),
+        (n[0].0, n[0].1),
+        (n[1].0, n[1].1),
+        (n[2].0, n[2].1),
+        (n[3].0, n[3].1),
         (a[0].0, a[0].1),
         (a[1].0, a[1].1),
         (a[2].0, a[2].1),
         (a[3].0, a[3].1),
         (a[4].0, a[4].1),
     ]
+};
+/// As causas do SIM, sem as faixas da CID-10.
+pub const CAUSAS_DE_OBITO: [(&str, &str); 15] = {
+    let mut out = [("", ""); 15];
+    let mut i = 0;
+    while i < 15 {
+        out[i] = (crate::contagem::CAUSAS[i].0, crate::contagem::CAUSAS[i].1);
+        i += 1;
+    }
+    out
+};
+/// Os gases do SEEG: o retrato de sempre, com todos, ou um só.
+pub const GASES_SEEG: [(&str, &str); 5] = {
+    let g = &crate::contagem::GASES;
+    [("Todos, em 2025 (retrato)", "retrato"), g[0], g[1], g[2], g[3]]
 };
 /// Os indicadores do censo-municipios: os de sempre (2022 e 2017) e os da amostra de 2010.
 pub const INDICADORES_2010: [(&str, &str); 7] = {
@@ -771,6 +791,11 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("ghsl", "camada", &CAMADAS_GHSL),
     ("censo-setores", "tema", &TEMAS_SETORES),
     ("indicadores-saude", "tema", &TEMAS_SAUDE),
+    ("indicadores-saude", "causa", &CAUSAS_DE_OBITO),
+    ("indicadores-saude", "sexo", &crate::contagem::SEXOS),
+    ("indicadores-saude", "idade", &crate::contagem::IDADES),
+    ("indicadores-seeg", "gas", &GASES_SEEG),
+    ("indicadores-seeg", "setor", &crate::contagem::SETORES),
     ("cemaden-chuva", "fonte", &FONTES_ESTACOES),
     ("censo-municipios", "indicador", &INDICADORES_2010),
     ("censo-municipios", "sexo", &crate::consulta::SEXOS),

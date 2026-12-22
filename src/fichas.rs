@@ -29,6 +29,9 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         (indicadores::Fonte::Violencia, "indicadores-data-commons"),
         (indicadores::Fonte::Religiao, "indicadores-data-commons"),
         (indicadores::Fonte::Srag, "indicadores-saude"),
+        (indicadores::Fonte::Obitos, "indicadores-saude"),
+        (indicadores::Fonte::Nascimentos, "indicadores-saude"),
+        (indicadores::Fonte::Emissoes, "indicadores-seeg"),
         (indicadores::Fonte::Censo2010, "censo-municipios"),
     ];
     if n == "Indicadores por município" {

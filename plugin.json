@@ -1199,9 +1199,9 @@
     {
       "id": "indicadores-saude",
       "label": "Indicadores de saúde (DATASUS)",
-      "help": "Indicadores de saúde por município, do DATASUS, num retrato que vem com o plugin: nascidos vivos e, entre eles, a parte com baixo peso, por cesárea, de mãe adolescente e com 7 ou mais consultas de pré-natal (SINASC); óbitos, a taxa de mortalidade por mil habitantes e a parte por causas externas, doenças do aparelho circulatório, neoplasias e doenças respiratórias (SIM); a mortalidade infantil por mil nascidos vivos, em 3 anos; e os leitos existentes e do SUS do CNES, por mil habitantes. Por local de residência. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem; o layout faz o mapa da mortalidade infantil. Com a SRAG, os casos e os óbitos do ano, do banco semanal do Ministério da Saúde; só no computador, com o RustGIS 0.11.0 ou mais novo. Período: o último ano fechado do SIM e do SINASC (a mortalidade infantil soma os 3 últimos anos); os leitos, o último mês do CNES; a SRAG, de 2019 ao ano corrente, atualizada toda semana. Resolução ou escala: município. Unidades: número de nascidos e de óbitos; % dos nascidos ou dos óbitos com a informação preenchida; óbitos por mil habitantes; óbitos de menores de 1 ano por mil nascidos vivos; leitos e leitos do SUS por mil habitantes. Licença: dados abertos do Ministério da Saúde e do IBGE, com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/indicadores-saude.md",
+      "help": "Indicadores de saúde por município, do DATASUS, num retrato que vem com o plugin: nascidos vivos e, entre eles, a parte com baixo peso, por cesárea, de mãe adolescente e com 7 ou mais consultas de pré-natal (SINASC); óbitos, a taxa de mortalidade por mil habitantes e a parte por causas externas, doenças do aparelho circulatório, neoplasias e doenças respiratórias (SIM); a mortalidade infantil por mil nascidos vivos, em 3 anos; e os leitos existentes e do SUS do CNES, por mil habitantes. Por local de residência. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem; o layout faz o mapa da mortalidade infantil. Com a SRAG, os casos e os óbitos do ano, do banco semanal do Ministério da Saúde; só no computador, com o RustGIS 0.11.0 ou mais novo. Com os óbitos por causa, 15 causas da CID-10 por ano, sexo e idade; com os nascimentos, a parte de cada ano de 2022 a 2024. Período: o último ano fechado do SIM e do SINASC (a mortalidade infantil soma os 3 últimos anos); os leitos, o último mês do CNES; a SRAG, de 2019 ao ano corrente, atualizada toda semana; óbitos por causa e nascimentos, 2022 a 2024. Resolução ou escala: município. Unidades: número de nascidos e de óbitos; % dos nascidos ou dos óbitos com a informação preenchida; óbitos por mil habitantes; óbitos de menores de 1 ano por mil nascidos vivos; leitos e leitos do SUS por mil habitantes. Licença: dados abertos do Ministério da Saúde e do IBGE, com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/indicadores-saude.md",
       "icon": "field",
-      "params": "{\"tema\"?: \"retrato\" (padrão) | \"srag\" | \"srag-covid\" | \"srag-influenza\" | \"srag-outro-virus\" | \"srag-nao-especificado\", \"ano\"?: da SRAG, de 2019 em diante (padrão: o mais recente)}",
+      "params": "{\"tema\"?: \"retrato\" (padrão) | \"obitos\" | \"cesareas\" | \"baixo-peso\" | \"maes-adolescentes\" | \"pre-natal\" | \"srag\" | \"srag-covid\" | \"srag-influenza\" | \"srag-outro-virus\" | \"srag-nao-especificado\", \"ano\"?: óbitos e nascimentos, 2022 a 2024 (padrão 2024); SRAG, de 2019 em diante (padrão: o mais recente); nos óbitos, \"causa\"?: \"todas\" | \"homicidios\" | \"transito\" | \"suicidios\" | \"quedas\" | \"infarto\" | \"avc\" | \"cancer\" | \"cancer-mama\" | \"cancer-prostata\" | \"diabetes\" | \"pneumonia\" | \"covid\" | \"chagas\" | \"mal-definidas\", \"sexo\"?: \"homens\" | \"mulheres\", \"idade\"?: \"0\" | \"1-14\" | \"15-29\" | \"30-59\" | \"60\"}",
       "form": [
         {
           "name": "tema",
@@ -1210,6 +1210,11 @@
           "required": true,
           "choices": [
             "Nascimentos, óbitos e leitos (DATASUS)",
+            "Óbitos por causa (SIM)",
+            "Cesáreas (%)",
+            "Baixo peso ao nascer (%)",
+            "Mães com menos de 20 anos (%)",
+            "7 ou mais consultas de pré-natal (%)",
             "SRAG: todos os casos",
             "SRAG: covid-19",
             "SRAG: influenza",
@@ -1217,13 +1222,62 @@
             "SRAG: não especificado"
           ],
           "default": "Nascimentos, óbitos e leitos (DATASUS)",
-          "help": "A SRAG (síndrome respiratória aguda grave) sai do banco que o Ministério da Saúde atualiza toda semana, só no RustGIS do computador."
+          "help": "Fora o primeiro, os temas são baixados na hora, só no RustGIS do computador. A SRAG (síndrome respiratória aguda grave) sai do banco que o Ministério da Saúde atualiza toda semana."
         },
         {
           "name": "ano",
-          "label": "Ano da SRAG (vazio: o último)",
+          "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "De 2019 em diante. O ano corrente ainda está incompleto."
+          "help": "Óbitos e nascimentos, de 2022 a 2024; SRAG, de 2019 em diante (o ano corrente ainda está incompleto)."
+        },
+        {
+          "name": "causa",
+          "label": "Causa (óbitos)",
+          "kind": "choice",
+          "choices": [
+            "Todas as causas",
+            "Homicídios (X85 a Y09, Y35)",
+            "Acidentes de transporte (V01 a V99)",
+            "Suicídios (X60 a X84)",
+            "Quedas (W00 a W19)",
+            "Infarto do miocárdio (I21 e I22)",
+            "Doenças cerebrovasculares, AVC (I60 a I69)",
+            "Câncer (C00 a C97)",
+            "Câncer de mama (C50)",
+            "Câncer de próstata (C61)",
+            "Diabetes (E10 a E14)",
+            "Pneumonia e gripe (J09 a J18)",
+            "Covid-19 (B34)",
+            "Doença de Chagas (B57)",
+            "Causas mal definidas (R00 a R99)"
+          ],
+          "default": "Todas as causas"
+        },
+        {
+          "name": "sexo",
+          "label": "Sexo (óbitos)",
+          "kind": "choice",
+          "choices": [
+            "Todos",
+            "Homens",
+            "Mulheres"
+          ],
+          "default": "Todos"
+        },
+        {
+          "name": "idade",
+          "label": "Idade (óbitos)",
+          "kind": "choice",
+          "choices": [
+            "Todas",
+            "Menos de 1 ano",
+            "1 a 14 anos",
+            "15 a 29 anos",
+            "30 a 59 anos",
+            "60 anos ou mais"
+          ],
+          "default": "Todas",
+          "help": "Com sexo ou idade, o mapa mostra o número de óbitos, e não a taxa por 100 mil habitantes."
         }
       ]
     },
@@ -2550,9 +2604,46 @@
     {
       "id": "indicadores-seeg",
       "label": "Emissões de gases por município (SEEG)",
-      "help": "As emissões de gases de efeito estufa por município, do SEEG (Observatório do Clima), num retrato de 2025 que vem com o plugin, em toneladas de cada gás no ano: o metano (CH4) total e o da agropecuária (sobretudo a fermentação no estômago do gado), dos resíduos (aterros e esgoto), da mudança de uso da terra (queimadas) e da energia; o CO2 emitido e o líquido (com as remoções pela floresta em pé e pela regeneração, que podem deixá-lo negativo); o óxido nitroso (N2O); e o CO2 equivalente líquido (AR5 do IPCC: CH4 × 28, N2O × 265). São estimativas a partir de dados de atividade (rebanhos, combustíveis, lixo, desmatamento), não medições. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem; o layout faz o mapa do metano. Período: 2025 (o ano mais recente do SEEG 14.0). Resolução ou escala: município. Unidades: toneladas do gás no ano; CO2e pelo GWP de 100 anos do AR5. Licença: dados abertos do SEEG, com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/indicadores-seeg.md",
+      "help": "As emissões de gases de efeito estufa por município, do SEEG (Observatório do Clima), num retrato de 2025 que vem com o plugin, em toneladas de cada gás no ano: o metano (CH4) total e o da agropecuária (sobretudo a fermentação no estômago do gado), dos resíduos (aterros e esgoto), da mudança de uso da terra (queimadas) e da energia; o CO2 emitido e o líquido (com as remoções pela floresta em pé e pela regeneração, que podem deixá-lo negativo); o óxido nitroso (N2O); e o CO2 equivalente líquido (AR5 do IPCC: CH4 × 28, N2O × 265). São estimativas a partir de dados de atividade (rebanhos, combustíveis, lixo, desmatamento), não medições. Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem; o layout faz o mapa do metano. Com um gás escolhido, a emissão líquida (menos as remoções) do ano, de 1990 a 2025, no total ou num setor; só no computador, com o RustGIS 0.11.0 ou mais novo. Período: 2025 (o ano mais recente do SEEG 14.0); um gás por vez, de 1990 a 2025. Resolução ou escala: município. Unidades: toneladas do gás no ano; CO2e pelo GWP de 100 anos do AR5. Licença: dados abertos do SEEG, com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/indicadores-seeg.md",
       "icon": "field",
-      "params": "{}"
+      "params": "{\"gas\"?: \"retrato\" (padrão: todos, em 2025) | \"co2e\" | \"co2\" | \"ch4\" | \"n2o\" (só no computador), com \"setor\"?: \"agropecuaria\" | \"energia\" | \"uso-da-terra\" | \"residuos\" | \"industria\", \"ano\"?: 1990 a 2025}",
+      "form": [
+        {
+          "name": "gas",
+          "label": "Gás",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Todos, em 2025 (retrato)",
+            "CO2 equivalente (GWP de 100 anos, AR5)",
+            "CO2",
+            "Metano (CH4)",
+            "Óxido nitroso (N2O)"
+          ],
+          "default": "Todos, em 2025 (retrato)",
+          "help": "Um gás só é baixado na hora, no RustGIS do computador, e aceita o setor e o ano."
+        },
+        {
+          "name": "setor",
+          "label": "Setor",
+          "kind": "choice",
+          "choices": [
+            "Todos",
+            "Agropecuária",
+            "Energia",
+            "Mudança de uso da terra",
+            "Resíduos",
+            "Processos industriais"
+          ],
+          "default": "Todos"
+        },
+        {
+          "name": "ano",
+          "label": "Ano (vazio: 2025)",
+          "kind": "number",
+          "help": "De 1990 a 2025."
+        }
+      ]
     },
     {
       "id": "luzes-noturnas",

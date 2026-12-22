@@ -30,6 +30,7 @@ pub mod chm_amazonia;
 pub mod clms;
 pub mod cog_global;
 pub mod consulta;
+pub mod contagem;
 pub mod copdem;
 pub mod ctrees;
 pub mod datacommons;

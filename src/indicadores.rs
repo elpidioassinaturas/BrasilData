@@ -46,6 +46,10 @@ pub enum Fonte {
     /// Os microdados da SRAG e do Censo 2010 ([`crate::consulta`]), com escolhas na janela.
     Srag,
     Censo2010,
+    /// Os óbitos, os nascidos e as emissões à escolha ([`crate::contagem`]).
+    Obitos,
+    Nascimentos,
+    Emissoes,
 }
 
 pub const TODAS: [Fonte; 14] = [
@@ -67,7 +71,7 @@ pub const TODAS: [Fonte; 14] = [
 
 /// As fontes que leem microdados com escolhas: cada uma tem o seu comando, e ficam fora do
 /// "todos os indicadores".
-pub const DE_CONSULTA: [Fonte; 2] = [Fonte::Srag, Fonte::Censo2010];
+pub const DE_CONSULTA: [Fonte; 5] = [Fonte::Srag, Fonte::Censo2010, Fonte::Obitos, Fonte::Nascimentos, Fonte::Emissoes];
 
 impl Fonte {
     /// O nome nos parâmetros (`{"fontes": ["pix", …]}`).
@@ -89,6 +93,9 @@ impl Fonte {
             Fonte::Religiao => "religiao",
             Fonte::Srag => "srag",
             Fonte::Censo2010 => "censo2010",
+            Fonte::Obitos => "obitos",
+            Fonte::Nascimentos => "nasc",
+            Fonte::Emissoes => "emissoes",
         }
     }
 
@@ -118,6 +125,9 @@ impl Fonte {
             Fonte::Violencia => campo.starts_with("violencia_"),
             Fonte::Srag => campo.starts_with("srag_"),
             Fonte::Censo2010 => campo.starts_with("censo2010_"),
+            Fonte::Obitos => campo.starts_with("obitos_"),
+            Fonte::Nascimentos => campo.starts_with("nasc_"),
+            Fonte::Emissoes => campo.starts_with("emissoes_"),
             Fonte::Religiao => campo.starts_with("religiao_") || campo == "analfabetismo_15",
         }
     }
@@ -151,6 +161,9 @@ impl Fonte {
             Fonte::Credito => "Banco Central do Brasil, Matriz de Dados do Crédito Rural (SICOR), custeio por município e produto; valores em R$, Pronaf = programa 0001".into(),
             Fonte::Srag => "Ministério da Saúde, banco de dados da SRAG (Sivep-Gripe), por município de residência; o ano, o agente e a data do banco estão no campo srag_recorte".into(),
             Fonte::Censo2010 => "IBGE, Censo Demográfico 2010, microdados da amostra (pessoas), em Parquet pelo pacote censobr (Ipea, v0.5.0); quem entrou na conta está no campo censo2010_recorte".into(),
+            Fonte::Obitos => "Ministério da Saúde, DATASUS, Sistema de Informações sobre Mortalidade (SIM), por município de residência; taxa pela estimativa da população do IBGE para 2024; a causa, o ano e quem entrou estão no campo obitos_recorte".into(),
+            Fonte::Nascimentos => "Ministério da Saúde, DATASUS, Sistema de Informações sobre Nascidos Vivos (SINASC), por município de residência da mãe; o tema e o ano estão no campo nasc_recorte".into(),
+            Fonte::Emissoes => "SEEG – Sistema de Estimativas de Emissões e Remoções de Gases de Efeito Estufa, Observatório do Clima, versão 14.0 (2026), dados por município; o gás, o ano e o setor estão no campo emissoes_recorte".into(),
             Fonte::Tse => "Tribunal Superior Eleitoral, divulgação oficial dos resultados, 1º turno de 2026 (eleição 6257) e de 2024 (619)".into(),
             Fonte::Caged => format!("Ministério do Trabalho e Emprego, Novo CAGED sem ajuste, pelo IPEA Data (ADMISNC, DESLIGNC); retrato até {}", caged_ate()),
             Fonte::Seeg => format!(
@@ -188,7 +201,8 @@ impl Fonte {
             Fonte::Tse => "CC BY (dados abertos do TSE)",
             Fonte::Caged => "dados abertos; licença do IPEA Data não declarada",
             Fonte::Saude => "dados abertos do Ministério da Saúde e do IBGE, com citação da fonte",
-            Fonte::Srag => "dados abertos do Ministério da Saúde, com citação da fonte",
+            Fonte::Srag | Fonte::Obitos | Fonte::Nascimentos => "dados abertos do Ministério da Saúde, com citação da fonte",
+            Fonte::Emissoes => "dados abertos do SEEG (Observatório do Clima), com citação da fonte",
             Fonte::Censo2010 => "dados públicos do IBGE, com citação da fonte",
             Fonte::Seeg => "dados abertos do SEEG (Observatório do Clima), com citação da fonte",
             Fonte::Ibama => "dados abertos do IBAMA, com citação da fonte",
@@ -415,6 +429,18 @@ pub fn saude_ano_e_mes() -> (&'static str, &'static str) {
     let linha: Vec<&str> = SAUDE.lines().nth(1).unwrap_or_default().split(',').collect();
     let valor = |nome: &str| cab.iter().position(|c| *c == nome).and_then(|i| linha.get(i)).copied().unwrap_or("?");
     (valor("ano"), valor("leitos_mes"))
+}
+
+/// A população dos municípios `codigos` no retrato da saúde (a estimativa do IBGE para o ano dele).
+pub fn populacao(codigos: &[String]) -> HashMap<String, f64> {
+    SAUDE
+        .lines()
+        .filter_map(|l| {
+            let cd = l.split(',').next()?;
+            codigos.iter().any(|c| c == cd).then_some(())?;
+            Some((cd.to_string(), l.rsplit(',').next()?.trim().parse().ok()?))
+        })
+        .collect()
 }
 
 /// Os campos de saúde dos municípios `codigos`, do retrato embutido: cada coluna do `saude.csv`

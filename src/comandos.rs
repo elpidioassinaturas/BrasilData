@@ -84,7 +84,7 @@ use crate::wapor;
 use crate::worldcover;
 use crate::zee;
 use crate::zoom;
-use crate::{agro, blocos, consulta, datacommons, fbds, ghsl, glofas, gpw, gsw, inmet, modis, setores_tema};
+use crate::{agro, blocos, consulta, contagem, datacommons, fbds, ghsl, glofas, gpw, gsw, inmet, modis, setores_tema};
 // A Chuva agora (PARDIG) fica em comandos/agora.rs.
 mod agora;
 mod hiper;
@@ -414,8 +414,20 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "indicadores-credito" => indicadores(&[Fonte::Credito]),
         "indicadores-tse" => indicadores(&[Fonte::Tse]),
         "indicadores-caged" => indicadores(&[Fonte::Caged]),
+        "indicadores-saude" if req.str("tema") == Some("obitos") => {
+            let e = |n: &str, padrao: &'static str| req.str(n).unwrap_or(padrao).to_string();
+            let q = contagem::obitos(&e("causa", "todas"), &e("sexo", "todos"), &e("idade", "todas"), ano_pedido(&req))?;
+            com_consulta(Fonte::Obitos, q)
+        }
+        "indicadores-saude" if req.str("tema").is_some_and(|t| contagem::NASCIMENTOS.iter().any(|n| n.1 == t)) => {
+            com_consulta(Fonte::Nascimentos, contagem::nascimentos(req.str("tema").unwrap_or_default(), ano_pedido(&req))?)
+        }
         "indicadores-saude" if req.str("tema").is_some_and(|t| t != "retrato") => com_consulta(Fonte::Srag, consulta_srag(&req)?),
         "indicadores-saude" => indicadores(&[Fonte::Saude]),
+        "indicadores-seeg" if req.str("gas").is_some_and(|g| g != "retrato") => {
+            let q = contagem::emissoes(req.str("gas").unwrap_or_default(), req.str("setor").unwrap_or("todos"), ano_pedido(&req))?;
+            com_consulta(Fonte::Emissoes, q)
+        }
         "indicadores-seeg" => indicadores(&[Fonte::Seeg]),
         "indicadores-data-commons" => indicadores(&fontes_data_commons(&req)?),
         "censo-setores" => censo_setores(setores_tema::ler(req.str("tema"))?),
@@ -5677,7 +5689,7 @@ fn com_consulta(f: Fonte, q: Value) -> Result<Value, String> {
         Fonte::Srag => "srag_casos".to_string(),
         _ => q["campo"].as_str().unwrap_or_default().to_string(),
     };
-    RECORTE.with(|r| *r.borrow_mut() = consulta::recorte_censo(&q));
+    RECORTE.with(|r| *r.borrow_mut() = q["recorte"].as_str().map_or_else(|| consulta::recorte_censo(&q), str::to_string));
     CONSULTA.with(|c| *c.borrow_mut() = q);
     let r = indicadores(&[f])?;
     if let Some(nome) = r["layer"].as_str() {
@@ -5697,12 +5709,17 @@ fn com_consulta(f: Fonte, q: Value) -> Result<Value, String> {
     Ok(r)
 }
 
+fn ano_pedido(req: &Request) -> Option<i64> {
+    req.f64("ano").map(|a| a as i64)
+}
+
 fn consulta_srag(req: &Request) -> Result<Value, String> {
     let agente = req.str("tema").unwrap_or("srag");
     if !consulta::AGENTES.iter().any(|a| a.1 == agente) {
-        return Err(format!("o tema '{agente}' não existe: use retrato, {}", consulta::AGENTES.map(|a| a.1).join(", ")));
+        let nomes = [&["retrato", "obitos"][..], &contagem::NASCIMENTOS.map(|n| n.1), &consulta::AGENTES.map(|a| a.1)].concat();
+        return Err(format!("o tema '{agente}' não existe: use {}", nomes.join(", ")));
     }
-    Ok(json!({"fonte": "srag", "agente": agente, "ano": req.f64("ano").map(|a| a as i64)}))
+    Ok(json!({"fonte": "srag", "agente": agente, "ano": ano_pedido(req)}))
 }
 
 fn consulta_censo2010(req: &Request) -> Result<Value, String> {
@@ -5781,7 +5798,7 @@ fn campos_de(f: Fonte, codigos: &[String]) -> Result<Campos, String> {
         Fonte::Saude => campos_saude(codigos),
         Fonte::Seeg => indicadores::campos_seeg(codigos),
         Fonte::Srag => return campos_srag(CONSULTA.with(|c| c.borrow().clone()), codigos),
-        Fonte::Censo2010 => {
+        Fonte::Censo2010 | Fonte::Obitos | Fonte::Nascimentos | Fonte::Emissoes => {
             esperar!(consulta::consultar(CONSULTA.with(|c| c.borrow().clone()), codigos))
         }
         Fonte::Ibama => {
@@ -6821,7 +6838,7 @@ fn medias_inmet() -> Result<Value, String> {
     // Com poucas estações, ou sem média em nenhuma, as classes não saem: fica o símbolo de sempre.
     let _ = host::run(
         "layer.symbology",
-        json!({"layer": inmet::CAMADA, "type": "graduated", "field": "chuva_anual", "classes": 5, "method": "naturalBreaks", "ramp": "Blues"}),
+        json!({"layer": inmet::CAMADA, "type": "graduated", "field": "chuva_anual", "classes": 5, "method": "naturalBreaks", "ramp": "YlGnBu"}),
     );
     if tem_tabela(inmet::SERIE)? {
         host::run("table.remove", json!({"table": inmet::SERIE}))?;
