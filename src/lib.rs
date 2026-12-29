@@ -240,6 +240,12 @@ pub fn servidor_nao_atende(erro: &str) -> bool {
         || [401, 403, 404, 410, 500].iter().any(|n| erro.contains(&format!("http status: {n}")) || erro.contains(&format!("HTTP {n}")))
 }
 
+/// Dos nomes `ha`, os das camadas `alvo` e dos pedaços delas ("(sem recorte)", "(parte 1 de 5)").
+pub fn das_camadas(ha: &[String], alvo: &[String]) -> Vec<String> {
+    let e_de = |n: &str, a: &str| n.strip_prefix(a).is_some_and(|r| r.is_empty() || r == " (sem recorte)" || r.starts_with(" (parte "));
+    ha.iter().filter(|n| alvo.iter().any(|a| e_de(n, a))).cloned().collect()
+}
+
 /// O servidor de um endereço (`https://x.org/a` é `x.org`).
 pub fn servidor(endereco: &str) -> &str {
     endereco.split("://").nth(1).unwrap_or(endereco).split('/').next().unwrap_or(endereco)
@@ -589,6 +595,15 @@ mod tests {
             assert!(r.tema.web && servidor(r.tema.servico) == "www.snirh.gov.br");
         }
         assert_eq!(reservas("solos").count(), 0);
+    }
+
+    #[test]
+    fn a_troca_de_fonte_tira_tambem_os_pedacos_da_outra() {
+        let v = |l: &[&str]| l.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let ha = v(&["Poços", "Poços (parte 1 de 5)", "Poços (sem recorte)", "Poços (cópia)", "Poços (cópia) (parte 1 de 4)", "Pivôs"]);
+        assert_eq!(das_camadas(&ha, &v(&["Poços"])), v(&["Poços", "Poços (parte 1 de 5)", "Poços (sem recorte)"]));
+        assert_eq!(das_camadas(&ha, &v(&["Poços (cópia)"])), v(&["Poços (cópia)", "Poços (cópia) (parte 1 de 4)"]));
+        assert!(das_camadas(&ha, &[]).is_empty());
     }
 
     #[test]
