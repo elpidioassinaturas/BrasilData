@@ -214,6 +214,12 @@ pub fn erro_do_app_web(erro: &str) -> bool {
     navegador_recusou(erro) || erro.contains("in the web app")
 }
 
+/// Se o `erro` da fonte do tema `t` é o do navegador num servidor que nunca aceita pedidos dele. O
+/// navegador diz o mesmo de um servidor que aceita e está fora do ar: é o catálogo que os separa.
+pub fn recusa_o_app_web(t: &Tema, erro: &str) -> bool {
+    !t.web && erro_do_app_web(erro)
+}
+
 /// Se o erro é o de um servidor que não atende (fora do ar, fora de alcance, com o endereço mudado ou
 /// respondendo com um erro dele), que outra fonte pode resolver. Um pedido errado, uma área grande
 /// demais e uma falha do próprio RustGIS não são: outra fonte daria no mesmo, ou esconderia o erro.
@@ -618,6 +624,15 @@ mod tests {
         assert_eq!(das_camadas(&ha, &v(&["Poços"])), v(&["Poços", "Poços (parte 1 de 5)", "Poços (sem recorte)"]));
         assert_eq!(das_camadas(&ha, &v(&["Poços (cópia)"])), v(&["Poços (cópia)", "Poços (cópia) (parte 1 de 4)"]));
         assert!(das_camadas(&ha, &[]).is_empty());
+    }
+
+    #[test]
+    fn so_o_servidor_sem_cors_recusa_o_app_web() {
+        let tema = |id: &str| TEMAS.iter().find(|t| t.id == id).unwrap();
+        let erro = "the browser couldn't reach it";
+        assert!(recusa_o_app_web(tema("ana-balanco"), erro));
+        assert!(!recusa_o_app_web(tema("sgb-risco"), erro) && servidor_nao_atende(erro));
+        assert!(!recusa_o_app_web(tema("ana-balanco"), "http status: 503"));
     }
 
     #[test]
