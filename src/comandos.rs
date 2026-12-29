@@ -1508,7 +1508,7 @@ fn tema(t: &Tema) -> Result<Value, String> {
                 continue;
             }
         };
-        if r.get("pending").and_then(Value::as_bool) == Some(true) {
+        if pendente(&r) || r.get("downloading").is_some() {
             return Ok(r);
         }
         if let Some(nome) = r["layer"].as_str() {
@@ -1528,6 +1528,10 @@ fn tema(t: &Tema) -> Result<Value, String> {
     }
     if falhas.is_empty() {
         return Err(erro);
+    }
+    // No app web a fonte do tema nunca serve: só o erro da reserva diz o que fazer.
+    if no_app_web {
+        return Err(format!("{}: {}", t.nome, falhas.join("; ")));
     }
     let erro = if erro.contains("não respondeu") { erro } else { crate::sem_resposta(t.servico, &erro) };
     Err(format!("{}: {erro}. A fonte reserva também não trouxe a camada: {}", t.nome, falhas.join("; ")))

@@ -21,6 +21,6 @@ Os pivôs centrais de irrigação mapeados pela ANA e pela Embrapa em imagens de
 | **Citação** | ANA, Pivôs Mapeados, SNIRH |
 | **App desktop** | sim |
 | **App web** | sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva. |
-| **Fonte reserva** | se portal1.snirh.gov.br não atende, www.snirh.gov.br: o mesmo mapeamento, de 2014, com 19.892 pivôs no país; até 1.000 pivôs por área. |
+| **Fonte reserva** | se portal1.snirh.gov.br não atende, www.snirh.gov.br: o mesmo mapeamento, de 2014, com 19.892 pivôs no país; estado e região hidrográfica com outra grafia; até 1.000 pivôs por área. |
 
 [Todas as camadas](README.md)

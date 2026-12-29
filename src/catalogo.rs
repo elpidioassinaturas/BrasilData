@@ -2578,7 +2578,7 @@ pub const RESERVAS: &[Reserva] = &[
             web: true,
         },
         renomear: &[],
-        aviso: "o mesmo mapeamento, de 2014, com 19.892 pivôs no país; até 1.000 pivôs por área",
+        aviso: "o mesmo mapeamento, de 2014, com 19.892 pivôs no país; estado e região hidrográfica com outra grafia; até 1.000 pivôs por área",
     },
     Reserva {
         tema: Tema {
@@ -3128,7 +3128,7 @@ pub const FICHAS: &[Ficha] = &[
         cuidados: "Mapeamento de um ano: pivôs novos ou desativados podem estar faltando ou sobrando.",
         web: "sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-pivos.md",
-        texto: "Pivôs centrais mapeados (ANA)\nOs pivôs centrais de irrigação mapeados pela ANA e pela Embrapa em imagens de satélite.\nFonte: ANA.\nPeríodo: mapeamento mais recente publicado no SNIRH.\nResolução ou escala: polígonos dos círculos irrigados, mapeados em imagens de 10 a 30 m.\nUnidades: área em ha.\nLegenda: Polígonos, um por pivô, com a área.\nCuidados: Mapeamento de um ano: pivôs novos ou desativados podem estar faltando ou sobrando.\nLicença: dados abertos; licença não declarada no serviço.\nCitação: ANA, Pivôs Mapeados, SNIRH.\nApp web: sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva.\nFonte reserva: se portal1.snirh.gov.br não atende, www.snirh.gov.br: o mesmo mapeamento, de 2014, com 19.892 pivôs no país; até 1.000 pivôs por área.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-pivos.md",
+        texto: "Pivôs centrais mapeados (ANA)\nOs pivôs centrais de irrigação mapeados pela ANA e pela Embrapa em imagens de satélite.\nFonte: ANA.\nPeríodo: mapeamento mais recente publicado no SNIRH.\nResolução ou escala: polígonos dos círculos irrigados, mapeados em imagens de 10 a 30 m.\nUnidades: área em ha.\nLegenda: Polígonos, um por pivô, com a área.\nCuidados: Mapeamento de um ano: pivôs novos ou desativados podem estar faltando ou sobrando.\nLicença: dados abertos; licença não declarada no serviço.\nCitação: ANA, Pivôs Mapeados, SNIRH.\nApp web: sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva.\nFonte reserva: se portal1.snirh.gov.br não atende, www.snirh.gov.br: o mesmo mapeamento, de 2014, com 19.892 pivôs no país; estado e região hidrográfica com outra grafia; até 1.000 pivôs por área.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-pivos.md",
     },
     Ficha {
         id: "ana-seca-2015",
