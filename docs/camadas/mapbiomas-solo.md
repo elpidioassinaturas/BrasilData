@@ -12,7 +12,7 @@ Os mapas do MapBiomas Solo (Coleção 3, beta): o estoque de carbono orgânico d
 |---|---|
 | **Onde na aba** | Meio físico › Solos |
 | **Fonte** | MapBiomas |
-| **Período** | carbono: um ano de 1985 a 2024; granulometria, texturas e pedregosidade: um mapa só. |
+| **Período** | carbono: um ano de 1985 a 2025; granulometria, texturas e pedregosidade: um mapa só. |
 | **Resolução ou escala** | 30 m (Landsat), previsto sobre as amostras do SoilData. |
 | **Unidades** | carbono em t/ha; argila, areia e silte em %; texturas em classes; pedregosidade em cm. |
 | **Legenda** | Faixas da legenda oficial: o carbono de 0 a mais de 80 t/ha, do amarelo-claro ao marrom; a argila, a areia e o silte de 10 em 10%; as classes texturais do triângulo da SBCS. |

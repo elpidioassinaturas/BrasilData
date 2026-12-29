@@ -1754,16 +1754,16 @@ pub const TEMAS: &[Tema] = &[
     Tema {
         id: "mapbiomas-mineracao",
         grupo: "Meio físico",
-        nome: "Área minerada por ano (MapBiomas, 1985–2024)",
+        nome: "Área minerada por ano (MapBiomas, 1985–2025)",
         servico: "https://plataforma.geoserver.mapbiomas.org/geoserver/pto/ows",
         tipo: "wfs",
         camada: "pto:mining_age",
         geometria: "poligono",
         recorta: true,
-        fonte: "MapBiomas, Monitor da Mineração, área minerada, 1985 a 2024 (campos: ano, substância, se está num processo do SIGMINE, se está em área restrita e área)",
+        fonte: "MapBiomas, Monitor da Mineração, área minerada, 1985 a 2025 (campos: ano e área)",
         licenca: "CC BY 4.0, pelos termos do MapBiomas; não declarada no serviço",
         filtro: "",
-        campos: "id,ano,substance,dentro_sigmine,in_restricted_area,area",
+        campos: "id,ano,area",
         geom: "geom",
         pagina: 5000,
         ordem: "id",
@@ -3588,15 +3588,15 @@ pub const FICHAS: &[Ficha] = &[
     },
     Ficha {
         id: "mapbiomas-mineracao",
-        o_que_e: "A área minerada mapeada pelo MapBiomas em imagens Landsat, com o ano em que a mineração apareceu.",
-        periodo: "1985 a 2024",
+        o_que_e: "A área minerada de cada ano, mapeada pelo MapBiomas em imagens Landsat.",
+        periodo: "1985 a 2025",
         resolucao: "30 m (mapeado em imagens Landsat), entregue como polígonos",
         unidades: "área em ha",
-        legenda: "Polígonos pelo ano, com a substância, se estão num processo do SIGMINE e se estão em área restrita.",
-        cuidados: "Mapeamento automático: inclui garimpo e mineração industrial, e pode confundir solo exposto de outras origens.",
+        legenda: "Polígonos pelo ano, com a área.",
+        cuidados: "Mapeamento automático: inclui garimpo e mineração industrial, e pode confundir solo exposto de outras origens. Cada ano traz a área minerada inteira daquele ano: filtre por ano antes de somar as áreas.",
         web: "sim",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-mineracao.md",
-        texto: "Área minerada por ano (MapBiomas, 1985–2024)\nA área minerada mapeada pelo MapBiomas em imagens Landsat, com o ano em que a mineração apareceu.\nFonte: MapBiomas.\nPeríodo: 1985 a 2024.\nResolução ou escala: 30 m (mapeado em imagens Landsat), entregue como polígonos.\nUnidades: área em ha.\nLegenda: Polígonos pelo ano, com a substância, se estão num processo do SIGMINE e se estão em área restrita.\nCuidados: Mapeamento automático: inclui garimpo e mineração industrial, e pode confundir solo exposto de outras origens.\nLicença: CC BY 4.0, pelos termos do MapBiomas; não declarada no serviço.\nCitação: MapBiomas, Monitor da Mineração, área minerada, 1985 a 2024 (campos: ano, substância, se está num processo do SIGMINE, se está em área restrita e área).\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-mineracao.md",
+        texto: "Área minerada por ano (MapBiomas, 1985–2025)\nA área minerada de cada ano, mapeada pelo MapBiomas em imagens Landsat.\nFonte: MapBiomas.\nPeríodo: 1985 a 2025.\nResolução ou escala: 30 m (mapeado em imagens Landsat), entregue como polígonos.\nUnidades: área em ha.\nLegenda: Polígonos pelo ano, com a área.\nCuidados: Mapeamento automático: inclui garimpo e mineração industrial, e pode confundir solo exposto de outras origens. Cada ano traz a área minerada inteira daquele ano: filtre por ano antes de somar as áreas.\nLicença: CC BY 4.0, pelos termos do MapBiomas; não declarada no serviço.\nCitação: MapBiomas, Monitor da Mineração, área minerada, 1985 a 2025 (campos: ano e área).\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-mineracao.md",
     },
     Ficha {
         id: "amazonia-legal",
@@ -5341,14 +5341,14 @@ pub const FICHAS: &[Ficha] = &[
     Ficha {
         id: "mapbiomas-solo",
         o_que_e: "Os mapas do MapBiomas Solo (Coleção 3, beta): o estoque de carbono orgânico de 0 a 30 cm, ano a ano, a argila, a areia e o silte até 1 m, as classes texturais e a pedregosidade.",
-        periodo: "carbono: um ano de 1985 a 2024; granulometria, texturas e pedregosidade: um mapa só",
+        periodo: "carbono: um ano de 1985 a 2025; granulometria, texturas e pedregosidade: um mapa só",
         resolucao: "30 m (Landsat), previsto sobre as amostras do SoilData",
         unidades: "carbono em t/ha; argila, areia e silte em %; texturas em classes; pedregosidade em cm",
         legenda: "Faixas da legenda oficial: o carbono de 0 a mais de 80 t/ha, do amarelo-claro ao marrom; a argila, a areia e o silte de 10 em 10%; as classes texturais do triângulo da SBCS.",
         cuidados: "Mapa para ver, do Brasil inteiro, sem recorte pela área e sem os valores das células: serve para olhar, não para medir; o endereço vale por algumas horas; previsões de um modelo (beta), não análises; para as amostras, os pontos de treino do MapBiomas Solo",
         web: "sim",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-solo.md",
-        texto: "Solo (MapBiomas)\nOs mapas do MapBiomas Solo (Coleção 3, beta): o estoque de carbono orgânico de 0 a 30 cm, ano a ano, a argila, a areia e o silte até 1 m, as classes texturais e a pedregosidade.\nFonte: MapBiomas.\nPeríodo: carbono: um ano de 1985 a 2024; granulometria, texturas e pedregosidade: um mapa só.\nResolução ou escala: 30 m (Landsat), previsto sobre as amostras do SoilData.\nUnidades: carbono em t/ha; argila, areia e silte em %; texturas em classes; pedregosidade em cm.\nLegenda: Faixas da legenda oficial: o carbono de 0 a mais de 80 t/ha, do amarelo-claro ao marrom; a argila, a areia e o silte de 10 em 10%; as classes texturais do triângulo da SBCS.\nCuidados: Mapa para ver, do Brasil inteiro, sem recorte pela área e sem os valores das células: serve para olhar, não para medir; o endereço vale por algumas horas; previsões de um modelo (beta), não análises; para as amostras, os pontos de treino do MapBiomas Solo.\nLicença: CC BY 4.0, pelos termos do MapBiomas.\nCitação: Projeto MapBiomas, Coleção 3 (beta) dos mapas de solo do Brasil (30 m).\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-solo.md",
+        texto: "Solo (MapBiomas)\nOs mapas do MapBiomas Solo (Coleção 3, beta): o estoque de carbono orgânico de 0 a 30 cm, ano a ano, a argila, a areia e o silte até 1 m, as classes texturais e a pedregosidade.\nFonte: MapBiomas.\nPeríodo: carbono: um ano de 1985 a 2025; granulometria, texturas e pedregosidade: um mapa só.\nResolução ou escala: 30 m (Landsat), previsto sobre as amostras do SoilData.\nUnidades: carbono em t/ha; argila, areia e silte em %; texturas em classes; pedregosidade em cm.\nLegenda: Faixas da legenda oficial: o carbono de 0 a mais de 80 t/ha, do amarelo-claro ao marrom; a argila, a areia e o silte de 10 em 10%; as classes texturais do triângulo da SBCS.\nCuidados: Mapa para ver, do Brasil inteiro, sem recorte pela área e sem os valores das células: serve para olhar, não para medir; o endereço vale por algumas horas; previsões de um modelo (beta), não análises; para as amostras, os pontos de treino do MapBiomas Solo.\nLicença: CC BY 4.0, pelos termos do MapBiomas.\nCitação: Projeto MapBiomas, Coleção 3 (beta) dos mapas de solo do Brasil (30 m).\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-solo.md",
     },
     Ficha {
         id: "mapbiomas-fogo",
@@ -5364,7 +5364,7 @@ pub const FICHAS: &[Ficha] = &[
     },
     Ficha {
         id: "mapbiomas-perda",
-        o_que_e: "A perda de vegetação nativa mapeada pelo MapBiomas: a supressão no ano, a perda de vegetação primária por tipo e, num período, o acumulado, o último ano e a frequência.",
+        o_que_e: "A perda de vegetação nativa mapeada pelo MapBiomas: a supressão no ano, a perda de vegetação primária por tipo e, num período, o acumulado da vegetação primária e o ano da última perda.",
         periodo: "um ano, ou um período, de 1987 a 2025",
         resolucao: "30 m (Landsat)",
         unidades: "classes (sem unidade)",
@@ -5372,7 +5372,7 @@ pub const FICHAS: &[Ficha] = &[
         cuidados: "Mapa para ver, do Brasil inteiro, sem recorte pela área e sem os valores das células: serve para olhar, não para medir; o endereço vale por algumas horas; não é o PRODES, que é o dado oficial do desmatamento",
         web: "sim",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-perda.md",
-        texto: "Perda de vegetação nativa (MapBiomas)\nA perda de vegetação nativa mapeada pelo MapBiomas: a supressão no ano, a perda de vegetação primária por tipo e, num período, o acumulado, o último ano e a frequência.\nFonte: MapBiomas.\nPeríodo: um ano, ou um período, de 1987 a 2025.\nResolução ou escala: 30 m (Landsat).\nUnidades: classes (sem unidade).\nLegenda: Cores da legenda oficial de cada subtema; a nota do layout diz as cores.\nCuidados: Mapa para ver, do Brasil inteiro, sem recorte pela área e sem os valores das células: serve para olhar, não para medir; o endereço vale por algumas horas; não é o PRODES, que é o dado oficial do desmatamento.\nLicença: CC BY 4.0, pelos termos do MapBiomas.\nCitação: Projeto MapBiomas, perda de vegetação nativa, Coleção 11 (1987 a 2025, 30 m).\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-perda.md",
+        texto: "Perda de vegetação nativa (MapBiomas)\nA perda de vegetação nativa mapeada pelo MapBiomas: a supressão no ano, a perda de vegetação primária por tipo e, num período, o acumulado da vegetação primária e o ano da última perda.\nFonte: MapBiomas.\nPeríodo: um ano, ou um período, de 1987 a 2025.\nResolução ou escala: 30 m (Landsat).\nUnidades: classes (sem unidade).\nLegenda: Cores da legenda oficial de cada subtema; a nota do layout diz as cores.\nCuidados: Mapa para ver, do Brasil inteiro, sem recorte pela área e sem os valores das células: serve para olhar, não para medir; o endereço vale por algumas horas; não é o PRODES, que é o dado oficial do desmatamento.\nLicença: CC BY 4.0, pelos termos do MapBiomas.\nCitação: Projeto MapBiomas, perda de vegetação nativa, Coleção 11 (1987 a 2025, 30 m).\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-perda.md",
     },
     Ficha {
         id: "mapbiomas-secundaria",
@@ -5460,15 +5460,15 @@ pub const FICHAS: &[Ficha] = &[
     },
     Ficha {
         id: "mapbiomas-atmosfera",
-        o_que_e: "O clima do MapBiomas Atmosfera: chuva, dias sem chuva, temperaturas, anomalias, tendências, déficit de pressão de vapor e material particulado, no ano ou num mês.",
-        periodo: "um ano, ou um mês, de 1985 a 2024 (o material particulado desde 2003); as taxas de variação, um mapa só",
+        o_que_e: "O clima do MapBiomas Atmosfera: chuva, dias sem chuva, temperaturas do ar, ondas de calor, anomalias, tendências e material particulado, no ano ou num mês.",
+        periodo: "um ano de 1985 a 2025, ou um mês de 1985 a 2026 (em 2026, só os meses já publicados; os dias sem chuva e com chuva persistente desde 1998, o material particulado de 2003 a 2025); as taxas de variação, um mapa só",
         resolucao: "cerca de 11 km",
-        unidades: "mm, dias, °C, °C/década, kPa e µg/m³, conforme o subtema",
+        unidades: "mm, dias, °C, °C/década e µg/m³, conforme o subtema",
         legenda: "Faixas da legenda oficial, em até 33 classes; a nota do layout diz as cores da primeira e da última.",
         cuidados: "Mapa para ver, do Brasil inteiro, sem recorte pela área e sem os valores das células: serve para olhar, não para medir; o endereço vale por algumas horas; células de cerca de 11 km: mostram o clima regional, não o de cada vale",
         web: "sim",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-atmosfera.md",
-        texto: "Atmosfera (MapBiomas)\nO clima do MapBiomas Atmosfera: chuva, dias sem chuva, temperaturas, anomalias, tendências, déficit de pressão de vapor e material particulado, no ano ou num mês.\nFonte: MapBiomas.\nPeríodo: um ano, ou um mês, de 1985 a 2024 (o material particulado desde 2003); as taxas de variação, um mapa só.\nResolução ou escala: cerca de 11 km.\nUnidades: mm, dias, °C, °C/década, kPa e µg/m³, conforme o subtema.\nLegenda: Faixas da legenda oficial, em até 33 classes; a nota do layout diz as cores da primeira e da última.\nCuidados: Mapa para ver, do Brasil inteiro, sem recorte pela área e sem os valores das células: serve para olhar, não para medir; o endereço vale por algumas horas; células de cerca de 11 km: mostram o clima regional, não o de cada vale.\nLicença: CC BY 4.0, pelos termos do MapBiomas.\nCitação: Projeto MapBiomas, MapBiomas Atmosfera (1985 a 2024, cerca de 11 km).\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-atmosfera.md",
+        texto: "Atmosfera (MapBiomas)\nO clima do MapBiomas Atmosfera: chuva, dias sem chuva, temperaturas do ar, ondas de calor, anomalias, tendências e material particulado, no ano ou num mês.\nFonte: MapBiomas.\nPeríodo: um ano de 1985 a 2025, ou um mês de 1985 a 2026 (em 2026, só os meses já publicados; os dias sem chuva e com chuva persistente desde 1998, o material particulado de 2003 a 2025); as taxas de variação, um mapa só.\nResolução ou escala: cerca de 11 km.\nUnidades: mm, dias, °C, °C/década e µg/m³, conforme o subtema.\nLegenda: Faixas da legenda oficial, em até 33 classes; a nota do layout diz as cores da primeira e da última.\nCuidados: Mapa para ver, do Brasil inteiro, sem recorte pela área e sem os valores das células: serve para olhar, não para medir; o endereço vale por algumas horas; células de cerca de 11 km: mostram o clima regional, não o de cada vale.\nLicença: CC BY 4.0, pelos termos do MapBiomas.\nCitação: Projeto MapBiomas, MapBiomas Atmosfera (1985 a 2026, cerca de 11 km).\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-atmosfera.md",
     },
     Ficha {
         id: "mapbiomas-costeira",
@@ -5558,10 +5558,10 @@ pub const FICHAS: &[Ficha] = &[
 
 /// O texto da seção Sobre (o do painel Área de trabalho): autoria, versão, licença, repositório,
 /// fontes e como contribuir.
-pub const SOBRE: &str = "BrasilData 0.1.103, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData\n\nFontes dos dados: IBGE, SGB (Serviço Geológico do Brasil), IDE-Sisema, INPE, ANA, ANP, ANEEL, INCRA, ANM, MMA, IAT, NASA/NSIDC, Carvalho Filho, Kuzma, FUNAI, Serviço Florestal Brasileiro, IBAMA, Infra S.A., DNIT, ANAC, ANTAQ, MapBiomas, SEMA-DF, SEMAC-SE e SEDAM-RO, pelos serviços de cada órgão; Copernicus DEM GLO-30 (DLR e Airbus, pelo Planetary Computer); Banco Central (Pix e crédito rural); TSE; Novo CAGED (IPEA Data); Ministério da Saúde (CNES, pelo geobr do Ipea); Open-Meteo (previsão do ECMWF, da NOAA e do DWD); CHIRPS v3 (Climate Hazards Center, UCSB) e Copernicus Land Monitoring Service (pelo Copernicus Data Space).\n\nComo contribuir: sentiu falta de algum dado? Abra uma issue em https://github.com/elpidioassinaturas/BrasilData/issues com o nome do dado, o órgão que o publica, o endereço do serviço (WFS, ArcGIS REST, API ou arquivo) e para que você o usaria. Para trazer a fonte você mesmo, acrescente uma linha ao fontes.csv, rode python scripts/gerar.py e abra um pull request. Correções, avisos de serviço fora do ar e relatos de uso também são bem-vindos.";
+pub const SOBRE: &str = "BrasilData 0.1.104, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData\n\nFontes dos dados: IBGE, SGB (Serviço Geológico do Brasil), IDE-Sisema, INPE, ANA, ANP, ANEEL, INCRA, ANM, MMA, IAT, NASA/NSIDC, Carvalho Filho, Kuzma, FUNAI, Serviço Florestal Brasileiro, IBAMA, Infra S.A., DNIT, ANAC, ANTAQ, MapBiomas, SEMA-DF, SEMAC-SE e SEDAM-RO, pelos serviços de cada órgão; Copernicus DEM GLO-30 (DLR e Airbus, pelo Planetary Computer); Banco Central (Pix e crédito rural); TSE; Novo CAGED (IPEA Data); Ministério da Saúde (CNES, pelo geobr do Ipea); Open-Meteo (previsão do ECMWF, da NOAA e do DWD); CHIRPS v3 (Climate Hazards Center, UCSB) e Copernicus Land Monitoring Service (pelo Copernicus Data Space).\n\nComo contribuir: sentiu falta de algum dado? Abra uma issue em https://github.com/elpidioassinaturas/BrasilData/issues com o nome do dado, o órgão que o publica, o endereço do serviço (WFS, ArcGIS REST, API ou arquivo) e para que você o usaria. Para trazer a fonte você mesmo, acrescente uma linha ao fontes.csv, rode python scripts/gerar.py e abra um pull request. Correções, avisos de serviço fora do ar e relatos de uso também são bem-vindos.";
 
 /// O aviso do botão Sobre: o resumo do [`SOBRE`].
-pub const SOBRE_AVISO: &str = "BrasilData 0.1.103, do Professor Elpídio (LABGEO/UFV), sob a licença MIT: https://github.com/elpidioassinaturas/BrasilData. A autoria, as fontes dos dados e como contribuir estão nas abas Sobre, no fim do painel Área de trabalho.";
+pub const SOBRE_AVISO: &str = "BrasilData 0.1.104, do Professor Elpídio (LABGEO/UFV), sob a licença MIT: https://github.com/elpidioassinaturas/BrasilData. A autoria, as fontes dos dados e como contribuir estão nas abas Sobre, no fim do painel Área de trabalho.";
 
 /// O nome de cada comando, numa linha: o que o guia da área de trabalho (`guia`) cita.
 pub const NOMES: &[(&str, &str)] = &[
@@ -5642,7 +5642,7 @@ pub const NOMES: &[(&str, &str)] = &[
     ("dnit-snv", "Rodovias federais (SNV vigente, DNIT)"),
     ("aeroportos", "Aeroportos e aeródromos públicos (ANAC)"),
     ("portos", "Portos e terminais (ANTAQ)"),
-    ("mapbiomas-mineracao", "Área minerada por ano (MapBiomas, 1985–2024)"),
+    ("mapbiomas-mineracao", "Área minerada por ano (MapBiomas, 1985–2025)"),
     ("amazonia-legal", "Amazônia Legal (IBGE 2024)"),
     ("semiarido", "Semiárido (IBGE 2025)"),
     ("matopiba", "MATOPIBA (IBGE 2025)"),

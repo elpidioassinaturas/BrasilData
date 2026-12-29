@@ -311,7 +311,8 @@ pub struct Pedido {
 }
 
 /// O pedido do comando `comando` com os parâmetros `params` (`subtema`, `ano`, `desde` e o do
-/// filtro). Sem o ano, vale `ano_do_painel` quando o subtema o tem, senão o último ano.
+/// filtro). Sem o ano, vale `ano_do_painel` quando o subtema o tem, senão o último ano; num mensal,
+/// o último completo, porque a plataforma publica o ano corrente mês a mês.
 pub fn pedido(comando: &str, params: &Value, ano_do_painel: Option<i64>) -> Result<Pedido, String> {
     let s = subtema(comando, params.get("subtema").and_then(Value::as_str))?;
     let ano =
@@ -320,7 +321,8 @@ pub fn pedido(comando: &str, params: &Value, ano_do_painel: Option<i64>) -> Resu
         (Tipo::Constante, _) | (_, None) => Vec::new(),
         (tipo, Some((a, b))) => {
             let dentro = |x: i64| (a..=b).contains(&x);
-            let ate = ano("ano").transpose()?.or(ano_do_painel.filter(|x| dentro(*x))).unwrap_or(b);
+            let ultimo = if tipo == Tipo::Mensal { b.min(ULTIMO_ANO) } else { b };
+            let ate = ano("ano").transpose()?.or(ano_do_painel.filter(|x| dentro(*x))).unwrap_or(ultimo);
             if !dentro(ate) {
                 return Err(format!("{}: o ano vai de {a} a {b}", s.nome));
             }
@@ -339,7 +341,11 @@ pub fn pedido(comando: &str, params: &Value, ano_do_painel: Option<i64>) -> Resu
         None => None,
         Some(f) => {
             let pedida = params.get(&f.param).and_then(texto).unwrap_or_else(|| f.padrao.clone());
-            let achada = f.opcoes.iter().find(|(v, r)| *v == pedida || r.to_lowercase() == pedida.to_lowercase());
+            // O mês 3 é o "03" da plataforma (desde 12/2026; antes, "3").
+            let numero = |x: &str| x.trim().parse::<i64>().ok();
+            let achada = f.opcoes.iter().find(|(v, r)| {
+                *v == pedida || r.to_lowercase() == pedida.to_lowercase() || numero(v).is_some_and(|n| numero(&pedida) == Some(n))
+            });
             Some(achada.ok_or_else(|| {
                 let todas: Vec<&str> = f.opcoes.iter().map(|(_, r)| r.as_str()).collect();
                 format!("{}: {} '{pedida}' não existe; use {}", s.nome, f.rotulo.to_lowercase(), todas.join(", "))
@@ -365,6 +371,16 @@ impl Pedido {
             u.push_str(&format!("&filters=%7B%22{}%22%3A%22{v}%22%7D", f.chave));
         }
         format!("{u}&{ORGANIZACAO}")
+    }
+
+    /// O que dizer quando a API falha num mês do ano corrente, que ela pode ainda não ter (ela
+    /// responde 500, sem explicar); vazio nos outros pedidos.
+    pub fn dica_da_falha(&self) -> &'static str {
+        if self.subtema.tipo == Tipo::Mensal && self.anos.iter().any(|a| *a > ULTIMO_ANO) {
+            ". O MapBiomas publica o ano corrente mês a mês: este mês pode ainda não ter saído; escolha um mês ou um ano anterior"
+        } else {
+            ""
+        }
     }
 
     /// O nome da camada: o subtema, a opção do filtro e o ano ou o período.
@@ -647,9 +663,9 @@ mod tests {
         // O carbono é anual: o ano do painel, se a série o tem; senão, o último.
         let p = pedido("mapbiomas-solo", &json!({}), Some(2020)).unwrap();
         assert_eq!((p.subtema.id.as_str(), p.anos.as_slice()), ("carbono", &[2020][..]));
-        let p = pedido("mapbiomas-solo", &json!({}), Some(2025)).unwrap();
-        assert_eq!(p.anos, [2024]);
-        assert!(pedido("mapbiomas-solo", &json!({"ano": 1980}), None).unwrap_err().contains("de 1985 a 2024"));
+        let p = pedido("mapbiomas-solo", &json!({}), Some(2026)).unwrap();
+        assert_eq!(p.anos, [2025]);
+        assert!(pedido("mapbiomas-solo", &json!({"ano": 1980}), None).unwrap_err().contains("de 1985 a 2025"));
         assert!(pedido("mapbiomas-solo", &json!({"subtema": "fosforo"}), None).unwrap_err().contains("argila"));
     }
 
@@ -660,9 +676,14 @@ mod tests {
         assert_eq!(p.camada(), "BrasilData: Frequência do fogo 2000–2024 (MapBiomas)");
         assert!(pedido("mapbiomas-fogo", &json!({"subtema": "frequencia", "desde": 2025, "ano": 2024}), None).is_err());
         let p = pedido("mapbiomas-atmosfera", &json!({"subtema": "chuva-mes", "ano": 2024, "mes": 3}), None).unwrap();
-        assert!(p.url().contains("&year=2024&") && p.url().contains("&filters=%7B%22month%22%3A%223%22%7D"));
+        assert!(p.url().contains("&year=2024&") && p.url().contains("&filters=%7B%22month%22%3A%2203%22%7D"));
         assert_eq!(p.camada(), "BrasilData: Precipitação mensal, março de 2024 (MapBiomas)");
         assert_eq!(da_camada(&p.camada()).map(|s| s.id.as_str()), Some("chuva-mes"));
+        // Sem o ano, um mensal fica no último ano completo: dezembro do ano corrente ainda não saiu.
+        let p = pedido("mapbiomas-atmosfera", &json!({"subtema": "chuva-mes", "mes": 12}), None).unwrap();
+        assert_eq!((p.anos.as_slice(), p.dica_da_falha()), (&[ULTIMO_ANO][..], ""));
+        let p = pedido("mapbiomas-atmosfera", &json!({"subtema": "chuva-mes", "ano": 2026, "mes": 12}), None).unwrap();
+        assert!(p.dica_da_falha().contains("pode ainda não ter saído"));
         let p = pedido("mapbiomas-urbano", &json!({"subtema": "ilha-classe", "estacao": "inverno"}), None).unwrap();
         assert_eq!(p.camada(), "BrasilData: Classificação da ilha de calor (beta), inverno (MapBiomas)");
     }

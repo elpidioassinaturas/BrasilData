@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A perda de vegetação nativa mapeada pelo MapBiomas: a supressão no ano, a perda de vegetação primária por tipo e, num período, o acumulado, o último ano e a frequência.
+A perda de vegetação nativa mapeada pelo MapBiomas: a supressão no ano, a perda de vegetação primária por tipo e, num período, o acumulado da vegetação primária e o ano da última perda.
 
 ![Mapa exemplo: Perda de vegetação nativa (MapBiomas) em Viçosa (MG)](mapbiomas-perda.png)
 

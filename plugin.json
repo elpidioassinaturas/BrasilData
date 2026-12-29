@@ -1,7 +1,7 @@
 {
   "id": "brasildata",
   "name": "BrasilData",
-  "version": "0.1.103",
+  "version": "0.1.104",
   "description": "Dados públicos do Brasil para a área do usuário (IBGE, MMA, ICMBio, INPE, CEMADEN, ANA, ANEEL, ANP, SFB/CAR, INCRA, FUNAI, IBAMA, ANM, DNIT, Ministério da Saúde, Copernicus, NASA/ASF, FAO, WRI, Open-Meteo, CHIRPS, Google DeepMind): só o que cruza a área, recortado por ela, com a fonte e a licença de cada camada.",
   "author": "Elpídio Filho",
   "homepage": "https://github.com/elpidioassinaturas/BrasilData",
@@ -648,7 +648,7 @@
     {
       "id": "mapbiomas-mineracao",
       "label": "Área minerada (MapBiomas)",
-      "help": "Área minerada por ano (MapBiomas, 1985–2024): a área minerada mapeada pelo MapBiomas em imagens Landsat, com o ano em que a mineração apareceu. Fonte: MapBiomas, Monitor da Mineração, área minerada, 1985 a 2024 (campos: ano, substância, se está num processo do SIGMINE, se está em área restrita e área). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Mapeamento automático: inclui garimpo e mineração industrial, e pode confundir solo exposto de outras origens. Período: 1985 a 2024. Resolução ou escala: 30 m (mapeado em imagens Landsat), entregue como polígonos. Unidades: área em ha. Licença: CC BY 4.0, pelos termos do MapBiomas; não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-mineracao.md",
+      "help": "Área minerada por ano (MapBiomas, 1985–2025): a área minerada de cada ano, mapeada pelo MapBiomas em imagens Landsat. Fonte: MapBiomas, Monitor da Mineração, área minerada, 1985 a 2025 (campos: ano e área). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Mapeamento automático: inclui garimpo e mineração industrial, e pode confundir solo exposto de outras origens. Cada ano traz a área minerada inteira daquele ano: filtre por ano antes de somar as áreas. Período: 1985 a 2025. Resolução ou escala: 30 m (mapeado em imagens Landsat), entregue como polígonos. Unidades: área em ha. Licença: CC BY 4.0, pelos termos do MapBiomas; não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-mineracao.md",
       "icon": "polygon_layer",
       "params": "{}"
     },
@@ -4304,9 +4304,9 @@
     {
       "id": "mapbiomas-solo",
       "label": "Solo (MapBiomas)",
-      "help": "Os mapas do MapBiomas Solo (Coleção 3, beta), feitos com as amostras do SoilData e imagens de satélite: o estoque de carbono orgânico de 0 a 30 cm, ano a ano; a argila, a areia e o silte, de 10 em 10 cm até 1 m; as classes, os grupos e os subgrupos texturais; e a profundidade em que os fragmentos grossos passam de 50% ou 90% do volume (pedregosidade). A profundidade vale para a granulometria (0 a 10 cm até 90 a 100 cm) e para as texturas (0 a 10, 0 a 20, 0 a 30, 20 a 40, 30 a 60 e 60 a 100 cm). Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: carbono: um ano de 1985 a 2024; granulometria, texturas e pedregosidade: um mapa só. Resolução ou escala: 30 m (Landsat), previsto sobre as amostras do SoilData. Unidades: carbono em t/ha; argila, areia e silte em %; texturas em classes; pedregosidade em cm. Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-solo.md",
+      "help": "Os mapas do MapBiomas Solo (Coleção 3, beta), feitos com as amostras do SoilData e imagens de satélite: o estoque de carbono orgânico de 0 a 30 cm, ano a ano; a argila, a areia e o silte, de 10 em 10 cm até 1 m; as classes, os grupos e os subgrupos texturais; e a profundidade em que os fragmentos grossos passam de 50% ou 90% do volume (pedregosidade). A profundidade vale para a granulometria (0 a 10 cm até 90 a 100 cm) e para as texturas (0 a 10, 0 a 20, 0 a 30, 20 a 40, 30 a 60 e 60 a 100 cm). Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: carbono: um ano de 1985 a 2025; granulometria, texturas e pedregosidade: um mapa só. Resolução ou escala: 30 m (Landsat), previsto sobre as amostras do SoilData. Unidades: carbono em t/ha; argila, areia e silte em %; texturas em classes; pedregosidade em cm. Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-solo.md",
       "icon": "web_map",
-      "params": "{\"subtema\"?: \"carbono\" (padrão) | \"argila\" | \"areia\" | \"silte\" | \"classe-textural\" | \"grupo-textural\" | \"subgrupo-textural\" | \"pedregosidade\", \"ano\"?: de 1985 a 2024, conforme o subtema (padrão: o último dele), \"profundidade\"?: \"000_010\" | \"010_020\" | \"020_030\" | \"030_040\" | \"040_050\" | \"050_060\" | \"060_070\" | \"070_080\" | \"080_090\" | \"090_100\" | \"000_020\" | \"000_030\" | \"020_040\" | \"030_060\" | \"060_100\" (padrão \"000_010\"), \"volume\"?: \"50\" | \"90\" (padrão \"50\")}",
+      "params": "{\"subtema\"?: \"carbono\" (padrão) | \"argila\" | \"areia\" | \"silte\" | \"classe-textural\" | \"grupo-textural\" | \"subgrupo-textural\" | \"pedregosidade\", \"ano\"?: de 1985 a 2025, conforme o subtema (padrão: o último dele), \"profundidade\"?: \"000_010\" | \"010_020\" | \"020_030\" | \"030_040\" | \"040_050\" | \"050_060\" | \"060_070\" | \"070_080\" | \"080_090\" | \"090_100\" | \"000_020\" | \"000_030\" | \"020_040\" | \"030_060\" | \"060_100\" (padrão \"000_010\"), \"volume\"?: \"50\" | \"90\" (padrão \"50\")}",
       "form": [
         {
           "name": "subtema",
@@ -4324,13 +4324,13 @@
             "Profundidade da pedregosidade"
           ],
           "default": "Estoque de carbono orgânico do solo, 0 a 30 cm",
-          "help": "O mapa: Estoque de carbono orgânico do solo, 0 a 30 cm (1985 a 2024); Fração argila (mapa único); Fração areia (mapa único); Fração silte (mapa único); Classe textural (mapa único); Grupo textural (mapa único); Subgrupo textural (mapa único); Profundidade da pedregosidade (mapa único)."
+          "help": "O mapa: Estoque de carbono orgânico do solo, 0 a 30 cm (1985 a 2025); Fração argila (mapa único); Fração areia (mapa único); Fração silte (mapa único); Classe textural (mapa único); Grupo textural (mapa único); Subgrupo textural (mapa único); Profundidade da pedregosidade (mapa único)."
         },
         {
           "name": "ano",
           "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "O ano do mapa, ou o fim do período, de 1985 a 2024 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o ano do painel, se o subtema o tem; senão, o último ano completo dele."
         },
         {
           "name": "profundidade",
@@ -4401,7 +4401,7 @@
           "name": "ano",
           "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o ano do painel, se o subtema o tem; senão, o último ano completo dele."
         },
         {
           "name": "desde",
@@ -4414,9 +4414,9 @@
     {
       "id": "mapbiomas-perda",
       "label": "Perda de vegetação nativa (MapBiomas)",
-      "help": "A supressão da vegetação nativa mapeada pelo MapBiomas a partir da série de uso e cobertura: a perda no ano (primária ou secundária), a perda de vegetação primária por tipo de vegetação e, num período, a perda acumulada, o ano da última perda e a frequência. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano, ou um período, de 1987 a 2025. Resolução ou escala: 30 m (Landsat). Unidades: classes (sem unidade). Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-perda.md",
+      "help": "A supressão da vegetação nativa mapeada pelo MapBiomas a partir da série de uso e cobertura: a perda no ano (primária ou secundária), a perda de vegetação primária por tipo de vegetação e, num período, a perda acumulada de vegetação primária e o ano da última perda. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano, ou um período, de 1987 a 2025. Resolução ou escala: 30 m (Landsat). Unidades: classes (sem unidade). Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-perda.md",
       "icon": "web_map",
-      "params": "{\"subtema\"?: \"anual\" (padrão) | \"por-tipo\" | \"acumulada\" | \"ultimo\" | \"frequencia\", \"ano\"?: de 1987 a 2025, conforme o subtema (padrão: o último dele), \"desde\"?: o início do período, nos subtemas de período (padrão: o primeiro ano)}",
+      "params": "{\"subtema\"?: \"anual\" (padrão) | \"por-tipo\" | \"acumulada\" | \"ultimo\", \"ano\"?: de 1987 a 2025, conforme o subtema (padrão: o último dele), \"desde\"?: o início do período, nos subtemas de período (padrão: o primeiro ano)}",
       "form": [
         {
           "name": "subtema",
@@ -4426,18 +4426,17 @@
           "choices": [
             "Perda de vegetação nativa no ano",
             "Perda de vegetação primária por tipo",
-            "Perda de vegetação nativa acumulada",
-            "Ano da última perda de vegetação nativa",
-            "Frequência da perda de vegetação nativa"
+            "Perda de vegetação primária acumulada",
+            "Ano da última perda de vegetação nativa"
           ],
           "default": "Perda de vegetação nativa no ano",
-          "help": "O mapa: Perda de vegetação nativa no ano (1987 a 2025); Perda de vegetação primária por tipo (1987 a 2025); Perda de vegetação nativa acumulada (período de 1987 a 2025); Ano da última perda de vegetação nativa (período de 1987 a 2024); Frequência da perda de vegetação nativa (período de 1987 a 2025)."
+          "help": "O mapa: Perda de vegetação nativa no ano (1987 a 2025); Perda de vegetação primária por tipo (1987 a 2025); Perda de vegetação primária acumulada (período de 1987 a 2025); Ano da última perda de vegetação nativa (período de 1987 a 2024)."
         },
         {
           "name": "ano",
           "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "O ano do mapa, ou o fim do período, de 1987 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+          "help": "O ano do mapa, ou o fim do período, de 1987 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o ano do painel, se o subtema o tem; senão, o último ano completo dele."
         },
         {
           "name": "desde",
@@ -4472,7 +4471,7 @@
           "name": "ano",
           "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o ano do painel, se o subtema o tem; senão, o último ano completo dele."
         },
         {
           "name": "desde",
@@ -4507,7 +4506,7 @@
           "name": "ano",
           "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o ano do painel, se o subtema o tem; senão, o último ano completo dele."
         },
         {
           "name": "desde",
@@ -4542,7 +4541,7 @@
           "name": "ano",
           "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o ano do painel, se o subtema o tem; senão, o último ano completo dele."
         }
       ]
     },
@@ -4574,7 +4573,7 @@
           "name": "ano",
           "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o ano do painel, se o subtema o tem; senão, o último ano completo dele."
         },
         {
           "name": "desde",
@@ -4614,7 +4613,7 @@
           "name": "ano",
           "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "O ano do mapa, ou o fim do período, de 1985 a 2024 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2024 conforme o subtema (a lista acima diz os de cada um). Vazio: o ano do painel, se o subtema o tem; senão, o último ano completo dele."
         },
         {
           "name": "desde",
@@ -4666,7 +4665,7 @@
           "name": "ano",
           "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o ano do painel, se o subtema o tem; senão, o último ano completo dele."
         },
         {
           "name": "estacao",
@@ -4706,16 +4705,16 @@
           "name": "ano",
           "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o ano do painel, se o subtema o tem; senão, o último ano completo dele."
         }
       ]
     },
     {
       "id": "mapbiomas-atmosfera",
       "label": "Atmosfera (MapBiomas)",
-      "help": "O clima do MapBiomas Atmosfera, em células de cerca de 11 km: a precipitação, os dias sem chuva e com chuva persistente, as temperaturas do ar (mínima, média e máxima) e da superfície, as anomalias, as taxas de variação da temperatura por década, o déficit de pressão de vapor e o material particulado (MP10 e MP2,5), no ano ou num mês. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano, ou um mês, de 1985 a 2024 (o material particulado desde 2003); as taxas de variação, um mapa só. Resolução ou escala: cerca de 11 km. Unidades: mm, dias, °C, °C/década, kPa e µg/m³, conforme o subtema. Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-atmosfera.md",
+      "help": "O clima do MapBiomas Atmosfera, em células de cerca de 11 km: a precipitação, os dias sem chuva e com chuva persistente, as temperaturas do ar (mínima, média e máxima), os dias de onda de calor, as anomalias, as taxas de variação da temperatura por década e o material particulado (MP10 e MP2,5), no ano ou num mês. Um mapa para ver, do Brasil inteiro, com as cores da legenda oficial, pela API da plataforma MapBiomas; não é recortado pela área e vale por algumas horas (um novo clique pede outro). Sem login; funciona no desktop e no app web. Período: um ano de 1985 a 2025, ou um mês de 1985 a 2026 (em 2026, só os meses já publicados; os dias sem chuva e com chuva persistente desde 1998, o material particulado de 2003 a 2025); as taxas de variação, um mapa só. Resolução ou escala: cerca de 11 km. Unidades: mm, dias, °C, °C/década e µg/m³, conforme o subtema. Licença: CC BY 4.0, pelos termos do MapBiomas. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mapbiomas-atmosfera.md",
       "icon": "web_map",
-      "params": "{\"subtema\"?: \"chuva\" (padrão) | \"chuva-mes\" | \"chuva-anomalia\" | \"dias-sem-chuva\" | \"dias-sem-chuva-mes\" | \"chuva-persistente\" | \"chuva-persistente-mes\" | \"temperatura\" | \"temperatura-mes\" | \"minima\" | \"minima-mes\" | \"maxima\" | \"maxima-mes\" | \"superficie\" | \"superficie-mes\" | \"anomalia-mes\" | \"tendencia-media\" | \"tendencia-minima\" | \"tendencia-maxima\" | \"vpd\" | \"vpd-mes\" | \"mp10\" | \"mp10-mes\" | \"mp25\" | \"mp25-mes\", \"ano\"?: de 1985 a 2024, conforme o subtema (padrão: o último dele), \"mes\"?: \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"9\" | \"10\" | \"11\" | \"12\" (padrão \"1\")}",
+      "params": "{\"subtema\"?: \"chuva\" (padrão) | \"chuva-mes\" | \"chuva-anomalia\" | \"chuva-anomalia-ano\" | \"dias-sem-chuva\" | \"dias-sem-chuva-mes\" | \"chuva-persistente\" | \"chuva-persistente-mes\" | \"temperatura\" | \"temperatura-mes\" | \"minima\" | \"minima-mes\" | \"maxima\" | \"maxima-mes\" | \"anomalia\" | \"anomalia-mes\" | \"onda-de-calor\" | \"onda-de-calor-mes\" | \"tendencia-media\" | \"tendencia-minima\" | \"tendencia-maxima\" | \"mp10\" | \"mp10-mes\" | \"mp25\" | \"mp25-mes\", \"ano\"?: de 1985 a 2026, conforme o subtema (padrão: o último dele), \"mes\"?: \"01\" | \"02\" | \"03\" | \"04\" | \"05\" | \"06\" | \"07\" | \"08\" | \"09\" | \"10\" | \"11\" | \"12\" (padrão \"01\")}",
       "form": [
         {
           "name": "subtema",
@@ -4726,6 +4725,7 @@
             "Precipitação anual",
             "Precipitação mensal",
             "Anomalia mensal de precipitação",
+            "Anomalia anual de precipitação",
             "Dias sem chuva no ano",
             "Dias sem chuva no mês",
             "Dias com chuva persistente no ano",
@@ -4736,27 +4736,26 @@
             "Temperatura mínima mensal do ar",
             "Temperatura máxima anual do ar",
             "Temperatura máxima mensal do ar",
-            "Temperatura média anual da superfície",
-            "Temperatura média mensal da superfície",
+            "Anomalia anual de temperatura do ar",
             "Anomalia mensal de temperatura",
+            "Dias de onda de calor no ano",
+            "Dias de onda de calor no mês",
             "Taxa de variação da temperatura média",
             "Taxa de variação da temperatura mínima",
             "Taxa de variação da temperatura máxima",
-            "Déficit de pressão de vapor anual",
-            "Déficit de pressão de vapor mensal",
             "Material particulado inalável anual (MP10)",
             "Material particulado inalável mensal (MP10)",
             "Material particulado fino anual (MP2,5)",
             "Material particulado fino mensal (MP2,5)"
           ],
           "default": "Precipitação anual",
-          "help": "O mapa: Precipitação anual (1985 a 2024); Precipitação mensal (1985 a 2024); Anomalia mensal de precipitação (1985 a 2024); Dias sem chuva no ano (1998 a 2024); Dias sem chuva no mês (1985 a 2024); Dias com chuva persistente no ano (1985 a 2024); Dias com chuva persistente no mês (1985 a 2024); Temperatura média anual do ar (1985 a 2024); Temperatura média mensal do ar (1985 a 2024); Temperatura mínima anual do ar (1985 a 2024); Temperatura mínima mensal do ar (1985 a 2024); Temperatura máxima anual do ar (1985 a 2024); Temperatura máxima mensal do ar (1985 a 2024); Temperatura média anual da superfície (1985 a 2024); Temperatura média mensal da superfície (1985 a 2024); Anomalia mensal de temperatura (1985 a 2024); Taxa de variação da temperatura média (mapa único); Taxa de variação da temperatura mínima (mapa único); Taxa de variação da temperatura máxima (mapa único); Déficit de pressão de vapor anual (1985 a 2024); Déficit de pressão de vapor mensal (1985 a 2024); Material particulado inalável anual (MP10) (2003 a 2024); Material particulado inalável mensal (MP10) (2003 a 2024); Material particulado fino anual (MP2,5) (2003 a 2024); Material particulado fino mensal (MP2,5) (2003 a 2024)."
+          "help": "O mapa: Precipitação anual (1985 a 2025); Precipitação mensal (1985 a 2026); Anomalia mensal de precipitação (1985 a 2026); Anomalia anual de precipitação (1985 a 2025); Dias sem chuva no ano (1998 a 2025); Dias sem chuva no mês (1998 a 2026); Dias com chuva persistente no ano (1998 a 2025); Dias com chuva persistente no mês (1998 a 2026); Temperatura média anual do ar (1985 a 2025); Temperatura média mensal do ar (1985 a 2026); Temperatura mínima anual do ar (1985 a 2025); Temperatura mínima mensal do ar (1985 a 2026); Temperatura máxima anual do ar (1985 a 2025); Temperatura máxima mensal do ar (1985 a 2026); Anomalia anual de temperatura do ar (1985 a 2025); Anomalia mensal de temperatura (1985 a 2026); Dias de onda de calor no ano (1985 a 2025); Dias de onda de calor no mês (1985 a 2026); Taxa de variação da temperatura média (mapa único); Taxa de variação da temperatura mínima (mapa único); Taxa de variação da temperatura máxima (mapa único); Material particulado inalável anual (MP10) (2003 a 2025); Material particulado inalável mensal (MP10) (2003 a 2025); Material particulado fino anual (MP2,5) (2003 a 2025); Material particulado fino mensal (MP2,5) (2003 a 2025)."
         },
         {
           "name": "ano",
           "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "O ano do mapa, ou o fim do período, de 1985 a 2024 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2026 conforme o subtema (a lista acima diz os de cada um). Vazio: o ano do painel, se o subtema o tem; senão, o último ano completo dele."
         },
         {
           "name": "mes",
@@ -4778,7 +4777,7 @@
             "Dezembro"
           ],
           "default": "Janeiro",
-          "help": "Vale para Precipitação mensal, Anomalia mensal de precipitação, Dias sem chuva no mês, Dias com chuva persistente no mês, Temperatura média mensal do ar, Temperatura mínima mensal do ar, Temperatura máxima mensal do ar, Temperatura média mensal da superfície, Anomalia mensal de temperatura, Déficit de pressão de vapor mensal, Material particulado inalável mensal (MP10), Material particulado fino mensal (MP2,5); nos outros subtemas, não conta."
+          "help": "Vale para Precipitação mensal, Anomalia mensal de precipitação, Dias sem chuva no mês, Dias com chuva persistente no mês, Temperatura média mensal do ar, Temperatura mínima mensal do ar, Temperatura máxima mensal do ar, Anomalia mensal de temperatura, Dias de onda de calor no mês, Material particulado inalável mensal (MP10), Material particulado fino mensal (MP2,5); nos outros subtemas, não conta."
         }
       ]
     },
@@ -4805,7 +4804,7 @@
           "name": "ano",
           "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o ano do painel, se o subtema o tem; senão, o último ano completo dele."
         }
       ]
     },
@@ -4832,7 +4831,7 @@
           "name": "ano",
           "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+          "help": "O ano do mapa, ou o fim do período, de 1985 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o ano do painel, se o subtema o tem; senão, o último ano completo dele."
         }
       ]
     },
@@ -4858,7 +4857,7 @@
           "name": "ano",
           "label": "Ano (vazio: o último)",
           "kind": "number",
-          "help": "O ano do mapa, ou o fim do período, de 2017 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o último ano do subtema."
+          "help": "O ano do mapa, ou o fim do período, de 2017 a 2025 conforme o subtema (a lista acima diz os de cada um). Vazio: o ano do painel, se o subtema o tem; senão, o último ano completo dele."
         }
       ]
     },
@@ -5267,7 +5266,7 @@
         "kind": "text",
         "id": "sobre",
         "label": "Sobre o BrasilData: Autoria",
-        "text": "BrasilData 0.1.103, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData"
+        "text": "BrasilData 0.1.104, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData"
       }
     ]
   },
