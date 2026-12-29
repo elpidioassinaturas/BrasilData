@@ -20,6 +20,7 @@ Os municípios em que a ANA registrou eventos de seca em 2015 (decretos e reconh
 | **Licença** | dados abertos; licença não declarada no serviço. |
 | **Citação** | ANA, Municípios Atingidos por Eventos de Seca em 2015, SNIRH. |
 | **App desktop** | sim |
-| **App web** | não: só no app desktop (o servidor não aceita pedidos do navegador). |
+| **App web** | sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva. |
+| **Fonte reserva** | se portal1.snirh.gov.br não atende, www.snirh.gov.br: os mesmos 1.106 municípios do país; até 1.000 municípios por área. |
 
 [Todas as camadas](README.md)

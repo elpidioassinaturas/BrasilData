@@ -69,6 +69,8 @@ const fn tema(
         geom,
         pagina: 2000,
         ordem: "",
+        maximo: 0,
+        web: true,
     }
 }
 

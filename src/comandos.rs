@@ -304,6 +304,8 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         // A escolha errada falha antes de pedir os dados.
         let cores = crate::pocos::cores(t.id, req.str("cor"))?;
         let r = tema(t)?;
+        // A camada pode ser a da fonte reserva, com outro nome.
+        let t = r["layer"].as_str().and_then(tema_da_camada).filter(|o| o.id == t.id).unwrap_or(t);
         if let Some(c) = cores
             && !estilo::esperando(&r)
         {
@@ -1387,14 +1389,12 @@ fn trazer(t: &Tema, nome: &str, c: [f64; 4]) -> Result<Value, String> {
             Ok(r) => return Ok(r),
             // App web: o `service.add` de um comando não baixa feições.
             Err(e) if e.contains("in the web app") => {
-                return match crate::copia_web(t) {
-                    Some((copia, aviso)) => {
-                        avisar(&format!("{}: {aviso}", t.nome));
-                        trazer_pela_web(&copia, nome, c)
-                    }
-                    None => trazer_pela_web(t, nome, c),
-                };
+                // O servidor também não aceita a página: [`tema`] vai à reserva que aceita.
+                let ha_outra = !t.web && crate::reservas(t.id).any(|r| r.tema.web);
+                return if ha_outra { Err(e) } else { trazer_pela_web(t, nome, c) };
             }
+            // Um servidor mudo gasta o tempo do clique a cada tentativa: com uma reserva, vai-se a ela.
+            Err(e) if crate::sem_conexao(&e) && crate::reservas(t.id).next().is_some() => return Err(e),
             Err(e) if falha_passageira(&e) || em_http.as_ref().is_some_and(|h| e.contains(h.as_str())) => {
                 host::log(&format!("{}: tentativa {i} de {TENTATIVAS} falhou: {e}", t.camada));
                 ultimo = e;
@@ -1464,11 +1464,107 @@ fn feicoes(n: u64) -> String {
     if n == 1 { "1 feição".into() } else { format!("{n} feições") }
 }
 
-/// Um tema vetorial: só o que cruza a área, recortado por ela; sem área, o que está na vista.
+/// Um tema vetorial: só o que cruza a área, recortado por ela; sem área, o que está na vista. Quando
+/// o servidor dele não atende, vem da fonte reserva ([`crate::Reserva`]), se há.
+///
+/// Cada fonte faz o caminho inteiro, da conta das feições ao recorte: uma camada nunca junta
+/// pedaços de duas. Clicado, o comando roda de novo a cada download que chega, e o RustGIS responde
+/// o erro de antes ao pedido que falhou: a volta passa pela fonte do tema e segue na reserva.
 fn tema(t: &Tema) -> Result<Value, String> {
     if let Some(r) = ja_no_mapa(&t.camada_no_mapa(), t.recorta)? {
         return Ok(r);
     }
+    for r in crate::reservas(t.id).filter(|r| r.tema.nome != t.nome) {
+        if let Some(r) = ja_no_mapa(&r.tema.camada_no_mapa(), t.recorta)? {
+            return Ok(r);
+        }
+    }
+    let erro = match tema_da_fonte(t) {
+        Ok(r) => {
+            // App web: a camada que um clique anterior baixou da reserva, e que este recortou.
+            if let Some(nome) = r["layer"].as_str() {
+                crate::reservas(t.id).for_each(|o| renomear_campos(nome, o.renomear));
+            }
+            tirar_das_outras_fontes(t, t.nome, &r)?;
+            return Ok(r);
+        }
+        Err(e) if crate::servidor_nao_atende(&e) => e,
+        Err(e) => return Err(e),
+    };
+    let no_app_web = crate::erro_do_app_web(&erro);
+    let mut falhas = Vec::new();
+    for reserva in crate::reservas(t.id).filter(|r| r.tema.web || !no_app_web) {
+        let servidor = crate::servidor(reserva.tema.servico);
+        host::log(&format!("{}: {erro}; tentando a reserva em {servidor}", t.id));
+        let mut r = match tema_da_fonte(&reserva.tema) {
+            Ok(r) => r,
+            Err(e) => {
+                falhas.push(format!("{servidor}: {e}"));
+                continue;
+            }
+        };
+        if r.get("pending").and_then(Value::as_bool) == Some(true) {
+            return Ok(r);
+        }
+        if let Some(nome) = r["layer"].as_str() {
+            renomear_campos(nome, reserva.renomear);
+        }
+        tirar_das_outras_fontes(t, reserva.tema.nome, &r)?;
+        let motivo = if no_app_web { "não aceita pedidos do app web" } else { "não atendeu" };
+        avisar(&format!(
+            "{}: {} {motivo}, e os dados vêm da fonte reserva, em {servidor}: {}",
+            reserva.tema.nome,
+            crate::servidor(t.servico),
+            reserva.aviso
+        ));
+        r["reserve"] = json!(servidor);
+        return Ok(r);
+    }
+    if falhas.is_empty() {
+        return Err(erro);
+    }
+    let erro = if erro.contains("não respondeu") { erro } else { crate::sem_resposta(t.servico, &erro) };
+    Err(format!("{}: {erro}. A fonte reserva também não trouxe a camada: {}", t.nome, falhas.join("; ")))
+}
+
+/// Os campos numéricos `trocas` (o de agora e o novo) que a camada `nome` tiver, com o nome novo. O
+/// RustGIS não renomeia um campo: um novo recebe os valores, e o antigo sai. Uma falha só deixa o nome
+/// da reserva.
+fn renomear_campos(nome: &str, trocas: &[(&str, &str)]) {
+    if trocas.is_empty() {
+        return;
+    }
+    let Ok(Some(camada)) = camada_no_projeto(nome) else { return };
+    // O `info.project` diz cada campo com o tipo: "PCCONSUMO (Double)".
+    let campos: Vec<&str> = camada["fields"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    let tem = |c: &str| campos.iter().any(|f| f.rsplit_once(" (").map_or(*f, |(n, _)| n) == c);
+    for (de, para) in trocas.iter().filter(|(de, para)| tem(de) && !tem(para)) {
+        let _ = host::run("edit.addField", json!({"layer": nome, "name": para, "type": "double"}))
+            .and_then(|_| host::run("edit.calculateField", json!({"layer": nome, "field": para, "expression": de})))
+            .and_then(|_| host::run("edit.deleteField", json!({"layer": nome, "field": de})));
+    }
+}
+
+/// Com a camada `veio` de uma das fontes de `t` no mapa, a de outra edição do dado (outro nome), de um
+/// comando anterior, sai: ficaria ao lado da nova, com outra área.
+fn tirar_das_outras_fontes(t: &Tema, nome: &str, veio: &Value) -> Result<(), String> {
+    if veio["layer"].as_str().is_none() {
+        return Ok(());
+    }
+    let outras: Vec<String> = TEMAS
+        .iter()
+        .chain(crate::RESERVAS.iter().map(|r| &r.tema))
+        .filter(|o| o.id == t.id && o.nome != nome)
+        .map(Tema::camada_no_mapa)
+        .collect();
+    if outras.is_empty() {
+        return Ok(());
+    }
+    remover(&outras.iter().map(String::as_str).collect::<Vec<_>>())
+}
+
+/// [`tema`], só da fonte `t`.
+fn tema_da_fonte(t: &Tema) -> Result<Value, String> {
     if t.id == "drenagem" {
         return drenagem_bc250(t).map_err(crate::explicar);
     }
@@ -2828,14 +2924,6 @@ fn tema_proprio_de(t: &Tema) -> Result<Value, String> {
     let respostas = match buscar(&contagens) {
         Ok(Ok(r)) => r,
         Ok(Err(p)) => return Ok(p),
-        // App web: o servidor do tema não aceita a página; a cópia que aceita, se há.
-        Err(e)
-            if crate::navegador_recusou(&e)
-                && let Some((copia, aviso)) = crate::copia_web(t) =>
-        {
-            avisar(&format!("{}: {aviso}", t.nome));
-            return tema_proprio_de(&copia);
-        }
         Err(e) => return Err(crate::sem_resposta(t.servico, &e)),
     };
     let mut pedidos = Vec::new();
@@ -2851,7 +2939,10 @@ fn tema_proprio_de(t: &Tema) -> Result<Value, String> {
         avisar(&format!("{nome}: nenhuma feição {onde} ({})", t.fonte));
         return Ok(json!({"layer": null, "features": 0}));
     }
-    let teto = sgb::teto(t.id).unwrap_or(if t.pagina > 0 { MAX_FEICOES_EM_PAGINAS } else { MAX_FEICOES });
+    let teto = match t.maximo {
+        0 => sgb::teto(t.id).unwrap_or(if t.pagina > 0 { MAX_FEICOES_EM_PAGINAS } else { MAX_FEICOES }),
+        n => u64::from(n),
+    };
     if total > teto {
         return Err(format!("{nome}: {total} feições {onde}; o plugin traz até {teto}: escolha uma área menor"));
     }
