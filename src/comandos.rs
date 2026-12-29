@@ -1561,7 +1561,7 @@ fn renomear_campos(nome: &str, trocas: &[(&str, &str)]) {
 /// inteira ou em pedaços: a de um comando anterior ficaria ao lado da nova, com outra área, e os pedaços
 /// são de uma fonte que parou de responder no meio do download.
 fn tirar_das_outras_fontes(t: &Tema, nome: &str, veio: &Value) -> Result<(), String> {
-    if pendente(veio) || crate::reservas(t.id).next().is_none() {
+    if pendente(veio) || veio.get("downloading").is_some() || crate::reservas(t.id).next().is_none() {
         return Ok(());
     }
     let outras: Vec<String> = TEMAS
@@ -1570,7 +1570,11 @@ fn tirar_das_outras_fontes(t: &Tema, nome: &str, veio: &Value) -> Result<(), Str
         .filter(|o| o.id == t.id && o.nome != nome)
         .map(Tema::camada_no_mapa)
         .collect();
-    let fora = crate::das_camadas(&nomes()?, &outras);
+    // Da camada pronta, só os pedaços: uma reserva com o mesmo nome deixa os da fonte que parou.
+    let pronta = format!("{PREFIXO}{nome}");
+    let ha = nomes()?;
+    let mut fora = crate::das_camadas(&ha, &outras);
+    fora.extend(crate::das_camadas(&ha, std::slice::from_ref(&pronta)).into_iter().filter(|n| *n != pronta));
     remover(&fora.iter().map(String::as_str).collect::<Vec<_>>())
 }
 
@@ -2894,7 +2898,9 @@ fn tema_proprio_de(t: &Tema) -> Result<Value, String> {
     let bruto = format!("{nome} (sem recorte)");
     let destino = if na_area { &bruto } else { &nome };
     let parte = format!("{nome} (parte ");
-    let ja_ha_partes = nomes()?.iter().any(|n| n.starts_with(&parte));
+    // Num pedido só, uma parte no mapa é da outra fonte do tema, que parou no meio.
+    let em_partes = t.pagina > 0 || t.camada.contains("{uf}");
+    let ja_ha_partes = em_partes && nomes()?.iter().any(|n| n.starts_with(&parte));
     // App web: a camada de uma página só, baixada num clique anterior, que este recorta.
     if na_area
         && !ja_ha_partes

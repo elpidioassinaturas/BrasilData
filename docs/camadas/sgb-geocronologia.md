@@ -21,5 +21,6 @@ As amostras de rocha com idade medida em laboratório (U-Pb, Sm-Nd, Rb-Sr, Ar-Ar
 | **Citação** | SGB (Serviço Geológico do Brasil), GeoSGB, Geocronologia. |
 | **App desktop** | sim |
 | **App web** | sim |
+| **Fonte reserva** | se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: as mesmas 3.158 datações do país, com os nomes dos campos em maiúsculas. |
 
 [Todas as camadas](README.md)

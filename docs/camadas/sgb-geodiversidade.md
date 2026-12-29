@@ -21,5 +21,6 @@ As unidades geológico-ambientais do Mapa de Geodiversidade do Brasil: a geologi
 | **Citação** | SGB (Serviço Geológico do Brasil), GeoSGB, Mapa de Geodiversidade do Brasil, 1:1.000.000. |
 | **App desktop** | sim |
 | **App web** | sim |
+| **Fonte reserva** | se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: os mesmos 57.218 polígonos do país; até 1.000 por área. |
 
 [Todas as camadas](README.md)

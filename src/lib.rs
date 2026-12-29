@@ -179,6 +179,9 @@ pub struct Tema {
     /// Quantas feições o servidor manda por pedido, quando o tema não pagina e uma área com mais viria
     /// incompleta; 0, sem esse limite.
     pub maximo: u32,
+    /// O campo que um ArcGIS conta por estatística, quando ele recusa contar as feições de um
+    /// retângulo (`returnCountOnly`), como as camadas de pontos do geoportal do SGB; vazio, a conta normal.
+    pub contar: &'static str,
     /// Se o servidor aceita pedidos do app web (CORS).
     pub web: bool,
 }
@@ -484,14 +487,25 @@ pub fn pedido_de_feicoes(t: &Tema, c: [f64; 4]) -> String {
 /// O pedido que conta as feições de `camada` (de `t`) que cruzam `c`, com o filtro.
 pub fn pedido_de_contagem(t: &Tema, camada: &str, c: [f64; 4]) -> String {
     let u = consulta(t, camada, c);
-    if t.tipo == "arcgis" { format!("{u}&returnCountOnly=true&f=json") } else { format!("{u}&resultType=hits") }
+    if !t.contar.is_empty() {
+        let conta = format!(r#"[{{"statisticType":"count","onStatisticField":"{}","outStatisticFieldName":"n"}}]"#, t.contar);
+        format!("{u}&outStatistics={}&f=json", escapar(&conta))
+    } else if t.tipo == "arcgis" {
+        format!("{u}&returnCountOnly=true&f=json")
+    } else {
+        format!("{u}&resultType=hits")
+    }
 }
 
 /// A contagem de uma resposta a [`pedido_de_contagem`]: o `count` de um ArcGIS (que diz o erro
-/// no corpo, com HTTP 200), ou o `numberMatched` do XML de um WFS.
+/// no corpo, com HTTP 200), a estatística `n` dele (ou `N`, conforme o banco), ou o `numberMatched` do XML de um WFS.
 pub fn contagem(json: Option<&serde_json::Value>, texto: Option<&str>) -> Result<u64, String> {
     if let Some(j) = json {
         if let Some(n) = j["count"].as_u64() {
+            return Ok(n);
+        }
+        let atributos = &j["features"][0]["attributes"];
+        if let Some(n) = atributos["n"].as_u64().or_else(|| atributos["N"].as_u64()) {
             return Ok(n);
         }
         if let Some(e) = j.get("error") {
@@ -585,7 +599,7 @@ mod tests {
             let achado = tema_da_camada(&r.tema.camada_no_mapa()).unwrap();
             assert_eq!((achado.id, achado.fonte, achado.licenca), (t.id, r.tema.fonte, r.tema.licenca));
             // Com o mesmo nome, as páginas de uma fonte se juntariam às da outra.
-            assert!(r.tema.nome != t.nome || (r.tema.pagina, t.pagina) == (0, 0), "{}", t.id);
+            assert!(r.tema.nome != t.nome || r.tema.pagina == 0, "{}", t.id);
             // Sem paginar, a conta das feições é feita antes, para a camada não vir incompleta.
             assert!(r.tema.maximo == 0 || r.tema.pedido_proprio(), "{}", t.id);
         }
@@ -604,6 +618,18 @@ mod tests {
         assert_eq!(das_camadas(&ha, &v(&["Poços"])), v(&["Poços", "Poços (parte 1 de 5)", "Poços (sem recorte)"]));
         assert_eq!(das_camadas(&ha, &v(&["Poços (cópia)"])), v(&["Poços (cópia)", "Poços (cópia) (parte 1 de 4)"]));
         assert!(das_camadas(&ha, &[]).is_empty());
+    }
+
+    #[test]
+    fn a_reserva_do_sgb_conta_por_estatistica() {
+        let r = reservas("sgb-fosseis").next().unwrap();
+        let u = pedido_de_contagem(&r.tema, r.tema.camada, [-43.0, -21.0, -42.0, -20.0]);
+        assert!(u.contains("&outStatistics=%5B%7B%22statisticType%22%3A%22count%22") && u.contains("OBJECTID"), "{u}");
+        assert!(!u.contains("returnCountOnly"), "{u}");
+        for corpo in [r#"{"features":[{"attributes":{"N":69}}]}"#, r#"{"features":[{"attributes":{"n":69}}]}"#] {
+            let j: serde_json::Value = serde_json::from_str(corpo).unwrap();
+            assert_eq!(contagem(Some(&j), None), Ok(69));
+        }
     }
 
     #[test]

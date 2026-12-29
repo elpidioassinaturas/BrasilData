@@ -21,5 +21,6 @@ Os contornos das bacias sedimentares brasileiras, terrestres e marítimas, do SG
 | **Citação** | SGB (Serviço Geológico do Brasil), GeoSGB, Bacias sedimentares. |
 | **App desktop** | sim |
 | **App web** | sim |
+| **Fonte reserva** | se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: as mesmas 72 bacias do país. |
 
 [Todas as camadas](README.md)

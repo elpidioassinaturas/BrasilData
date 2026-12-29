@@ -20,6 +20,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -39,6 +40,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -58,6 +60,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -77,6 +80,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -96,6 +100,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -115,6 +120,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -134,6 +140,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -153,6 +160,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -172,6 +180,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -191,6 +200,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -210,6 +220,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -229,6 +240,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -248,6 +260,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -267,6 +280,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -286,6 +300,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -305,6 +320,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -324,6 +340,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -343,6 +360,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -362,6 +380,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 1000,
         ordem: "ogc_fid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -381,6 +400,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -400,6 +420,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -419,6 +440,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -438,6 +460,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -457,6 +480,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -476,6 +500,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 20000,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -495,6 +520,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -514,6 +540,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 1000,
         ordem: "OBJECTID",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -533,6 +560,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 1000,
         ordem: "OBJECTID",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -552,6 +580,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -571,6 +600,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -590,6 +620,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -609,6 +640,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -628,6 +660,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -647,6 +680,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -666,6 +700,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -685,6 +720,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -704,6 +740,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -723,6 +760,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -742,6 +780,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -761,6 +800,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 750,
         ordem: "OBJECTID",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -780,6 +820,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 10000,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -799,6 +840,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 10000,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -818,6 +860,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "fid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -837,6 +880,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "fid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -856,6 +900,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -875,6 +920,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -894,6 +940,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "objectid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -913,6 +960,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 10000,
         ordem: "cod_imovel",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -932,6 +980,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 10000,
         ordem: "parcela_codigo",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -951,6 +1000,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 10000,
         ordem: "parcela_codigo",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -970,6 +1020,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 10000,
         ordem: "parcela_codigo",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -989,6 +1040,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 10000,
         ordem: "parcela_codigo",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1008,6 +1060,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1027,6 +1080,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1046,6 +1100,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1065,6 +1120,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1084,6 +1140,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1103,6 +1160,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1122,6 +1180,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1141,6 +1200,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1160,6 +1220,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1179,6 +1240,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 10000,
         ordem: "objectid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1198,6 +1260,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 10000,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1217,6 +1280,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "id_foco_bdq",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1236,6 +1300,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "id_foco_bdq",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1255,6 +1320,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1274,6 +1340,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -1293,6 +1360,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -1312,6 +1380,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -1331,6 +1400,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -1350,6 +1420,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -1369,6 +1440,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -1388,6 +1460,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1407,6 +1480,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1426,6 +1500,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -1445,6 +1520,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -1464,6 +1540,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -1483,6 +1560,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -1502,6 +1580,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -1521,6 +1600,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -1540,6 +1620,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -1559,6 +1640,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "OBJECTID",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1578,6 +1660,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "OBJECTID",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1597,6 +1680,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "OBJECTID",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1616,6 +1700,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "OBJECTID",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1635,6 +1720,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1654,6 +1740,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 20000,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1673,6 +1760,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1692,6 +1780,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "objectid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1711,6 +1800,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1730,6 +1820,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "objectid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1749,6 +1840,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "objectid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1768,6 +1860,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 5000,
         ordem: "id",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1787,6 +1880,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1806,6 +1900,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1825,6 +1920,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1844,6 +1940,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1863,6 +1960,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1882,6 +1980,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1901,6 +2000,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1920,6 +2020,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1939,6 +2040,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1958,6 +2060,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1977,6 +2080,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -1996,6 +2100,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 1000,
         ordem: "objectid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2015,6 +2120,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "objectid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2034,6 +2140,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "objectid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2053,6 +2160,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "FID",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2072,6 +2180,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -2091,6 +2200,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2110,6 +2220,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2129,6 +2240,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2148,6 +2260,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2167,6 +2280,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2186,6 +2300,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2205,6 +2320,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2224,6 +2340,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2243,6 +2360,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2262,6 +2380,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2281,6 +2400,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 1000,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2300,6 +2420,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "fid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2319,6 +2440,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "fid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2338,6 +2460,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "fid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2357,6 +2480,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "fid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2376,6 +2500,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "fid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2395,6 +2520,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "idt_ponto",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2414,6 +2540,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "objectid",
         maximo: 0,
+        contar: "",
         web: false,
     },
     Tema {
@@ -2433,6 +2560,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "OBJECTID",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2452,6 +2580,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "OBJECTID_1",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2471,6 +2600,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 0,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2490,6 +2620,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 1000,
         ordem: "OBJECTID",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2509,6 +2640,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "objectid",
         maximo: 0,
+        contar: "",
         web: true,
     },
     Tema {
@@ -2528,6 +2660,7 @@ pub const TEMAS: &[Tema] = &[
         pagina: 2000,
         ordem: "objectid",
         maximo: 0,
+        contar: "",
         web: true,
     },
 ];
@@ -2552,6 +2685,7 @@ pub const RESERVAS: &[Reserva] = &[
             pagina: 0,
             ordem: "",
             maximo: 1000,
+            contar: "",
             web: true,
         },
         renomear: &[("PCCONSUMO", "BQT_PC_C_1")],
@@ -2575,6 +2709,7 @@ pub const RESERVAS: &[Reserva] = &[
             pagina: 0,
             ordem: "",
             maximo: 1000,
+            contar: "",
             web: true,
         },
         renomear: &[],
@@ -2598,6 +2733,7 @@ pub const RESERVAS: &[Reserva] = &[
             pagina: 0,
             ordem: "",
             maximo: 1000,
+            contar: "",
             web: true,
         },
         renomear: &[],
@@ -2621,10 +2757,179 @@ pub const RESERVAS: &[Reserva] = &[
             pagina: 2000,
             ordem: "objectid",
             maximo: 0,
+            contar: "",
             web: true,
         },
         renomear: &[],
         aviso: "os mesmos campos, mas uma versão mais antiga, com 223.837 poços no país (249.727 na fonte principal)",
+    },
+    Reserva {
+        tema: Tema {
+            id: "sgb-recursos-minerais",
+            grupo: "Meio físico",
+            nome: "Ocorrências e recursos minerais (SGB)",
+            servico: "https://geoportal.sgb.gov.br/server/rest/services/geologia/ocorrencias/MapServer",
+            tipo: "arcgis",
+            camada: "0",
+            geometria: "ponto",
+            recorta: true,
+            fonte: "SGB (Serviço Geológico do Brasil), GeoSGB, Ocorrências e recursos minerais",
+            licenca: "domínio público (opendata.sgb.gov.br: livre para uso)",
+            filtro: "",
+            campos: "ID_OCORRENCIA,TOPONIMIA,MUNICIPIO,UF,SUBSTANCIAS,CLASSES_UTILITARIAS,STATUS_ECONOMICO,IMPORTANCIA,SITUACAO_MINA,SITUACAO_GARIMPO,LOCALIZACAO_MINA,PROVINCIA,ROCHAS_HOSPEDEIRAS,ROCHAS_ENCAIXANTES,MORFOLOGIA,TIPO_AFLORAMENTO,PROJETO,FOLHA,METODO_GEOPOSICIONAMENTO",
+            geom: "geom",
+            pagina: 0,
+            ordem: "",
+            maximo: 0,
+            contar: "OBJECTID",
+            web: true,
+        },
+        renomear: &[],
+        aviso: "as mesmas 36.504 ocorrências do país, com os nomes dos campos em maiúsculas",
+    },
+    Reserva {
+        tema: Tema {
+            id: "sgb-geocronologia",
+            grupo: "Meio físico",
+            nome: "Análises geocronológicas (SGB)",
+            servico: "https://geoportal.sgb.gov.br/server/rest/services/geologia/geocronologia/MapServer",
+            tipo: "arcgis",
+            camada: "0",
+            geometria: "ponto",
+            recorta: true,
+            fonte: "SGB (Serviço Geológico do Brasil), GeoSGB, Geocronologia",
+            licenca: "dados abertos do SGB; licença não declarada no serviço",
+            filtro: "",
+            campos: "ID,AMOSTRA,TOPONIMIA,ROCHA,METODOS,MATERIAIS_ANALISADOS,NIVEL_ACESSO,ERRO_LOCACIONAL,METODO_GEOPOSICIONAMENTO",
+            geom: "geometry",
+            pagina: 0,
+            ordem: "",
+            maximo: 0,
+            contar: "OBJECTID",
+            web: true,
+        },
+        renomear: &[],
+        aviso: "as mesmas 3.158 datações do país, com os nomes dos campos em maiúsculas",
+    },
+    Reserva {
+        tema: Tema {
+            id: "sgb-petrografia",
+            grupo: "Meio físico",
+            nome: "Lâminas petrográficas (SGB)",
+            servico: "https://geoportal.sgb.gov.br/server/rest/services/geologia/petrografia/MapServer",
+            tipo: "arcgis",
+            camada: "0",
+            geometria: "ponto",
+            recorta: true,
+            fonte: "SGB (Serviço Geológico do Brasil), GeoSGB, Petrografia",
+            licenca: "dados abertos do SGB; licença não declarada no serviço",
+            filtro: "",
+            campos: "COD_AMOSTRA,COD_AFLORAMENTO,NUM_CAMPO_AMOSTRA,PROJETO,ROCHA,PROTOLITO,MINERAIS_IDENTIFICADOS,GRANULACAO_MEDIA,GRAU_INTEMPERISMO,COR_RX_FRESCA,TIPO_SECAO,LINK",
+            geom: "geometry",
+            pagina: 0,
+            ordem: "",
+            maximo: 2000,
+            contar: "OBJECTID",
+            web: true,
+        },
+        renomear: &[],
+        aviso: "as mesmas 26.964 amostras do país, com os nomes dos campos em maiúsculas; até 2.000 por área",
+    },
+    Reserva {
+        tema: Tema {
+            id: "sgb-fosseis",
+            grupo: "Meio físico",
+            nome: "Ocorrências fossilíferas (SGB)",
+            servico: "https://geoportal.sgb.gov.br/server/rest/services/geologia/paleo/MapServer",
+            tipo: "arcgis",
+            camada: "0",
+            geometria: "ponto",
+            recorta: true,
+            fonte: "SGB (Serviço Geológico do Brasil), GeoSGB, Ocorrências fossilíferas",
+            licenca: "dados abertos do SGB; licença não declarada no serviço",
+            filtro: "",
+            campos: "LOCALIDADE,DISTRITO,MODO_OCORRENCIA,UNIDADE_LITOESTRATIGRAFICA,UNIDADE_CRONOESTRATIGRAFICA,UNIDADE_BIOESTRATIGRAFICA,LITOLOGIA,AMBIENTE_DEPOSICAO,TAXON,SISTEMATICA,MATERIAL,MACROFOSSEIS,MICROFOSSEIS,INSTITUICAO,REGISTRO_EXEMPLAR,REFERENCIA_BIBLIOGRAFICA,DATA_ATUALIZACAO",
+            geom: "geometry",
+            pagina: 0,
+            ordem: "",
+            maximo: 10000,
+            contar: "OBJECTID",
+            web: true,
+        },
+        renomear: &[],
+        aviso: "as mesmas 9.512 ocorrências do país, com os nomes dos campos em maiúsculas",
+    },
+    Reserva {
+        tema: Tema {
+            id: "sgb-bacias",
+            grupo: "Meio físico",
+            nome: "Bacias sedimentares (SGB)",
+            servico: "https://geoportal.sgb.gov.br/server/rest/services/geologia/bacias_sedimentares/MapServer",
+            tipo: "arcgis",
+            camada: "0",
+            geometria: "poligono",
+            recorta: true,
+            fonte: "SGB (Serviço Geológico do Brasil), GeoSGB, Bacias sedimentares",
+            licenca: "dados abertos do SGB; licença não declarada no serviço",
+            filtro: "",
+            campos: "nome_bacia,tipo",
+            geom: "geom",
+            pagina: 0,
+            ordem: "",
+            maximo: 0,
+            contar: "",
+            web: true,
+        },
+        renomear: &[],
+        aviso: "as mesmas 72 bacias do país",
+    },
+    Reserva {
+        tema: Tema {
+            id: "sgb-geodiversidade",
+            grupo: "Meio físico",
+            nome: "Geodiversidade do Brasil, 1:1.000.000 (SGB)",
+            servico: "https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/geodiversidade_1000000/MapServer",
+            tipo: "arcgis",
+            camada: "0",
+            geometria: "poligono",
+            recorta: true,
+            fonte: "SGB (Serviço Geológico do Brasil), GeoSGB, Mapa de Geodiversidade do Brasil, 1:1.000.000",
+            licenca: "dados abertos do SGB; licença não declarada no serviço",
+            filtro: "",
+            campos: "sigla_unid,nome_unida,dominio,unigeo,litotipo1,litotipo2,relevo,declividad,amp_topogr,textura,poro_pri,lito_hidro,intemp_f,intemp_q,aspecto,link",
+            geom: "geom",
+            pagina: 0,
+            ordem: "",
+            maximo: 1000,
+            contar: "",
+            web: true,
+        },
+        renomear: &[],
+        aviso: "os mesmos 57.218 polígonos do país; até 1.000 por área",
+    },
+    Reserva {
+        tema: Tema {
+            id: "sgb-risco",
+            grupo: "Meio físico",
+            nome: "Setores de risco geológico (SGB)",
+            servico: "https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/risco/MapServer",
+            tipo: "arcgis",
+            camada: "0",
+            geometria: "poligono",
+            recorta: true,
+            fonte: "SGB (Serviço Geológico do Brasil), GeoSGB, Setorização de áreas de risco geológico",
+            licenca: "dados abertos do SGB; licença não declarada no serviço",
+            filtro: "",
+            campos: "uf,municipio,num_setor,data_setor,local,tipolo_g1,tipolo_e1,tipolo_g2,tipolo_e2,descricao,grau_vulne,grau_risco,num_edif,num_domi,num_pess,sug_interv",
+            geom: "geom",
+            pagina: 0,
+            ordem: "fid",
+            maximo: 10000,
+            contar: "",
+            web: true,
+        },
+        renomear: &[],
+        aviso: "os mesmos 18.936 setores do país, com a UF junto do nome do município; até 10.000 por área",
     },
 ];
 
@@ -4952,7 +5257,7 @@ pub const FICHAS: &[Ficha] = &[
         cuidados: "Uma ocorrência não é uma jazida em lavra nem um direito minerário: para os processos e títulos, use Processos minerários ativos (ANM). A posição de muitos pontos vem de cartas, com erro de centenas de metros (campo metodo_geoposicionamento).",
         web: "sim",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-recursos-minerais.md",
-        texto: "Ocorrências e recursos minerais (SGB)\nAs ocorrências, depósitos, garimpos e minas de recursos minerais cadastrados pelo Serviço Geológico do Brasil (base GEOSGB/Recursos Minerais).\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: cadastro contínuo, de levantamentos de várias décadas (data do cadastro de cada ponto).\nResolução ou escala: pontos: a posição da ocorrência, com o método de posicionamento (GPS, carta 1:25.000, 1:100.000...).\nUnidades: sem unidade.\nLegenda: Pontos, com as substâncias, as classes utilitárias (metais, rochas e minerais industriais, gemas...), o status econômico (ocorrência, depósito, mina), a importância e a situação da mina ou do garimpo.\nCuidados: Uma ocorrência não é uma jazida em lavra nem um direito minerário: para os processos e títulos, use Processos minerários ativos (ANM). A posição de muitos pontos vem de cartas, com erro de centenas de metros (campo metodo_geoposicionamento).\nLicença: domínio público (opendata.sgb.gov.br: livre para uso).\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Ocorrências e recursos minerais.\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-recursos-minerais.md",
+        texto: "Ocorrências e recursos minerais (SGB)\nAs ocorrências, depósitos, garimpos e minas de recursos minerais cadastrados pelo Serviço Geológico do Brasil (base GEOSGB/Recursos Minerais).\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: cadastro contínuo, de levantamentos de várias décadas (data do cadastro de cada ponto).\nResolução ou escala: pontos: a posição da ocorrência, com o método de posicionamento (GPS, carta 1:25.000, 1:100.000...).\nUnidades: sem unidade.\nLegenda: Pontos, com as substâncias, as classes utilitárias (metais, rochas e minerais industriais, gemas...), o status econômico (ocorrência, depósito, mina), a importância e a situação da mina ou do garimpo.\nCuidados: Uma ocorrência não é uma jazida em lavra nem um direito minerário: para os processos e títulos, use Processos minerários ativos (ANM). A posição de muitos pontos vem de cartas, com erro de centenas de metros (campo metodo_geoposicionamento).\nLicença: domínio público (opendata.sgb.gov.br: livre para uso).\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Ocorrências e recursos minerais.\nApp web: sim.\nFonte reserva: se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: as mesmas 36.504 ocorrências do país, com os nomes dos campos em maiúsculas.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-recursos-minerais.md",
     },
     Ficha {
         id: "sgb-afloramentos",
@@ -4976,7 +5281,7 @@ pub const FICHAS: &[Ficha] = &[
         cuidados: "A camada diz onde há análise e por qual método, não a idade: os resultados de algumas amostras são de acesso restrito (campo nivel_acesso). A posição de muitas amostras vem de mapas de escala pequena (até 1:2.500.000).",
         web: "sim",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-geocronologia.md",
-        texto: "Análises geocronológicas (SGB)\nAs amostras de rocha com idade medida em laboratório (U-Pb, Sm-Nd, Rb-Sr, Ar-Ar...), da base de geocronologia do SGB.\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: análises de várias décadas.\nResolução ou escala: pontos: o local da amostra, com o método de posicionamento e o erro locacional.\nUnidades: sem unidade (as idades estão nos relatórios de cada análise).\nLegenda: Pontos, com a rocha, os métodos, os materiais analisados e o nível de acesso.\nCuidados: A camada diz onde há análise e por qual método, não a idade: os resultados de algumas amostras são de acesso restrito (campo nivel_acesso). A posição de muitas amostras vem de mapas de escala pequena (até 1:2.500.000).\nLicença: dados abertos do SGB; licença não declarada no serviço.\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Geocronologia.\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-geocronologia.md",
+        texto: "Análises geocronológicas (SGB)\nAs amostras de rocha com idade medida em laboratório (U-Pb, Sm-Nd, Rb-Sr, Ar-Ar...), da base de geocronologia do SGB.\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: análises de várias décadas.\nResolução ou escala: pontos: o local da amostra, com o método de posicionamento e o erro locacional.\nUnidades: sem unidade (as idades estão nos relatórios de cada análise).\nLegenda: Pontos, com a rocha, os métodos, os materiais analisados e o nível de acesso.\nCuidados: A camada diz onde há análise e por qual método, não a idade: os resultados de algumas amostras são de acesso restrito (campo nivel_acesso). A posição de muitas amostras vem de mapas de escala pequena (até 1:2.500.000).\nLicença: dados abertos do SGB; licença não declarada no serviço.\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Geocronologia.\nApp web: sim.\nFonte reserva: se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: as mesmas 3.158 datações do país, com os nomes dos campos em maiúsculas.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-geocronologia.md",
     },
     Ficha {
         id: "sgb-petrografia",
@@ -4988,7 +5293,7 @@ pub const FICHAS: &[Ficha] = &[
         cuidados: "Uma lâmina descreve uma amostra, não a unidade inteira. Os nomes dos petrógrafos ficam de fora.",
         web: "sim",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-petrografia.md",
-        texto: "Lâminas petrográficas (SGB)\nAs lâminas petrográficas descritas pelo SGB: a rocha, o protolito e os minerais identificados ao microscópio.\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: descrições de várias décadas.\nResolução ou escala: pontos: o afloramento de onde veio a amostra.\nUnidades: sem unidade.\nLegenda: Pontos, com a rocha, o protolito, os minerais identificados, a granulação, o grau de intemperismo e o endereço da ficha.\nCuidados: Uma lâmina descreve uma amostra, não a unidade inteira. Os nomes dos petrógrafos ficam de fora.\nLicença: dados abertos do SGB; licença não declarada no serviço.\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Petrografia.\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-petrografia.md",
+        texto: "Lâminas petrográficas (SGB)\nAs lâminas petrográficas descritas pelo SGB: a rocha, o protolito e os minerais identificados ao microscópio.\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: descrições de várias décadas.\nResolução ou escala: pontos: o afloramento de onde veio a amostra.\nUnidades: sem unidade.\nLegenda: Pontos, com a rocha, o protolito, os minerais identificados, a granulação, o grau de intemperismo e o endereço da ficha.\nCuidados: Uma lâmina descreve uma amostra, não a unidade inteira. Os nomes dos petrógrafos ficam de fora.\nLicença: dados abertos do SGB; licença não declarada no serviço.\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Petrografia.\nApp web: sim.\nFonte reserva: se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: as mesmas 26.964 amostras do país, com os nomes dos campos em maiúsculas; até 2.000 por área.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-petrografia.md",
     },
     Ficha {
         id: "sgb-fosseis",
@@ -5000,7 +5305,7 @@ pub const FICHAS: &[Ficha] = &[
         cuidados: "Os nomes de coletores e analistas ficam de fora. Sítios fossilíferos são protegidos por lei (Decreto-Lei 4.146/1942): a coleta pede autorização da ANM.",
         web: "sim",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-fosseis.md",
-        texto: "Ocorrências fossilíferas (SGB)\nAs ocorrências fossilíferas cadastradas pelo SGB, com o táxon, a unidade litoestratigráfica e o ambiente de deposição.\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: cadastro contínuo (campo data_atualizacao).\nResolução ou escala: pontos: o local da ocorrência.\nUnidades: sem unidade.\nLegenda: Pontos, com o táxon, a sistemática, o material, as unidades lito, crono e bioestratigráficas, a litologia e a referência bibliográfica.\nCuidados: Os nomes de coletores e analistas ficam de fora. Sítios fossilíferos são protegidos por lei (Decreto-Lei 4.146/1942): a coleta pede autorização da ANM.\nLicença: dados abertos do SGB; licença não declarada no serviço.\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Ocorrências fossilíferas.\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-fosseis.md",
+        texto: "Ocorrências fossilíferas (SGB)\nAs ocorrências fossilíferas cadastradas pelo SGB, com o táxon, a unidade litoestratigráfica e o ambiente de deposição.\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: cadastro contínuo (campo data_atualizacao).\nResolução ou escala: pontos: o local da ocorrência.\nUnidades: sem unidade.\nLegenda: Pontos, com o táxon, a sistemática, o material, as unidades lito, crono e bioestratigráficas, a litologia e a referência bibliográfica.\nCuidados: Os nomes de coletores e analistas ficam de fora. Sítios fossilíferos são protegidos por lei (Decreto-Lei 4.146/1942): a coleta pede autorização da ANM.\nLicença: dados abertos do SGB; licença não declarada no serviço.\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Ocorrências fossilíferas.\nApp web: sim.\nFonte reserva: se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: as mesmas 9.512 ocorrências do país, com os nomes dos campos em maiúsculas.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-fosseis.md",
     },
     Ficha {
         id: "sgb-bacias",
@@ -5012,7 +5317,7 @@ pub const FICHAS: &[Ficha] = &[
         cuidados: "Contornos de síntese, para a visão regional. As bacias de exploração de petróleo da ANP (Bacias sedimentares (ANP)) usam outros limites.",
         web: "sim",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-bacias.md",
-        texto: "Bacias sedimentares (SGB)\nOs contornos das bacias sedimentares brasileiras, terrestres e marítimas, do SGB.\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: compilação atual do SGB.\nResolução ou escala: escala de síntese nacional.\nUnidades: sem unidade.\nLegenda: Polígonos pelo nome da bacia e pelo tipo.\nCuidados: Contornos de síntese, para a visão regional. As bacias de exploração de petróleo da ANP (Bacias sedimentares (ANP)) usam outros limites.\nLicença: dados abertos do SGB; licença não declarada no serviço.\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Bacias sedimentares.\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-bacias.md",
+        texto: "Bacias sedimentares (SGB)\nOs contornos das bacias sedimentares brasileiras, terrestres e marítimas, do SGB.\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: compilação atual do SGB.\nResolução ou escala: escala de síntese nacional.\nUnidades: sem unidade.\nLegenda: Polígonos pelo nome da bacia e pelo tipo.\nCuidados: Contornos de síntese, para a visão regional. As bacias de exploração de petróleo da ANP (Bacias sedimentares (ANP)) usam outros limites.\nLicença: dados abertos do SGB; licença não declarada no serviço.\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Bacias sedimentares.\nApp web: sim.\nFonte reserva: se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: as mesmas 72 bacias do país.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-bacias.md",
     },
     Ficha {
         id: "sgb-geodiversidade",
@@ -5024,7 +5329,7 @@ pub const FICHAS: &[Ficha] = &[
         cuidados: "Escala de síntese: para um município, use a geodiversidade estadual ou os mapas de detalhe do SGB.",
         web: "sim",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-geodiversidade.md",
-        texto: "Geodiversidade do Brasil, 1:1.000.000 (SGB)\nAs unidades geológico-ambientais do Mapa de Geodiversidade do Brasil: a geologia lida pelo comportamento do terreno (relevo, intemperismo, porosidade, aquífero).\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: Mapa de Geodiversidade do Brasil (SGB), escala 1:1.000.000.\nResolução ou escala: escala 1:1.000.000.\nUnidades: sem unidade.\nLegenda: Polígonos por unidade geológico-ambiental, com o domínio, os litotipos, o relevo, a declividade, a amplitude topográfica, a textura, a porosidade, o comportamento hidrogeológico e o intemperismo.\nCuidados: Escala de síntese: para um município, use a geodiversidade estadual ou os mapas de detalhe do SGB.\nLicença: dados abertos do SGB; licença não declarada no serviço.\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Mapa de Geodiversidade do Brasil, 1:1.000.000.\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-geodiversidade.md",
+        texto: "Geodiversidade do Brasil, 1:1.000.000 (SGB)\nAs unidades geológico-ambientais do Mapa de Geodiversidade do Brasil: a geologia lida pelo comportamento do terreno (relevo, intemperismo, porosidade, aquífero).\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: Mapa de Geodiversidade do Brasil (SGB), escala 1:1.000.000.\nResolução ou escala: escala 1:1.000.000.\nUnidades: sem unidade.\nLegenda: Polígonos por unidade geológico-ambiental, com o domínio, os litotipos, o relevo, a declividade, a amplitude topográfica, a textura, a porosidade, o comportamento hidrogeológico e o intemperismo.\nCuidados: Escala de síntese: para um município, use a geodiversidade estadual ou os mapas de detalhe do SGB.\nLicença: dados abertos do SGB; licença não declarada no serviço.\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Mapa de Geodiversidade do Brasil, 1:1.000.000.\nApp web: sim.\nFonte reserva: se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: os mesmos 57.218 polígonos do país; até 1.000 por área.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-geodiversidade.md",
     },
     Ficha {
         id: "sgb-risco",
@@ -5036,7 +5341,7 @@ pub const FICHAS: &[Ficha] = &[
         cuidados: "Um setor retrata o dia do levantamento: obras e ocupações posteriores mudam o risco. A defesa civil do município tem a versão atual.",
         web: "sim",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-risco.md",
-        texto: "Setores de risco geológico (SGB)\nOs setores de risco geológico alto e muito alto (deslizamento, queda de blocos, inundação, erosão...) mapeados pelo SGB nos municípios, com o número de moradias e de pessoas expostas.\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: setorizações de 2011 em diante (campo data_setor).\nResolução ou escala: polígonos dos setores, em escala de detalhe.\nUnidades: número de edificações, domicílios e pessoas no setor.\nLegenda: Polígonos pelo grau de risco (médio, alto, muito alto), com a tipologia do processo, a descrição, a vulnerabilidade e a sugestão de intervenção.\nCuidados: Um setor retrata o dia do levantamento: obras e ocupações posteriores mudam o risco. A defesa civil do município tem a versão atual.\nLicença: dados abertos do SGB; licença não declarada no serviço.\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Setorização de áreas de risco geológico.\nApp web: sim.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-risco.md",
+        texto: "Setores de risco geológico (SGB)\nOs setores de risco geológico alto e muito alto (deslizamento, queda de blocos, inundação, erosão...) mapeados pelo SGB nos municípios, com o número de moradias e de pessoas expostas.\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: setorizações de 2011 em diante (campo data_setor).\nResolução ou escala: polígonos dos setores, em escala de detalhe.\nUnidades: número de edificações, domicílios e pessoas no setor.\nLegenda: Polígonos pelo grau de risco (médio, alto, muito alto), com a tipologia do processo, a descrição, a vulnerabilidade e a sugestão de intervenção.\nCuidados: Um setor retrata o dia do levantamento: obras e ocupações posteriores mudam o risco. A defesa civil do município tem a versão atual.\nLicença: dados abertos do SGB; licença não declarada no serviço.\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Setorização de áreas de risco geológico.\nApp web: sim.\nFonte reserva: se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: os mesmos 18.936 setores do país, com a UF junto do nome do município; até 10.000 por área.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-risco.md",
     },
     Ficha {
         id: "sgb-suscet-inundacao",

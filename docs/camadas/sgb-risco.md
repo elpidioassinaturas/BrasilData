@@ -21,5 +21,6 @@ Os setores de risco geológico alto e muito alto (deslizamento, queda de blocos,
 | **Citação** | SGB (Serviço Geológico do Brasil), GeoSGB, Setorização de áreas de risco geológico. |
 | **App desktop** | sim |
 | **App web** | sim |
+| **Fonte reserva** | se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: os mesmos 18.936 setores do país, com a UF junto do nome do município; até 10.000 por área. |
 
 [Todas as camadas](README.md)
