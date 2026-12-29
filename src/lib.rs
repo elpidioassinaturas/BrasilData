@@ -279,12 +279,40 @@ pub fn comando_do_tema(id: &str) -> &str {
     AGRUPADOS.iter().find(|(t, _)| *t == id).map_or(id, |(_, c)| c)
 }
 
-/// O tema de uma camada do mapa, pelo nome.
+/// Um nome que a camada de um tema já teve: um projeto salvo guarda o do dia em que ela foi
+/// baixada, com os dados e a citação de então.
+pub struct NomeAntigo {
+    /// O tema (o id).
+    pub id: &'static str,
+    /// O nome da camada no mapa.
+    pub camada: &'static str,
+    /// A citação do dado que ela traz.
+    pub fonte: &'static str,
+}
+
+/// Os nomes antigos das camadas dos temas.
+const NOMES_ANTIGOS: &[NomeAntigo] = &[NomeAntigo {
+    id: "mapbiomas-mineracao",
+    camada: "BrasilData: Área minerada por ano (MapBiomas, 1985–2024)",
+    fonte: "MapBiomas, Monitor da Mineração, área minerada, 1985 a 2024 (campos: ano, substância, se está num processo do SIGMINE, se está em área restrita e área)",
+}];
+
+/// A citação da camada `nome` do tema `t`: a do dia em que foi baixada, se o nome é antigo.
+pub fn fonte_da_camada(t: &Tema, nome: &str) -> &'static str {
+    nome_antigo(nome).map_or(t.fonte, |a| a.fonte)
+}
+
+/// O nome antigo que a camada `nome` do mapa leva, se é um deles.
+pub fn nome_antigo(nome: &str) -> Option<&'static NomeAntigo> {
+    NOMES_ANTIGOS.iter().find(|a| a.camada == nome)
+}
+
+/// O tema de uma camada do mapa, pelo nome (o de hoje ou um dos [`NOMES_ANTIGOS`]).
 pub fn tema_da_camada(nome: &str) -> Option<&'static Tema> {
     // As camadas de um tema em níveis (a drenagem do país inteiro) levam o nome dele e o do nível.
     TEMAS.iter().find(|t| {
         let c = t.camada_no_mapa();
-        nome == c || nome.strip_prefix(c.as_str()).is_some_and(|r| r.starts_with(": "))
+        nome == c || nome.strip_prefix(c.as_str()).is_some_and(|r| r.starts_with(": ")) || nome_antigo(nome).is_some_and(|a| a.id == t.id)
     })
 }
 
@@ -576,6 +604,17 @@ mod tests {
         assert!(!t("municipios").recorta && t("geologia").recorta);
         assert_eq!(tema_da_camada("BrasilData: Solos (BDiA 1:250.000)").map(|t| t.id), Some("solos"));
         assert!(tema_da_camada(AREA).is_none());
+        // Uma camada salva com o nome antigo ainda é a do tema.
+        for a in NOMES_ANTIGOS {
+            assert_eq!(tema_da_camada(a.camada).map(|t| t.id), Some(a.id), "{}", a.camada);
+            assert!(TEMAS.iter().all(|t| t.camada_no_mapa() != a.camada), "{} ainda é o nome de um tema", a.camada);
+            // E o layout e a tabela Fontes dizem o período dela, não o de hoje.
+            let t = tema_da_camada(a.camada).unwrap();
+            assert_eq!(fonte_da_camada(t, a.camada), a.fonte);
+            assert_ne!(a.fonte, t.fonte);
+            assert_eq!(fonte_da_camada(t, &t.camada_no_mapa()), t.fonte);
+            assert_eq!(crate::layout::receita(a.camada).unwrap().subtitulo, a.camada.strip_prefix(PREFIXO).unwrap());
+        }
     }
 
     #[test]
