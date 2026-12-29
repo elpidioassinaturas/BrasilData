@@ -1523,7 +1523,8 @@ fn tema(t: &Tema) -> Result<Value, String> {
         };
         if r.get("downloading").is_some() {
             // Com o mesmo nome nas duas fontes, a volta que recorta a camada baixada já a acha
-            // pela fonte do tema, e não passa mais por aqui: o aviso sai agora.
+            // pela fonte do tema, e não passa mais por aqui: o aviso sai agora. Sem área não há
+            // recorte, a volta passa por aqui, e o aviso sai de novo.
             if reserva.tema.nome == t.nome {
                 avisar_da_troca("os dados vêm");
             }
