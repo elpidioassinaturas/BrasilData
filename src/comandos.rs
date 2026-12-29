@@ -257,7 +257,12 @@ fn executar(req: Request) -> Result<Value, String> {
     if let Some(f) = ficha
         && r.is_object()
     {
-        r["panel"]["items"]["ficha"] = json!({"text": f.texto});
+        // A ficha é a da fonte do tema: a camada que veio da reserva diz antes de onde é.
+        let da_reserva = r["reserve"].as_str().map(|s| {
+            let cita = r["layer"].as_str().and_then(tema_da_camada).map_or(String::new(), |t| format!(" Citação: {}.", t.fonte));
+            format!("Camada da fonte reserva, em {s}.{cita}\n\n")
+        });
+        r["panel"]["items"]["ficha"] = json!({"text": format!("{}{}", da_reserva.unwrap_or_default(), f.texto)});
     }
     Ok(r)
 }
@@ -1511,8 +1516,9 @@ fn tema(t: &Tema) -> Result<Value, String> {
         }
         tirar_das_outras_fontes(t, reserva.tema.nome, &r)?;
         let motivo = if no_app_web { "não aceita pedidos do app web" } else { "não atendeu" };
+        let quem = if r["layer"].is_string() { "os dados vêm" } else { "a resposta é" };
         avisar(&format!(
-            "{}: {} {motivo}, e os dados vêm da fonte reserva, em {servidor}: {}",
+            "{}: {} {motivo}, e {quem} da fonte reserva, em {servidor}: {}",
             reserva.tema.nome,
             crate::servidor(t.servico),
             reserva.aviso
@@ -1528,8 +1534,8 @@ fn tema(t: &Tema) -> Result<Value, String> {
 }
 
 /// Os campos numéricos `trocas` (o de agora e o novo) que a camada `nome` tiver, com o nome novo. O
-/// RustGIS não renomeia um campo: um novo recebe os valores, e o antigo sai. Uma falha só deixa o nome
-/// da reserva.
+/// RustGIS não renomeia um campo: um novo recebe os valores, e o antigo sai. Uma falha deixa o nome da
+/// reserva, sem o campo novo, que ficaria vazio.
 fn renomear_campos(nome: &str, trocas: &[(&str, &str)]) {
     if trocas.is_empty() {
         return;
@@ -1539,16 +1545,19 @@ fn renomear_campos(nome: &str, trocas: &[(&str, &str)]) {
     let campos: Vec<&str> = camada["fields"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
     let tem = |c: &str| campos.iter().any(|f| f.rsplit_once(" (").map_or(*f, |(n, _)| n) == c);
     for (de, para) in trocas.iter().filter(|(de, para)| tem(de) && !tem(para)) {
-        let _ = host::run("edit.addField", json!({"layer": nome, "name": para, "type": "double"}))
-            .and_then(|_| host::run("edit.calculateField", json!({"layer": nome, "field": para, "expression": de})))
-            .and_then(|_| host::run("edit.deleteField", json!({"layer": nome, "field": de})));
+        if host::run("edit.addField", json!({"layer": nome, "name": para, "type": "double"})).is_err() {
+            continue;
+        }
+        let copiou = host::run("edit.calculateField", json!({"layer": nome, "field": para, "expression": de})).is_ok();
+        let _ = host::run("edit.deleteField", json!({"layer": nome, "field": if copiou { de } else { para }}));
     }
 }
 
-/// Com a camada `veio` de uma das fontes de `t` no mapa, a de outra edição do dado (outro nome), de um
-/// comando anterior, sai: ficaria ao lado da nova, com outra área.
+/// Com a resposta `veio` de uma das fontes de `t`, a camada de outra edição do dado (outro nome) sai,
+/// inteira ou em pedaços: a de um comando anterior ficaria ao lado da nova, com outra área, e os pedaços
+/// são de uma fonte que parou de responder no meio do download.
 fn tirar_das_outras_fontes(t: &Tema, nome: &str, veio: &Value) -> Result<(), String> {
-    if veio["layer"].as_str().is_none() {
+    if pendente(veio) || crate::reservas(t.id).next().is_none() {
         return Ok(());
     }
     let outras: Vec<String> = TEMAS
@@ -1557,10 +1566,14 @@ fn tirar_das_outras_fontes(t: &Tema, nome: &str, veio: &Value) -> Result<(), Str
         .filter(|o| o.id == t.id && o.nome != nome)
         .map(Tema::camada_no_mapa)
         .collect();
-    if outras.is_empty() {
-        return Ok(());
-    }
-    remover(&outras.iter().map(String::as_str).collect::<Vec<_>>())
+    let fora = das_camadas(&nomes()?, &outras);
+    remover(&fora.iter().map(String::as_str).collect::<Vec<_>>())
+}
+
+/// Dos nomes `ha`, os das camadas `alvo` e dos pedaços delas ("(sem recorte)", "(parte 1 de 5)").
+fn das_camadas(ha: &[String], alvo: &[String]) -> Vec<String> {
+    let e_de = |n: &str, a: &str| n.strip_prefix(a).is_some_and(|r| r.is_empty() || r == " (sem recorte)" || r.starts_with(" (parte "));
+    ha.iter().filter(|n| alvo.iter().any(|a| e_de(n, a))).cloned().collect()
 }
 
 /// [`tema`], só da fonte `t`.
@@ -3085,7 +3098,12 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
     for n in nomes()?.into_iter().chain(mosaicos_no_mapa().unwrap_or_default()) {
         if let Some(t) = tema_da_camada(&n) {
             let fonte = crate::fonte_da_camada(t, &n);
-            lista.push(json!({"layer": n, "source": fonte, "license": t.licenca, "service": t.servico, "featureType": t.camada}));
+            let mut item = json!({"layer": n, "source": fonte, "license": t.licenca, "service": t.servico, "featureType": t.camada});
+            // A reserva com o mesmo dado leva o mesmo nome: a camada pode ter vindo de uma ou de outra.
+            if let Some(r) = crate::reservas(t.id).find(|r| r.tema.nome == t.nome && r.tema.servico != t.servico) {
+                item["reserveService"] = json!(r.tema.servico);
+            }
+            lista.push(item);
         } else if n == format!("{PREFIXO}{INDICADORES}") {
             // Uma citação por fonte cujos campos estão na camada. Os nomes dos campos vêm do
             // `info.project`: ler as feições trazia junto os contornos da Malha Municipal (mais de
@@ -14992,5 +15010,14 @@ mod testes_das_familias {
         assert_eq!(comando_que_mudou("prodes-pampa"), Some("prodes com bioma pampa"));
         assert_eq!(comando_que_mudou("inpe-focos-7d"), Some("inpe-focos com periodo 7d"));
         assert_eq!(comando_que_mudou("radar-10m"), None);
+    }
+
+    #[test]
+    fn a_troca_de_fonte_tira_tambem_os_pedacos_da_outra() {
+        let v = |l: &[&str]| l.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let ha = v(&["Poços", "Poços (parte 1 de 5)", "Poços (sem recorte)", "Poços (cópia)", "Poços (cópia) (parte 1 de 4)", "Pivôs"]);
+        assert_eq!(das_camadas(&ha, &v(&["Poços"])), v(&["Poços", "Poços (parte 1 de 5)", "Poços (sem recorte)"]));
+        assert_eq!(das_camadas(&ha, &v(&["Poços (cópia)"])), v(&["Poços (cópia)", "Poços (cópia) (parte 1 de 4)"]));
+        assert!(das_camadas(&ha, &[]).is_empty());
     }
 }

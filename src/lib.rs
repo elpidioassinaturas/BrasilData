@@ -221,7 +221,18 @@ pub fn servidor_nao_atende(erro: &str) -> bool {
         // que não está mais naquele endereço.
         return !erro.contains("Invalid") || erro.contains("Invalid URL");
     }
-    let outros = ["network-unreachable", "network-timeout", "HandshakeFailure", "handshake failure", "no layer '", "no download in"];
+    let outros = [
+        "network-unreachable",
+        "network-timeout",
+        "HandshakeFailure",
+        "handshake failure",
+        "no layer '",
+        "no download in",
+        // Uma página de manutenção, ou nada, no lugar da descrição do serviço.
+        "the service's XML",
+        "the service's JSON",
+        "capabilities document",
+    ];
     sem_conexao(erro)
         || falha_passageira(erro)
         || erro_do_app_web(erro)
@@ -567,6 +578,8 @@ mod tests {
             // A camada leva à citação da fonte de onde veio.
             let achado = tema_da_camada(&r.tema.camada_no_mapa()).unwrap();
             assert_eq!((achado.id, achado.fonte, achado.licenca), (t.id, r.tema.fonte, r.tema.licenca));
+            // Com o mesmo nome, as páginas de uma fonte se juntariam às da outra.
+            assert!(r.tema.nome != t.nome || (r.tema.pagina, t.pagina) == (0, 0), "{}", t.id);
             // Sem paginar, a conta das feições é feita antes, para a camada não vir incompleta.
             assert!(r.tema.maximo == 0 || r.tema.pedido_proprio(), "{}", t.id);
         }
@@ -594,6 +607,8 @@ mod tests {
             "service.add: https://x/a: the service answered with an error: Invalid URL",
             "the browser couldn't reach it (...): Failed to fetch",
             "received fatal alert: HandshakeFailure",
+            "service.add: https://x/a: the service's XML: unexpected end of stream",
+            "service.add: https://x/a: not a WMS, WMTS, WFS or WCS capabilities document (root element html)",
         ] {
             assert!(servidor_nao_atende(e), "{e}");
         }
