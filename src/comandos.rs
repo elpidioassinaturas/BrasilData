@@ -2993,7 +2993,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
     // As camadas e os mapas de mosaicos (o do MapBiomas).
     for n in nomes()?.into_iter().chain(mosaicos_no_mapa().unwrap_or_default()) {
         if let Some(t) = tema_da_camada(&n) {
-            lista.push(json!({"layer": n, "source": t.fonte, "license": t.licenca, "service": t.servico, "featureType": t.camada}));
+            let fonte = crate::fonte_da_camada(t, &n);
+            lista.push(json!({"layer": n, "source": fonte, "license": t.licenca, "service": t.servico, "featureType": t.camada}));
         } else if n == format!("{PREFIXO}{INDICADORES}") {
             // Uma citação por fonte cujos campos estão na camada. Os nomes dos campos vêm do
             // `info.project`: ler as feições trazia junto os contornos da Malha Municipal (mais de

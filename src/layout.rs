@@ -796,7 +796,8 @@ pub fn receita(nome: &str) -> Option<Receita> {
     }
     // Um tema vetorial: o subtítulo é o nome dele, e as classes vão para a legenda.
     if let Some(t) = crate::tema_da_camada(nome) {
-        return Some(Receita { subtitulo: t.nome.to_string(), barra: None, legenda: None, nota: None });
+        let subtitulo = if crate::nome_antigo(nome).is_some() { n } else { t.nome };
+        return Some(Receita { subtitulo: subtitulo.to_string(), barra: None, legenda: None, nota: None });
     }
     // Qualquer outro dado do BrasilData (setores e indicadores do censo, saúde, focos...): o
     // subtítulo é o nome da camada, e ela vai para a legenda como está.
