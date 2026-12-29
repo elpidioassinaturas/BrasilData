@@ -2809,7 +2809,7 @@ pub const RESERVAS: &[Reserva] = &[
             web: true,
         },
         renomear: &[],
-        aviso: "as mesmas 3.158 datações do país, com os nomes dos campos em maiúsculas",
+        aviso: "as mesmas 3.158 datações do país, com os nomes dos campos em maiúsculas e um deles com outra grafia (METODO_GEOPOSICIONAMENTO)",
     },
     Reserva {
         tema: Tema {
@@ -5281,7 +5281,7 @@ pub const FICHAS: &[Ficha] = &[
         cuidados: "A camada diz onde há análise e por qual método, não a idade: os resultados de algumas amostras são de acesso restrito (campo nivel_acesso). A posição de muitas amostras vem de mapas de escala pequena (até 1:2.500.000).",
         web: "sim",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-geocronologia.md",
-        texto: "Análises geocronológicas (SGB)\nAs amostras de rocha com idade medida em laboratório (U-Pb, Sm-Nd, Rb-Sr, Ar-Ar...), da base de geocronologia do SGB.\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: análises de várias décadas.\nResolução ou escala: pontos: o local da amostra, com o método de posicionamento e o erro locacional.\nUnidades: sem unidade (as idades estão nos relatórios de cada análise).\nLegenda: Pontos, com a rocha, os métodos, os materiais analisados e o nível de acesso.\nCuidados: A camada diz onde há análise e por qual método, não a idade: os resultados de algumas amostras são de acesso restrito (campo nivel_acesso). A posição de muitas amostras vem de mapas de escala pequena (até 1:2.500.000).\nLicença: dados abertos do SGB; licença não declarada no serviço.\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Geocronologia.\nApp web: sim.\nFonte reserva: se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: as mesmas 3.158 datações do país, com os nomes dos campos em maiúsculas.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-geocronologia.md",
+        texto: "Análises geocronológicas (SGB)\nAs amostras de rocha com idade medida em laboratório (U-Pb, Sm-Nd, Rb-Sr, Ar-Ar...), da base de geocronologia do SGB.\nFonte: SGB (Serviço Geológico do Brasil).\nPeríodo: análises de várias décadas.\nResolução ou escala: pontos: o local da amostra, com o método de posicionamento e o erro locacional.\nUnidades: sem unidade (as idades estão nos relatórios de cada análise).\nLegenda: Pontos, com a rocha, os métodos, os materiais analisados e o nível de acesso.\nCuidados: A camada diz onde há análise e por qual método, não a idade: os resultados de algumas amostras são de acesso restrito (campo nivel_acesso). A posição de muitas amostras vem de mapas de escala pequena (até 1:2.500.000).\nLicença: dados abertos do SGB; licença não declarada no serviço.\nCitação: SGB (Serviço Geológico do Brasil), GeoSGB, Geocronologia.\nApp web: sim.\nFonte reserva: se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: as mesmas 3.158 datações do país, com os nomes dos campos em maiúsculas e um deles com outra grafia (METODO_GEOPOSICIONAMENTO).\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-geocronologia.md",
     },
     Ficha {
         id: "sgb-petrografia",
