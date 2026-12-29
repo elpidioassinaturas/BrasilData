@@ -21,5 +21,6 @@ As ocorrências fossilíferas cadastradas pelo SGB, com o táxon, a unidade lito
 | **Citação** | SGB (Serviço Geológico do Brasil), GeoSGB, Ocorrências fossilíferas. |
 | **App desktop** | sim |
 | **App web** | sim |
+| **Fonte reserva** | se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: as mesmas 9.512 ocorrências do país, com os nomes dos campos em maiúsculas. |
 
 [Todas as camadas](README.md)

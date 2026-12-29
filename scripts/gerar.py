@@ -29,7 +29,8 @@ que o plugin usa quando o servidor da camada não atende. Uma linha por reserva:
 a ordem em que são tentadas), servico, tipo, camada, filtro, campos, geom, pagina e ordem (como no
 fontes.csv; filtro, campos, geom, ordem, fonte e licenca vazios são os da camada), maximo (quantas
 feições o servidor manda por pedido, quando a reserva não pagina: uma área com mais é recusada, em vez
-de vir incompleta), renomear (CAMPO=NOVO, separados por ponto e vírgula: os campos que têm outro nome
+de vir incompleta), contar (o campo que um ArcGIS conta por estatística, quando ele recusa contar as
+feições de um retângulo), renomear (CAMPO=NOVO, separados por ponto e vírgula: os campos que têm outro nome
 nela), equivalencia (igual: o mesmo dado; versao: outra edição dele, que leva o texto de versao no nome
 da camada e tem citação própria), web (sim/nao), aviso (o que muda), conferido_em (AAAA-MM-DD) e
 feicoes (quantas ela tinha nesse dia). Um dado só parecido não é uma reserva.
@@ -2463,6 +2464,8 @@ def ler_reservas(linhas: list[dict]) -> list[dict]:
         # Só o pedido do plugin conta as feições antes, e o maximo vale por essa conta.
         if r["maximo"] and not (r["filtro"] or r["campos"]):
             sys.exit(f"{onde}: maximo pede campos (ou filtro)")
+        if r["contar"] and (r["tipo"] != "arcgis" or not (r["filtro"] or r["campos"])):
+            sys.exit(f"{onde}: contar é de um ArcGIS com campos (ou filtro)")
         r["trocas"] = [tuple(p.split("=")) for p in r["renomear"].split(";") if p]
         for p in r["trocas"]:
             if len(p) != 2 or not all(p) or p[0] not in r["campos"].split(","):
@@ -2932,6 +2935,7 @@ def catalogo(linhas: list[dict], reservas: list[dict], fichas: dict[str, dict], 
             f"{r}pagina: {int(l['pagina'] or 0)},",
             f"{r}ordem: {s(l['ordem'])},",
             f"{r}maximo: {int(l.get('maximo') or 0)},",
+            f"{r}contar: {s(l.get('contar') or '')},",
             f"{r}web: {'true' if web else 'false'},",
         ]
 

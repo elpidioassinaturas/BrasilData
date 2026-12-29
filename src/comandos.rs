@@ -1486,7 +1486,7 @@ fn tema(t: &Tema) -> Result<Value, String> {
     }
     let erro = match tema_da_fonte(t) {
         Ok(r) => {
-            // App web: a camada que um clique anterior baixou da reserva, e que este recortou.
+            // Nos apps: a camada que a volta anterior baixou da reserva, e que esta recortou.
             if let Some(nome) = r["layer"].as_str() {
                 crate::reservas(t.id).for_each(|o| renomear_campos(nome, o.renomear));
             }
@@ -1497,6 +1497,7 @@ fn tema(t: &Tema) -> Result<Value, String> {
         Err(e) => return Err(e),
     };
     let no_app_web = crate::erro_do_app_web(&erro);
+    let recusa = crate::recusa_o_app_web(t, &erro);
     let mut falhas = Vec::new();
     for reserva in crate::reservas(t.id).filter(|r| r.tema.web || !no_app_web) {
         let servidor = crate::servidor(reserva.tema.servico);
@@ -1508,32 +1509,49 @@ fn tema(t: &Tema) -> Result<Value, String> {
                 continue;
             }
         };
-        if pendente(&r) || r.get("downloading").is_some() {
+        if pendente(&r) {
+            return Ok(r);
+        }
+        let motivo = if recusa { "não aceita pedidos do app web" } else { "não atendeu" };
+        let avisar_da_troca = |quem: &str| {
+            avisar(&format!(
+                "{}: {} {motivo}, e {quem} da fonte reserva, em {servidor}: {}",
+                reserva.tema.nome,
+                crate::servidor(t.servico),
+                reserva.aviso
+            ));
+        };
+        if r.get("downloading").is_some() {
+            // Com o mesmo nome nas duas fontes, a volta que recorta a camada baixada já a acha
+            // pela fonte do tema, e não passa mais por aqui: o aviso sai agora. Sem área não há
+            // recorte, a volta passa por aqui, e o aviso sai de novo.
+            if reserva.tema.nome == t.nome {
+                avisar_da_troca("os dados vêm");
+            }
             return Ok(r);
         }
         if let Some(nome) = r["layer"].as_str() {
             renomear_campos(nome, reserva.renomear);
         }
         tirar_das_outras_fontes(t, reserva.tema.nome, &r)?;
-        let motivo = if no_app_web { "não aceita pedidos do app web" } else { "não atendeu" };
-        let quem = if r["layer"].is_string() { "os dados vêm" } else { "a resposta é" };
-        avisar(&format!(
-            "{}: {} {motivo}, e {quem} da fonte reserva, em {servidor}: {}",
-            reserva.tema.nome,
-            crate::servidor(t.servico),
-            reserva.aviso
-        ));
+        avisar_da_troca(if r["layer"].is_string() { "os dados vêm" } else { "a resposta é" });
         r["reserve"] = json!(servidor);
         return Ok(r);
     }
     if falhas.is_empty() {
         return Err(erro);
     }
-    // No app web a fonte do tema nunca serve: só o erro da reserva diz o que fazer.
-    if no_app_web {
+    // Se no app web a fonte do tema nunca serve, só o erro da reserva diz o que fazer.
+    if recusa {
         return Err(format!("{}: {}", t.nome, falhas.join("; ")));
     }
-    let erro = if erro.contains("não respondeu") { erro } else { crate::sem_resposta(t.servico, &erro) };
+    let erro = if no_app_web {
+        format!("o servidor {} não respondeu", crate::servidor(t.servico))
+    } else if erro.contains("não respondeu") {
+        erro
+    } else {
+        crate::sem_resposta(t.servico, &erro)
+    };
     Err(format!("{}: {erro}. A fonte reserva também não trouxe a camada: {}", t.nome, falhas.join("; ")))
 }
 
@@ -1561,7 +1579,7 @@ fn renomear_campos(nome: &str, trocas: &[(&str, &str)]) {
 /// inteira ou em pedaços: a de um comando anterior ficaria ao lado da nova, com outra área, e os pedaços
 /// são de uma fonte que parou de responder no meio do download.
 fn tirar_das_outras_fontes(t: &Tema, nome: &str, veio: &Value) -> Result<(), String> {
-    if pendente(veio) || crate::reservas(t.id).next().is_none() {
+    if pendente(veio) || veio.get("downloading").is_some() || crate::reservas(t.id).next().is_none() {
         return Ok(());
     }
     let outras: Vec<String> = TEMAS
@@ -1570,7 +1588,11 @@ fn tirar_das_outras_fontes(t: &Tema, nome: &str, veio: &Value) -> Result<(), Str
         .filter(|o| o.id == t.id && o.nome != nome)
         .map(Tema::camada_no_mapa)
         .collect();
-    let fora = crate::das_camadas(&nomes()?, &outras);
+    // Da camada pronta, só os pedaços: uma reserva com o mesmo nome deixa os da fonte que parou.
+    let pronta = format!("{PREFIXO}{nome}");
+    let ha = nomes()?;
+    let mut fora = crate::das_camadas(&ha, &outras);
+    fora.extend(crate::das_camadas(&ha, std::slice::from_ref(&pronta)).into_iter().filter(|n| *n != pronta));
     remover(&fora.iter().map(String::as_str).collect::<Vec<_>>())
 }
 
@@ -2894,7 +2916,9 @@ fn tema_proprio_de(t: &Tema) -> Result<Value, String> {
     let bruto = format!("{nome} (sem recorte)");
     let destino = if na_area { &bruto } else { &nome };
     let parte = format!("{nome} (parte ");
-    let ja_ha_partes = nomes()?.iter().any(|n| n.starts_with(&parte));
+    // Num pedido só, uma parte no mapa é da outra fonte do tema, que parou no meio.
+    let em_partes = t.pagina > 0 || t.camada.contains("{uf}");
+    let ja_ha_partes = em_partes && nomes()?.iter().any(|n| n.starts_with(&parte));
     // App web: a camada de uma página só, baixada num clique anterior, que este recorta.
     if na_area
         && !ja_ha_partes

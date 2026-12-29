@@ -21,5 +21,6 @@ As lâminas petrográficas descritas pelo SGB: a rocha, o protolito e os minerai
 | **Citação** | SGB (Serviço Geológico do Brasil), GeoSGB, Petrografia. |
 | **App desktop** | sim |
 | **App web** | sim |
+| **Fonte reserva** | se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: as mesmas 26.964 amostras do país, com os nomes dos campos em maiúsculas; até 2.000 por área. |
 
 [Todas as camadas](README.md)

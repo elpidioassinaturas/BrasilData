@@ -70,6 +70,7 @@ const fn tema(
         pagina: 2000,
         ordem: "",
         maximo: 0,
+        contar: "",
         web: true,
     }
 }

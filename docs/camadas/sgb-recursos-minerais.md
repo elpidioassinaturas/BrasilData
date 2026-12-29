@@ -21,5 +21,6 @@ As ocorrências, depósitos, garimpos e minas de recursos minerais cadastrados p
 | **Citação** | SGB (Serviço Geológico do Brasil), GeoSGB, Ocorrências e recursos minerais. |
 | **App desktop** | sim |
 | **App web** | sim |
+| **Fonte reserva** | se geoservicos.sgb.gov.br não atende, geoportal.sgb.gov.br: as mesmas 36.504 ocorrências do país, com os nomes dos campos em maiúsculas. |
 
 [Todas as camadas](README.md)
