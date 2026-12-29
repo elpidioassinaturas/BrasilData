@@ -7222,7 +7222,7 @@ fn cobertura_mapbiomas(ano: i64, recortar: bool) -> Result<Value, String> {
 fn tema_mapbiomas(req: &Request) -> Result<Value, String> {
     let ano_do_painel = req.panel.get(mapbiomas::CONTROLE).and_then(Value::as_i64);
     let p = mapbiomas::pedido(&req.id, &req.params, ano_do_painel)?;
-    let r = host::call("host.fetch", json!({"url": p.url()}))?;
+    let r = host::call("host.fetch", json!({"url": p.url()})).map_err(|e| format!("{e}{}", p.dica_da_falha()))?;
     if r.get("pending").and_then(Value::as_bool) == Some(true) {
         // No app web, o RustGIS roda o comando de novo quando a resposta chegar.
         return Ok(r);
