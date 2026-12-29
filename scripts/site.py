@@ -215,7 +215,7 @@ def tamanho_png(p: pathlib.Path) -> tuple[int, int]:
 def ler_tudo():
     linhas = gerar.ler()
     nomes = gerar.nomes_dos_comandos(linhas)
-    fichas = gerar.ler_fichas(linhas, list(nomes))
+    fichas = gerar.ler_fichas(linhas, gerar.ler_reservas(linhas), list(nomes))
     manifesto = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))
     if manifesto["version"] != gerar.VERSAO:
         sys.exit("plugin.json está velho: rode python scripts/gerar.py")
@@ -273,6 +273,7 @@ def cartao(cid: str, fi: dict, nome: str, lugares: list[str], cmd: dict, vetoria
         ("Licença", fi["licenca"]),
         ("Citação", fi["citacao"]),
         ("App web", fi["web"]),
+        ("Fonte reserva", fi["reserva"]),
     ]
     dl = "".join(f"<dt>{esc(k)}</dt><dd>{esc(gerar.frase(v))}</dd>" for k, v in campos if v.strip())
     if vetorial:

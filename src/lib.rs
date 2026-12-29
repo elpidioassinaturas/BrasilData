@@ -120,7 +120,7 @@ pub mod worldcover;
 pub mod zee;
 pub mod zoom;
 
-pub use catalogo::{AGRUPADOS, FICHAS, SOBRE, SOBRE_AVISO, TEMAS};
+pub use catalogo::{AGRUPADOS, FICHAS, RESERVAS, SOBRE, SOBRE_AVISO, TEMAS};
 
 /// Uma parte do texto [`SOBRE`]: `tudo`, `autoria` (a versão, o autor, a licença e o repositório),
 /// `fontes` ou `contribuir`. As partes são os parágrafos que o `scripts/gerar.py` escreve.
@@ -176,56 +176,79 @@ pub struct Tema {
     pub pagina: u32,
     /// O atributo que ordena as páginas.
     pub ordem: &'static str,
+    /// Quantas feições o servidor manda por pedido, quando o tema não pagina e uma área com mais viria
+    /// incompleta; 0, sem esse limite.
+    pub maximo: u32,
+    /// Se o servidor aceita pedidos do app web (CORS).
+    pub web: bool,
 }
 
-/// A cópia de um tema num servidor que aceita pedidos do app web (CORS), para quando o servidor
-/// dele os recusa: o `portal1.snirh.gov.br` da ANA responde 204, sem conteúdo, a todo pedido de
-/// uma página de outro site, e o `www.snirh.gov.br/arcgis`, o mesmo ArcGIS Server, manda o CORS. O
-/// desktop fica com o servidor do tema; a cópia só vem no app web, com o `aviso` do que muda.
-pub struct CopiaWeb {
-    pub id: &'static str,
-    pub servico: &'static str,
-    pub camada: &'static str,
-    /// Feições por pedido na cópia; 0 é um pedido só.
-    pub pagina: u32,
+/// Uma fonte reserva de um tema (do `fontes_reserva.csv`): outro endereço do mesmo dado, para quando
+/// o servidor do tema não atende. O `portal1.snirh.gov.br` da ANA, por exemplo, responde 204, sem
+/// conteúdo, a todo pedido de uma página de outro site, e o `www.snirh.gov.br/arcgis` aceita o app web.
+pub struct Reserva {
+    /// O tema na reserva, com o `id` do original. O nome só muda quando ela é outra edição do dado: aí a
+    /// camada, a citação e a licença são as dela.
+    pub tema: Tema,
+    /// Os campos que têm outro nome na reserva: o dela e o do tema.
+    pub renomear: &'static [(&'static str, &'static str)],
+    /// O que muda para quem usa.
     pub aviso: &'static str,
 }
 
-pub const COPIAS_WEB: [CopiaWeb; 3] = [
-    CopiaWeb {
-        id: "ana-pivos",
-        servico: "https://www.snirh.gov.br/arcgis/rest/services/SPR/Irrigada_por_Pivos_Mapiados/FeatureServer",
-        camada: "2",
-        pagina: 0,
-        aviso: "no app web, os pivôs vêm da cópia da ANA em www.snirh.gov.br (o portal1 do SNIRH não aceita pedidos de páginas web): o mesmo mapeamento, de 2014, com 19.892 pivôs; até 1.000 pivôs por área",
-    },
-    CopiaWeb {
-        id: "ana-balanco",
-        servico: "https://www.snirh.gov.br/arcgis/rest/services/SPR/Balanco_hidrico_quanti_curso_dagua/MapServer",
-        camada: "0",
-        pagina: 0,
-        aviso: "no app web, o balanço vem da cópia da ANA em www.snirh.gov.br (o portal1 do SNIRH não aceita pedidos de páginas web): os mesmos 21.906 trechos, com o comprometimento no campo PCCONSUMO (BQT_PC_C_1 no app desktop); até 1.000 trechos por área",
-    },
-    CopiaWeb {
-        id: "ana-outorgas-pocos",
-        servico: "https://www.snirh.gov.br/arcgis/rest/services/DADOSABERTOS/outorgas_estaduais_subterraneas/FeatureServer",
-        camada: "5",
-        pagina: 2000,
-        aviso: "no app web, os poços vêm da cópia da ANA em www.snirh.gov.br (o portal1 do SNIRH não aceita pedidos de páginas web): os mesmos campos, mas uma versão mais antiga, com 223.837 poços no país (249.727 no app desktop)",
-    },
-];
-
-/// A cópia de `t` para o app web, com o aviso, se há.
-pub fn copia_web(t: &Tema) -> Option<(Tema, &'static str)> {
-    COPIAS_WEB
-        .iter()
-        .find(|c| c.id == t.id && c.servico != t.servico)
-        .map(|c| (Tema { servico: c.servico, camada: c.camada, pagina: c.pagina, ..*t }, c.aviso))
+/// As fontes reserva do tema `id`, na ordem em que são tentadas.
+pub fn reservas(id: &str) -> impl Iterator<Item = &'static Reserva> {
+    RESERVAS.iter().filter(move |r| r.tema.id == id)
 }
 
 /// Se o erro de um pedido é o navegador que o recusou: o servidor não manda o CORS.
 pub fn navegador_recusou(erro: &str) -> bool {
     erro.contains("couldn't reach") || erro.contains("Failed to fetch")
+}
+
+/// Se o erro é do app web, onde só serve uma fonte que aceite pedidos do navegador.
+pub fn erro_do_app_web(erro: &str) -> bool {
+    navegador_recusou(erro) || erro.contains("in the web app")
+}
+
+/// Se o erro é o de um servidor que não atende (fora do ar, fora de alcance, com o endereço mudado ou
+/// respondendo com um erro dele), que outra fonte pode resolver. Um pedido errado, uma área grande
+/// demais e uma falha do próprio RustGIS não são: outra fonte daria no mesmo, ou esconderia o erro.
+pub fn servidor_nao_atende(erro: &str) -> bool {
+    let recusou = ["the service answered with an error", "o serviço recusou a contagem"];
+    if recusou.iter().any(|s| erro.contains(s)) {
+        // Um ArcGIS diz assim o pedido errado ("Invalid query parameters"), mas "Invalid URL" é um serviço
+        // que não está mais naquele endereço.
+        return !erro.contains("Invalid") || erro.contains("Invalid URL");
+    }
+    let outros = [
+        "network-unreachable",
+        "network-timeout",
+        "HandshakeFailure",
+        "handshake failure",
+        "no layer '",
+        "no download in",
+        // Uma página de manutenção, ou nada, no lugar da descrição do serviço.
+        "the service's XML",
+        "the service's JSON",
+        "capabilities document",
+    ];
+    sem_conexao(erro)
+        || falha_passageira(erro)
+        || erro_do_app_web(erro)
+        || outros.iter().any(|s| erro.contains(s))
+        || [401, 403, 404, 410, 500].iter().any(|n| erro.contains(&format!("http status: {n}")) || erro.contains(&format!("HTTP {n}")))
+}
+
+/// Dos nomes `ha`, os das camadas `alvo` e dos pedaços delas ("(sem recorte)", "(parte 1 de 5)").
+pub fn das_camadas(ha: &[String], alvo: &[String]) -> Vec<String> {
+    let e_de = |n: &str, a: &str| n.strip_prefix(a).is_some_and(|r| r.is_empty() || r == " (sem recorte)" || r.starts_with(" (parte "));
+    ha.iter().filter(|n| alvo.iter().any(|a| e_de(n, a))).cloned().collect()
+}
+
+/// O servidor de um endereço (`https://x.org/a` é `x.org`).
+pub fn servidor(endereco: &str) -> &str {
+    endereco.split("://").nth(1).unwrap_or(endereco).split('/').next().unwrap_or(endereco)
 }
 
 impl Tema {
@@ -310,10 +333,16 @@ pub fn nome_antigo(nome: &str) -> Option<&'static NomeAntigo> {
 /// O tema de uma camada do mapa, pelo nome (o de hoje ou um dos [`NOMES_ANTIGOS`]).
 pub fn tema_da_camada(nome: &str) -> Option<&'static Tema> {
     // As camadas de um tema em níveis (a drenagem do país inteiro) levam o nome dele e o do nível.
-    TEMAS.iter().find(|t| {
-        let c = t.camada_no_mapa();
-        nome == c || nome.strip_prefix(c.as_str()).is_some_and(|r| r.starts_with(": ")) || nome_antigo(nome).is_some_and(|a| a.id == t.id)
-    })
+    TEMAS
+        .iter()
+        .find(|t| {
+            let c = t.camada_no_mapa();
+            nome == c
+                || nome.strip_prefix(c.as_str()).is_some_and(|r| r.starts_with(": "))
+                || nome_antigo(nome).is_some_and(|a| a.id == t.id)
+        })
+        // Uma reserva que é outra edição do dado tem nome, citação e licença próprios.
+        .or_else(|| RESERVAS.iter().map(|r| &r.tema).find(|t| nome == t.camada_no_mapa()))
 }
 
 /// O erro de um pedido a `servico` que não teve resposta (`timeout`, ou a conexão recusada), dito
@@ -321,14 +350,20 @@ pub fn tema_da_camada(nome: &str) -> Option<&'static Tema> {
 /// não diz o que houve. Um servidor pode ficar fora do alcance de uma rede e responder a outras
 /// (o do SGB, em 29/11/2026, por trás de uma VPN). Os outros erros passam como vieram.
 pub fn sem_resposta(servico: &str, erro: &str) -> String {
-    let sem = ["timeout", "timed out", "connection refused", "connect error", "error sending request", "dns error", "não é conhecido"];
-    if !sem.iter().any(|x| erro.to_lowercase().contains(x)) {
+    if !sem_conexao(erro) {
         return erro.to_string();
     }
-    let servidor = servico.split("://").nth(1).unwrap_or(servico).split('/').next().unwrap_or(servico);
     format!(
-        "o servidor {servidor} não respondeu. Ele pode estar fora do ar, ou fora do alcance da sua rede (com VPN, ponha o servidor nas exceções dela); senão, tente de novo mais tarde ({erro})"
+        "o servidor {} não respondeu. Ele pode estar fora do ar, ou fora do alcance da sua rede (com VPN, ponha o servidor nas exceções dela); senão, tente de novo mais tarde ({erro})",
+        servidor(servico)
     )
+}
+
+/// Se o erro é o de um pedido que não teve resposta nenhuma.
+pub fn sem_conexao(erro: &str) -> bool {
+    let sem = ["timeout", "timed out", "connection refused", "connect error", "error sending request", "dns error", "não é conhecido"];
+    let erro = erro.to_lowercase();
+    sem.iter().any(|x| erro.contains(x))
 }
 
 /// Se um erro do RustGIS é o de um servidor que falhou de passagem (um 502 ou 503 do gateway,
@@ -540,18 +575,71 @@ pub fn tiles_que_nao_vieram_de(falhas: &[(String, String)], total: usize, do_dad
 #[cfg(test)]
 mod tests {
     #[test]
-    fn as_copias_para_o_app_web_sao_de_temas_do_catalogo_e_em_outro_servidor() {
-        for c in &COPIAS_WEB {
-            let t = TEMAS.iter().find(|t| t.id == c.id).unwrap_or_else(|| panic!("{} não é um tema", c.id));
-            let (copia, aviso) = copia_web(t).unwrap();
-            assert!(copia.servico.starts_with("https://www.snirh.gov.br/arcgis/") && copia.servico != t.servico);
-            assert_eq!((copia.camada, copia.campos, copia.nome), (c.camada, t.campos, t.nome));
-            assert!(aviso.starts_with("no app web"), "{aviso}");
-            // A cópia não tem cópia: o app web não fica pedindo uma depois da outra.
-            assert!(copia_web(&copia).is_none());
+    fn as_reservas_sao_de_temas_do_catalogo_e_em_outro_endereco() {
+        for r in RESERVAS {
+            let t = TEMAS.iter().find(|t| t.id == r.tema.id).unwrap_or_else(|| panic!("{} não é um tema", r.tema.id));
+            assert!(r.tema.servico != t.servico || r.tema.camada != t.camada, "{}", t.id);
+            // Os dois lados se recortam e se desenham do mesmo jeito.
+            assert_eq!((r.tema.recorta, r.tema.geometria), (t.recorta, t.geometria));
+            // A camada leva à citação da fonte de onde veio.
+            let achado = tema_da_camada(&r.tema.camada_no_mapa()).unwrap();
+            assert_eq!((achado.id, achado.fonte, achado.licenca), (t.id, r.tema.fonte, r.tema.licenca));
+            // Com o mesmo nome, as páginas de uma fonte se juntariam às da outra.
+            assert!(r.tema.nome != t.nome || (r.tema.pagina, t.pagina) == (0, 0), "{}", t.id);
+            // Sem paginar, a conta das feições é feita antes, para a camada não vir incompleta.
+            assert!(r.tema.maximo == 0 || r.tema.pedido_proprio(), "{}", t.id);
         }
-        assert!(navegador_recusou("the browser couldn't reach it (...): Failed to fetch"));
-        assert!(!navegador_recusou("http status: 404"));
+        let da_ana: Vec<&str> = ["ana-pivos", "ana-balanco", "ana-seca-2015", "ana-outorgas-pocos"].into();
+        for id in da_ana {
+            let r = reservas(id).next().unwrap_or_else(|| panic!("{id} sem reserva"));
+            assert!(r.tema.web && servidor(r.tema.servico) == "www.snirh.gov.br");
+        }
+        assert_eq!(reservas("solos").count(), 0);
+    }
+
+    #[test]
+    fn a_troca_de_fonte_tira_tambem_os_pedacos_da_outra() {
+        let v = |l: &[&str]| l.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let ha = v(&["Poços", "Poços (parte 1 de 5)", "Poços (sem recorte)", "Poços (cópia)", "Poços (cópia) (parte 1 de 4)", "Pivôs"]);
+        assert_eq!(das_camadas(&ha, &v(&["Poços"])), v(&["Poços", "Poços (parte 1 de 5)", "Poços (sem recorte)"]));
+        assert_eq!(das_camadas(&ha, &v(&["Poços (cópia)"])), v(&["Poços (cópia)", "Poços (cópia) (parte 1 de 4)"]));
+        assert!(das_camadas(&ha, &[]).is_empty());
+    }
+
+    #[test]
+    fn so_o_servidor_que_nao_atende_pede_outra_fonte() {
+        // Os textos do rustgis-cli 0.13.0 e do `host.fetch`, e os do plugin.
+        for e in [
+            "service.add: [error.network-unreachable] https://x/a: io: Este host não é conhecido. (os error 11001)",
+            "service.add: [error.network-timeout] https://x/a: https://x/a: timeout: connect (a large file: ...)",
+            "service.add: https://x/a: http status: 404: 404 - File or directory not found.",
+            "service.add: https://x/a: the service answered with an error: Token Required (the service is secured...)",
+            "service.add: https://x/FeatureServer: no layer '9' (service.layers lists them)",
+            "https://x/a: HTTP 503",
+            "https://x/a: HTTP 500",
+            "ANA (0): o serviço recusou a contagem: a resposta não traz a contagem",
+            "ANA (0): o serviço recusou a contagem: Invalid URL",
+            "service.add: https://x/a: the service answered with an error: Invalid URL",
+            "the browser couldn't reach it (...): Failed to fetch",
+            "received fatal alert: HandshakeFailure",
+            "service.add: https://x/a: the service's XML: unexpected end of stream",
+            "service.add: https://x/a: not a WMS, WMTS, WFS or WCS capabilities document (root element html)",
+        ] {
+            assert!(servidor_nao_atende(e), "{e}");
+        }
+        for e in [
+            "https://x/a: HTTP 400",
+            "service.add: https://x/a: the service answered with an error: Invalid query parameters",
+            "ANA (0): o serviço recusou a contagem: Invalid or missing input parameters.",
+            "Pivôs: 120000 feições na área; o plugin traz até 100000: escolha uma área menor",
+            "nenhuma UF do IBGE no retângulo",
+            "https://x: 16 downloads are already waiting; try again when they have landed",
+            "gp.run: clip: no polygons",
+        ] {
+            assert!(!servidor_nao_atende(e), "{e}");
+        }
+        assert!(erro_do_app_web("service.add can't download in the web app") && !erro_do_app_web("https://x/a: HTTP 503"));
+        assert_eq!(servidor("https://www.snirh.gov.br/arcgis/rest"), "www.snirh.gov.br");
     }
 
     use super::*;

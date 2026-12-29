@@ -14,7 +14,7 @@ mapa, depois de "BrasilData: "), servico (o endereço), tipo (wfs ou arcgis), ca
 feição do WFS, ou o número da camada do ArcGIS), geometria (poligono, linha ou ponto: o ícone),
 recorta (sim/nao: se é recortada pelo polígono da área), web (sim/nao: se o servidor permite
 pedidos do app web, CORS; so-web: o servidor recusa o desktop, que usa a cópia do CAR em src/car.rs;
-copia: o servidor recusa o app web, que usa a cópia de COPIAS_WEB em src/lib.rs), fonte (a citação) e licenca.
+copia: o servidor recusa o app web, que usa a fonte reserva do fontes_reserva.csv), fonte (a citação) e licenca.
 
 As cinco últimas colunas, quando preenchidas, fazem o plugin montar o pedido ele mesmo (em vez do
 `service.add`): filtro (o CQL de um WFS ou o `where` de um ArcGIS, junto com o retângulo), campos
@@ -23,6 +23,16 @@ nomes de pessoas e CPF/CNPJ), geom (o atributo da geometria de um WFS, que o fil
 pedem), pagina (feições por pedido: o plugin conta antes e pede as páginas) e ordem (o atributo
 que ordena as páginas; num WFS pode ficar vazia, e o GeoServer usa a chave primária). Um `{uf}` na camada vira a sigla, em minúsculas, de cada UF que a área
 cruza (o CAR tem uma camada por UF).
+
+O fontes_reserva.csv tem as fontes reserva das camadas do fontes.csv: outro endereço do mesmo dado,
+que o plugin usa quando o servidor da camada não atende. Uma linha por reserva: id (a camada), vez (1, 2…:
+a ordem em que são tentadas), servico, tipo, camada, filtro, campos, geom, pagina e ordem (como no
+fontes.csv; filtro, campos, geom, ordem, fonte e licenca vazios são os da camada), maximo (quantas
+feições o servidor manda por pedido, quando a reserva não pagina: uma área com mais é recusada, em vez
+de vir incompleta), renomear (CAMPO=NOVO, separados por ponto e vírgula: os campos que têm outro nome
+nela), equivalencia (igual: o mesmo dado; versao: outra edição dele, que leva o texto de versao no nome
+da camada e tem citação própria), web (sim/nao), aviso (o que muda), conferido_em (AAAA-MM-DD) e
+feicoes (quantas ela tinha nesse dia). Um dado só parecido não é uma reserva.
 
 O fichas.csv tem a ficha de cada camada que um comando traz (as do fontes.csv e as outras): o que
 é, o período, a resolução ou escala, as unidades, a legenda, os cuidados de uso, o campo das classes
@@ -33,6 +43,7 @@ docs/camadas/<id>.md, com o mapa exemplo docs/camadas/<id>.png (scripts/mapas_ex
 """
 
 import csv
+import datetime
 import json
 import pathlib
 import sys
@@ -2398,6 +2409,86 @@ def ler() -> list[dict]:
 
 
 
+def ler_reservas(linhas: list[dict]) -> list[dict]:
+    """As fontes reserva (fontes_reserva.csv), com o que cada uma herda da camada, na ordem do arquivo."""
+    por_id = {l["id"]: l for l in linhas}
+    with open(ROOT / "fontes_reserva.csv", encoding="utf-8", newline="") as f:
+        reservas = list(csv.DictReader(f))
+    vezes: dict[str, int] = {}
+    enderecos = {(l["id"], l["servico"], l["camada"]) for l in linhas}
+    for n, r in enumerate(reservas, start=2):
+        onde = f"fontes_reserva.csv, linha {n}"
+        l = por_id.get(r["id"])
+        if not l:
+            sys.exit(f"{onde}: '{r['id']}' não está no fontes.csv")
+        vezes[r["id"]] = vezes.get(r["id"], 0) + 1
+        if r["vez"] != str(vezes[r["id"]]):
+            sys.exit(f"{onde}: a vez de {r['id']} é {vezes[r['id']]}, não '{r['vez']}' (1, 2…, na ordem do arquivo)")
+        for campo, valores in (("tipo", ("wfs", "arcgis")), ("equivalencia", ("igual", "versao")), ("web", ("sim", "nao"))):
+            if r[campo] not in valores:
+                sys.exit(f"{onde}: {campo} é {' ou '.join(valores)}, não '{r[campo]}'")
+        if not r["servico"].startswith("https://"):
+            sys.exit(f"{onde}: o serviço precisa de https://")
+        if (r["id"], r["servico"], r["camada"]) in enderecos:
+            sys.exit(f"{onde}: o endereço é o da própria camada, ou o de outra reserva dela")
+        enderecos.add((r["id"], r["servico"], r["camada"]))
+        if r["tipo"] == "arcgis" and not r["camada"].isdigit():
+            sys.exit(f"{onde}: a camada de um ArcGIS é o número dela no serviço")
+        for campo in ("camada", "aviso", "feicoes"):
+            if not r[campo].strip():
+                sys.exit(f"{onde}: {campo} está vazio")
+        try:
+            datetime.date.fromisoformat(r["conferido_em"])
+        except ValueError:
+            sys.exit(f"{onde}: conferido_em é uma data AAAA-MM-DD, não '{r['conferido_em']}'")
+        for campo in ("pagina", "maximo"):
+            if r[campo] and not (r[campo].isdigit() and int(r[campo]) > 0):
+                sys.exit(f"{onde}: {campo} é um número de feições, ou vazio")
+        if r["pagina"] and r["maximo"]:
+            sys.exit(f"{onde}: maximo é de uma reserva que não pagina")
+        # Outra edição do dado se distingue no mapa e na citação; o mesmo dado, não.
+        nova = r["equivalencia"] == "versao"
+        for campo in ("versao", "fonte", "licenca"):
+            if bool(r[campo].strip()) != nova:
+                sys.exit(f"{onde}: {campo} é só, e sempre, de uma reserva 'versao'")
+        # As partes têm o nome da camada: as de duas fontes com o mesmo nome se misturariam.
+        if not nova and r["pagina"] and l["pagina"]:
+            sys.exit(f"{onde}: uma reserva 'igual' não pagina quando a camada pagina")
+        for campo in ("filtro", "campos", "geom", "ordem", "fonte", "licenca"):
+            r[campo] = r[campo] or l[campo]
+        if r["pagina"] and not r["ordem"] and r["tipo"] != "wfs":
+            sys.exit(f"{onde}: as páginas de um ArcGIS pedem a ordem (o atributo que as ordena)")
+        if r["tipo"] == "wfs" and (r["filtro"] or r["campos"]) and not r["geom"]:
+            sys.exit(f"{onde}: o filtro e os campos de um WFS pedem geom, o atributo da geometria")
+        # Só o pedido do plugin conta as feições antes, e o maximo vale por essa conta.
+        if r["maximo"] and not (r["filtro"] or r["campos"]):
+            sys.exit(f"{onde}: maximo pede campos (ou filtro)")
+        r["trocas"] = [tuple(p.split("=")) for p in r["renomear"].split(";") if p]
+        for p in r["trocas"]:
+            if len(p) != 2 or not all(p) or p[0] not in r["campos"].split(","):
+                sys.exit(f"{onde}: renomear é CAMPO=NOVO, com um CAMPO que está em campos")
+        r.update({k: l[k] for k in ("grupo", "geometria", "recorta")}, nome=l["nome"] + (f" ({r['versao']})" if nova else ""))
+    com_web = {r["id"] for r in reservas if r["web"] == "sim"}
+    for l in linhas:
+        if l["web"] == "copia" and l["id"] not in com_web:
+            sys.exit(f"fontes.csv: {l['id']} tem web=copia, sem uma reserva com web=sim no fontes_reserva.csv")
+        if l["web"] == "nao" and l["id"] in com_web:
+            sys.exit(f"fontes.csv: {l['id']} tem uma reserva com web=sim: a web dele é copia")
+    return reservas
+
+
+def servidor(endereco: str) -> str:
+    return endereco.split("/")[2]
+
+
+def texto_das_reservas(l: dict, reservas: list[dict]) -> str:
+    """O que a ficha diz das fontes reserva da camada `l` (vazio: não tem)."""
+    dela = [r for r in reservas if r["id"] == l["id"]]
+    if not dela:
+        return ""
+    return f"se {servidor(l['servico'])} não atende, " + "; depois, ".join(f"{servidor(r['servico'])}: {r['aviso']}" for r in dela)
+
+
 # As colunas do fichas.csv; as quatro últimas só nas camadas que não estão no fontes.csv.
 COLUNAS_FICHA = ["id", "o_que_e", "periodo", "resolucao", "unidades", "legenda", "cuidados", "classes", "exemplo", "orgao", "citacao", "licenca", "web"]
 DO_FONTES = ["orgao", "citacao", "licenca", "web"]
@@ -2508,7 +2599,7 @@ def area_do_exemplo(ex: str) -> tuple[str, str] | None:
     return ex, municipios_do_plugin()[ex.removeprefix("mun:")]
 
 
-def ler_fichas(linhas: list[dict], ids: list[str]) -> dict[str, dict]:
+def ler_fichas(linhas: list[dict], reservas: list[dict], ids: list[str]) -> dict[str, dict]:
     """As fichas por id, conferidas: uma para cada comando de dados, nem mais nem menos."""
     with open(ROOT / "fichas.csv", encoding="utf-8", newline="") as f:
         leitor = csv.DictReader(f)
@@ -2539,8 +2630,9 @@ def ler_fichas(linhas: list[dict], ids: list[str]) -> dict[str, dict]:
         if ex and ex not in AREAS_EXEMPLO and not (ex.startswith("mun:") and ex[4:] in mun):
             sys.exit(f"{onde}: exemplo é vicosa, zona-da-mata, minas-gerais, brasil, mun:<código do IBGE> ou vazio, não '{ex}'")
         if l:
-            web = {"sim": "sim", "nao": "não: só no app desktop (o servidor não aceita pedidos do navegador)", "so-web": "sim; no app desktop, que o servidor recusa (só aceita cifras TLS antigas), vem uma cópia nacional de 16/07/2026 do Source Cooperative, sem recorte pela área", "copia": "sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está nos cuidados"}[l["web"]]
+            web = {"sim": "sim", "nao": "não: só no app desktop (o servidor não aceita pedidos do navegador)", "so-web": "sim; no app desktop, que o servidor recusa (só aceita cifras TLS antigas), vem uma cópia nacional de 16/07/2026 do Source Cooperative, sem recorte pela área", "copia": "sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva"}[l["web"]]
             fi = dict(fi, orgao=l["fonte"].split(",")[0].strip(), citacao=l["fonte"], licenca=l["licenca"], web=web)
+        fi["reserva"] = texto_das_reservas(l, reservas) if l else ""
         por_id[fi["id"]] = fi
     faltam = [i for i in ids if i not in SEM_FICHA and i not in por_id]
     if faltam:
@@ -2582,6 +2674,7 @@ def texto_da_ficha(nome: str, fi: dict) -> str:
             f"Licença: {frase(fi['licenca'])}",
             f"Citação: {frase(fi['citacao'])}",
             f"App web: {frase(fi['web'])}",
+            *([f"Fonte reserva: {frase(fi['reserva'])}"] if fi["reserva"] else []),
             f"Ficha e mapa exemplo: {endereco_da_ficha(fi['id'])}",
         ]
     )
@@ -2811,33 +2904,49 @@ def manifesto(linhas: list[dict], fichas: dict[str, dict]) -> str:
     return json.dumps(m, ensure_ascii=False, indent=2) + "\n"
 
 
-def catalogo(linhas: list[dict], fichas: dict[str, dict], nomes: dict[str, str]) -> str:
+def catalogo(linhas: list[dict], reservas: list[dict], fichas: dict[str, dict], nomes: dict[str, str]) -> str:
     s = lambda t: json.dumps(t, ensure_ascii=False)  # um literal de texto do Rust
     out = [
-        "//! Gerado por `scripts/gerar.py` a partir do `fontes.csv`: não edite à mão.",
+        "//! Gerado por `scripts/gerar.py` a partir do `fontes.csv` e do `fontes_reserva.csv`: não edite à mão.",
         "",
-        "use crate::{Ficha, Tema};",
+        "use crate::{Ficha, Reserva, Tema};",
         "",
         "pub const TEMAS: &[Tema] = &[",
     ]
+    # Os campos de um Tema, com o recuo `r`; `web`: se o servidor aceita o app web.
+    def tema(l: dict, r: str, web: bool) -> list[str]:
+        return [
+            f"{r}id: {s(l['id'])},",
+            f"{r}grupo: {s(l['grupo'])},",
+            f"{r}nome: {s(l['nome'])},",
+            f"{r}servico: {s(l['servico'])},",
+            f"{r}tipo: {s(l['tipo'])},",
+            f"{r}camada: {s(l['camada'])},",
+            f"{r}geometria: {s(l['geometria'])},",
+            f"{r}recorta: {'true' if l['recorta'] == 'sim' else 'false'},",
+            f"{r}fonte: {s(l['fonte'])},",
+            f"{r}licenca: {s(l['licenca'])},",
+            f"{r}filtro: {s(l['filtro'])},",
+            f"{r}campos: {s(l['campos'])},",
+            f"{r}geom: {s(l['geom'])},",
+            f"{r}pagina: {int(l['pagina'] or 0)},",
+            f"{r}ordem: {s(l['ordem'])},",
+            f"{r}maximo: {int(l.get('maximo') or 0)},",
+            f"{r}web: {'true' if web else 'false'},",
+        ]
+
     for l in linhas:
+        out += ["    Tema {", *tema(l, " " * 8, l["web"] in ("sim", "so-web")), "    },"]
+    out += ["];", "", "/// As fontes reserva, na ordem em que cada camada as tenta.", "pub const RESERVAS: &[Reserva] = &["]
+    for r in reservas:
+        trocas = ", ".join(f"({s(de)}, {s(para)})" for de, para in r["trocas"])
         out += [
-            "    Tema {",
-            f"        id: {s(l['id'])},",
-            f"        grupo: {s(l['grupo'])},",
-            f"        nome: {s(l['nome'])},",
-            f"        servico: {s(l['servico'])},",
-            f"        tipo: {s(l['tipo'])},",
-            f"        camada: {s(l['camada'])},",
-            f"        geometria: {s(l['geometria'])},",
-            f"        recorta: {'true' if l['recorta'] == 'sim' else 'false'},",
-            f"        fonte: {s(l['fonte'])},",
-            f"        licenca: {s(l['licenca'])},",
-            f"        filtro: {s(l['filtro'])},",
-            f"        campos: {s(l['campos'])},",
-            f"        geom: {s(l['geom'])},",
-            f"        pagina: {int(l['pagina'] or 0)},",
-            f"        ordem: {s(l['ordem'])},",
+            "    Reserva {",
+            "        tema: Tema {",
+            *tema(r, " " * 12, r["web"] == "sim"),
+            "        },",
+            f"        renomear: &[{trocas}],",
+            f"        aviso: {s(r['aviso'])},",
             "    },",
         ]
     out.append("];")
@@ -2978,6 +3087,7 @@ def paginas(linhas: list[dict], fichas: dict[str, dict], nomes: dict[str, str]) 
             ("Citação", fi["citacao"]),
             ("App desktop", "sim" if not fi["web"].startswith("só no app web") else "não"),
             ("App web", fi["web"]),
+            *([("Fonte reserva", fi["reserva"])] if fi["reserva"] else []),
         ]
         out[pasta / f"{cid}.md"] = "\n".join(
             [
@@ -3003,10 +3113,11 @@ def paginas(linhas: list[dict], fichas: dict[str, dict], nomes: dict[str, str]) 
 def main() -> None:
     linhas = ler()
     nomes = nomes_dos_comandos(linhas)
-    fichas = ler_fichas(linhas, list(nomes))
+    reservas = ler_reservas(linhas)
+    fichas = ler_fichas(linhas, reservas, list(nomes))
     arquivos = {
         ROOT / "plugin.json": manifesto(linhas, fichas),
-        ROOT / "src" / "catalogo.rs": catalogo(linhas, fichas, nomes),
+        ROOT / "src" / "catalogo.rs": catalogo(linhas, reservas, fichas, nomes),
         ROOT / "README.md": readme(linhas),
         **paginas(linhas, fichas, nomes),
     }

@@ -1,6 +1,6 @@
-//! Gerado por `scripts/gerar.py` a partir do `fontes.csv`: não edite à mão.
+//! Gerado por `scripts/gerar.py` a partir do `fontes.csv` e do `fontes_reserva.csv`: não edite à mão.
 
-use crate::{Ficha, Tema};
+use crate::{Ficha, Reserva, Tema};
 
 pub const TEMAS: &[Tema] = &[
     Tema {
@@ -19,6 +19,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "grandes-regioes",
@@ -36,6 +38,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "estados",
@@ -53,6 +57,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "regioes-intermediarias",
@@ -70,6 +76,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "regioes-imediatas",
@@ -87,6 +95,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mesorregioes",
@@ -104,6 +114,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "microrregioes",
@@ -121,6 +133,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "municipios",
@@ -138,6 +152,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "distritos",
@@ -155,6 +171,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "subdistritos",
@@ -172,6 +190,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "bairros",
@@ -189,6 +209,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "localidades",
@@ -206,6 +228,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "geologia",
@@ -223,6 +247,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "geomorfologia",
@@ -240,6 +266,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "macrocompartimentos",
@@ -257,6 +285,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "solos",
@@ -274,6 +304,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-solos",
@@ -291,6 +323,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-aptidao",
@@ -308,6 +342,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "aptidao-agricola",
@@ -325,6 +361,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geometry",
         pagina: 1000,
         ordem: "ogc_fid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-infiltracao",
@@ -342,6 +380,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-agua-disponivel",
@@ -359,6 +399,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-zee-erosao",
@@ -376,6 +418,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-zee-risco-erosao",
@@ -393,6 +437,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "vegetacao",
@@ -410,6 +456,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "drenagem",
@@ -427,6 +475,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 20000,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "massas-dagua",
@@ -444,6 +494,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "ana-ottobacias",
@@ -461,6 +513,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 1000,
         ordem: "OBJECTID",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "ana-bho",
@@ -478,6 +532,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 1000,
         ordem: "OBJECTID",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "ana-uph",
@@ -495,6 +551,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "ibge-dhn-macro",
@@ -512,6 +570,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "ibge-dhn-meso",
@@ -529,6 +589,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "ibge-dhn-micro",
@@ -546,6 +608,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-chs",
@@ -563,6 +627,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "ana-disponibilidade",
@@ -580,6 +646,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "ana-balanco",
@@ -597,6 +665,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "ana-estacoes",
@@ -614,6 +684,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "ana-captacoes",
@@ -631,6 +703,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "ana-pivos",
@@ -648,6 +722,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "ana-seca-2015",
@@ -665,6 +741,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "aqueduct-estresse",
@@ -682,6 +760,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 750,
         ordem: "OBJECTID",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-outorgas",
@@ -699,6 +779,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 10000,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-uso-insignificante",
@@ -716,6 +798,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 10000,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "ucs",
@@ -733,6 +817,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "fid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "ucs-federais",
@@ -750,6 +836,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "fid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-ucs-estaduais",
@@ -767,6 +855,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-ucs-municipais",
@@ -784,6 +874,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "terras-indigenas",
@@ -801,6 +893,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "objectid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "car-imoveis",
@@ -818,6 +912,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geo_area_imovel",
         pagina: 10000,
         ordem: "cod_imovel",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sigef-parcelas",
@@ -835,6 +931,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geometry",
         pagina: 10000,
         ordem: "parcela_codigo",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sigef-particulares",
@@ -852,6 +950,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geometry",
         pagina: 10000,
         ordem: "parcela_codigo",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sigef-assentamentos",
@@ -869,6 +969,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geometry",
         pagina: 10000,
         ordem: "parcela_codigo",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sigef-glebas",
@@ -886,6 +988,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geometry",
         pagina: 10000,
         ordem: "parcela_codigo",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "prodes-cerrado",
@@ -903,6 +1007,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "prodes-caatinga",
@@ -920,6 +1026,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "prodes-amazonia",
@@ -937,6 +1045,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "prodes-mata-atlantica",
@@ -954,6 +1064,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "prodes-pantanal",
@@ -971,6 +1083,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "prodes-pampa",
@@ -988,6 +1102,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "deter-cerrado",
@@ -1005,6 +1121,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "deter-amazonia",
@@ -1022,6 +1140,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-supressao",
@@ -1039,6 +1159,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "ibama-embargos",
@@ -1056,6 +1178,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 10000,
         ordem: "objectid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-licencas",
@@ -1073,6 +1197,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 10000,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "inpe-focos-48h",
@@ -1090,6 +1216,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geometria",
         pagina: 2000,
         ordem: "id_foco_bdq",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "inpe-focos-7d",
@@ -1107,6 +1235,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geometria",
         pagina: 2000,
         ordem: "id_foco_bdq",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "inpe-focos-mes",
@@ -1124,6 +1254,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "aneel-uhe",
@@ -1141,6 +1273,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "aneel-pch",
@@ -1158,6 +1292,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "aneel-cgh",
@@ -1175,6 +1311,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "aneel-eol",
@@ -1192,6 +1330,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "aneel-ufv",
@@ -1209,6 +1349,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "aneel-ute",
@@ -1226,6 +1368,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "linhas-energia",
@@ -1243,6 +1387,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "subestacoes",
@@ -1260,6 +1406,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "anp-bacias",
@@ -1277,6 +1425,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "anp-blocos",
@@ -1294,6 +1444,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "anp-campos",
@@ -1311,6 +1463,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "anp-pocos",
@@ -1328,6 +1482,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "anp-gasodutos",
@@ -1345,6 +1501,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "anp-oleodutos",
@@ -1362,6 +1520,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "anp-postos",
@@ -1379,6 +1539,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "anm-processos",
@@ -1396,6 +1558,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "OBJECTID",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "anm-bloqueios",
@@ -1413,6 +1577,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "OBJECTID",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "anm-reservas",
@@ -1430,6 +1596,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "OBJECTID",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "anm-barragens",
@@ -1447,6 +1615,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "OBJECTID",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-barragens",
@@ -1464,6 +1634,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "rodovias",
@@ -1481,6 +1653,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 20000,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "ferrovias",
@@ -1498,6 +1672,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "hidrovias",
@@ -1515,6 +1691,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "objectid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "dnit-snv",
@@ -1532,6 +1710,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "aeroportos",
@@ -1549,6 +1729,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "objectid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "portos",
@@ -1566,6 +1748,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "objectid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mapbiomas-mineracao",
@@ -1583,6 +1767,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 5000,
         ordem: "id",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "amazonia-legal",
@@ -1600,6 +1786,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "semiarido",
@@ -1617,6 +1805,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "matopiba",
@@ -1634,6 +1824,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "area-sudene",
@@ -1651,6 +1843,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "municipios-costeiros",
@@ -1668,6 +1862,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "recorte-metropolitano",
@@ -1685,6 +1881,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "aglomeracoes-urbanas",
@@ -1702,6 +1900,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "concentracoes-urbanas",
@@ -1719,6 +1919,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "arranjos-populacionais",
@@ -1736,6 +1938,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "hierarquia-urbana",
@@ -1753,6 +1957,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "mg-zee-zonas",
@@ -1770,6 +1976,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "zee-df",
@@ -1787,6 +1995,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 1000,
         ordem: "objectid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "zee-pr",
@@ -1804,6 +2014,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "objectid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "zee-pr-litoral",
@@ -1821,6 +2033,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "objectid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "zee-se-maritimo",
@@ -1838,6 +2052,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "FID",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "zee-ro",
@@ -1855,6 +2071,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "areas-ponderacao",
@@ -1872,6 +2090,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "area-urbana",
@@ -1889,6 +2109,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "area-rural",
@@ -1906,6 +2128,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "favelas",
@@ -1923,6 +2147,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-recursos-minerais",
@@ -1940,6 +2166,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 2000,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-afloramentos",
@@ -1957,6 +2185,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geometry",
         pagina: 2000,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-geocronologia",
@@ -1974,6 +2204,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geometry",
         pagina: 2000,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-petrografia",
@@ -1991,6 +2223,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geometry",
         pagina: 2000,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-fosseis",
@@ -2008,6 +2242,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geometry",
         pagina: 2000,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-bacias",
@@ -2025,6 +2261,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-geodiversidade",
@@ -2042,6 +2280,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 1000,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-risco",
@@ -2059,6 +2299,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 2000,
         ordem: "fid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-suscet-inundacao",
@@ -2076,6 +2318,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 2000,
         ordem: "fid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-suscet-movimento",
@@ -2093,6 +2337,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 2000,
         ordem: "fid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-suscet-enxurrada",
@@ -2110,6 +2356,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 0,
         ordem: "fid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-suscet-corrida",
@@ -2127,6 +2375,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 0,
         ordem: "fid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-siagas",
@@ -2144,6 +2394,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "geom",
         pagina: 2000,
         ordem: "idt_ponto",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "ana-outorgas-pocos",
@@ -2161,6 +2413,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "objectid",
+        maximo: 0,
+        web: false,
     },
     Tema {
         id: "sgb-gravimetria",
@@ -2178,6 +2432,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "OBJECTID",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-magnetotelurico",
@@ -2195,6 +2451,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "OBJECTID_1",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-hiperespectral",
@@ -2212,6 +2470,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 0,
         ordem: "",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "sgb-cartas-anomalia",
@@ -2229,6 +2489,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 1000,
         ordem: "OBJECTID",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "icesat2-dossel",
@@ -2246,6 +2508,8 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "objectid",
+        maximo: 0,
+        web: true,
     },
     Tema {
         id: "icesat2-terreno",
@@ -2263,6 +2527,104 @@ pub const TEMAS: &[Tema] = &[
         geom: "",
         pagina: 2000,
         ordem: "objectid",
+        maximo: 0,
+        web: true,
+    },
+];
+
+/// As fontes reserva, na ordem em que cada camada as tenta.
+pub const RESERVAS: &[Reserva] = &[
+    Reserva {
+        tema: Tema {
+            id: "ana-balanco",
+            grupo: "Água",
+            nome: "Balanço hídrico quantitativo por curso d'água (ANA)",
+            servico: "https://www.snirh.gov.br/arcgis/rest/services/SPR/Balanco_hidrico_quanti_curso_dagua/MapServer",
+            tipo: "arcgis",
+            camada: "0",
+            geometria: "linha",
+            recorta: true,
+            fonte: "ANA, Balanço Hídrico Quantitativo por Curso de Água, SNIRH",
+            licenca: "dados abertos; licença não declarada no serviço",
+            filtro: "",
+            campos: "OBJECTID,NORIOCOMP,PCCONSUMO,COBACIA",
+            geom: "",
+            pagina: 0,
+            ordem: "",
+            maximo: 1000,
+            web: true,
+        },
+        renomear: &[("PCCONSUMO", "BQT_PC_C_1")],
+        aviso: "os mesmos 21.906 trechos do país; até 1.000 trechos por área",
+    },
+    Reserva {
+        tema: Tema {
+            id: "ana-pivos",
+            grupo: "Água",
+            nome: "Pivôs centrais mapeados (ANA)",
+            servico: "https://www.snirh.gov.br/arcgis/rest/services/SPR/Irrigada_por_Pivos_Mapiados/FeatureServer",
+            tipo: "arcgis",
+            camada: "2",
+            geometria: "poligono",
+            recorta: true,
+            fonte: "ANA, Pivôs Mapeados, SNIRH",
+            licenca: "dados abertos; licença não declarada no serviço",
+            filtro: "",
+            campos: "OBJECTID,CD_GEOCMU,NM_MUNICIP,NM_ESTADO,REGIAO_HID,HECTARES",
+            geom: "",
+            pagina: 0,
+            ordem: "",
+            maximo: 1000,
+            web: true,
+        },
+        renomear: &[],
+        aviso: "o mesmo mapeamento, de 2014, com 19.892 pivôs no país; estado e região hidrográfica com outra grafia; até 1.000 pivôs por área",
+    },
+    Reserva {
+        tema: Tema {
+            id: "ana-seca-2015",
+            grupo: "Água",
+            nome: "Municípios atingidos por seca em 2015 (ANA)",
+            servico: "https://www.snirh.gov.br/arcgis/rest/services/SNIRH2016/secas/MapServer",
+            tipo: "arcgis",
+            camada: "2",
+            geometria: "poligono",
+            recorta: true,
+            fonte: "ANA, Municípios Atingidos por Eventos de Seca em 2015, SNIRH",
+            licenca: "dados abertos; licença não declarada no serviço",
+            filtro: "SECAS2015 > 0",
+            campos: "OBJECTID,NM_MUNICIP,CD_GEOCMU,NM_ESTADO,SECAS2015",
+            geom: "",
+            pagina: 0,
+            ordem: "",
+            maximo: 1000,
+            web: true,
+        },
+        renomear: &[],
+        aviso: "os mesmos 1.106 municípios do país; até 1.000 municípios por área",
+    },
+    Reserva {
+        tema: Tema {
+            id: "ana-outorgas-pocos",
+            grupo: "Água",
+            nome: "Poços com outorga ou cadastro nos estados (ANA, CNARH) (cópia mais antiga)",
+            servico: "https://www.snirh.gov.br/arcgis/rest/services/DADOSABERTOS/outorgas_estaduais_subterraneas/FeatureServer",
+            tipo: "arcgis",
+            camada: "5",
+            geometria: "ponto",
+            recorta: true,
+            fonte: "ANA, Cadastro Nacional de Usuários de Recursos Hídricos (CNARH), outorgas estaduais de água subterrânea, cópia mais antiga em www.snirh.gov.br",
+            licenca: "dados abertos da ANA; licença não declarada no serviço",
+            filtro: "",
+            campos: "org_uf,org_nm,ing_nm_municipio,int_nu_cnarh,int_nu_siagas,tsp_ds,tpo_ds,out_tp_ato,out_nu_ato,out_dt_outorgainicial,out_dt_outorgafinal,tfn_ds,int_qt_vazaomedia,int_qt_volumeanual,asb_nu_profundidadefinal,tst_nu_ne,tst_nu_nd,tst_vz_estabilizacao,tst_nu_transmissividade,ama_dt_coleta,ama_qt_ph,ama_nu_condutividadeeletrica,ama_qt_temperatura,ama_qt_std,ama_qt_durezatotal,ama_qt_cloreto,ama_qt_nitratos,ama_qt_nitritos,ama_qt_ferrototal,ama_qt_fluoretos,ama_qt_sodio,ama_qt_potassio,ama_qt_calcio,ama_qt_magnesio,ama_qt_sulfato,ama_qt_bicarbonato,ama_qt_carbonato,ama_qt_coliformestotais,ama_qt_coliformesfecais",
+            geom: "",
+            pagina: 2000,
+            ordem: "objectid",
+            maximo: 0,
+            web: true,
+        },
+        renomear: &[],
+        aviso: "os mesmos campos, mas uma versão mais antiga, com 223.837 poços no país (249.727 na fonte principal)",
     },
 ];
 
@@ -2703,10 +3065,10 @@ pub const FICHAS: &[Ficha] = &[
         resolucao: "trechos da BHO (1:250.000)",
         unidades: "razão demanda/disponibilidade (adimensional) e classes de criticidade",
         legenda: "Linhas por trecho, pela classe do balanço (excelente, confortável, preocupante, crítico, muito crítico).",
-        cuidados: "Diagnóstico regional; não considera reservatórios locais nem retiradas não outorgadas. No app web, o balanço vem da cópia da ANA em www.snirh.gov.br, com os mesmos 21.906 trechos e o comprometimento no campo PCCONSUMO (BQT_PC_C_1 no app desktop), num pedido só: até 1.000 trechos por área.",
-        web: "sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está nos cuidados",
+        cuidados: "Diagnóstico regional; não considera reservatórios locais nem retiradas não outorgadas.",
+        web: "sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-balanco.md",
-        texto: "Balanço hídrico quantitativo por curso d'água (ANA)\nO balanço hídrico quantitativo por curso d'água: a demanda de água em relação à disponibilidade, que indica onde há criticidade.\nFonte: ANA.\nPeríodo: balanço da ANA (Conjuntura dos Recursos Hídricos).\nResolução ou escala: trechos da BHO (1:250.000).\nUnidades: razão demanda/disponibilidade (adimensional) e classes de criticidade.\nLegenda: Linhas por trecho, pela classe do balanço (excelente, confortável, preocupante, crítico, muito crítico).\nCuidados: Diagnóstico regional; não considera reservatórios locais nem retiradas não outorgadas. No app web, o balanço vem da cópia da ANA em www.snirh.gov.br, com os mesmos 21.906 trechos e o comprometimento no campo PCCONSUMO (BQT_PC_C_1 no app desktop), num pedido só: até 1.000 trechos por área.\nLicença: dados abertos; licença não declarada no serviço.\nCitação: ANA, Balanço Hídrico Quantitativo por Curso de Água, SNIRH.\nApp web: sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está nos cuidados.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-balanco.md",
+        texto: "Balanço hídrico quantitativo por curso d'água (ANA)\nO balanço hídrico quantitativo por curso d'água: a demanda de água em relação à disponibilidade, que indica onde há criticidade.\nFonte: ANA.\nPeríodo: balanço da ANA (Conjuntura dos Recursos Hídricos).\nResolução ou escala: trechos da BHO (1:250.000).\nUnidades: razão demanda/disponibilidade (adimensional) e classes de criticidade.\nLegenda: Linhas por trecho, pela classe do balanço (excelente, confortável, preocupante, crítico, muito crítico).\nCuidados: Diagnóstico regional; não considera reservatórios locais nem retiradas não outorgadas.\nLicença: dados abertos; licença não declarada no serviço.\nCitação: ANA, Balanço Hídrico Quantitativo por Curso de Água, SNIRH.\nApp web: sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva.\nFonte reserva: se portal1.snirh.gov.br não atende, www.snirh.gov.br: os mesmos 21.906 trechos do país; até 1.000 trechos por área.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-balanco.md",
     },
     Ficha {
         id: "ana-estacoes",
@@ -2763,10 +3125,10 @@ pub const FICHAS: &[Ficha] = &[
         resolucao: "polígonos dos círculos irrigados, mapeados em imagens de 10 a 30 m",
         unidades: "área em ha",
         legenda: "Polígonos, um por pivô, com a área.",
-        cuidados: "Mapeamento de um ano: pivôs novos ou desativados podem estar faltando ou sobrando. No app web, os pivôs vêm da cópia da ANA em www.snirh.gov.br, o mesmo mapeamento de 2014 (19.892 pivôs), num pedido só: até 1.000 pivôs por área.",
-        web: "sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está nos cuidados",
+        cuidados: "Mapeamento de um ano: pivôs novos ou desativados podem estar faltando ou sobrando.",
+        web: "sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-pivos.md",
-        texto: "Pivôs centrais mapeados (ANA)\nOs pivôs centrais de irrigação mapeados pela ANA e pela Embrapa em imagens de satélite.\nFonte: ANA.\nPeríodo: mapeamento mais recente publicado no SNIRH.\nResolução ou escala: polígonos dos círculos irrigados, mapeados em imagens de 10 a 30 m.\nUnidades: área em ha.\nLegenda: Polígonos, um por pivô, com a área.\nCuidados: Mapeamento de um ano: pivôs novos ou desativados podem estar faltando ou sobrando. No app web, os pivôs vêm da cópia da ANA em www.snirh.gov.br, o mesmo mapeamento de 2014 (19.892 pivôs), num pedido só: até 1.000 pivôs por área.\nLicença: dados abertos; licença não declarada no serviço.\nCitação: ANA, Pivôs Mapeados, SNIRH.\nApp web: sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está nos cuidados.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-pivos.md",
+        texto: "Pivôs centrais mapeados (ANA)\nOs pivôs centrais de irrigação mapeados pela ANA e pela Embrapa em imagens de satélite.\nFonte: ANA.\nPeríodo: mapeamento mais recente publicado no SNIRH.\nResolução ou escala: polígonos dos círculos irrigados, mapeados em imagens de 10 a 30 m.\nUnidades: área em ha.\nLegenda: Polígonos, um por pivô, com a área.\nCuidados: Mapeamento de um ano: pivôs novos ou desativados podem estar faltando ou sobrando.\nLicença: dados abertos; licença não declarada no serviço.\nCitação: ANA, Pivôs Mapeados, SNIRH.\nApp web: sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva.\nFonte reserva: se portal1.snirh.gov.br não atende, www.snirh.gov.br: o mesmo mapeamento, de 2014, com 19.892 pivôs no país; estado e região hidrográfica com outra grafia; até 1.000 pivôs por área.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-pivos.md",
     },
     Ficha {
         id: "ana-seca-2015",
@@ -2776,9 +3138,9 @@ pub const FICHAS: &[Ficha] = &[
         unidades: "sem unidade",
         legenda: "Polígonos dos municípios atingidos.",
         cuidados: "É o registro de um ano; não mede a intensidade da seca.",
-        web: "não: só no app desktop (o servidor não aceita pedidos do navegador)",
+        web: "sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-seca-2015.md",
-        texto: "Municípios atingidos por seca em 2015 (ANA)\nOs municípios em que a ANA registrou eventos de seca em 2015 (decretos e reconhecimentos).\nFonte: ANA.\nPeríodo: 2015.\nResolução ou escala: limites municipais (1:250.000).\nUnidades: sem unidade.\nLegenda: Polígonos dos municípios atingidos.\nCuidados: É o registro de um ano; não mede a intensidade da seca.\nLicença: dados abertos; licença não declarada no serviço.\nCitação: ANA, Municípios Atingidos por Eventos de Seca em 2015, SNIRH.\nApp web: não: só no app desktop (o servidor não aceita pedidos do navegador).\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-seca-2015.md",
+        texto: "Municípios atingidos por seca em 2015 (ANA)\nOs municípios em que a ANA registrou eventos de seca em 2015 (decretos e reconhecimentos).\nFonte: ANA.\nPeríodo: 2015.\nResolução ou escala: limites municipais (1:250.000).\nUnidades: sem unidade.\nLegenda: Polígonos dos municípios atingidos.\nCuidados: É o registro de um ano; não mede a intensidade da seca.\nLicença: dados abertos; licença não declarada no serviço.\nCitação: ANA, Municípios Atingidos por Eventos de Seca em 2015, SNIRH.\nApp web: sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva.\nFonte reserva: se portal1.snirh.gov.br não atende, www.snirh.gov.br: os mesmos 1.106 municípios do país; até 1.000 municípios por área.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-seca-2015.md",
     },
     Ficha {
         id: "aqueduct-estresse",
@@ -4743,10 +5105,10 @@ pub const FICHAS: &[Ficha] = &[
         resolucao: "pontos: a posição informada do poço",
         unidades: "m³/h (vazão média), m³ (volume anual), m (profundidade e níveis), mg/L (análises), µS/cm (condutividade)",
         legenda: "Pontos coloridos pela escolha da janela: a finalidade do uso (o padrão), a situação da outorga (outorgado, uso insignificante, autorizado, indeferido...), a vazão média ou o nitrato, em classes. Sem o nome e o CPF ou CNPJ do usuário.",
-        cuidados: "Só a análise química de uns 38 mil poços está preenchida, e há valores em unidades trocadas (cloretos na casa dos milhares de mg/L, por exemplo): confira antes de usar. O tipo do ato é texto livre, escrito de muitos jeitos. Minas Gerais, Paraná e São Paulo somam metade dos registros; os estados enviam ao CNARH em ritmos diferentes. Só uns 4 mil poços têm o número do SIAGAS. Na cor por um número, os poços sem o valor ficam em branco. No app web, os poços vêm da cópia da ANA em www.snirh.gov.br, com os mesmos campos, mas mais antiga: 223.837 poços no país, contra 249.727 no app desktop.",
-        web: "sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está nos cuidados",
+        cuidados: "Só a análise química de uns 38 mil poços está preenchida, e há valores em unidades trocadas (cloretos na casa dos milhares de mg/L, por exemplo): confira antes de usar. O tipo do ato é texto livre, escrito de muitos jeitos. Minas Gerais, Paraná e São Paulo somam metade dos registros; os estados enviam ao CNARH em ritmos diferentes. Só uns 4 mil poços têm o número do SIAGAS. Na cor por um número, os poços sem o valor ficam em branco.",
+        web: "sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva",
         pagina: "https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-outorgas-pocos.md",
-        texto: "Poços com outorga ou cadastro nos estados (ANA, CNARH)\nOs poços com outorga de direito de uso, cadastro de uso insignificante ou autorização nos órgãos gestores dos estados, reunidos pela ANA no Cadastro Nacional de Usuários de Recursos Hídricos (CNARH): uns 250 mil no país, com a finalidade, a vazão média, o volume anual, o ato e a validade dele, a profundidade, o teste de bombeamento e, em parte, a análise química da água (pH, nitrato, cloreto, ferro, flúor, dureza, sólidos dissolvidos, cálcio, magnésio, sódio, potássio, sulfato e coliformes).\nFonte: ANA.\nPeríodo: base da ANA na data do pedido; o fim da validade de cada ato no campo fim_validade (AAAA-MM-DD).\nResolução ou escala: pontos: a posição informada do poço.\nUnidades: m³/h (vazão média), m³ (volume anual), m (profundidade e níveis), mg/L (análises), µS/cm (condutividade).\nLegenda: Pontos coloridos pela escolha da janela: a finalidade do uso (o padrão), a situação da outorga (outorgado, uso insignificante, autorizado, indeferido...), a vazão média ou o nitrato, em classes. Sem o nome e o CPF ou CNPJ do usuário.\nCuidados: Só a análise química de uns 38 mil poços está preenchida, e há valores em unidades trocadas (cloretos na casa dos milhares de mg/L, por exemplo): confira antes de usar. O tipo do ato é texto livre, escrito de muitos jeitos. Minas Gerais, Paraná e São Paulo somam metade dos registros; os estados enviam ao CNARH em ritmos diferentes. Só uns 4 mil poços têm o número do SIAGAS. Na cor por um número, os poços sem o valor ficam em branco. No app web, os poços vêm da cópia da ANA em www.snirh.gov.br, com os mesmos campos, mas mais antiga: 223.837 poços no país, contra 249.727 no app desktop.\nLicença: dados abertos da ANA; licença não declarada no serviço.\nCitação: ANA, Cadastro Nacional de Usuários de Recursos Hídricos (CNARH), outorgas estaduais de água subterrânea.\nApp web: sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está nos cuidados.\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-outorgas-pocos.md",
+        texto: "Poços com outorga ou cadastro nos estados (ANA, CNARH)\nOs poços com outorga de direito de uso, cadastro de uso insignificante ou autorização nos órgãos gestores dos estados, reunidos pela ANA no Cadastro Nacional de Usuários de Recursos Hídricos (CNARH): uns 250 mil no país, com a finalidade, a vazão média, o volume anual, o ato e a validade dele, a profundidade, o teste de bombeamento e, em parte, a análise química da água (pH, nitrato, cloreto, ferro, flúor, dureza, sólidos dissolvidos, cálcio, magnésio, sódio, potássio, sulfato e coliformes).\nFonte: ANA.\nPeríodo: base da ANA na data do pedido; o fim da validade de cada ato no campo fim_validade (AAAA-MM-DD).\nResolução ou escala: pontos: a posição informada do poço.\nUnidades: m³/h (vazão média), m³ (volume anual), m (profundidade e níveis), mg/L (análises), µS/cm (condutividade).\nLegenda: Pontos coloridos pela escolha da janela: a finalidade do uso (o padrão), a situação da outorga (outorgado, uso insignificante, autorizado, indeferido...), a vazão média ou o nitrato, em classes. Sem o nome e o CPF ou CNPJ do usuário.\nCuidados: Só a análise química de uns 38 mil poços está preenchida, e há valores em unidades trocadas (cloretos na casa dos milhares de mg/L, por exemplo): confira antes de usar. O tipo do ato é texto livre, escrito de muitos jeitos. Minas Gerais, Paraná e São Paulo somam metade dos registros; os estados enviam ao CNARH em ritmos diferentes. Só uns 4 mil poços têm o número do SIAGAS. Na cor por um número, os poços sem o valor ficam em branco.\nLicença: dados abertos da ANA; licença não declarada no serviço.\nCitação: ANA, Cadastro Nacional de Usuários de Recursos Hídricos (CNARH), outorgas estaduais de água subterrânea.\nApp web: sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva.\nFonte reserva: se portal1.snirh.gov.br não atende, www.snirh.gov.br: os mesmos campos, mas uma versão mais antiga, com 223.837 poços no país (249.727 na fonte principal).\nFicha e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/ana-outorgas-pocos.md",
     },
     Ficha {
         id: "geologia-sgb",
