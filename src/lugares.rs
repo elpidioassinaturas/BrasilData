@@ -3,11 +3,11 @@
 //!
 //! - **De onde:** o tema de lugares (`places/place`) do Overture, que junta os lugares da Meta, da
 //!   Microsoft, da Foursquare (Open Source Places) e de outros. O Brasil toca 2 arquivos GeoParquet
-//!   (cerca de 5 milhões de lugares cada um, 2,1 milhões no Brasil só no do norte), lidos no lugar
-//!   como os [`crate::enderecos`], só o que a vista mostra, e mascarados pela área.
+//!   (cerca de 5 milhões de lugares cada um, 2,1 milhões no Brasil só no do norte), lidos
+//!   como os [`crate::enderecos`]: só os da área, recortados, ou no lugar, sem área ou numa grande.
 //! - **O que vem:** a categoria (`basic_category`, cerca de 280 em inglês, como `restaurant`), a
-//!   confiança (`confidence`, de 0 a 1) e a situação (`operating_status`). O nome, o endereço e o
-//!   telefone vêm em colunas de estrutura e de lista, que o RustGIS 0.10 deixa de fora.
+//!   confiança (`confidence`, de 0 a 1) e a situação (`operating_status`). O nome vem
+//!   com a leitura só da área ([`NOME`]). O endereço e o telefone estão em listas, que ficam de fora.
 //! - **Os grupos:** os do primeiro nível da taxonomia do Overture (conferido em 06/12/2026 nos
 //!   lugares do Brasil), num quadro (`CATEGORIAS`): a coluna da taxonomia também é uma estrutura.
 //! - **A confiança:** os de confiança abaixo de 0,5 (muitos lugares fechados ou duvidosos) ficam
@@ -20,6 +20,9 @@ pub const COLECAO: &str = "places/place";
 
 /// O nome da camada (com vários arquivos, uma por arquivo, " (parte N)").
 pub const CAMADA: &str = "BrasilData: Lugares (Overture Maps)";
+
+/// O campo do nome, dentro da estrutura `names` do Overture.
+pub const NOME: &str = "names.primary";
 
 /// O nome do estilo no projeto.
 pub const ESTILO: &str = "BrasilData: lugares por grupo";

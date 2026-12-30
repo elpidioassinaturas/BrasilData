@@ -66,6 +66,7 @@ use crate::power;
 use crate::radar;
 use crate::radar_pc;
 use crate::recorte;
+use crate::recorte_parquet;
 use crate::retangulo;
 use crate::risco_fogo;
 use crate::rodovias;
@@ -1759,27 +1760,192 @@ fn ja_no_mapa(nome: &str, recorta: bool) -> Result<Option<Value>, String> {
     Ok(Some(json!({"layer": nome, "already": true})))
 }
 
-/// O CAR pela cópia nacional em GeoParquet ([`car`]), lida no lugar, uma vista de cada vez, sem
-/// os cancelados: o caminho do desktop, que o servidor do SICAR recusa. Não sai recortada pela
-/// área (o RustGIS ainda não lê um retângulo de um GeoParquet para uma camada comum).
+/// Como as camadas de um GeoParquet do país ficaram no mapa.
+enum DoParquet {
+    /// Numa camada só, recortada pela área, com tantas feições.
+    Recortada(u64),
+    /// A área não tem nenhuma; nada ficou no mapa.
+    Vazia,
+    /// Não deu para ler só a área: a camada tem de ser lida no lugar. O motivo, quando a leitura
+    /// foi tentada.
+    NoLugar(Option<String>),
+}
+
+/// Um GeoParquet do país (em um ou mais `arquivos`) para ler só na área ([`recorte_parquet`]).
+struct NaArea<'a> {
+    /// A camada que ele vira.
+    nome: &'a str,
+    arquivos: &'a [String],
+    /// O filtro, no SQL do RustGIS.
+    onde: Option<&'a str>,
+    /// Os campos de dentro de uma estrutura, com o nome para mostrar.
+    colunas: &'a [(&'a str, &'a str)],
+}
+
+/// Lê `p` só no retângulo da área, junta os arquivos e recorta pelo contorno: a camada tem só as
+/// feições da área, e pode ser exportada e usada nas ferramentas. O `Err` de dentro é o pedido
+/// pendente (apps): o comando roda de novo quando os downloads chegam, e acha as partes pelo nome.
+fn parquet_na_area(p: &NaArea, c: [f64; 4]) -> Result<Result<DoParquet, Value>, String> {
+    // Procurado no texto, sem ler a lista (400 KB) como JSON: no CAR de um estado, essa leitura e a
+    // da lista de municípios passavam juntas da cota de instruções do comando.
+    let ajuda = chamar_cru(&json!({"op": "info.commands", "params": {}}).to_string())?;
+    let ajuda = String::from_utf8_lossy(&ajuda);
+    if !recorte_parquet::le_a_janela(&ajuda) {
+        return Ok(Ok(DoParquet::NoLugar(None)));
+    }
+    let n = p.arquivos.len();
+    let partes: Vec<String> = (0..n).map(|i| recorte_parquet::parte(p.nome, i, n, c)).collect();
+    let ha = nomes()?;
+    let (mut baixando, mut cheio) = (0, false);
+    for (url, parte) in p.arquivos.iter().zip(&partes).filter(|(_, parte)| !ha.contains(parte)) {
+        let mut pedido = json!({"url": url, "name": parte, "bbox": c, "zoom": false});
+        if let Some(onde) = p.onde {
+            pedido["where"] = json!(onde);
+        }
+        if !p.colunas.is_empty() && recorte_parquet::le_as_colunas(&ajuda) {
+            pedido["columns"] = p.colunas.iter().map(|(campo, _)| *campo).collect();
+        }
+        match host::run("layer.addUrl", pedido) {
+            Ok(r) if estilo::esperando(&r) => baixando += 1,
+            Ok(_) => {}
+            // As que faltam são pedidas quando as da fila chegarem.
+            Err(e) if crate::fila_cheia(&e) => {
+                cheio = true;
+                break;
+            }
+            Err(e) => {
+                host::log(&format!("{}: {e}", p.nome));
+                tirar_as_partes(p.nome)?;
+                return Ok(Ok(DoParquet::NoLugar(Some(recorte_parquet::motivo(&e)))));
+            }
+        }
+    }
+    let curto = p.nome.trim_start_matches(PREFIXO);
+    if cheio && baixando == 0 {
+        return Err(format!("{curto}: o RustGIS já espera {} downloads; clique de novo quando eles chegarem", crate::FILA_DO_APP));
+    }
+    if baixando > 0 {
+        avisar(&format!("{curto}: baixando só a área; a camada vem quando ela chegar"));
+        return Ok(Err(json!({"downloading": p.nome, "parts": n})));
+    }
+    // Um arquivo que só encosta no retângulo da área vem sem feições.
+    let mut cheias = Vec::new();
+    let mut lidas = 0;
+    for parte in &partes {
+        let n = feicoes_da_camada(parte)?.unwrap_or(0);
+        if n > 0 {
+            cheias.push(parte.clone());
+            lidas += n;
+        }
+    }
+    if lidas > recorte_parquet::MAX_FEICOES {
+        tirar_as_partes(p.nome)?;
+        return Ok(Ok(DoParquet::NoLugar(Some(recorte_parquet::GRANDE.into()))));
+    }
+    // Um nome provisório: o clip dá à saída um nome feito do da entrada, que a limpeza levaria.
+    let nova = format!("{}{NOVA}", p.nome);
+    if !cheias.is_empty() {
+        let bruto = format!("{} (sem recorte)", p.nome);
+        juntar(&cheias, &bruto)?;
+        let r = host::run("gp.run", json!({"tool": "clip", "params": {"input": bruto, "clip": AREA}}))?;
+        let recortada = r.get("layer").cloned().ok_or("o clip não disse a camada que fez")?;
+        host::run("layer.rename", json!({"layer": recortada, "name": nova}))?;
+    }
+    let ficaram = feicoes_da_camada(&nova)?.unwrap_or(0);
+    // Saem as partes e as camadas de antes (as lidas no lugar, ou as de outra área), e não as que o
+    // usuário fez delas ("..._Buffer").
+    let velhas: Vec<String> =
+        nomes()?.into_iter().filter(|n| recorte_parquet::substituida(n, p.nome) && (*n != nova || ficaram == 0)).collect();
+    remover(&velhas.iter().map(String::as_str).collect::<Vec<_>>())?;
+    if ficaram == 0 {
+        avisar(&format!("{curto}: nada dentro da área"));
+        return Ok(Ok(DoParquet::Vazia));
+    }
+    host::run("layer.rename", json!({"layer": nova, "name": p.nome}))?;
+    // Sem ajustes de plugin (um RustGIS antigo, ou a pasta só de leitura), o próximo clique traz de novo.
+    if let Some(e) = extensao(p.nome)? {
+        let _ = host::call("host.setSettings", json!({"values": {ajuste_do_recorte(p.nome): recorte_parquet::marca(c, ficaram, e)}}));
+    }
+    for (campo, rotulo) in p.colunas {
+        let _ = host::run("edit.fieldAlias", json!({"layer": p.nome, "field": campo, "alias": rotulo}));
+    }
+    Ok(Ok(DoParquet::Recortada(ficaram)))
+}
+
+/// Tira do mapa as partes de `nome` à espera das outras, também as de uma área que mudou no meio.
+fn tirar_as_partes(nome: &str) -> Result<(), String> {
+    let nomes = nomes()?;
+    remover(&nomes.iter().map(String::as_str).filter(|n| recorte_parquet::eh_parte(n, nome)).collect::<Vec<_>>())
+}
+
+/// O ajuste do plugin que guarda a [`recorte_parquet::marca`] da camada `nome`.
+fn ajuste_do_recorte(nome: &str) -> String {
+    format!("recorte de {nome}")
+}
+
+/// [`ja_no_mapa`], para uma camada de um GeoParquet do país. Caber na área não basta: a de um
+/// município cabe na do estado dele. O recorte guardado nos ajustes do plugin tem de ser desta
+/// área e desta camada: os ajustes não voltam com o desfazer, nem mudam com o projeto.
+fn parquet_ja_no_mapa(nome: &str, c: [f64; 4]) -> Result<Option<Value>, String> {
+    let Some(n) = feicoes_da_camada(nome)? else { return Ok(None) };
+    let Some(e) = extensao(nome)? else { return Ok(None) };
+    let guardada = host::call("host.settings", json!({})).ok().and_then(|a| a.get(ajuste_do_recorte(nome)).cloned());
+    if guardada == Some(recorte_parquet::marca(c, n, e)) { ja_no_mapa(nome, true) } else { Ok(None) }
+}
+
+/// O CAR pela cópia nacional em GeoParquet ([`car`]), sem os cancelados: o caminho do desktop, que o
+/// servidor do SICAR recusa. Com uma área, só os imóveis dela, recortados; sem área, ou numa grande
+/// demais, lida no lugar, uma vista de cada vez.
 fn car_copia() -> Result<Value, String> {
+    let (c, na_area) = retangulo()?;
+    let mut motivo = String::new();
+    if na_area {
+        if let Some(r) = parquet_ja_no_mapa(car::CAMADA, c)? {
+            return Ok(r);
+        }
+        let p = NaArea { nome: car::CAMADA, arquivos: &[car::URL.to_string()], onde: Some(car::FILTRO), colunas: &[] };
+        match parquet_na_area(&p, c)? {
+            Err(p) => return Ok(p),
+            Ok(DoParquet::Vazia) => return Ok(json!({"layer": null, "features": 0})),
+            Ok(DoParquet::Recortada(n)) => {
+                estilo_padrao(car::CAMADA, car::ESTILO, &car::estilo());
+                let texto = car::aviso_recortado(n);
+                avisar(&texto);
+                return Ok(json!({"layer": car::CAMADA, "source": "source.coop", "features": n, "clipped": true, "report": texto}));
+            }
+            Ok(DoParquet::NoLugar(m)) => motivo = m.map_or(String::new(), |m| format!(". Sem recorte: {m}")),
+        }
+    }
+    car_no_lugar(&motivo)
+}
+
+/// A cópia do CAR lida no lugar; `motivo` completa o aviso, quando a leitura só da área falhou.
+fn car_no_lugar(motivo: &str) -> Result<Value, String> {
+    let aviso = format!("{}{motivo}", car::AVISO);
     // Já no mapa (o app desktop a abriu depois do primeiro clique): o filtro e as cores.
-    if nomes()?.iter().any(|n| n == car::CAMADA) {
+    let mut aberta = None;
+    for n in nomes()?.into_iter().filter(|n| n.starts_with(car::CAMADA)) {
+        aberta = aberta.or(camada_no_projeto(&n)?.filter(|l| l["source"].as_str().is_some_and(|s| s.starts_with(car::URL))));
+    }
+    if let Some(l) = aberta {
+        // Ao lado da recortada de outra área, ela chega com "(2)" no nome.
+        substituir(&[car::CAMADA], car::CAMADA, &l["id"])?;
         let _ = host::run("layer.definitionQuery", json!({"layer": car::CAMADA, "where": car::FILTRO}));
         estilo_padrao(car::CAMADA, car::ESTILO, &car::estilo());
-        avisar(car::AVISO);
-        return Ok(json!({"layer": car::CAMADA, "already": true, "report": car::AVISO}));
+        avisar(&aviso);
+        return Ok(json!({"layer": car::CAMADA, "already": true, "report": aviso}));
     }
     let r = host::run("layer.addUrl", json!({"url": car::URL, "name": car::CAMADA, "zoom": false}))?;
     if r.get("request").is_some() || r.get("downloading").is_some() {
         // O app desktop abre o arquivo fora do plugin: o filtro e o estilo vêm no próximo clique.
-        avisar(&format!("{}. Quando a camada aparecer, clique de novo para tirar os cancelados e pôr as cores", car::AVISO));
+        avisar(&format!("{}. Quando a camada aparecer, clique de novo para tirar os cancelados e pôr as cores", aviso));
         return Ok(json!({"downloading": car::CAMADA}));
     }
+    substituir(&[car::CAMADA], car::CAMADA, &r["layer"])?;
     let _ = host::run("layer.definitionQuery", json!({"layer": car::CAMADA, "where": car::FILTRO}));
     estilo_padrao(car::CAMADA, car::ESTILO, &car::estilo());
-    avisar(car::AVISO);
-    Ok(json!({"layer": car::CAMADA, "source": "source.coop", "inPlace": true, "report": car::AVISO}))
+    avisar(&aviso);
+    Ok(json!({"layer": car::CAMADA, "source": "source.coop", "inPlace": true, "report": aviso}))
 }
 
 /// Se o retângulo `dentro` cabe em `fora` (com folga de arredondamento).
@@ -2676,10 +2842,13 @@ fn estilo_de_vias(camada: &str, nome: &str, classes: &[rodovias::Classe], campo:
 }
 
 /// As ruas e estradas do OpenStreetMap ([`rodovias`]): os segmentos do tema de transportes do
-/// Overture nos arquivos que cobrem a área (ou a vista), lidos no lugar pelo RustGIS, só as vias
-/// (`subtype = 'road'`), com o estilo por classe, visíveis só de perto e mascarados pela área.
+/// Overture, só as vias (`subtype = 'road'`), com o estilo por classe, visíveis só de perto. Com
+/// uma área, recortados por ela; sem área, ou numa grande demais, lidos no lugar ([`do_overture`]).
 fn osm_vias() -> Result<Value, String> {
     let (c, na_area) = retangulo()?;
+    if let Some(r) = parquet_ja_no_mapa(rodovias::CAMADA_OSM, c)? {
+        return Ok(r);
+    }
     let (versao, arquivos) = match arquivos_do_overture(
         c,
         rodovias::COLECAO_OSM,
@@ -2690,39 +2859,47 @@ fn osm_vias() -> Result<Value, String> {
         Ok(a) => a,
         Err(p) => return Ok(p),
     };
-    let camadas = match camadas_do_overture(&arquivos, rodovias::camadas_osm(arquivos.len()), rodovias::eh_do_osm)? {
-        Ok(c) => c,
+    let p =
+        NaArea { nome: rodovias::CAMADA_OSM, arquivos: &arquivos, onde: Some(rodovias::SO_VIAS), colunas: &[(rodovias::NOME_OSM, "Nome")] };
+    let Vindas { camadas, recorte, como } = match do_overture(&p, c, na_area, rodovias::camadas_osm(arquivos.len()))? {
+        Ok(v) => v,
         Err(p) => return Ok(p),
     };
     for nome in &camadas {
-        host::run("layer.definitionQuery", json!({"layer": nome, "where": "subtype = 'road'"}))?;
+        if recorte.is_none() {
+            host::run("layer.definitionQuery", json!({"layer": nome, "where": rodovias::SO_VIAS}))?;
+        }
         estilo_de_vias(nome, rodovias::ESTILO_OSM, rodovias::CLASSES_OSM, "class", rodovias::filtros_osm())?;
         host::run("layer.scaleRange", json!({"layer": nome, "min": rodovias::OSM_MAIS_LONGE}))?;
-        if na_area {
+        if na_area && recorte.is_none() {
             let _ = host::run("layer.mask", json!({"layer": nome, "mask": AREA}));
         }
     }
     let texto = format!(
-        "{}: vias do OpenStreetMap pelo Overture Maps ({} arquivo(s), versão {versao}), lidas no lugar, só o que a vista mostra; {}. Aparecem de 1:150.000 para perto (de longe, use Rodovias e estradas do IBGE), e de 1:50.000 para perto também as trilhas e as vias de serviço. Os nomes das vias não vêm. © colaboradores do OpenStreetMap (ODbL)",
+        "{}: vias do OpenStreetMap pelo Overture Maps ({} arquivo(s), versão {versao}); {como}. Aparecem de 1:150.000 para perto (de longe, use Rodovias e estradas do IBGE), e de 1:50.000 para perto também as trilhas e as vias de serviço. {}. © colaboradores do OpenStreetMap (ODbL)",
         camadas[0].trim_start_matches(PREFIXO),
-        camadas.len(),
-        if na_area { "mascaradas pelo contorno da área, sem recorte" } else { "sem área, as da vista" }
+        arquivos.len(),
+        if recorte.is_some() { "O nome da via está no campo names.primary" } else { "Os nomes das vias não vêm" }
     );
     avisar(&texto);
-    Ok(json!({"layers": camadas, "files": camadas.len(), "report": texto}))
+    Ok(json!({"layers": camadas, "files": arquivos.len(), "features": recorte, "clipped": recorte.is_some(), "report": texto}))
 }
 
-/// Os lugares do Overture ([`lugares`]): os pontos do tema de lugares nos arquivos que cobrem a área
-/// (ou a vista), lidos no lugar, coloridos pelo grupo da categoria, visíveis só de perto e
-/// mascarados pela área.
+/// Os lugares do Overture ([`lugares`]): os pontos do tema de lugares, coloridos pelo grupo da
+/// categoria e visíveis só de perto. Com uma área, recortados por ela, com o nome; sem área, ou
+/// numa grande demais, lidos no lugar ([`do_overture`]).
 fn lugares_na_area() -> Result<Value, String> {
     let (c, na_area) = retangulo()?;
+    if let Some(r) = parquet_ja_no_mapa(lugares::CAMADA, c)? {
+        return Ok(r);
+    }
     let (versao, arquivos) = match arquivos_do_overture(c, lugares::COLECAO, "lugares", lugares::MAX_ARQUIVOS, "")? {
         Ok(a) => a,
         Err(p) => return Ok(p),
     };
-    let camadas = match camadas_do_overture(&arquivos, lugares::camadas(arquivos.len()), lugares::eh_daqui)? {
-        Ok(c) => c,
+    let p = NaArea { nome: lugares::CAMADA, arquivos: &arquivos, onde: None, colunas: &[(lugares::NOME, "Nome")] };
+    let Vindas { camadas, recorte, como } = match do_overture(&p, c, na_area, lugares::camadas(arquivos.len()))? {
+        Ok(v) => v,
         Err(p) => return Ok(p),
     };
     for nome in &camadas {
@@ -2732,7 +2909,7 @@ fn lugares_na_area() -> Result<Value, String> {
         host::run("style.add", json!({"text": lugares::estilo()}))?;
         host::run("style.apply", json!({"layer": nome, "name": lugares::ESTILO}))?;
         host::run("layer.scaleRange", json!({"layer": nome, "min": lugares::MAIS_LONGE}))?;
-        if na_area {
+        if na_area && recorte.is_none() {
             let _ = host::run("layer.mask", json!({"layer": nome, "mask": AREA}));
         }
         if simples {
@@ -2740,27 +2917,35 @@ fn lugares_na_area() -> Result<Value, String> {
         }
     }
     let texto = format!(
-        "{}: comércio, serviços, saúde, escolas, igrejas e outros pontos de interesse do Overture Maps ({} arquivo(s), versão {versao}), lidos no lugar, só o que a vista mostra; {}; coloridos pelo grupo da categoria (o campo basic_category, em inglês). Sem símbolo, os de confiança abaixo de {}. O nome e o endereço ainda não vêm: o RustGIS deixa de fora as colunas de estrutura do arquivo. Aparecem de 1:100.000 para perto",
+        "{}: comércio, serviços, saúde, escolas, igrejas e outros pontos de interesse do Overture Maps ({} arquivo(s), versão {versao}); {como}; coloridos pelo grupo da categoria (o campo basic_category, em inglês). Sem símbolo, os de confiança abaixo de {}. {}. Aparecem de 1:100.000 para perto",
         camadas[0].trim_start_matches(PREFIXO),
-        camadas.len(),
-        if na_area { "mascarados pelo contorno da área, sem recorte" } else { "sem área, os da vista" },
-        formatar_decimal(lugares::CONFIANCA_MINIMA)
+        arquivos.len(),
+        formatar_decimal(lugares::CONFIANCA_MINIMA),
+        if recorte.is_some() {
+            "O nome está no campo names.primary; o endereço não vem"
+        } else {
+            "O nome e o endereço não vêm quando a camada é lida no lugar"
+        }
     );
     avisar(&texto);
-    Ok(json!({"layers": camadas, "files": camadas.len(), "report": texto}))
+    Ok(json!({"layers": camadas, "files": arquivos.len(), "features": recorte, "clipped": recorte.is_some(), "report": texto}))
 }
 
-/// Os endereços do CNEFE ([`enderecos`]): os pontos do tema de endereços do Overture nos arquivos que
-/// cobrem a área (ou a vista), lidos no lugar, com e sem número, visíveis só de perto, com o número
-/// como rótulo e mascarados pela área.
+/// Os endereços do CNEFE ([`enderecos`]): os pontos do tema de endereços do Overture, com e sem
+/// número, visíveis só de perto, com o número como rótulo. Com uma área, recortados por ela; sem
+/// área, ou numa grande demais, lidos no lugar ([`do_overture`]).
 fn enderecos_na_area() -> Result<Value, String> {
     let (c, na_area) = retangulo()?;
+    if let Some(r) = parquet_ja_no_mapa(enderecos::CAMADA, c)? {
+        return Ok(r);
+    }
     let (versao, arquivos) = match arquivos_do_overture(c, enderecos::COLECAO, "endereços", enderecos::MAX_ARQUIVOS, "")? {
         Ok(a) => a,
         Err(p) => return Ok(p),
     };
-    let camadas = match camadas_do_overture(&arquivos, enderecos::camadas(arquivos.len()), enderecos::eh_daqui)? {
-        Ok(c) => c,
+    let p = NaArea { nome: enderecos::CAMADA, arquivos: &arquivos, onde: None, colunas: &[] };
+    let Vindas { camadas, recorte, como } = match do_overture(&p, c, na_area, enderecos::camadas(arquivos.len()))? {
+        Ok(v) => v,
         Err(p) => return Ok(p),
     };
     for nome in &camadas {
@@ -2774,7 +2959,7 @@ fn enderecos_na_area() -> Result<Value, String> {
         host::run("labels.class.update", json!({"layer": nome, "where": enderecos::rotulados()}))?;
         host::run("labels.scaleRange", json!({"layer": nome, "min": enderecos::NUMEROS_MAIS_LONGE}))?;
         host::run("labels.placement", json!({"layer": nome, "position": "right", "otherPositions": true}))?;
-        if na_area {
+        if na_area && recorte.is_none() {
             let _ = host::run("layer.mask", json!({"layer": nome, "mask": AREA}));
         }
         if simples {
@@ -2782,13 +2967,42 @@ fn enderecos_na_area() -> Result<Value, String> {
         }
     }
     let texto = format!(
-        "{}: um ponto por endereço do Censo 2022 (IBGE), pelo Overture Maps ({} arquivo(s), versão {versao}), com a rua, o número e o CEP, lidos no lugar, só o que a vista mostra; {}. Aparecem de 1:50.000 para perto, e os números, de 1:3.000",
+        "{}: um ponto por endereço do Censo 2022 (IBGE), pelo Overture Maps ({} arquivo(s), versão {versao}), com a rua, o número e o CEP; {como}. Aparecem de 1:50.000 para perto, e os números, de 1:3.000",
         camadas[0].trim_start_matches(PREFIXO),
-        camadas.len(),
-        if na_area { "mascarados pelo contorno da área, sem recorte" } else { "sem área, os da vista" }
+        arquivos.len()
     );
     avisar(&texto);
-    Ok(json!({"layers": camadas, "files": camadas.len(), "report": texto}))
+    Ok(json!({"layers": camadas, "files": arquivos.len(), "features": recorte, "clipped": recorte.is_some(), "report": texto}))
+}
+
+/// As camadas de um tema do Overture no mapa.
+struct Vindas {
+    camadas: Vec<String>,
+    /// As feições da camada recortada pela área; `None` se elas são lidas no lugar.
+    recorte: Option<u64>,
+    /// Como vieram, para o aviso.
+    como: String,
+}
+
+/// Os arquivos de `p`: numa camada recortada pela área ([`parquet_na_area`]) ou, sem área ou quando
+/// ela é grande demais, lidos no lugar, um por camada das `camadas` ([`camadas_do_overture`]). O
+/// `Err` de dentro é a resposta do comando que para aqui: a pendente, ou a da área sem nada.
+fn do_overture(p: &NaArea, c: [f64; 4], na_area: bool, camadas: Vec<String>) -> Result<Result<Vindas, Value>, String> {
+    let mut como = "sem área: lidas no lugar, só as feições da vista".to_string();
+    if na_area {
+        como = "lidas no lugar, só as feições da vista, mascaradas pelo contorno da área, sem recorte".into();
+        match parquet_na_area(p, c)? {
+            Err(p) => return Ok(Err(p)),
+            Ok(DoParquet::Vazia) => return Ok(Err(json!({"layer": null, "features": 0}))),
+            Ok(DoParquet::Recortada(n)) => {
+                let como = format!("{} na área, pelo contorno dela", feicoes(n));
+                return Ok(Ok(Vindas { camadas: vec![p.nome.to_string()], recorte: Some(n), como }));
+            }
+            Ok(DoParquet::NoLugar(Some(m))) => como.push_str(&format!(" ({m})")),
+            Ok(DoParquet::NoLugar(None)) => {}
+        }
+    }
+    Ok(camadas_do_overture(p.arquivos, camadas, p.nome)?.map(|camadas| Vindas { camadas, recorte: None, como }))
 }
 
 /// A versão do Overture e os GeoParquet da coleção `tema` que cobrem `c` (até `maximo`): do catálogo,
@@ -2843,19 +3057,15 @@ fn arquivos_do_overture(
 /// O fim do nome provisório da camada que vai tomar o lugar de outra de mesmo nome.
 const NOVA: &str = " (nova)";
 
-/// Os `arquivos` do Overture abertos no lugar, um por camada das `camadas` (as da família são as que
-/// `eh_daqui` reconhece): as que estão no mapa, ou o `Err(pendente)` de dentro, enquanto abrem.
-fn camadas_do_overture(
-    arquivos: &[String],
-    camadas: Vec<String>,
-    eh_daqui: fn(&str) -> bool,
-) -> Result<Result<Vec<String>, Value>, String> {
+/// Os `arquivos` do Overture abertos no lugar, um por camada das `camadas` (as que eles substituem
+/// são as da `familia`, o nome da camada sem a parte): as que estão no mapa, ou o `Err(pendente)` de dentro, enquanto abrem.
+fn camadas_do_overture(arquivos: &[String], camadas: Vec<String>, familia: &str) -> Result<Result<Vec<String>, Value>, String> {
     // As que já são de um destes arquivos (de um clique anterior, ou da volta do RustGIS quando um
     // download chega) ficam, e só as que faltam são pedidas. As de outros arquivos (outra área, ou
     // outra versão) só saem depois que todas chegaram: na janela, o comando que fica à espera de um
     // download volta atrás no que fez, e a camada nova chegaria ao lado da velha, com "(2)" no nome.
     let mut daqui = Vec::new();
-    for nome in nomes()?.into_iter().filter(|n| eh_daqui(n)) {
+    for nome in nomes()?.into_iter().filter(|n| recorte_parquet::substituida(n, familia)) {
         let fonte = camada_no_projeto(&nome)?.and_then(|l| l["source"].as_str().map(|s| s.split('?').next().unwrap_or(s).to_string()));
         daqui.push((nome, fonte));
     }

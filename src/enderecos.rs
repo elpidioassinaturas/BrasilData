@@ -5,11 +5,11 @@
 //!   os toma do AddressForAll, que processa os arquivos do IBGE (conferido em 25/11/2026). São
 //!   89,9 milhões no país. O campo de licença das linhas diz "Proprietary" porque a ficha do
 //!   OpenAddresses só pede a citação do IBGE; a página de atribuição do Overture diz CC0.
-//! - **Como:** o RustGIS 0.7.0 lê no lugar os arquivos que cobrem a área e busca só o que a vista
-//!   mostra, como as ruas do OpenStreetMap ([`crate::rodovias`]). A camada não é recortada (cada
-//!   arquivo tem 7 milhões de pontos, e o `clip` lê até 2 milhões): é mascarada pelo contorno.
+//! - **Como:** com uma área, o RustGIS busca só os pontos dela, e a camada sai recortada
+//!   ([`crate::recorte_parquet`]). Sem área, ou numa grande demais, ele lê os arquivos no lugar (cada
+//!   um tem 7 milhões de pontos) e busca só o que a vista mostra.
 //! - **O que falta:** o município e o bairro vêm em colunas de lista, que o RustGIS deixa de fora.
-//! - **Escala:** o RustGIS lê no máximo 60 mil feições por vista; de longe seria uma amostra.
+//! - **Escala:** no lugar, o RustGIS lê até 60 mil feições por vista; de longe seria uma amostra.
 
 use serde_json::{Value, json};
 
@@ -50,7 +50,7 @@ pub fn rotulados() -> String {
 /// As classes: o valor da expressão, o rótulo da legenda e a cor.
 const CLASSES: [(&str, &str, [u8; 3]); 2] = [("1", "Endereço com número", [179, 60, 30]), ("2", "Endereço sem número", [120, 120, 120])];
 
-pub const CITACAO: &str = "IBGE, Censo Demográfico 2022, Cadastro Nacional de Endereços para Fins Estatísticos (CNEFE), processado pelo AddressForAll e pelo OpenAddresses; tema de endereços do Overture Maps Foundation, lido no lugar (GeoParquet), sem recorte";
+pub const CITACAO: &str = "IBGE, Censo Demográfico 2022, Cadastro Nacional de Endereços para Fins Estatísticos (CNEFE), processado pelo AddressForAll e pelo OpenAddresses; tema de endereços do Overture Maps Foundation (GeoParquet)";
 
 pub const LICENCA: &str = "dados abertos do IBGE, com citação da fonte (a página de atribuição do Overture diz CC0)";
 

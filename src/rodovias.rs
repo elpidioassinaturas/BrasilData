@@ -7,10 +7,10 @@
 //!   a área do Brasil, o país inteiro em páginas. A mesma base da drenagem do plugin, e os mapas
 //!   regionais e do país saem dela.
 //! - **OpenStreetMap, pelo Overture Maps** (`osm-vias`): as ruas e estradas do OSM, do tema de
-//!   transportes do Overture (os segmentos), que o RustGIS 0.7.0 lê no lugar (`overture.add`), só
-//!   o que a vista mostra, dos arquivos GeoParquet que cobrem a área. É o detalhe local: todas as
-//!   ruas da cidade e as estradas de terra que o OSM tem. Não é recortada (são milhões de trechos
-//!   num arquivo): a camada é mascarada pelo contorno da área. O RustGIS lê no máximo 60 mil
+//!   transportes do Overture (os segmentos), dos arquivos GeoParquet que cobrem a área. É o
+//!   detalhe local: todas as ruas da cidade e as estradas de terra que o OSM tem. Com uma área, vêm
+//!   só as vias dela, recortadas ([`crate::recorte_parquet`]); sem área, ou numa grande demais, os
+//!   arquivos são lidos no lugar, só o que a vista mostra. No lugar, o RustGIS lê no máximo 60 mil
 //!   feições por vista, e de longe a amostra deixa as vias em pedaços: a camada só aparece de
 //!   [`OSM_MAIS_LONGE`] para perto. De longe, a BC250. Os tiles PMTiles do Overture não servem de
 //!   longe: até o zoom 9 eles vêm sem a classe da via (conferido em 22/11/2026).
@@ -248,13 +248,19 @@ pub fn uma_por_arquivo(nome: &str, n: usize) -> Vec<String> {
     if n <= 1 { vec![nome.to_string()] } else { (1..=n).map(|i| format!("{nome} (parte {i})")).collect() }
 }
 
+/// Dos segmentos do Overture, só as vias (os outros são ferrovias e hidrovias).
+pub const SO_VIAS: &str = "subtype = 'road'";
+
+/// O campo do nome da via, dentro da estrutura `names` do Overture.
+pub const NOME_OSM: &str = "names.primary";
+
 /// Se a camada `nome` é das vias do OpenStreetMap.
 pub fn eh_do_osm(nome: &str) -> bool {
     nome.starts_with(CAMADA_OSM)
 }
 
 /// A citação das vias do OpenStreetMap, como a ODbL pede.
-pub const CITACAO_OSM: &str = "© colaboradores do OpenStreetMap; segmentos do tema de transportes do Overture Maps Foundation, lidos no lugar (GeoParquet), sem recorte";
+pub const CITACAO_OSM: &str = "© colaboradores do OpenStreetMap; segmentos do tema de transportes do Overture Maps Foundation (GeoParquet)";
 
 pub const LICENCA_OSM: &str = "ODbL 1.0 (Open Database License)";
 
