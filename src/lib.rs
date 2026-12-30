@@ -247,7 +247,7 @@ pub fn servidor_nao_atende(erro: &str) -> bool {
         || falha_passageira(erro)
         || erro_do_app_web(erro)
         || outros.iter().any(|s| erro.contains(s))
-        || [401, 403, 404, 410, 500].iter().any(|n| erro.contains(&format!("http status: {n}")) || erro.contains(&format!("HTTP {n}")))
+        || [401, 403, 404, 410, 429, 500].iter().any(|n| erro.contains(&format!("http status: {n}")) || erro.contains(&format!("HTTP {n}")))
 }
 
 /// Dos nomes `ha`, os das camadas `alvo` e dos pedaços delas ("(sem recorte)", "(parte 1 de 5)").
@@ -367,6 +367,18 @@ pub fn sem_resposta(servico: &str, erro: &str) -> String {
         "o servidor {} não respondeu. Ele pode estar fora do ar, ou fora do alcance da sua rede (com VPN, ponha o servidor nas exceções dela); senão, tente de novo mais tarde ({erro})",
         servidor(servico)
     )
+}
+
+/// A porta de entrada do Source Cooperative.
+pub const SOURCE_COOP: &str = "https://data.source.coop/";
+
+/// O bucket por trás dela, com os mesmos arquivos (mesmo tamanho e mesmo ETag, conferidos em
+/// 30/12/2026), aberto e com CORS. Só ajuda quando a porta de entrada falha, e não o bucket.
+pub const SOURCE_COOP_S3: &str = "https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/";
+
+/// O outro endereço do mesmo arquivo, para quando o servidor de `url` não atende.
+pub fn outro_endereco(url: &str) -> Option<String> {
+    url.strip_prefix(SOURCE_COOP).map(|arquivo| format!("{SOURCE_COOP_S3}{arquivo}"))
 }
 
 /// Se o erro é o de um pedido que não teve resposta nenhuma.
@@ -684,6 +696,19 @@ mod tests {
     }
 
     #[test]
+    fn os_arquivos_do_source_cooperative_tem_outro_endereco() {
+        let urls = [car::URL.to_string(), agro::Tipo::Silos.url(), mapbiomas::url_do_cog(2024), gba::url("w045_s20_w040_s25")];
+        for u in urls {
+            let outro = outro_endereco(&u).unwrap_or_else(|| panic!("{u} sem outro endereço"));
+            assert_eq!(outro.strip_prefix(SOURCE_COOP_S3), u.strip_prefix(SOURCE_COOP));
+        }
+        for b in glofas::blocos([-43.0, -21.0, -42.5, -20.5], 100) {
+            assert!(outro_endereco(&b.href).is_some(), "{}", b.href);
+        }
+        assert_eq!(outro_endereco(gba::LISTAGEM), None);
+    }
+
+    #[test]
     fn a_reserva_do_sgb_conta_por_estatistica() {
         let r = reservas("sgb-fosseis").next().unwrap();
         let u = pedido_de_contagem(&r.tema, r.tema.camada, [-43.0, -21.0, -42.0, -20.0]);
@@ -705,6 +730,7 @@ mod tests {
             "service.add: https://x/a: the service answered with an error: Token Required (the service is secured...)",
             "service.add: https://x/FeatureServer: no layer '9' (service.layers lists them)",
             "https://x/a: HTTP 503",
+            "https://x/a: http status: 429",
             "https://x/a: HTTP 500",
             "ANA (0): o serviço recusou a contagem: a resposta não traz a contagem",
             "ANA (0): o serviço recusou a contagem: Invalid URL",

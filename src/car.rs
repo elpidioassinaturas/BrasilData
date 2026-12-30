@@ -15,6 +15,11 @@ pub const TEMA: &str = "car-imoveis";
 /// O arquivo.
 pub const URL: &str = "https://data.source.coop/tristangruppwri/cadastral/brazil-car-area-imovel/brazil_car_area_imovel.parquet";
 
+/// Se a fonte `s` de uma camada é a cópia nacional, num dos endereços dela.
+pub fn fonte_da_copia(s: &str) -> bool {
+    s.starts_with(URL) || crate::outro_endereco(URL).is_some_and(|o| s.starts_with(&o))
+}
+
 /// O nome da camada.
 pub const CAMADA: &str = "BrasilData: Imóveis rurais (CAR, cópia de 16/07/2026)";
 
