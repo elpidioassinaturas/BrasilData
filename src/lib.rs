@@ -100,6 +100,7 @@ pub mod power;
 pub mod radar;
 pub mod radar_pc;
 pub mod recorte;
+pub mod recorte_parquet;
 pub mod risco_fogo;
 pub mod rodovias;
 pub mod saude;

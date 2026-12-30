@@ -17,7 +17,7 @@ pub fn guardado(nome: &str) -> String {
 }
 
 /// As camadas vetoriais do BrasilData cujo estilo é do usuário, de `camadas` (o `host.layers`): não
-/// as `passageiras`, as sem recorte, as tabelas, os rasters nem as cópias "nome (2)".
+/// as `passageiras`, as sem recorte, os pedaços à espera dos outros ("(parte 1 de 3)"), as tabelas, os rasters nem as cópias "nome (2)".
 pub fn com_estilo(camadas: &Value, passageiras: &[&str]) -> Vec<String> {
     camadas
         .as_array()
@@ -25,7 +25,7 @@ pub fn com_estilo(camadas: &Value, passageiras: &[&str]) -> Vec<String> {
         .flatten()
         .filter(|l| l["raster"] != true && !l["geometry"].is_null())
         .filter_map(|l| l["name"].as_str())
-        .filter(|n| n.starts_with(PREFIXO) && !n.ends_with("(sem recorte)") && !passageiras.contains(n) && !repetida(n))
+        .filter(|n| n.starts_with(PREFIXO) && !n.ends_with("(sem recorte)") && !passageiras.contains(n) && !repetida(n) && !pedaco(n))
         .map(str::to_string)
         .collect()
 }
@@ -34,6 +34,12 @@ pub fn com_estilo(camadas: &Value, passageiras: &[&str]) -> Vec<String> {
 /// a renomeia no fim, e o estilo dela não é do usuário.
 fn repetida(nome: &str) -> bool {
     nome.strip_suffix(')').and_then(|n| n.rsplit_once(" (")).is_some_and(|(_, d)| !d.is_empty() && d.chars().all(|c| c.is_ascii_digit()))
+}
+
+/// Se `nome` é um pedaço de uma camada, que sai do mapa quando todos chegam e se juntam. As "(parte 1)"
+/// dos arquivos lidos no lugar ficam no mapa, e o estilo delas é do usuário.
+fn pedaco(nome: &str) -> bool {
+    nome.rsplit_once(" (parte ").is_some_and(|(_, r)| r.contains(" de "))
 }
 
 /// Se a resposta `r` espera um download: o RustGIS roda o comando de novo quando ele chega, e a
@@ -64,6 +70,7 @@ mod testes {
         // Os números do nome do tema não são a cópia do RustGIS.
         assert!(!repetida("BrasilData: Drenagem (BC250 2025)") && !repetida("BrasilData: x ()"));
         assert!(repetida("BrasilData: x (12)"));
+        assert!(pedaco("BrasilData: x (parte 1 de 3)") && !pedaco("BrasilData: x (parte 1)") && !pedaco("BrasilData: x de y"));
     }
 
     #[test]

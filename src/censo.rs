@@ -22,12 +22,14 @@ pub fn url_municipios(c: [f64; 4]) -> String {
 /// Os municípios de uma resposta de [`url_municipios`]: `(código, nome, UF)`, sem repetição.
 pub fn municipios(resposta: &Value) -> Vec<(String, String, String)> {
     let mut out: Vec<(String, String, String)> = Vec::new();
+    // Num conjunto: procurar cada um na lista custava, num estado, parte da cota do comando.
+    let mut vistos = std::collections::BTreeSet::new();
     for f in resposta["features"].as_array().into_iter().flatten() {
         let p = &f["properties"];
         let (Some(cd), Some(nm), Some(uf)) = (p["cd_mun"].as_str(), p["nm_mun"].as_str(), p["sigla_uf"].as_str()) else {
             continue;
         };
-        if !out.iter().any(|m| m.0 == cd) {
+        if vistos.insert(cd) {
             out.push((cd.to_string(), nm.to_string(), uf.to_string()));
         }
     }

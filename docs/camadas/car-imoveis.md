@@ -18,6 +18,6 @@ Os imóveis rurais declarados no Cadastro Ambiental Rural.
 | **Licença** | licença não declarada no serviço |
 | **Citação** | Serviço Florestal Brasileiro, Cadastro Ambiental Rural (SICAR); dados autodeclarados, sem os cancelados. |
 | **App desktop** | sim |
-| **App web** | sim; no app desktop, que o servidor recusa (só aceita cifras TLS antigas), vem uma cópia nacional de 16/07/2026 do Source Cooperative, sem recorte pela área. |
+| **App web** | sim; no app desktop, que o servidor recusa (só aceita cifras TLS antigas), vem uma cópia nacional de 16/07/2026 do Source Cooperative, recortada pela área. |
 
 [Todas as camadas](README.md)

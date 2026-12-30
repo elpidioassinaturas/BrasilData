@@ -1045,7 +1045,7 @@ EM_MENUS = [
         {
             "id": "enderecos",
             "label": "Endereços (CNEFE 2022) e lugares (Overture)",
-            "help": "Um ponto por endereço do Censo 2022, do Cadastro Nacional de Endereços para Fins Estatísticos (CNEFE, IBGE), com a rua, o número e o CEP, pelo tema de endereços do Overture Maps. Duas cores: com número e sem número. O RustGIS lê no lugar os arquivos GeoParquet que cobrem a área e busca só o que a vista mostra: a camada não é recortada, é mascarada pelo contorno da área. Aparece só de 1:50.000 para perto, e os números, de 1:3.000. Precisa de um RustGIS que leia GeoParquet no lugar (0.7.0). Na opção Lugares: os pontos de interesse do tema de lugares do Overture Maps (dados da Meta, da Microsoft, da Foursquare e outros; CDLA Permissive 2.0), coloridos por grupo da categoria: alimentação, comércio, serviços, saúde, educação, governo, religião e cultura, esporte, hospedagem e transporte, natureza. Sem símbolo, os de confiança abaixo de 0,5. O nome e o endereço ainda não vêm (o RustGIS deixa de fora as colunas de estrutura). Aparecem de 1:100.000 para perto.",
+            "help": "Um ponto por endereço do Censo 2022, do Cadastro Nacional de Endereços para Fins Estatísticos (CNEFE, IBGE), com a rua, o número e o CEP, pelo tema de endereços do Overture Maps. Duas cores: com número e sem número. Com uma área, vêm só os endereços dela, recortados pelo contorno, num RustGIS que leia a janela de um GeoParquet (0.13); sem área, ou numa grande demais, a camada é lida no lugar, só o que a vista mostra, e não pode ser exportada. Aparece só de 1:50.000 para perto, e os números, de 1:3.000. Precisa de um RustGIS que leia GeoParquet no lugar (0.7.0). Na opção Lugares: os pontos de interesse do tema de lugares do Overture Maps (dados da Meta, da Microsoft, da Foursquare e outros; CDLA Permissive 2.0), coloridos por grupo da categoria: alimentação, comércio, serviços, saúde, educação, governo, religião e cultura, esporte, hospedagem e transporte, natureza. Sem símbolo, os de confiança abaixo de 0,5. Recortados pela área, trazem o nome no campo names.primary; o endereço não vem. Aparecem de 1:100.000 para perto.",
             "icon": "point_layer",
             "params": "{\"tipo\"?: \"enderecos\" (padrão) | \"lugares\"}",
             "form": [
@@ -1059,7 +1059,7 @@ EM_MENUS = [
         {
             "id": "osm-vias",
             "label": "Ruas e estradas (OpenStreetMap)",
-            "help": "As ruas e estradas do OpenStreetMap (© colaboradores do OSM, licença ODbL), do tema de transportes do Overture Maps, pela classe da via: vias expressas, principais, secundárias, terciárias e vicinais, ruas, estradas de terra e trilhas. O RustGIS lê no lugar os arquivos GeoParquet que cobrem a área e busca só o que a vista mostra: a camada não é recortada, é mascarada pelo contorno da área. Aparece só de 1:150.000 para perto (de longe, as Rodovias e estradas do IBGE). Precisa de um RustGIS que leia GeoParquet no lugar (0.7.0).",
+            "help": "As ruas e estradas do OpenStreetMap (© colaboradores do OSM, licença ODbL), do tema de transportes do Overture Maps, pela classe da via: vias expressas, principais, secundárias, terciárias e vicinais, ruas, estradas de terra e trilhas. Com uma área, vêm só as vias dela, recortadas pelo contorno, num RustGIS que leia a janela de um GeoParquet (0.13); sem área, ou numa grande demais, a camada é lida no lugar, só o que a vista mostra, e não pode ser exportada. Aparece só de 1:150.000 para perto (de longe, as Rodovias e estradas do IBGE). Precisa de um RustGIS que leia GeoParquet no lugar (0.7.0).",
             "icon": "line_layer",
             "params": "{}",
         },
@@ -2633,7 +2633,7 @@ def ler_fichas(linhas: list[dict], reservas: list[dict], ids: list[str]) -> dict
         if ex and ex not in AREAS_EXEMPLO and not (ex.startswith("mun:") and ex[4:] in mun):
             sys.exit(f"{onde}: exemplo é vicosa, zona-da-mata, minas-gerais, brasil, mun:<código do IBGE> ou vazio, não '{ex}'")
         if l:
-            web = {"sim": "sim", "nao": "não: só no app desktop (o servidor não aceita pedidos do navegador)", "so-web": "sim; no app desktop, que o servidor recusa (só aceita cifras TLS antigas), vem uma cópia nacional de 16/07/2026 do Source Cooperative, sem recorte pela área", "copia": "sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva"}[l["web"]]
+            web = {"sim": "sim", "nao": "não: só no app desktop (o servidor não aceita pedidos do navegador)", "so-web": "sim; no app desktop, que o servidor recusa (só aceita cifras TLS antigas), vem uma cópia nacional de 16/07/2026 do Source Cooperative, recortada pela área", "copia": "sim, de uma cópia da ANA em www.snirh.gov.br, que aceita pedidos do navegador (o portal1 do SNIRH, o do app desktop, não aceita); o que muda está na fonte reserva"}[l["web"]]
             fi = dict(fi, orgao=l["fonte"].split(",")[0].strip(), citacao=l["fonte"], licenca=l["licenca"], web=web)
         fi["reserva"] = texto_das_reservas(l, reservas) if l else ""
         por_id[fi["id"]] = fi
@@ -2791,7 +2791,7 @@ def manifesto(linhas: list[dict], fichas: dict[str, dict]) -> str:
         so_desktop = {
             "sim": "",
             "nao": " Só no app desktop: o servidor não aceita pedidos do app web.",
-            "so-web": " No app desktop, que o servidor recusa (só aceita cifras TLS antigas), vem uma cópia nacional de 16/07/2026 do Source Cooperative, lida só na vista e sem recorte pela área.",
+            "so-web": " No app desktop, que o servidor recusa (só aceita cifras TLS antigas), vem uma cópia nacional de 16/07/2026 do Source Cooperative, recortada pela área (sem área, ou numa grande demais, lida só na vista).",
             "copia": " No app web, vem de uma cópia da ANA em www.snirh.gov.br: o servidor do app desktop não aceita pedidos do app web.",
         }[l["web"]]
         comandos.append(

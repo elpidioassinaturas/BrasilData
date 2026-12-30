@@ -4,8 +4,8 @@
 //! RustGIS desktop recusa ("HandshakeFailure"; conferido em 29/11/2026: nem TLS 1.3 nem ECDHE).
 //! No desktop, o tema `car-imoveis` cai então nesta cópia: o perímetro de 8.453.552 imóveis, base
 //! de 16/07/2026, num GeoParquet com a coluna `bbox` e 212 blocos, que o RustGIS lê no lugar, por
-//! faixas, uma vista de cada vez. O RustGIS ainda não lê de um GeoParquet só um retângulo para uma
-//! camada comum, então a camada não sai recortada pela área: ela desenha o que está na vista.
+//! faixas. Com uma área, vêm só os imóveis dela, recortados ([`crate::recorte_parquet`]); sem área,
+//! ou com uma grande demais, a camada é lida no lugar e desenha o que está na vista.
 
 use serde_json::{Value, json};
 
@@ -32,6 +32,13 @@ pub const LICENCA: &str = "licença não declarada pelo SICAR nem pela cópia";
 
 /// O aviso de quando o desktop cai na cópia.
 pub const AVISO: &str = "Imóveis rurais (CAR): o servidor do SICAR só aceita cifras TLS antigas, que o RustGIS desktop recusa; a camada vem da cópia nacional do Source Cooperative (base de 16/07/2026, sem os cancelados). Ela é lida aos pedaços, só o que está na vista, e não sai recortada pela área. Para o CAR de hoje, recortado, use o app web";
+
+/// O aviso da cópia recortada pela área, com as `n` feições que ficaram.
+pub fn aviso_recortado(n: u64) -> String {
+    format!(
+        "Imóveis rurais (CAR): {n} na área, recortados pelo contorno dela. O servidor do SICAR só aceita cifras TLS antigas, que o RustGIS desktop recusa; a camada vem da cópia nacional do Source Cooperative (base de 16/07/2026, sem os cancelados). Para o CAR de hoje, use o app web"
+    )
+}
 
 /// Se `nome` é a camada da cópia.
 pub fn eh_a_copia(nome: &str) -> bool {
@@ -77,6 +84,7 @@ mod tests {
         assert_eq!(u["field"], "ind_tipo");
         assert_eq!(u["classes"].as_array().unwrap().len(), 3);
         assert_eq!(u["class_labels"]["AST"], "Assentamento");
+        assert!(aviso_recortado(1851).contains("1851 na área"));
         assert!(eh_a_copia(CAMADA) && CAMADA.starts_with("BrasilData: "));
     }
 }
