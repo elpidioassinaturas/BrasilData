@@ -2961,13 +2961,11 @@ fn tema_proprio_de(t: &Tema) -> Result<Value, String> {
         Ok(Err(p)) => return Ok(p),
         Err(e) => return Err(crate::sem_resposta(t.servico, &e)),
     };
-    let mut pedidos = Vec::new();
-    let mut total = 0;
+    let mut contadas = Vec::new();
     for (k, r) in camadas.iter().zip(&respostas) {
-        let n = crate::contagem(r.get("json"), r["text"].as_str()).map_err(|e| format!("{} ({k}): {e}", t.fonte))?;
-        total += n;
-        pedidos.extend(crate::paginas(n, t.pagina).into_iter().map(|p| crate::pedido(t, k, c, p)));
+        contadas.push(crate::contagem(r.get("json"), r["text"].as_str()).map_err(|e| format!("{} ({k}): {e}", t.fonte))?);
     }
+    let total: u64 = contadas.iter().sum();
     let onde = if area { "na área" } else { "na vista" };
     if total == 0 {
         remover(&[&nome, &bruto])?;
@@ -2980,6 +2978,17 @@ fn tema_proprio_de(t: &Tema) -> Result<Value, String> {
     };
     if total > teto {
         return Err(format!("{nome}: {total} feições {onde}; o plugin traz até {teto}: escolha uma área menor"));
+    }
+    let mut pedidos = Vec::new();
+    for (k, &n) in camadas.iter().zip(&contadas) {
+        let mut paginas = crate::paginas(n, t.pagina);
+        if t.tipo == "arcgis" && t.pagina > 0 && n > 0 {
+            match paginas_a_mais(t, k, c, paginas.len() as u64)? {
+                Ok(inicios) => paginas.extend(inicios.into_iter().map(|i| Some((i, u64::from(t.pagina))))),
+                Err(p) => return Ok(p),
+            }
+        }
+        pedidos.extend(paginas.into_iter().map(|p| crate::pedido(t, k, c, p)));
     }
     let n = pedidos.len();
     let nomes_das_partes: Vec<String> =
@@ -3041,6 +3050,27 @@ fn tema_proprio_de(t: &Tema) -> Result<Value, String> {
         r["areaMinima"] = json!(m);
     }
     Ok(r)
+}
+
+/// Os inícios das páginas de `camada` (de `t`, um ArcGIS) depois das `previstas` pela contagem,
+/// ou o pedido pendente (app web). Quase sempre nenhuma; nas ottobacias, as que faltavam no mapa
+/// (veja [`crate::pedido_de_sobra`]).
+fn paginas_a_mais(t: &Tema, camada: &str, c: [f64; 4], previstas: u64) -> Result<Result<Vec<u64>, Value>, String> {
+    let mut pendente = None;
+    let inicios = crate::inicios_a_mais(previstas, u64::from(t.pagina), |inicios| {
+        let urls: Vec<String> = inicios.iter().map(|&i| crate::pedido_de_sobra(t, camada, c, i)).collect();
+        match buscar(&urls).map_err(|e| crate::sem_resposta(t.servico, &e))? {
+            Ok(r) => r.iter().map(|r| crate::sobra(r.get("json"))).collect(),
+            Err(p) => {
+                pendente = Some(p);
+                Err(String::new())
+            }
+        }
+    });
+    match pendente {
+        Some(p) => Ok(Err(p)),
+        None => inicios.map(Ok).map_err(|e| format!("{}: {e}", t.fonte)),
+    }
 }
 
 /// A menor área a montante (`campo`, km²) cujos trechos de `t` em `c` cabem em [`zoom::ORCAMENTO`],

@@ -541,6 +541,53 @@ pub fn paginas(n: u64, tamanho: u32) -> Vec<Option<(u64, u64)>> {
     (0..n.div_ceil(t)).map(|i| Some((i * t, t))).collect()
 }
 
+/// O pedido que diz se ainda há feições de `camada` (de `t`, um ArcGIS que pagina) a partir de
+/// `inicio`: uma feição só, sem o contorno. A contagem não basta para saber a última página: em
+/// camadas como a das ottobacias da ANA, o `resultOffset` conta também as feições perto do
+/// retângulo que o servidor descarta depois, e as páginas vêm com menos do que o pedido.
+pub fn pedido_de_sobra(t: &Tema, camada: &str, c: [f64; 4], inicio: u64) -> String {
+    let ordem = escapar(t.ordem);
+    format!(
+        "{}&outFields={ordem}&returnGeometry=false&resultOffset={inicio}&resultRecordCount=1&orderByFields={ordem}&f=json",
+        consulta(t, camada, c)
+    )
+}
+
+/// Se a resposta a [`pedido_de_sobra`] diz que há mais feições: a que veio, ou o
+/// `exceededTransferLimit`, quando o servidor descartou a primeira e ainda há outras.
+pub fn sobra(json: Option<&serde_json::Value>) -> Result<bool, String> {
+    let j = json.ok_or("a resposta à consulta das páginas não é JSON")?;
+    if let Some(e) = j.get("error") {
+        return Err(format!("o serviço recusou a consulta das páginas: {}", e["message"].as_str().unwrap_or("erro sem mensagem")));
+    }
+    let feicoes = j["features"].as_array().ok_or("a resposta à consulta das páginas não traz feições")?;
+    Ok(!feicoes.is_empty() || j["exceededTransferLimit"].as_bool() == Some(true))
+}
+
+/// O máximo de páginas além das previstas que [`inicios_a_mais`] procura: uma e mais 6 grupos de
+/// 8, dentro dos 64 pedidos que o RustGIS aceita por chamada.
+const MAX_PAGINAS_A_MAIS: usize = 49;
+
+/// Os inícios das páginas de `tamanho` depois das `previstas`, enquanto `ha` (se há feições a
+/// partir de cada início) disser que sim: pergunta por uma página e, se ela existe, por grupos de
+/// 8, o limite de pedidos pendentes do RustGIS.
+pub fn inicios_a_mais(previstas: u64, tamanho: u64, mut ha: impl FnMut(&[u64]) -> Result<Vec<bool>, String>) -> Result<Vec<u64>, String> {
+    let mut mais = Vec::new();
+    let mut grupo = 1;
+    while mais.len() < MAX_PAGINAS_A_MAIS {
+        let primeira = previstas + mais.len() as u64;
+        let inicios: Vec<u64> = (primeira..primeira + grupo).map(|i| i * tamanho).collect();
+        for (&inicio, ha) in inicios.iter().zip(ha(&inicios)?) {
+            if !ha {
+                return Ok(mais);
+            }
+            mais.push(inicio);
+        }
+        grupo = 8;
+    }
+    Err("o serviço tem páginas demais além da contagem: escolha uma área menor".into())
+}
+
 /// Quantos downloads os apps do RustGIS esperam de uma vez (`MAX_URL_REQUESTS`, 0.5.0): passando
 /// disso, o `layer.addUrl` recusa o pedido.
 pub const FILA_DO_APP: usize = 16;
@@ -891,6 +938,55 @@ mod tests {
         assert_eq!(paginas(25, 0), vec![None]);
         assert_eq!(paginas(25, 10), vec![Some((0, 10)), Some((10, 10)), Some((20, 10))]);
         assert_eq!(escapar("a b'Ç"), "a%20b%27%C3%87");
+    }
+
+    #[test]
+    fn a_sobra_diz_se_ha_paginas_alem_da_contagem() {
+        use serde_json::json;
+        let t = TEMAS.iter().find(|t| t.id == "ana-ottobacias").unwrap();
+        let u = pedido_de_sobra(t, t.camada, [-46.0, -21.5, -43.5, -19.0], 1000);
+        assert!(
+            u.contains("/FeatureServer/0/query?where=1%3D1&geometry=-46.000000,")
+                && u.ends_with(
+                    "&outFields=OBJECTID&returnGeometry=false&resultOffset=1000&resultRecordCount=1&orderByFields=OBJECTID&f=json"
+                ),
+            "{u}"
+        );
+        // As respostas do serviço da ANA para esse retângulo: 927 bacias, 882 na primeira página.
+        assert_eq!(sobra(Some(&json!({"features": [{"attributes": {"OBJECTID": 1}}], "exceededTransferLimit": true}))), Ok(true));
+        assert_eq!(sobra(Some(&json!({"features": []}))), Ok(false));
+        assert_eq!(sobra(Some(&json!({"features": [], "exceededTransferLimit": false}))), Ok(false));
+        // A primeira candidata foi descartada, mas há outras depois dela.
+        assert_eq!(sobra(Some(&json!({"features": [], "exceededTransferLimit": true}))), Ok(true));
+        assert!(sobra(Some(&json!({"error": {"message": "Invalid query"}}))).unwrap_err().contains("Invalid query"));
+        assert!(sobra(None).is_err());
+        // Todo tema ArcGIS que pagina tem a ordem que a consulta usa.
+        assert!(TEMAS.iter().filter(|t| t.tipo == "arcgis" && t.pagina > 0).all(|t| !t.ordem.is_empty()));
+    }
+
+    #[test]
+    fn as_paginas_a_mais_vao_ate_o_fim_e_tem_um_teto() {
+        // Um serviço com feições até `fim`, e os grupos de inícios pedidos a ele.
+        let rodar = |previstas, fim: u64| {
+            let mut grupos = Vec::new();
+            let r = inicios_a_mais(previstas, 1000, |i| {
+                grupos.push(i.to_vec());
+                Ok(i.iter().map(|&i| i < fim).collect())
+            });
+            (r, grupos)
+        };
+        assert_eq!(rodar(1, 1000), (Ok(vec![]), vec![vec![1000]]));
+        let (r, grupos) = rodar(1, 1045);
+        assert_eq!(r, Ok(vec![1000]));
+        assert_eq!(grupos, vec![vec![1000], (2..10).map(|i| i * 1000).collect()]);
+        let (r, grupos) = rodar(3, 13_500);
+        assert_eq!(r, Ok((3..14).map(|i| i * 1000).collect()));
+        assert_eq!(grupos.iter().map(Vec::len).collect::<Vec<_>>(), [1, 8, 8]);
+        // Um servidor que ignora o início responderia sempre que há mais.
+        let (r, grupos) = rodar(1, u64::MAX);
+        assert!(r.unwrap_err().contains("área menor"));
+        assert_eq!(grupos.concat().len(), MAX_PAGINAS_A_MAIS);
+        assert_eq!(inicios_a_mais(1, 1000, |_| Err("fora do ar".into())), Err("fora do ar".into()));
     }
 
     #[test]
