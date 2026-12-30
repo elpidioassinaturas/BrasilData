@@ -62,9 +62,33 @@ pub const MAX_FEICOES: u64 = 2_000_000;
 /// O motivo de uma área que passa dos limites de leitura do RustGIS.
 pub const GRANDE: &str = "a área é grande demais para o RustGIS ler só ela; com uma menor, a camada vem recortada e pode ser exportada";
 
-/// Por que a camada não veio recortada, para o aviso.
+/// Se `erro` é o de uma área que passa dos limites de leitura do RustGIS.
+pub fn grande(erro: &str) -> bool {
+    erro.contains("use a smaller box")
+}
+
+/// O que lembra que `area` é [`GRANDE`] demais para ler só ela dos `arquivos`. Com `pronta`, a camada
+/// já foi lida no lugar; sem, o comando ainda espera os downloads.
+pub fn marca_de_grande(area: [f64; 4], arquivos: &[String], pronta: bool) -> Value {
+    json!({"area": area.map(|v| (v * 1e5).round() as i64), "files": arquivos, "done": pronta})
+}
+
+/// Se a marca `guardada` vale para `area` e `arquivos`. O limite do RustGIS muda com a memória livre
+/// e com a versão dele: depois de pronta, ela só vale com a camada lida no lugar ainda no mapa
+/// (`no_mapa`), e quem a remove faz o plugin tentar de novo.
+pub fn vale_a_marca(guardada: &Value, area: [f64; 4], arquivos: &[String], no_mapa: bool) -> bool {
+    *guardada == marca_de_grande(area, arquivos, false) || (no_mapa && *guardada == marca_de_grande(area, arquivos, true))
+}
+
+/// Por que a camada não veio recortada, para o aviso, sem o endereço do arquivo.
 pub fn motivo(erro: &str) -> String {
-    if erro.contains("use a smaller box") { GRANDE.into() } else { format!("a leitura só da área falhou: {erro}") }
+    if grande(erro) {
+        return GRANDE.into();
+    }
+    match erro.rsplit_once(".parquet: ").map_or(erro, |(_, e)| e) {
+        "cancelled" => "a leitura só da área foi interrompida; clique de novo para tentar outra vez".into(),
+        e => format!("a leitura só da área falhou: {e}"),
+    }
 }
 
 #[cfg(test)]
@@ -99,6 +123,27 @@ mod testes {
         );
         assert!(eh_parte(&parte(nome, 1, 2, [-43.0, -20.0, -42.0, -19.0]), nome));
         assert!(!eh_parte(&format!("{nome} (parte 1)"), nome) && !eh_parte(nome, nome));
+    }
+
+    #[test]
+    fn o_motivo_nao_leva_o_endereco_do_arquivo() {
+        let e = |fim: &str| format!("https://x.com/release/part-00010.zstd.parquet: {fim}");
+        assert_eq!(motivo(&e("network-timeout")), "a leitura só da área falhou: network-timeout");
+        assert!(motivo(&e("cancelled")).contains("foi interrompida") && !grande(&e("cancelled")));
+        assert!(grande(&e("GeoParquet: the requested area exceeds the read budget; use a smaller box")));
+    }
+
+    #[test]
+    fn a_lembranca_de_area_grande_sai_com_a_camada() {
+        let (mg, vicosa) = ([-51.0, -22.9, -40.0, -14.3], [-43.0, -20.8, -42.7, -20.6]);
+        let (a, b) = (["a.parquet".to_string()], ["b.parquet".to_string()]);
+        // No meio do comando, vale sem camada no mapa; depois, só com ela.
+        assert!(vale_a_marca(&marca_de_grande(mg, &a, false), mg, &a, false));
+        assert!(vale_a_marca(&marca_de_grande(mg, &a, true), mg, &a, true));
+        assert!(!vale_a_marca(&marca_de_grande(mg, &a, true), mg, &a, false));
+        // Outra área, ou os arquivos de outra versão.
+        assert!(!vale_a_marca(&marca_de_grande(mg, &a, false), vicosa, &a, true));
+        assert!(!vale_a_marca(&marca_de_grande(mg, &a, false), mg, &b, true));
     }
 
     #[test]

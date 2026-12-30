@@ -36,6 +36,24 @@ pub fn municipios(resposta: &Value) -> Vec<(String, String, String)> {
     out
 }
 
+/// As siglas das UFs de uma resposta de [`url_municipios`], em ordem, procuradas no texto dela: em
+/// Minas Gerais são 390 KB, e lê-los como JSON a cada rodada do comando passava da cota de
+/// instruções na janela do RustGIS. `None` se a resposta não é uma coleção de feições.
+pub fn ufs_no_texto(resposta: &[u8]) -> Option<Vec<String>> {
+    let texto = String::from_utf8_lossy(resposta);
+    // O `"json":` sem barras é o do RustGIS, que não vem quando o documento chega cortado.
+    if !texto.contains("FeatureCollection") || !texto.contains("\"json\":") {
+        return None;
+    }
+    // Depois do nome do campo vêm só aspas (com barra, no texto dentro da resposta) e dois-pontos.
+    let sigla = |r: &str| {
+        let r = r.trim_start_matches(['\\', '"', ':', ' ']);
+        r.get(..2).filter(|s| s.bytes().all(|b| b.is_ascii_uppercase())).map(str::to_string)
+    };
+    let ufs: std::collections::BTreeSet<String> = texto.split("sigla_uf").skip(1).filter_map(sigla).collect();
+    Some(ufs.into_iter().collect())
+}
+
 /// Os contornos dos municípios que cruzam `c`, da Malha Municipal 2025 do IBGE (o WFS da camada
 /// Municípios, o mesmo do limite oficial da área), para o RustGIS baixar: 671 KB no retângulo de
 /// Viçosa. A API de malhas generaliza mesmo na qualidade máxima (em Viçosa, 455 vértices contra
@@ -700,6 +718,24 @@ pub const CAMPOS_DOS_SETORES: &str = "Campos (código do IBGE): pessoas (V0001),
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn as_ufs_saem_do_texto_como_da_lista_de_municipios() {
+        let f = |cd: &str, uf: &str| json!({"type": "Feature", "properties": {"cd_mun": cd, "nm_mun": "São X", "sigla_uf": uf}});
+        let doc = json!({"type": "FeatureCollection", "features": [f("3171303", "MG"), f("3304557", "RJ"), f("3170701", "MG")]});
+        // Como o RustGIS responde: o texto do documento, com as aspas escapadas, e o JSON dele.
+        let r = json!({"ok": {"text": doc.to_string(), "json": doc}}).to_string();
+        assert_eq!(ufs_no_texto(r.as_bytes()).unwrap(), ["MG", "RJ"]);
+        assert_eq!(municipios(&doc).len(), 3);
+        let nada = json!({"type": "FeatureCollection", "features": []});
+        let mar = json!({"ok": {"text": nada.to_string(), "json": nada}}).to_string();
+        assert_eq!(ufs_no_texto(mar.as_bytes()), Some(vec![]));
+        // Cortado no meio, o documento vem sem o `json`: com as UFs dele, faltariam as outras.
+        let inicio = r#"{"type":"FeatureCollection","features":[{"properties":{"sigla_uf":"MG"}},{"prop"#;
+        let cortado = json!({"ok": {"text": inicio}}).to_string();
+        assert_eq!(ufs_no_texto(cortado.as_bytes()), None);
+        assert_eq!(ufs_no_texto(b"{\"ok\": {\"text\": \"<html>manutencao</html>\"}}"), None);
+    }
 
     #[test]
     fn os_pedidos_ao_sidra_juntam_as_variaveis_de_cada_tabela() {
