@@ -159,6 +159,40 @@ fn avisar(texto: &str) {
     host::notify(texto.strip_prefix(PREFIXO).unwrap_or(texto));
 }
 
+/// O `layer.addUrl` de um arquivo que tem outro endereço ([`crate::outro_endereco`]): vai a ele quando
+/// o servidor não atende.
+///
+/// Clicado, o comando roda de novo quando um download falha, e o RustGIS responde o erro de antes ao
+/// mesmo pedido: a volta passa pelo primeiro endereço e segue no outro. O aviso sai já com o pedido
+/// do outro, porque a volta seguinte acha a camada no mapa e não passa mais por aqui; com vários arquivos, sai de
+/// novo a cada volta em que ainda falta algum.
+fn abrir_arquivo(pedido: Value) -> Result<Value, String> {
+    let erro = match host::run("layer.addUrl", pedido.clone()) {
+        Err(e) if crate::servidor_nao_atende(&e) => e,
+        r => return r,
+    };
+    let url = pedido["url"].as_str().unwrap_or("");
+    let Some(outro) = crate::outro_endereco(url) else { return Err(erro) };
+    let (de, para) = (crate::servidor(url), crate::servidor(&outro));
+    host::log(&format!("{de}: {erro}; tentando o mesmo arquivo em {para}"));
+    let mut p = pedido.clone();
+    p["url"] = json!(outro);
+    let r = host::run("layer.addUrl", p).map_err(|e| {
+        // Um erro do pedido, e não do servidor, é o que diz o que fazer.
+        if crate::servidor_nao_atende(&e) {
+            format!("{erro}. O outro endereço do arquivo, em {para}, também não atendeu: {e}")
+        } else {
+            e
+        }
+    })?;
+    let texto = format!("{de} não atendeu, e o mesmo arquivo vem de outro endereço do Source Cooperative, em {para}");
+    // Vários arquivos na mesma volta dão um aviso só.
+    if !AVISOS.with(|a| a.borrow().contains(&texto)) {
+        avisar(&texto);
+    }
+    Ok(r)
+}
+
 /// As camadas do BrasilData no mapa cujo estilo é do usuário ([`estilo::com_estilo`]), com o id
 /// de cada uma no mapa.
 fn camadas_com_estilo() -> Vec<(String, Value)> {
@@ -1812,7 +1846,7 @@ fn parquet_na_area(p: &NaArea, c: [f64; 4]) -> Result<Result<DoParquet, Value>, 
         if !p.colunas.is_empty() && recorte_parquet::le_as_colunas(&ajuda) {
             pedido["columns"] = p.colunas.iter().map(|(campo, _)| *campo).collect();
         }
-        match host::run("layer.addUrl", pedido) {
+        match abrir_arquivo(pedido) {
             Ok(r) if estilo::esperando(&r) => baixando += 1,
             Ok(_) => {}
             // As que faltam são pedidas quando as da fila chegarem.
@@ -1966,7 +2000,7 @@ fn car_no_lugar(motivo: &str) -> Result<Value, String> {
     // Já no mapa (o app desktop a abriu depois do primeiro clique): o filtro e as cores.
     let mut aberta = None;
     for n in nomes()?.into_iter().filter(|n| n.starts_with(car::CAMADA)) {
-        aberta = aberta.or(camada_no_projeto(&n)?.filter(|l| l["source"].as_str().is_some_and(|s| s.starts_with(car::URL))));
+        aberta = aberta.or(camada_no_projeto(&n)?.filter(|l| l["source"].as_str().is_some_and(car::fonte_da_copia)));
     }
     if let Some(l) = aberta {
         // Ao lado da recortada de outra área, ela chega com "(2)" no nome.
@@ -1977,7 +2011,7 @@ fn car_no_lugar(motivo: &str) -> Result<Value, String> {
         avisar(&aviso);
         return Ok(json!({"layer": car::CAMADA, "already": true, "report": aviso}));
     }
-    let r = host::run("layer.addUrl", json!({"url": car::URL, "name": car::CAMADA, "zoom": false}))?;
+    let r = abrir_arquivo(json!({"url": car::URL, "name": car::CAMADA, "zoom": false}))?;
     if r.get("request").is_some() || r.get("downloading").is_some() {
         // O app desktop abre o arquivo fora do plugin: o filtro e o estilo vêm no próximo clique.
         avisar(&format!("{}. Quando a camada aparecer, clique de novo para tirar os cancelados e pôr as cores", aviso));
@@ -10505,7 +10539,7 @@ fn agroindustria(req: &Request) -> Result<Value, String> {
     let bruto = format!("{nome} (sem recorte)");
     if !nomes()?.contains(&bruto) {
         remover(&[&nome])?;
-        let r = host::run("layer.addUrl", json!({"url": t.url(), "name": bruto, "zoom": false})).map_err(|e| {
+        let r = abrir_arquivo(json!({"url": t.url(), "name": bruto, "zoom": false})).map_err(|e| {
             if falha_passageira(&e) || e.contains("timeout") {
                 format!("o Source Cooperative (data.source.coop) não respondeu agora: tente de novo daqui a pouco ({e})")
             } else {
@@ -10825,7 +10859,7 @@ fn ler_em_blocos(l: &LeituraEmBlocos, c: [f64; 4], g: &Grade) -> Result<Result<(
         if k > 0 {
             p["cellSize"] = json!(cog_global::celula_pedida(a.graus_do_nivel(k)));
         }
-        let r = host::run("layer.addUrl", p).map_err(|e| match l.token.as_deref() {
+        let r = abrir_arquivo(p).map_err(|e| match l.token.as_deref() {
             Some(t) => sem_resposta(e.replace(&format!("?{t}"), "")),
             None => sem_resposta(e),
         })?;
@@ -12183,7 +12217,7 @@ fn gba_na_area() -> Result<Value, String> {
     for b in &blocos {
         let nome = gba::camada(b, varios);
         if !ha.contains(&nome) {
-            let r = host::run("layer.addUrl", json!({"url": gba::url(b), "name": nome})).map_err(|e| {
+            let r = abrir_arquivo(json!({"url": gba::url(b), "name": nome})).map_err(|e| {
                 if falha_passageira(&e) || e.contains("timeout") {
                     format!("o Source Cooperative não respondeu agora: tente de novo daqui a pouco ({e})")
                 } else {
@@ -14581,7 +14615,7 @@ fn cobertura_recortada(ano: i64) -> Result<Recorte, String> {
         if let Some(m) = mapbiomas::celula_da_janela(c) {
             p["cellSize"] = json!(m);
         }
-        let r = host::run("layer.addUrl", p)?;
+        let r = abrir_arquivo(p)?;
         if r.get("pending").and_then(Value::as_bool) == Some(true) {
             avisar(&format!("Uso e cobertura {ano} (MapBiomas): lendo a janela da área no COG da coleção; o raster vem quando ela chegar"));
             return Ok(Recorte::Feito(r));
