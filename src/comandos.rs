@@ -1793,6 +1793,13 @@ fn parquet_na_area(p: &NaArea, c: [f64; 4]) -> Result<Result<DoParquet, Value>, 
     if !recorte_parquet::le_a_janela(&ajuda) {
         return Ok(Ok(DoParquet::NoLugar(None)));
     }
+    // Lembrado nos ajustes, que ficam quando o comando roda de novo: na volta, as outras partes já
+    // respondem "cancelled", e o motivo se perdia.
+    if marca_da_grande(p.nome).is_some_and(|m| recorte_parquet::vale_a_marca(&m, c, p.arquivos, lida_no_lugar(p.nome))) {
+        tirar_as_partes(p.nome)?;
+        return Ok(Ok(DoParquet::NoLugar(Some(recorte_parquet::GRANDE.into()))));
+    }
+    let lembrar = || guardar_a_grande(p.nome, &recorte_parquet::marca_de_grande(c, p.arquivos, false));
     let n = p.arquivos.len();
     let partes: Vec<String> = (0..n).map(|i| recorte_parquet::parte(p.nome, i, n, c)).collect();
     let ha = nomes()?;
@@ -1815,6 +1822,9 @@ fn parquet_na_area(p: &NaArea, c: [f64; 4]) -> Result<Result<DoParquet, Value>, 
             }
             Err(e) => {
                 host::log(&format!("{}: {e}", p.nome));
+                if recorte_parquet::grande(&e) {
+                    lembrar();
+                }
                 tirar_as_partes(p.nome)?;
                 return Ok(Ok(DoParquet::NoLugar(Some(recorte_parquet::motivo(&e)))));
             }
@@ -1839,6 +1849,7 @@ fn parquet_na_area(p: &NaArea, c: [f64; 4]) -> Result<Result<DoParquet, Value>, 
         }
     }
     if lidas > recorte_parquet::MAX_FEICOES {
+        lembrar();
         tirar_as_partes(p.nome)?;
         return Ok(Ok(DoParquet::NoLugar(Some(recorte_parquet::GRANDE.into()))));
     }
@@ -1870,6 +1881,36 @@ fn parquet_na_area(p: &NaArea, c: [f64; 4]) -> Result<Result<DoParquet, Value>, 
         let _ = host::run("edit.fieldAlias", json!({"layer": p.nome, "field": campo, "alias": rotulo}));
     }
     Ok(Ok(DoParquet::Recortada(ficaram)))
+}
+
+/// O ajuste do plugin que guarda a [`recorte_parquet::marca_de_grande`] da camada `nome`.
+fn ajuste_da_grande(nome: &str) -> String {
+    format!("grande para {nome}")
+}
+
+fn marca_da_grande(nome: &str) -> Option<Value> {
+    host::call("host.settings", json!({})).ok()?.get(ajuste_da_grande(nome)).cloned()
+}
+
+fn guardar_a_grande(nome: &str, marca: &Value) {
+    let _ = host::call("host.setSettings", json!({"values": {ajuste_da_grande(nome): marca}}));
+}
+
+/// A camada `nome` ficou pronta, lida no lugar: a lembrança da área grande demais, se há uma, passa a
+/// valer só enquanto ela estiver no mapa.
+fn pronta_no_lugar(nome: &str) {
+    if let Some(mut m) = marca_da_grande(nome).filter(|m| m["done"] == false) {
+        m["done"] = json!(true);
+        guardar_a_grande(nome, &m);
+    }
+}
+
+/// Se há no mapa uma camada de `nome` lida no lugar, do endereço de um GeoParquet.
+fn lida_no_lugar(nome: &str) -> bool {
+    nomes().unwrap_or_default().iter().filter(|n| recorte_parquet::substituida(n, nome)).any(|n| {
+        let l = camada_no_projeto(n).ok().flatten();
+        l.is_some_and(|l| l["source"].as_str().is_some_and(|s| s.contains(".parquet")))
+    })
 }
 
 /// Tira do mapa as partes de `nome` à espera das outras, também as de uma área que mudou no meio.
@@ -1932,6 +1973,7 @@ fn car_no_lugar(motivo: &str) -> Result<Value, String> {
         substituir(&[car::CAMADA], car::CAMADA, &l["id"])?;
         let _ = host::run("layer.definitionQuery", json!({"layer": car::CAMADA, "where": car::FILTRO}));
         estilo_padrao(car::CAMADA, car::ESTILO, &car::estilo());
+        pronta_no_lugar(car::CAMADA);
         avisar(&aviso);
         return Ok(json!({"layer": car::CAMADA, "already": true, "report": aviso}));
     }
@@ -1944,6 +1986,7 @@ fn car_no_lugar(motivo: &str) -> Result<Value, String> {
     substituir(&[car::CAMADA], car::CAMADA, &r["layer"])?;
     let _ = host::run("layer.definitionQuery", json!({"layer": car::CAMADA, "where": car::FILTRO}));
     estilo_padrao(car::CAMADA, car::ESTILO, &car::estilo());
+    pronta_no_lugar(car::CAMADA);
     avisar(&aviso);
     Ok(json!({"layer": car::CAMADA, "source": "source.coop", "inPlace": true, "report": aviso}))
 }
@@ -3002,7 +3045,10 @@ fn do_overture(p: &NaArea, c: [f64; 4], na_area: bool, camadas: Vec<String>) -> 
             Ok(DoParquet::NoLugar(None)) => {}
         }
     }
-    Ok(camadas_do_overture(p.arquivos, camadas, p.nome)?.map(|camadas| Vindas { camadas, recorte: None, como }))
+    Ok(camadas_do_overture(p.arquivos, camadas, p.nome)?.map(|camadas| {
+        pronta_no_lugar(p.nome);
+        Vindas { camadas, recorte: None, como }
+    }))
 }
 
 /// A versão do Overture e os GeoParquet da coleção `tema` que cobrem `c` (até `maximo`): do catálogo,
@@ -3343,13 +3389,12 @@ fn juntar(partes: &[String], destino: &str) -> Result<u64, String> {
 /// As siglas das UFs que o retângulo `c` cruza, pelo WFS do IBGE (ou o pedido pendente, no app
 /// web).
 fn ufs_da_area(c: [f64; 4]) -> Result<Result<Vec<String>, Value>, String> {
-    let r = match buscar_varios(&[censo::url_municipios(c)])? {
+    let url = censo::url_municipios(c);
+    let r = match buscar_bytes(std::slice::from_ref(&url))? {
         Ok(r) => r,
         Err(p) => return Ok(Err(p)),
     };
-    let mut ufs: Vec<String> = censo::municipios(&r[0]).into_iter().map(|m| m.2).collect();
-    ufs.sort();
-    ufs.dedup();
+    let ufs = r.first().and_then(|r| censo::ufs_no_texto(r)).ok_or(format!("{url}: a resposta não é a lista de municípios do IBGE"))?;
     Ok(Ok(ufs))
 }
 
