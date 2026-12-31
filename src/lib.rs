@@ -324,11 +324,24 @@ pub struct NomeAntigo {
 }
 
 /// Os nomes antigos das camadas dos temas.
-const NOMES_ANTIGOS: &[NomeAntigo] = &[NomeAntigo {
-    id: "mapbiomas-mineracao",
-    camada: "BrasilData: Área minerada por ano (MapBiomas, 1985–2024)",
-    fonte: "MapBiomas, Monitor da Mineração, área minerada, 1985 a 2024 (campos: ano, substância, se está num processo do SIGMINE, se está em área restrita e área)",
-}];
+const NOMES_ANTIGOS: &[NomeAntigo] = &[
+    NomeAntigo {
+        id: "mapbiomas-mineracao",
+        camada: "BrasilData: Área minerada por ano (MapBiomas, 1985–2024)",
+        fonte: "MapBiomas, Monitor da Mineração, área minerada, 1985 a 2024 (campos: ano, substância, se está num processo do SIGMINE, se está em área restrita e área)",
+    },
+    // Até a 0.1.105, a cópia da Infra S.A., com as zonas de amortecimento.
+    NomeAntigo {
+        id: "ucs",
+        camada: "BrasilData: Unidades de conservação (CNUC)",
+        fonte: "MMA, Cadastro Nacional de Unidades de Conservação (CNUC), na cópia mais antiga publicada pela Infra S.A. (geo.infrasa.gov.br)",
+    },
+    NomeAntigo {
+        id: "ucs-federais",
+        camada: "BrasilData: Unidades de conservação federais (CNUC)",
+        fonte: "MMA, Cadastro Nacional de Unidades de Conservação (CNUC), as de esfera federal, na cópia mais antiga publicada pela Infra S.A. (geo.infrasa.gov.br)",
+    },
+];
 
 /// A citação da camada `nome` do tema `t`: a do dia em que foi baixada, se o nome é antigo.
 pub fn fonte_da_camada(t: &Tema, nome: &str) -> &'static str {
