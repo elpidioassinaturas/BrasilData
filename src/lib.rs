@@ -389,9 +389,37 @@ pub const SOURCE_COOP: &str = "https://data.source.coop/";
 /// 30/12/2026), aberto e com CORS. Só ajuda quando a porta de entrada falha, e não o bucket.
 pub const SOURCE_COOP_S3: &str = "https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/";
 
-/// O outro endereço do mesmo arquivo, para quando o servidor de `url` não atende.
+/// Os arquivos do Overture Maps na AWS, o endereço de sempre.
+pub const OVERTURE_AWS: &str = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/";
+
+/// Os mesmos arquivos na Azure, publicados pelo próprio Overture (nos 24 que cobrem o Brasil, o mesmo
+/// tamanho e os mesmos trechos do começo, do meio e do fim, conferidos em 31/12/2026). Sem CORS: não
+/// serve ao app web. O catálogo que diz os arquivos fica em outro servidor, sem reserva.
+pub const OVERTURE_AZURE: &str = "https://overturemapswestus2.blob.core.windows.net/release/";
+
+/// Um servidor com os mesmos arquivos de outro, nos mesmos caminhos.
+pub struct Espelho {
+    pub de: &'static str,
+    pub para: &'static str,
+    /// Se o `para` aceita pedidos do app web (CORS).
+    pub web: bool,
+    /// De quem é o endereço, para o aviso.
+    pub dono: &'static str,
+}
+
+pub const ESPELHOS: &[Espelho] = &[
+    Espelho { de: SOURCE_COOP, para: SOURCE_COOP_S3, web: true, dono: "do Source Cooperative" },
+    Espelho { de: OVERTURE_AWS, para: OVERTURE_AZURE, web: false, dono: "do Overture Maps" },
+];
+
+/// O outro endereço do mesmo arquivo, e o espelho que o tem, para quando o servidor de `url` não atende.
+pub fn espelho(url: &str) -> Option<(String, &'static Espelho)> {
+    ESPELHOS.iter().find_map(|e| Some((format!("{}{}", e.para, url.strip_prefix(e.de)?), e)))
+}
+
+/// O outro endereço do mesmo arquivo ([`espelho`]).
 pub fn outro_endereco(url: &str) -> Option<String> {
-    url.strip_prefix(SOURCE_COOP).map(|arquivo| format!("{SOURCE_COOP_S3}{arquivo}"))
+    espelho(url).map(|(outro, _)| outro)
 }
 
 /// Se o erro é o de um pedido que não teve resposta nenhuma.
@@ -719,6 +747,20 @@ mod tests {
             assert!(outro_endereco(&b.href).is_some(), "{}", b.href);
         }
         assert_eq!(outro_endereco(gba::LISTAGEM), None);
+    }
+
+    #[test]
+    fn os_arquivos_do_overture_tem_outro_endereco_so_no_desktop() {
+        let item = |href: &str| rodovias::arquivo_overture(&serde_json::json!({"assets": {"aws": {"href": href}}})).unwrap();
+        let caminho = "2026-12-16.0/theme=places/type=place/part-00004.zstd.parquet";
+        // O catálogo já deu os dois jeitos: `s3://` e `https://`.
+        for href in [format!("s3://overturemaps-us-west-2/release/{caminho}"), format!("{OVERTURE_AWS}{caminho}")] {
+            let (outro, e) = espelho(&item(&href)).unwrap();
+            assert_eq!(outro, format!("{OVERTURE_AZURE}{caminho}"));
+            assert!(!e.web);
+        }
+        assert_eq!(outro_endereco(&format!("{OVERTURE_AZURE}{caminho}")), None);
+        assert!(espelho(car::URL).unwrap().1.web);
     }
 
     #[test]

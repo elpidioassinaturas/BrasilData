@@ -330,11 +330,7 @@ pub fn arquivo_overture(item: &Value) -> Option<String> {
         Some(resto) => format!("https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/{resto}"),
         None => href.to_string(),
     };
-    let nossos = [
-        "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/",
-        "https://overturemapswestus2.blob.core.windows.net/release/",
-    ];
-    nossos.iter().any(|n| url.starts_with(n)).then_some(url)
+    [crate::OVERTURE_AWS, crate::OVERTURE_AZURE].iter().any(|n| url.starts_with(n)).then_some(url)
 }
 
 #[cfg(test)]

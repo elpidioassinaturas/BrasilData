@@ -159,7 +159,7 @@ fn avisar(texto: &str) {
     host::notify(texto.strip_prefix(PREFIXO).unwrap_or(texto));
 }
 
-/// O `layer.addUrl` de um arquivo que tem outro endereço ([`crate::outro_endereco`]): vai a ele quando
+/// O `layer.addUrl` de um arquivo que tem outro endereço ([`crate::espelho`]): vai a ele quando
 /// o servidor não atende.
 ///
 /// Clicado, o comando roda de novo quando um download falha, e o RustGIS responde o erro de antes ao
@@ -172,7 +172,10 @@ fn abrir_arquivo(pedido: Value) -> Result<Value, String> {
         r => return r,
     };
     let url = pedido["url"].as_str().unwrap_or("");
-    let Some(outro) = crate::outro_endereco(url) else { return Err(erro) };
+    // No app web, um servidor sem CORS só trocaria o erro por outro.
+    let Some((outro, espelho)) = crate::espelho(url).filter(|(_, e)| e.web || !crate::erro_do_app_web(&erro)) else {
+        return Err(erro);
+    };
     let (de, para) = (crate::servidor(url), crate::servidor(&outro));
     host::log(&format!("{de}: {erro}; tentando o mesmo arquivo em {para}"));
     let mut p = pedido.clone();
@@ -185,7 +188,7 @@ fn abrir_arquivo(pedido: Value) -> Result<Value, String> {
             e
         }
     })?;
-    let texto = format!("{de} não atendeu, e o mesmo arquivo vem de outro endereço do Source Cooperative, em {para}");
+    let texto = format!("{de} não atendeu, e o mesmo arquivo vem de outro endereço {}, em {para}", espelho.dono);
     // Vários arquivos na mesma volta dão um aviso só.
     if !AVISOS.with(|a| a.borrow().contains(&texto)) {
         avisar(&texto);
@@ -3149,8 +3152,11 @@ fn camadas_do_overture(arquivos: &[String], camadas: Vec<String>, familia: &str)
         let fonte = camada_no_projeto(&nome)?.and_then(|l| l["source"].as_str().map(|s| s.split('?').next().unwrap_or(s).to_string()));
         daqui.push((nome, fonte));
     }
-    let do_arquivo =
-        |daqui: &[(String, Option<String>)], url: &str| daqui.iter().find(|(_, f)| f.as_deref() == Some(url)).map(|(n, _)| n.clone());
+    // O mesmo arquivo pode ter vindo do outro endereço dele ([`abrir_arquivo`]).
+    let mesmo = |fonte: &str, url: &str| fonte == url || crate::outro_endereco(url).is_some_and(|o| o == fonte);
+    let do_arquivo = |daqui: &[(String, Option<String>)], url: &str| {
+        daqui.iter().find(|(_, f)| f.as_deref().is_some_and(|f| mesmo(f, url))).map(|(n, _)| n.clone())
+    };
     let mut baixando = 0;
     for (url, nome) in arquivos.iter().zip(&camadas) {
         if do_arquivo(&daqui, url).is_some() {
@@ -3158,7 +3164,7 @@ fn camadas_do_overture(arquivos: &[String], camadas: Vec<String>, familia: &str)
         }
         let ocupado = daqui.iter().any(|(n, _)| n == nome);
         let provisorio = if ocupado { format!("{nome}{NOVA}") } else { nome.clone() };
-        let r = host::run("layer.addUrl", json!({"url": url, "name": provisorio, "zoom": false}))?;
+        let r = abrir_arquivo(json!({"url": url, "name": provisorio, "zoom": false}))?;
         if estilo::esperando(&r) {
             baixando += 1;
         } else {
@@ -3171,7 +3177,7 @@ fn camadas_do_overture(arquivos: &[String], camadas: Vec<String>, familia: &str)
         return Ok(Err(json!({"downloading": camadas[0], "parts": camadas.len()})));
     }
     let velhas: Vec<&str> =
-        daqui.iter().filter(|(_, f)| f.as_ref().is_none_or(|f| !arquivos.contains(f))).map(|(n, _)| n.as_str()).collect();
+        daqui.iter().filter(|(_, f)| !f.as_ref().is_some_and(|f| arquivos.iter().any(|a| mesmo(f, a)))).map(|(n, _)| n.as_str()).collect();
     remover(&velhas)?;
     // Os nomes por parte, na ordem dos arquivos: primeiro um provisório, porque uma camada que ficou
     // pode ter o nome que agora é de outra.
