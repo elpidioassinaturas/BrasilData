@@ -592,7 +592,10 @@ Fora da tabela, com a citação no comando **Fontes**:
   estações, a 0,05°, de 1981 até o último mês fechado. Só a janela da área, lida do COG mundial
   do mês (depois do RustGIS 0.5.0), posta na grade do projeto e recortada pela área. Só no app
   desktop: o servidor não manda CORS. O README da v3 não declara licença; o Climate Hazards
-  Center distribui o CHIRPS como domínio público. Por script:
+  Center distribui o CHIRPS como domínio público. Quando o servidor não atende ou limita os
+  pedidos, o mês vem da reserva, o cubo `spi-chirps-v3-monthly` do CGIAR Climate Data Hub no
+  Hugging Face (CC BY 4.0), que soma os dias do mesmo CHIRPS v3; o nome da camada diz. Cada leitura
+  dela baixa uns 12 MB ou mais, mesmo numa área pequena. Por script:
   `plugin:brasildata/chirps-mes={"mes": "10/2026"}`. A outra fonte do mesmo comando é o IMERG
   V07 da NASA (GPM; Huffman et al. 2023, doi:10.5067/GPM/IMERG/3B-HH/07), pelos stores Zarr do
   NASA POWER: satélites de micro-ondas e infravermelho calibrados com pluviômetros, a 0,1°, na
@@ -670,8 +673,9 @@ Fora da tabela, com a citação no comando **Fontes**:
 - **Cobertura da terra a 10 m (ESA WorldCover):** © ESA WorldCover project 2020 ou 2021 / Contains
   modified Copernicus Sentinel data processed by ESA WorldCover consortium; Zanaga, D. et al.,
   doi:10.5281/zenodo.5571936 (2020) e doi:10.5281/zenodo.7254221 (2021), CC BY 4.0, pelo Planetary
-  Computer da Microsoft, sem login. Os dois anos usam versões diferentes do algoritmo e não se
-  subtraem;
+  Computer da Microsoft, sem login. Quando ele não atende ou limita os pedidos, os mesmos arquivos
+  vêm do balde da ESA na AWS (só no app desktop: lá não há CORS). Os dois anos usam versões
+  diferentes do algoritmo e não se subtraem;
 - **Cobertura da terra a 10 m (Esri):** Esri Land Cover, produzido pela Impact Observatory para a
   Esri (© 2024 Esri, CC BY 4.0; Karra, K. et al. 2021, doi:10.1109/IGARSS47720.2021.9553499), de
   2017 a 2023, pela coleção `io-lulc-annual-v02` do Planetary Computer, sem login. É a opção Esri

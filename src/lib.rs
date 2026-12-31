@@ -245,9 +245,41 @@ pub fn servidor_nao_atende(erro: &str) -> bool {
     ];
     sem_conexao(erro)
         || falha_passageira(erro)
+        || limite_de_conexoes(erro)
         || erro_do_app_web(erro)
         || outros.iter().any(|s| erro.contains(s))
         || [401, 403, 404, 410, 429, 500].iter().any(|n| erro.contains(&format!("http status: {n}")) || erro.contains(&format!("HTTP {n}")))
+}
+
+/// Se o erro é o de um servidor que limita os pedidos ou as conexões ao mesmo tempo: a recusa
+/// declarada (429, 509) ou a conexão que ele corta no meio.
+pub fn limite_de_conexoes(erro: &str) -> bool {
+    let erro = erro.to_lowercase();
+    let sinais = [
+        "status: 429",
+        "http 429",
+        "status: 509",
+        "http 509",
+        "too many requests",
+        "too many connections",
+        "connection reset",
+        "connection aborted",
+        "forcibly closed",
+        // A conexão fechada antes do fim da resposta, no RustGIS e no TLS.
+        "peer disconnected",
+        "the connection dropped",
+        "close_notify",
+        // O mesmo corte, no Windows (em qualquer língua) e no Linux.
+        "os error 10053",
+        "os error 10054",
+        "os error 104)",
+    ];
+    sinais.iter().any(|s| erro.contains(s))
+}
+
+/// O que houve com o servidor que deu o `erro`, para o aviso da troca de fonte.
+pub fn motivo_da_troca(erro: &str) -> &'static str {
+    if limite_de_conexoes(erro) { "limitou os pedidos ou cortou a conexão" } else { "não atendeu" }
 }
 
 /// Dos nomes `ha`, os das camadas `alvo` e dos pedaços delas ("(sem recorte)", "(parte 1 de 5)").
@@ -378,7 +410,7 @@ pub const SOURCE_COOP_S3: &str = "https://s3.us-west-2.amazonaws.com/us-west-2.o
 
 /// O outro endereço do mesmo arquivo, para quando o servidor de `url` não atende.
 pub fn outro_endereco(url: &str) -> Option<String> {
-    url.strip_prefix(SOURCE_COOP).map(|arquivo| format!("{SOURCE_COOP_S3}{arquivo}"))
+    url.strip_prefix(SOURCE_COOP).map(|arquivo| format!("{SOURCE_COOP_S3}{arquivo}")).or_else(|| worldcover::endereco_na_esa(url))
 }
 
 /// Se o erro é o de um pedido que não teve resposta nenhuma.
@@ -706,6 +738,29 @@ mod tests {
             assert!(outro_endereco(&b.href).is_some(), "{}", b.href);
         }
         assert_eq!(outro_endereco(gba::LISTAGEM), None);
+    }
+
+    #[test]
+    fn o_limite_de_conexoes_pede_outra_fonte() {
+        for e in [
+            "https://x/a: http status: 429",
+            "https://x/a: HTTP 509",
+            "https://x/a: io: Connection reset by peer (os error 104)",
+            "https://x/a: io: Foi forçado o cancelamento de uma conexão existente pelo host remoto. (os error 10054)",
+            "https://x/a: Too Many Connections",
+            // Os textos do rustgis-cli quando o servidor fecha a conexão antes do fim da resposta.
+            "https://x/a.tif: io: Peer disconnected (the connection dropped, tries: 5)",
+            "https://x/a.tif: Peer disconnected (the connection dropped, tries: 5)",
+        ] {
+            assert!(limite_de_conexoes(e) && servidor_nao_atende(e), "{e}");
+            assert_eq!(motivo_da_troca(e), "limitou os pedidos ou cortou a conexão");
+        }
+        for e in ["https://x/a: HTTP 503", "https://x/a: http status: 404", "io: Este host não é conhecido. (os error 11001)"] {
+            assert!(!limite_de_conexoes(e), "{e}");
+            assert_eq!(motivo_da_troca(e), "não atendeu");
+        }
+        // A fila cheia é do RustGIS, e não do servidor.
+        assert!(!servidor_nao_atende("https://x: 16 downloads are already waiting; try again when they have landed"));
     }
 
     #[test]

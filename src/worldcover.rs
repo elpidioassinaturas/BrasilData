@@ -4,8 +4,10 @@
 //! - **De onde:** a coleção `esa-worldcover` do Planetary Computer da Microsoft. A busca do STAC
 //!   lista os blocos que a área toca; os arquivos ficam no Azure Blob Storage e são lidos com um
 //!   token anônimo, como no [`crate::radar_pc`]. Sem login; com CORS (`*`) e leitura por partes.
-//!   O mesmo dado está no balde `esa-worldcover` da AWS, mas lá sem CORS, e no Terrascope, que
-//!   pede conta.
+//! - **Reserva:** o balde `esa-worldcover` da ESA na AWS, com os mesmos arquivos (conferidos em
+//!   31/12/2026 em 4 blocos de cada ano: o mesmo tamanho e os mesmos bytes no trecho lido), sem
+//!   token, mas sem CORS: só no desktop. Serve a um arquivo que o Azure recusa e à busca inteira,
+//!   quando o Planetary Computer não atende. O Terrascope também tem o dado, mas pede conta.
 //! - **Os arquivos:** um COG por bloco de 3° × 3° em WGS 84, 36.000 × 36.000 células de 1/12.000°
 //!   (9,3 m de norte a sul), `uint8`, 0 é sem dado. A pirâmide é a da classe mais frequente nos
 //!   dois anos (conferido em 23/11/2026 no bloco S21W045: onde três ou quatro das quatro células
@@ -16,7 +18,7 @@
 //! - **Os anos não se subtraem:** 2020 é a versão 100 do algoritmo e 2021 a 200. A diferença entre
 //!   os mapas mistura a mudança do terreno com a do método (aviso da própria ESA).
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::cog_global::{Arquivo, MAX_VALORES};
 
@@ -28,6 +30,12 @@ const COLECAO: &str = "esa-worldcover";
 
 /// O pedido do token anônimo que lê os arquivos da coleção.
 pub const URL_DO_TOKEN: &str = "https://planetarycomputer.microsoft.com/api/sas/v1/token/esa-worldcover";
+
+/// Onde a coleção fica no Azure.
+const NO_AZURE: &str = "https://ai4edataeuwest.blob.core.windows.net/esa-worldcover/";
+
+/// O balde da ESA na AWS, a reserva.
+const NA_ESA: &str = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/";
 
 /// Os anos, do mais recente.
 pub const ANOS: [i64; 2] = [2021, 2020];
@@ -95,7 +103,7 @@ pub fn citacao(ano: i64) -> String {
         "Zanaga, D. et al. (2022). ESA WorldCover 10 m 2021 v200, doi:10.5281/zenodo.7254221"
     };
     format!(
-        "© ESA WorldCover project {ano} / Contains modified Copernicus Sentinel data ({ano}) processed by ESA WorldCover consortium. {referencia}. Lido do Microsoft Planetary Computer, posto na grade do projeto com a classe mais frequente e recortado pela área"
+        "© ESA WorldCover project {ano} / Contains modified Copernicus Sentinel data ({ano}) processed by ESA WorldCover consortium. {referencia}. Lido do Microsoft Planetary Computer ou do balde da ESA na AWS (os mesmos arquivos), posto na grade do projeto com a classe mais frequente e recortado pela área"
     )
 }
 
@@ -178,6 +186,40 @@ pub fn blocos(r: &Value, ano: i64, c: [f64; 4]) -> Vec<Bloco> {
     v
 }
 
+/// O endereço, no balde da ESA, de um arquivo do Azure (com o token ou sem ele).
+pub fn endereco_na_esa(url: &str) -> Option<String> {
+    let arquivo = url.strip_prefix(NO_AZURE)?.split('?').next()?;
+    Some(format!("{NA_ESA}{arquivo}"))
+}
+
+/// As listagens do balde da ESA com os blocos de `ano` que o retângulo `c` toca: uma por faixa de
+/// 3° de latitude (até 120 blocos, e a resposta traz até 1.000).
+pub fn listagens_da_esa(ano: i64, c: [f64; 4]) -> Vec<String> {
+    let v = versao(ano);
+    let (de, ate) = ((c[1] / BLOCO).floor() as i64, (c[3] / BLOCO).ceil() as i64);
+    (de..ate)
+        .map(|i| {
+            let lat = i * BLOCO as i64;
+            let faixa = format!("{}{:02}", if lat < 0 { 'S' } else { 'N' }, lat.abs());
+            format!("{NA_ESA}?list-type=2&prefix={v}/{ano}/map/ESA_WorldCover_10m_{ano}_{v}_{faixa}")
+        })
+        .collect()
+}
+
+/// As listagens do balde da ESA na forma da resposta da busca do STAC, para [`blocos`].
+pub fn busca_na_esa(listagens: &[String]) -> Value {
+    let itens: Vec<Value> = listagens
+        .iter()
+        .flat_map(|l| l.split("<Key>").skip(1))
+        .filter_map(|k| {
+            let chave = k.split('<').next()?;
+            let id = chave.rsplit('/').next()?.strip_suffix("_Map.tif")?;
+            Some(json!({"id": id, "assets": {"map": {"href": format!("{NA_ESA}{chave}")}}}))
+        })
+        .collect();
+    json!({"features": itens})
+}
+
 /// As contas da pirâmide de um bloco.
 pub fn arquivo() -> Arquivo {
     Arquivo { url: String::new(), graus: LADO, piramides: PIRAMIDES }
@@ -203,7 +245,6 @@ const _: () = assert!((36_000.0 / 32.0) * (36_000.0 / 32.0) < MAX_VALORES);
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
     const VICOSA: [f64; 4] = [-43.0049, -20.839, -42.7536, -20.6547];
 
@@ -223,6 +264,27 @@ mod tests {
         assert!(blocos(&r, 2020, VICOSA)[0].href.contains("/v100/2020/"));
         assert!(blocos(&json!({"features": []}), 2021, VICOSA).is_empty());
         assert!(blocos(&json!({}), 2021, VICOSA).is_empty());
+    }
+
+    #[test]
+    fn a_reserva_da_esa_tem_os_mesmos_arquivos() {
+        let r = json!({"features": [item(2021, "v200", "S21W045")]});
+        let b = blocos(&r, 2021, VICOSA).remove(0);
+        let na_esa = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S21W045_Map.tif";
+        assert_eq!(endereco_na_esa(&format!("{}?sig=segredo", b.href)).as_deref(), Some(na_esa));
+        assert_eq!(endereco_na_esa(na_esa), None);
+        // A busca pela listagem dá os mesmos blocos, com o endereço da ESA.
+        let l = "<Contents><Key>v200/2021/map/ESA_WorldCover_10m_2021_v200_S21W042_Map.tif</Key></Contents><Contents><Key>v200/2021/map/ESA_WorldCover_10m_2021_v200_S21W045_Map.tif</Key></Contents>";
+        assert_eq!(blocos(&busca_na_esa(&[l.into()]), 2021, VICOSA), [Bloco { href: na_esa.into(), ..b }]);
+        assert_eq!(busca_na_esa(&["<html>".into()]), json!({"features": []}));
+    }
+
+    #[test]
+    fn a_listagem_da_esa_vai_por_faixa_de_latitude() {
+        let faixas = |c| listagens_da_esa(2020, c).iter().map(|u| u.rsplit('_').next().unwrap().to_string()).collect::<Vec<_>>();
+        assert_eq!(faixas(VICOSA), ["S21"]);
+        assert_eq!(faixas([-61.0, -4.0, -60.0, 1.0]), ["S06", "S03", "N00"]);
+        assert!(listagens_da_esa(2020, VICOSA)[0].ends_with("?list-type=2&prefix=v100/2020/map/ESA_WorldCover_10m_2020_v100_S21"));
     }
 
     #[test]

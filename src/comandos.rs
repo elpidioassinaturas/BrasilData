@@ -167,11 +167,18 @@ fn avisar(texto: &str) {
 /// do outro, porque a volta seguinte acha a camada no mapa e não passa mais por aqui; com vários arquivos, sai de
 /// novo a cada volta em que ainda falta algum.
 fn abrir_arquivo(pedido: Value) -> Result<Value, String> {
-    let erro = match host::run("layer.addUrl", pedido.clone()) {
-        Err(e) if crate::servidor_nao_atende(&e) => e,
-        r => return r,
-    };
     let url = pedido["url"].as_str().unwrap_or("");
+    let erro = match host::run("layer.addUrl", pedido.clone()) {
+        Ok(r) => return Ok(r),
+        // O token de um endereço assinado não vai para o log, para o aviso nem para o erro.
+        Err(e) => match url.split_once('?') {
+            Some((_, token)) if !token.is_empty() => e.replace(&format!("?{token}"), ""),
+            _ => e,
+        },
+    };
+    if !crate::servidor_nao_atende(&erro) {
+        return Err(erro);
+    }
     let Some(outro) = crate::outro_endereco(url) else { return Err(erro) };
     let (de, para) = (crate::servidor(url), crate::servidor(&outro));
     host::log(&format!("{de}: {erro}; tentando o mesmo arquivo em {para}"));
@@ -185,7 +192,7 @@ fn abrir_arquivo(pedido: Value) -> Result<Value, String> {
             e
         }
     })?;
-    let texto = format!("{de} não atendeu, e o mesmo arquivo vem de outro endereço do Source Cooperative, em {para}");
+    let texto = format!("{de} {}, e o mesmo arquivo vem de outro endereço, em {para}", crate::motivo_da_troca(&erro));
     // Vários arquivos na mesma volta dão um aviso só.
     if !AVISOS.with(|a| a.borrow().contains(&texto)) {
         avisar(&texto);
@@ -1547,7 +1554,7 @@ fn tema(t: &Tema) -> Result<Value, String> {
         if pendente(&r) {
             return Ok(r);
         }
-        let motivo = if recusa { "não aceita pedidos do app web" } else { "não atendeu" };
+        let motivo = if recusa { "não aceita pedidos do app web" } else { crate::motivo_da_troca(&erro) };
         let avisar_da_troca = |quem: &str| {
             avisar(&format!(
                 "{}: {} {motivo}, e {quem} da fonte reserva, em {servidor}: {}",
@@ -3554,7 +3561,12 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
         } else if imerg::ler_camada(&n).is_some() {
             lista.push(json!({"layer": n, "source": imerg::CITACAO, "license": imerg::LICENCA}));
         } else if tempo::eh_do_chirps(&n) {
-            lista.push(json!({"layer": n, "source": tempo::CITACAO_CHIRPS, "license": tempo::LICENCA_CHIRPS}));
+            let (fonte, licenca) = if tempo::pela_reserva(&n) {
+                (tempo::CITACAO_DO_CUBO, tempo::LICENCA_DO_CUBO)
+            } else {
+                (tempo::CITACAO_CHIRPS, tempo::LICENCA_CHIRPS)
+            };
+            lista.push(json!({"layer": n, "source": fonte, "license": licenca}));
         } else if crate::pardig::eh_do_pardig(&n) {
             lista.push(json!({"layer": n, "source": crate::pardig::CITACAO, "license": crate::pardig::LICENCA}));
         } else if risco_fogo::mes_da_camada(&n).is_some() {
@@ -9114,29 +9126,78 @@ fn era5_na_area(req: &Request, v: era5::Variavel) -> Result<Value, String> {
     }))
 }
 
-/// O mês do CHIRPS: o pedido ("mm/aaaa") ou o mais recente da pasta do Climate Hazards Center.
-fn mes_do_chirps(req: &Request) -> Result<Result<(i64, u32), Value>, String> {
+/// O mês do CHIRPS e o erro do servidor dele, se não atendeu.
+type MesDoChirps = ((i64, u32), Option<String>);
+
+/// O mês do CHIRPS: o pedido ("mm/aaaa") ou o mais recente da pasta do Climate Hazards Center; se
+/// ele não atende, o mais recente da reserva ([`tempo::CUBO_CHIRPS`]), com o erro.
+fn mes_do_chirps(req: &Request) -> Result<Result<MesDoChirps, Value>, String> {
     if let Some(t) = req.str("mes") {
-        return tempo::ler_mes(t).map(Ok).ok_or_else(|| format!("o mês é mm/aaaa (por exemplo 10/2026), não '{t}'"));
+        return tempo::ler_mes(t).map(|m| Ok((m, None))).ok_or_else(|| format!("o mês é mm/aaaa (por exemplo 10/2026), não '{t}'"));
     }
-    let r = match buscar(&[tempo::PASTA_CHIRPS.to_string()]).map_err(|e| {
-        if e.contains("429") {
-            "o servidor do CHIRPS (data.chc.ucsb.edu) recusou por excesso de pedidos: tente daqui a alguns minutos, ou diga o mês (mm/aaaa), que não precisa da lista da pasta".to_string()
-        } else {
-            e
+    let r = match buscar(&[tempo::PASTA_CHIRPS.to_string()]) {
+        Ok(Ok(r)) => r,
+        Ok(Err(p)) => return Ok(Err(p)),
+        Err(e) if crate::servidor_nao_atende(&e) => {
+            return Ok(meses_da_reserva_do_chirps(&e)?.map(|[_, ultimo]| (ultimo, Some(e))));
         }
-    })? {
-        Ok(r) => r,
-        Err(p) => return Ok(Err(p)),
+        Err(e) => return Err(e),
     };
     let texto = r.first().and_then(|r| r["text"].as_str()).unwrap_or_default();
     tempo::ultimo_mes(texto)
-        .map(Ok)
+        .map(|m| Ok((m, None)))
         .ok_or_else(|| "não achei o último mês do CHIRPS na pasta do Climate Hazards Center: diga o mês (mm/aaaa)".into())
 }
 
+/// O primeiro e o último mês da reserva do CHIRPS, para quando o servidor dele deu o `erro`.
+fn meses_da_reserva_do_chirps(erro: &str) -> Result<Result<[(i64, u32); 2], Value>, String> {
+    let r = match buscar_varios(&[format!("{}/zarr.json", tempo::CUBO_CHIRPS)]) {
+        Ok(Ok(r)) => r,
+        Ok(Err(p)) => return Ok(Err(p)),
+        Err(e) => return Err(sem_chirps(erro, &e)),
+    };
+    tempo::meses_do_cubo(&r[0]).map(Ok).ok_or_else(|| sem_chirps(erro, "os metadados do cubo não dizem os meses"))
+}
+
+/// O erro de quando nem o servidor do CHIRPS nem a reserva deram o mês.
+fn sem_chirps(erro: &str, da_reserva: &str) -> String {
+    format!(
+        "o servidor do CHIRPS (data.chc.ucsb.edu) {} ({erro}), e a reserva, o cubo da CGIAR no Hugging Face, também não deu o mês: {da_reserva}",
+        crate::motivo_da_troca(erro)
+    )
+}
+
+/// Lê a `janela` do mês na reserva do CHIRPS ([`tempo::CUBO_CHIRPS`]), depois de o servidor dele dar
+/// o `erro`. Com `mais_recente`, o mês é o último da reserva, e não um pedido. `Ok(Some)` é o pedido
+/// pendente.
+fn chirps_da_reserva(mes: (i64, u32), mais_recente: bool, janela: [f64; 4], erro: &str) -> Result<Option<Value>, String> {
+    if !tem_parametro("layer.addZarr", "bbox")? {
+        return Err(sem_chirps(erro, "ela precisa de um RustGIS que leia só a janela da área de um store Zarr (layer.addZarr com bbox)"));
+    }
+    let meses = match meses_da_reserva_do_chirps(erro)? {
+        Ok(m) => m,
+        Err(p) => return Ok(Some(p)),
+    };
+    let [(ai, mi), (af, mf)] = meses;
+    let passo = tempo::passo_no_cubo(meses, mes).ok_or_else(|| sem_chirps(erro, &format!("ela vai de {mi:02}/{ai} a {mf:02}/{af}")))?;
+    let nome = tempo::janela_do_cubo(mes.0, mes.1);
+    tirar_janela(&nome)?;
+    let pedido =
+        json!({"url": tempo::CUBO_CHIRPS, "variable": tempo::VARIAVEL_DO_CUBO, "index": {"time": passo}, "bbox": janela, "name": nome});
+    let r = host::run("layer.addZarr", pedido).map_err(|e| sem_chirps(erro, &e))?;
+    let atraso = if mais_recente { ". É o mês mais recente da reserva: o CHIRPS pode já ter um posterior" } else { "" };
+    // O aviso sai já com o pedido: a volta seguinte acha a janela no mapa e não passa mais por aqui.
+    avisar(&format!(
+        "Chuva de {:02}/{} (CHIRPS v3): o data.chc.ucsb.edu {}, e o mês vem da reserva, o cubo da CGIAR no Hugging Face: a soma dos dias do mesmo CHIRPS v3, que pode diferir do total mensal em cerca de 1 mm{atraso}",
+        mes.1,
+        mes.0,
+        crate::motivo_da_troca(erro)
+    ));
+    Ok((r.get("pending").and_then(Value::as_bool) == Some(true)).then(|| json!({"pending": 1})))
+}
+
 /// A chuva de um mês do CHIRPS v3 ([`tempo`]): a janela da área no COG mundial do mês, posta na
-/// grade do projeto e recortada pela área.
+/// grade do projeto e recortada pela área. Quando o servidor dele não atende, vem da reserva.
 fn chuva_do_mes(req: &Request) -> Result<Value, String> {
     match req.str("fonte").map(str::trim).unwrap_or("") {
         "" | "chirps" => {
@@ -9156,41 +9217,52 @@ fn chuva_do_mes(req: &Request) -> Result<Value, String> {
     if !le_janela_remota()? {
         return Err(sem_janela.into());
     }
-    let (ano, mes) = match mes_do_chirps(req)? {
+    let ((ano, mes), mut falha) = match mes_do_chirps(req)? {
         Ok(m) => m,
         Err(p) => return Ok(p),
     };
+    // Sem a pasta do CHIRPS, o mês mais recente é o da reserva.
+    let mais_recente = falha.is_some();
     let janela = tempo::janela(c);
-    let nome_da_janela = tempo::janela_chirps(ano, mes);
-    let serve = extensao(&nome_da_janela)?.is_some_and(|e| retangulo_cabe(janela, e));
-    if !serve {
-        tirar_janela(&nome_da_janela)?;
-        let r = host::run(
-            "layer.addUrl",
-            json!({"url": tempo::url_chirps(ano, mes), "name": nome_da_janela, "bbox": janela, "cog": true, "zoom": false}),
-        )
-        .map_err(|e| {
-            if e.contains("404") {
-                format!("o CHIRPS ainda não tem {mes:02}/{ano}: o total do mês sai na terceira semana do mês seguinte")
-            } else if falha_passageira(&e) || e.contains("timeout") {
-                format!("o servidor do CHIRPS (data.chc.ucsb.edu) não respondeu agora: tente de novo daqui a pouco ({e})")
-            } else {
-                e
+    let (do_mes, do_cubo) = (tempo::janela_chirps(ano, mes), tempo::janela_do_cubo(ano, mes));
+    let serve = |nome: &str| -> Result<bool, String> { Ok(extensao(nome)?.is_some_and(|e| retangulo_cabe(janela, e))) };
+    // A janela da reserva no mapa é a que a volta anterior pediu.
+    let mut da_reserva = serve(&do_cubo)?;
+    if !da_reserva && !serve(&do_mes)? {
+        if falha.is_none() {
+            tirar_janela(&do_mes)?;
+            let pedido = json!({"url": tempo::url_chirps(ano, mes), "name": do_mes, "bbox": janela, "cog": true, "zoom": false});
+            match host::run("layer.addUrl", pedido) {
+                Ok(r) if r.get("pending").and_then(Value::as_bool) == Some(true) => {
+                    avisar(&format!("Chuva de {mes:02}/{ano} (CHIRPS v3): lendo a área no arquivo do mês; a camada vem quando chegar"));
+                    return Ok(json!({"pending": 1}));
+                }
+                Ok(r) if r.get("inPlace").and_then(Value::as_bool) == Some(true) || r.get("window").is_none() => {
+                    tirar_janela(&do_mes)?;
+                    return Err(sem_janela.into());
+                }
+                Ok(_) => {}
+                Err(e) if e.contains("status: 404") || e.contains("HTTP 404") => {
+                    return Err(format!("o CHIRPS ainda não tem {mes:02}/{ano}: o total do mês sai na terceira semana do mês seguinte"));
+                }
+                Err(e) if crate::servidor_nao_atende(&e) => falha = Some(e),
+                Err(e) => return Err(e),
             }
-        })?;
-        if r.get("pending").and_then(Value::as_bool) == Some(true) {
-            avisar(&format!("Chuva de {mes:02}/{ano} (CHIRPS v3): lendo a área no arquivo do mês; a camada vem quando chegar"));
-            return Ok(json!({"pending": 1}));
         }
-        if r.get("inPlace").and_then(Value::as_bool) == Some(true) || r.get("window").is_none() {
-            tirar_janela(&nome_da_janela)?;
-            return Err(sem_janela.into());
+        if let Some(erro) = &falha {
+            if let Some(p) = chirps_da_reserva((ano, mes), mais_recente, janela, erro)? {
+                return Ok(p);
+            }
+            da_reserva = true;
         }
     }
+    let nome_da_janela = if da_reserva { &do_cubo } else { &do_mes };
     let g = grade_para(c, celula)?;
-    let saida = tempo::camada_chirps(ano, mes);
-    let temporarias = [nome_da_janela.as_str(), tempo::NA_GRADE_CHIRPS];
-    remover(&[&saida])?;
+    let (do_servidor, do_hub) = (tempo::camada_chirps(ano, mes), tempo::camada_do_cubo(ano, mes));
+    let saida = if da_reserva { &do_hub } else { &do_servidor };
+    let temporarias = [do_mes.as_str(), do_cubo.as_str(), tempo::NA_GRADE_CHIRPS];
+    // Uma camada só por mês, venha de onde vier.
+    remover(&[&do_servidor, &do_hub])?;
     let (rn, rt) = tempo::rampa_chuva(tempo::ESCALA_CHIRPS);
     let pintura = Pintura { rampa: (&rn, &rt), reserva: "YlGnBu", escala: (0.0, tempo::ESCALA_CHIRPS), aceitos: (0.0, 5000.0) };
     let feito = (|| -> Result<(), String> {
@@ -9200,9 +9272,9 @@ fn chuva_do_mes(req: &Request) -> Result<Value, String> {
             "raster.project",
             json!({"layer": nome_da_janela, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": tempo::reamostragem_chirps(g.celula), "name": tempo::NA_GRADE_CHIRPS}),
         )?;
-        recortar(tempo::NA_GRADE_CHIRPS, AREA, &saida)?;
+        recortar(tempo::NA_GRADE_CHIRPS, AREA, saida)?;
         host::run("raster.mask", json!({"layer": saida, "min": 0.0, "max": 5000.0}))?;
-        pintar(&saida, &pintura);
+        pintar(saida, &pintura);
         Ok(())
     })();
     remover(&temporarias)?;
@@ -9210,7 +9282,7 @@ fn chuva_do_mes(req: &Request) -> Result<Value, String> {
     avisar(&format!(
         "{saida}: o total do mês, por satélite e estações (CHIRPS v3, 0,05°), na grade do projeto, {}{}",
         g.texto(),
-        media_na_area(&saida, "mm")
+        media_na_area(saida, "mm")
     ));
     Ok(json!({"layer": saida, "month": format!("{mes:02}/{ano}"), "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula}))
 }
@@ -9859,7 +9931,8 @@ fn cobertura_clms(req: &Request) -> Result<Value, String> {
 
 /// A cobertura da terra do ESA WorldCover a 10 m ([`worldcover`]) de 2020 ou 2021 na área: a janela
 /// da área em cada bloco de 3° que ela toca, lida do Planetary Computer, posta na grade do projeto
-/// com a classe mais frequente; as janelas se juntam e o mosaico é recortado pela área.
+/// com a classe mais frequente; as janelas se juntam e o mosaico é recortado pela área. Quando o
+/// Planetary Computer não atende, os mesmos arquivos vêm do balde da ESA.
 fn worldcover_na_area(req: &Request) -> Result<Value, String> {
     match req.str("fonte").map(str::trim).unwrap_or_default() {
         "" | "esa" => {}
@@ -9891,15 +9964,13 @@ fn worldcover_na_area(req: &Request) -> Result<Value, String> {
     let g = grade_para(c, celula)?;
     conferir_grade_fina(c, g.celula, "a cobertura da terra do WorldCover")?;
     // Os blocos e o token.
-    let r = match buscar_varios(&[worldcover::url_busca(c), worldcover::URL_DO_TOKEN.to_string()])? {
-        Ok(r) => r,
+    let (bs, token) = match blocos_do_worldcover(ano, c)? {
+        Ok(b) => b,
         Err(p) => return Ok(p),
     };
-    let bs = worldcover::blocos(&r[0], ano, c);
     if bs.is_empty() {
-        return Err(format!("o Planetary Computer não tem blocos do WorldCover {ano} nesta área (no mar não há)"));
+        return Err(format!("não há blocos do WorldCover {ano} nesta área (no mar não há)"));
     }
-    let token = radar_pc::token(&r[1]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
     let lat = (c[1] + c[3]) / 2.0;
     let k = worldcover::nivel(&bs, g.celula, lat).ok_or("a área é grande demais para o WorldCover: escolha uma área menor")?;
     let arquivo = worldcover::arquivo();
@@ -9921,16 +9992,13 @@ fn worldcover_na_area(req: &Request) -> Result<Value, String> {
             break;
         }
         tirar_janela(&nome)?;
-        let mut p = json!({"url": radar_pc::assinar(&b.href, &token), "name": nome, "bbox": arquivo.janela(b.parte, k), "zoom": false});
+        let url = token.as_deref().map_or_else(|| b.href.clone(), |t| radar_pc::assinar(&b.href, t));
+        let mut p = json!({"url": url, "name": nome, "bbox": arquivo.janela(b.parte, k), "zoom": false});
         if k > 0 {
             p["cellSize"] = json!(worldcover::celula_pedida(k));
         }
-        let r = host::run("layer.addUrl", p).map_err(|e| {
-            if falha_passageira(&e) || e.contains("timeout") || e.contains("403") {
-                format!("o Planetary Computer não respondeu agora: tente de novo daqui a pouco ({e})")
-            } else {
-                e
-            }
+        let r = abrir_arquivo(p).map_err(|e| {
+            if crate::servidor_nao_atende(&e) { format!("o WorldCover não veio agora: tente de novo daqui a pouco ({e})") } else { e }
         })?;
         if pendente(&r) {
             lendo += 1;
@@ -9992,8 +10060,44 @@ fn worldcover_na_area(req: &Request) -> Result<Value, String> {
     }
     Ok(json!({
         "layer": saida, "year": ano, "tiles": bs.len(), "level": k, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula,
-        "report": texto.trim_start_matches(PREFIXO),
     }))
+}
+
+/// Os blocos do WorldCover e o token que os lê, se precisam de um.
+type BlocosDoWorldCover = (Vec<worldcover::Bloco>, Option<String>);
+
+/// Os blocos do WorldCover de `ano` que `c` toca e o token que os lê: do Planetary Computer ou, se
+/// ele não atende, do balde da ESA, que não pede token (só no desktop: lá não há CORS). O pedido
+/// pendente em `Err`.
+fn blocos_do_worldcover(ano: i64, c: [f64; 4]) -> Result<Result<BlocosDoWorldCover, Value>, String> {
+    let sem_token = "o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco";
+    let erro = match buscar_varios(&[worldcover::url_busca(c), worldcover::URL_DO_TOKEN.to_string()]) {
+        Ok(Ok(r)) => match radar_pc::token(&r[1]) {
+            // Sem a lista, a resposta é um erro do serviço, e não uma área sem blocos.
+            Some(_) if !r[0]["features"].is_array() => "a busca do Planetary Computer respondeu sem a lista dos blocos".to_string(),
+            Some(t) => return Ok(Ok((worldcover::blocos(&r[0], ano, c), Some(t)))),
+            None => sem_token.to_string(),
+        },
+        Ok(Err(p)) => return Ok(Err(p)),
+        // Uma página de manutenção vem com o status 200, mas não é JSON.
+        Err(e) if (crate::servidor_nao_atende(&e) && !crate::erro_do_app_web(&e)) || e.contains("a resposta não é JSON") => e,
+        Err(e) => return Err(e),
+    };
+    host::log(&format!("Planetary Computer: {erro}; tentando os mesmos arquivos no balde da ESA"));
+    let r = match buscar(&worldcover::listagens_da_esa(ano, c)) {
+        Ok(Ok(r)) => r,
+        Ok(Err(p)) => return Ok(Err(p)),
+        Err(e) => return Err(format!("{erro}. A reserva, o balde da ESA na AWS, também não atendeu: {e}")),
+    };
+    let listagens: Vec<String> = r.iter().filter_map(|r| r["text"].as_str()).map(str::to_string).collect();
+    if listagens.len() < r.len() || listagens.iter().any(|l| !l.contains("<ListBucketResult")) {
+        return Err(format!("{erro}. A reserva, o balde da ESA na AWS, respondeu sem a lista dos blocos"));
+    }
+    avisar(&format!(
+        "Cobertura da terra {ano} (WorldCover): o Planetary Computer {}, e os mesmos arquivos vêm do balde da ESA na AWS",
+        crate::motivo_da_troca(&erro)
+    ));
+    Ok(Ok((worldcover::blocos(&worldcover::busca_na_esa(&listagens), ano, c), None)))
 }
 
 /// A perda de cobertura arbórea do Global Forest Watch ([`gfw`]): o ano da perda, de `inicio` a

@@ -537,6 +537,29 @@ pub fn url_chirps(ano: i64, mes: u32) -> String {
     format!("{PASTA_CHIRPS}chirps-v3.0.{ano}.{mes:02}.cog")
 }
 
+/// A reserva do CHIRPS: o cubo mensal do Climate Data Hub da CGIAR, no Hugging Face, com a chuva
+/// diária do CHIRPS v3 (RNL) somada no mês. Em julho de 2026, de 15° a 30° S e de 45° a 60° O, ela
+/// difere do arquivo do mês em 0,1 mm na média e em 0,9 mm no máximo (conferido em 31/12/2026).
+pub const CUBO_CHIRPS: &str = "https://huggingface.co/datasets/CGIAR-CDH/spi-chirps-v3-monthly/resolve/main/spi-chirps-v3-monthly.zarr";
+
+/// A variável da chuva no cubo.
+pub const VARIAVEL_DO_CUBO: &str = "precip";
+
+/// O primeiro e o último mês do cubo, nos metadados dele (`time_coverage_start` e `_end`, "aaaa-mm").
+pub fn meses_do_cubo(meta: &Value) -> Option<[(i64, u32); 2]> {
+    let mes = |chave: &str| {
+        let (a, m) = meta["attributes"][chave].as_str()?.split_once('-')?;
+        ler_mes(&format!("{m}/{a}"))
+    };
+    Some([mes("time_coverage_start")?, mes("time_coverage_end")?])
+}
+
+/// O passo de `mes` no cubo que vai de `inicio` a `fim`, se ele o tem.
+pub fn passo_no_cubo([inicio, fim]: [(i64, u32); 2], mes: (i64, u32)) -> Option<i64> {
+    let conta = |(a, m): (i64, u32)| a * 12 + i64::from(m);
+    (inicio <= mes && mes <= fim).then(|| conta(mes) - conta(inicio))
+}
+
 /// O mês mais recente na listagem da pasta (`chirps-v3.0.AAAA.MM.cog`).
 pub fn ultimo_mes(listagem: &str) -> Option<(i64, u32)> {
     listagem
@@ -567,14 +590,29 @@ pub fn camada_chirps(ano: i64, mes: u32) -> String {
     format!("BrasilData: Chuva de {} de {ano} (CHIRPS v3)", NOMES_DOS_MESES[(mes - 1) as usize])
 }
 
+/// O nome da camada do mês lida da reserva ([`CUBO_CHIRPS`]).
+pub fn camada_do_cubo(ano: i64, mes: u32) -> String {
+    camada_chirps(ano, mes).replace("(CHIRPS v3)", "(CHIRPS v3, cubo da CGIAR)")
+}
+
 /// Se a camada `nome` é do CHIRPS.
 pub fn eh_do_chirps(nome: &str) -> bool {
-    nome.starts_with("BrasilData: Chuva de ") && nome.ends_with(" (CHIRPS v3)")
+    nome.starts_with("BrasilData: Chuva de ") && (nome.ends_with(" (CHIRPS v3)") || pela_reserva(nome))
+}
+
+/// Se a camada `nome` do CHIRPS veio da reserva.
+pub fn pela_reserva(nome: &str) -> bool {
+    nome.ends_with(" (CHIRPS v3, cubo da CGIAR)")
 }
 
 /// A camada de passagem com a janela lida do mês.
 pub fn janela_chirps(ano: i64, mes: u32) -> String {
     format!("BrasilData: CHIRPS {ano}-{mes:02} (janela)")
+}
+
+/// A camada de passagem com a janela lida do mês no cubo da reserva.
+pub fn janela_do_cubo(ano: i64, mes: u32) -> String {
+    format!("BrasilData: CHIRPS {ano}-{mes:02} no cubo da CGIAR (janela)")
 }
 pub const NA_GRADE_CHIRPS: &str = "BrasilData: CHIRPS na grade";
 
@@ -597,6 +635,8 @@ pub fn reamostragem_chirps(celula: f64) -> &'static str {
 pub const ESCALA_CHIRPS: f64 = 400.0;
 
 pub const CITACAO_CHIRPS: &str = "Climate Hazards Center (UC Santa Barbara), CHIRPS v3.0: precipitação mensal por satélite e estações, 0,05° (Funk, C. et al. 2015. The climate hazards infrared precipitation with stations, a new environmental record for monitoring extremes. Scientific Data 2, 150066, doi:10.1038/sdata.2015.66); posto na grade do projeto e recortado pela área";
+pub const CITACAO_DO_CUBO: &str = "Alliance of Bioversity International and CIAT, CGIAR Climate Data Hub, spi-chirps-v3-monthly (Hugging Face): precipitação mensal somada do CHIRPS v3.0 diário (RNL) do Climate Hazards Center (UC Santa Barbara), 0,05° (Funk, C. et al. 2015. The climate hazards infrared precipitation with stations, a new environmental record for monitoring extremes. Scientific Data 2, 150066, doi:10.1038/sdata.2015.66); posto na grade do projeto e recortado pela área";
+pub const LICENCA_DO_CUBO: &str = "CC BY 4.0";
 pub const LICENCA_CHIRPS: &str =
     "licença não declarada no README da v3; o Climate Hazards Center distribui o CHIRPS como domínio público (CC0), com a citação";
 
@@ -737,6 +777,22 @@ mod tests {
         assert_eq!(url_chirps(2026, 3), "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/global/cogs/chirps-v3.0.2026.03.cog");
         let n = camada_chirps(2026, 10);
         assert_eq!(n, "BrasilData: Chuva de outubro de 2026 (CHIRPS v3)");
-        assert!(eh_do_chirps(&n));
+        assert!(eh_do_chirps(&n) && !pela_reserva(&n));
+    }
+
+    #[test]
+    fn a_reserva_do_chirps_acha_o_passo_do_mes() {
+        let meta = serde_json::json!({"attributes": {"time_coverage_start": "1981-01", "time_coverage_end": "2026-10"}});
+        let meses = meses_do_cubo(&meta).unwrap();
+        assert_eq!(meses, [(1981, 1), (2026, 10)]);
+        assert_eq!(passo_no_cubo(meses, (1981, 1)), Some(0));
+        assert_eq!(passo_no_cubo(meses, (2026, 7)), Some(546));
+        assert_eq!(passo_no_cubo(meses, (2026, 10)), Some(549));
+        assert_eq!(passo_no_cubo(meses, (2026, 11)), None);
+        assert_eq!(passo_no_cubo(meses, (1980, 12)), None);
+        assert_eq!(meses_do_cubo(&serde_json::json!({})), None);
+        let n = camada_do_cubo(2026, 7);
+        assert_eq!(n, "BrasilData: Chuva de julho de 2026 (CHIRPS v3, cubo da CGIAR)");
+        assert!(eh_do_chirps(&n) && pela_reserva(&n));
     }
 }
