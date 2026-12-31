@@ -12,7 +12,7 @@ As unidades de conservação federais, geridas pelo ICMBio, do Cadastro Nacional
 |---|---|
 | **Onde na aba** | Vegetação e meio ambiente › Áreas protegidas. |
 | **Fonte** | MMA |
-| **Período** | CNUC de 31/07/2026 |
+| **Período** | CNUC de 31/07/2026, na INDE; a cópia da Infra S.A. (a fonte reserva) vai até 2025. |
 | **Resolução ou escala** | limites legais digitalizados |
 | **Unidades** | área em ha (ha_total) |
 | **Legenda** | Polígonos pela categoria (parque nacional, floresta nacional, reserva biológica, APA...), com o nome, o ano e o ato de criação. |

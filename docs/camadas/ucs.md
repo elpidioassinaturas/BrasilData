@@ -12,7 +12,7 @@ As unidades de conservação federais, estaduais e municipais do Cadastro Nacion
 |---|---|
 | **Onde na aba** | Vegetação e meio ambiente › Áreas protegidas. |
 | **Fonte** | MMA |
-| **Período** | CNUC de 31/07/2026 |
+| **Período** | CNUC de 31/07/2026, na INDE; a cópia da Infra S.A. (a fonte reserva) vai até 2025. |
 | **Resolução ou escala** | limites legais digitalizados (escala variável). |
 | **Unidades** | área em ha (ha_total) |
 | **Legenda** | Polígonos pela categoria (parque, APA, RPPN...) e pelo grupo (proteção integral ou uso sustentável), com o nome, a esfera, o órgão gestor, o ano e o ato de criação. |
