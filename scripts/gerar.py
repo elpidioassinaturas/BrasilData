@@ -102,7 +102,7 @@ FRACOES_EMIT = ["Solo exposto", "Vegetação verde (fotossintética)", "Vegetaç
 CAMADAS_METANO_EMIT = ["Plumas confirmadas (contornos, todas as datas)", "Realce do metano de uma passagem (ppm·m)"]
 # As escolhas da água superficial, do GloFAS, do GHSL, das pastagens e da agroindústria (as mesmas de
 # src/dialogos.rs).
-CAMADAS_AGUA = ["Ocorrência (% dos meses com água, 1984–2020)", "Recorrência (% dos anos em que a água voltou)", "Meses com água em 2020", "Mudança da ocorrência (1984–1999 a 2000–2020)", "Transições (permanente, sazonal, nova, perdida...)"]
+CAMADAS_AGUA = ["Ocorrência (% dos meses com água, 1984–2024)", "Recorrência (% dos anos em que a água voltou)", "Meses com água em 2024", "Mudança da ocorrência (1984–1999 a 2000–2024)", "Transições (permanente, sazonal, nova, perdida...)"]
 VAZOES = ["Q95 (a vazão superada em 95% do tempo)", "Vazão média de longo termo"]
 RETORNOS_GLOFAS = ["10 anos", "20 anos", "50 anos", "75 anos", "100 anos", "200 anos", "500 anos"]
 TEMAS_SAUDE = ["Nascimentos, óbitos e leitos (DATASUS)", "Óbitos por causa (SIM)", "Cesáreas (%)", "Baixo peso ao nascer (%)", "Mães com menos de 20 anos (%)", "7 ou mais consultas de pré-natal (%)", "SRAG: todos os casos", "SRAG: covid-19", "SRAG: influenza", "SRAG: outro vírus respiratório", "SRAG: não especificado"]
@@ -2001,8 +2001,8 @@ EM_MENUS = [
         "Recursos hídricos",
         {
             "id": "agua-superficial",
-            "label": "Água superficial 1984–2020 (JRC)",
-            "help": "Onde houve água em 37 anos de imagens do Landsat, a 30 m, do Global Surface Water do JRC (Comissão Europeia e Google): a ocorrência (% dos meses com água), a recorrência (% dos anos em que ela voltou), os meses com água em 2020, a mudança da ocorrência de 1984–1999 para 2000–2020 ou as transições (água permanente, sazonal, nova, perdida...). Mostra as várzeas, as lagoas temporárias e os reservatórios que encolheram. Só a área, lida dos blocos de 10° do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login.",
+            "label": "Água superficial 1984–2024 (JRC)",
+            "help": "Onde houve água em 41 anos de imagens do Landsat, a 30 m, do Global Surface Water do JRC (Comissão Europeia e Google): a ocorrência (% dos meses com água), a recorrência (% dos anos em que ela voltou), os meses com água em 2024, a mudança da ocorrência de 1984–1999 para 2000–2024 ou as transições (água permanente, sazonal, nova, perdida...). Mostra as várzeas, as lagoas temporárias e os reservatórios que encolheram. Só a área, lida dos blocos de 10° do servidor do JRC, posta na grade do projeto e recortada pelo contorno; sem login. Se ele não atende, e no app web, vem a versão anterior, até 2020, do Planetary Computer.",
             "icon": "raster_layer",
             "params": "{\"camada\"?: \"ocorrencia\" (padrão) | \"recorrencia\" | \"sazonalidade\" | \"mudanca\" | \"transicoes\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
             "form": [

@@ -462,10 +462,10 @@ pub const CAMADAS_METANO_EMIT: [(&str, &str); 2] =
 
 /// As escolhas da camada da água superficial do JRC e o `camada` de cada uma.
 pub const CAMADAS_AGUA: [(&str, &str); 5] = [
-    ("Ocorrência (% dos meses com água, 1984–2020)", "ocorrencia"),
+    ("Ocorrência (% dos meses com água, 1984–2024)", "ocorrencia"),
     ("Recorrência (% dos anos em que a água voltou)", "recorrencia"),
-    ("Meses com água em 2020", "sazonalidade"),
-    ("Mudança da ocorrência (1984–1999 a 2000–2020)", "mudanca"),
+    ("Meses com água em 2024", "sazonalidade"),
+    ("Mudança da ocorrência (1984–1999 a 2000–2024)", "mudanca"),
     ("Transições (permanente, sazonal, nova, perdida...)", "transicoes"),
 ];
 
