@@ -299,6 +299,20 @@ põe a citação e a licença de cada camada trazida na tabela **BrasilData: fon
 do mapa e fica salva com o projeto. Os indicadores são agregados por município: o plugin não traz CPF, CNPJ ou
 nomes de pessoas.
 
+Quatro pares de comandos viraram um comando cada, porque o RustGIS aceita até 256 por plugin. Um
+script com o id antigo recebe "unknown command"; troque-o pelo novo:
+
+| Antes | Agora |
+|---|---|
+| `deter-amazonia` | `deter={"bioma": "amazonia"}` |
+| `deter-cerrado` | `deter={"bioma": "cerrado"}` |
+| `anp-gasodutos` | `anp-dutos={"tipo": "gasodutos"}` |
+| `anp-oleodutos` | `anp-dutos={"tipo": "oleodutos"}` |
+| `mg-ucs-estaduais` | `mg-ucs={"gestao": "estaduais"}` |
+| `mg-ucs-municipais` | `mg-ucs={"gestao": "municipais"}` |
+| `sgb-suscet-enxurrada` | `sgb-suscet-bacias={"processo": "enxurrada"}` |
+| `sgb-suscet-corrida` | `sgb-suscet-bacias={"processo": "corrida"}` |
+
 Algumas camadas só abrem num dos aplicativos, e a ajuda de cada botão diz quando é o caso:
 - 19 das 99 camadas vetoriais só abrem no app desktop, porque o servidor não manda os cabeçalhos CORS que o navegador exige; dos rasters, o cubo do INPE, os satélites do JAXA e o ForTy também só abrem no desktop, e a ficha de cada um diz se abre no app web;
 - os imóveis do CAR só abrem no app web, porque o servidor só aceita cifras TLS antigas, que o app desktop não aceita.

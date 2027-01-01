@@ -22,6 +22,9 @@ const PIRAMIDES: i32 = 4;
 /// O fim do nome de toda camada do GLW4.
 const FIM: &str = " por km² em 2020 (GLW4, FAO)";
 
+/// O lado da célula de 5′, como a FAO o diz.
+pub const LADO: &str = "10 km";
+
 /// Os valores que ficam, em cabeças por km².
 pub const FAIXA: (f64, f64) = (0.0, 1.0e7);
 

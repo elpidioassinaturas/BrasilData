@@ -165,9 +165,17 @@ fn avisar(texto: &str) {
 ///
 /// Clicado, o comando roda de novo quando um download falha, e o RustGIS responde o erro de antes ao
 /// mesmo pedido: a volta passa pelo primeiro endereço e segue no outro. O aviso sai já com o pedido
-/// do outro, porque a volta seguinte acha a camada no mapa e não passa mais por aqui; com vários arquivos, sai de
-/// novo a cada volta em que ainda falta algum.
+/// do outro; com vários arquivos, sai de novo a cada volta em que ainda falta algum. No app desktop,
+/// porém, o RustGIS apaga os avisos da volta que fica esperando o download, e a seguinte acha a
+/// camada no mapa e não passa por aqui: para o aviso chegar, quem chama usa
+/// [`abrir_arquivo_ou_reserva`].
 fn abrir_arquivo(pedido: Value) -> Result<Value, String> {
+    abrir_arquivo_ou_reserva(pedido, None)
+}
+
+/// O [`abrir_arquivo`] que dá o nome `na_reserva` à camada que vem do outro endereço, para a volta
+/// seguinte saber de onde ela veio (o RustGIS não guarda o endereço de uma janela).
+fn abrir_arquivo_ou_reserva(pedido: Value, na_reserva: Option<&str>) -> Result<Value, String> {
     let url = pedido["url"].as_str().unwrap_or("");
     let erro = match host::run("layer.addUrl", pedido.clone()) {
         Ok(r) => return Ok(r),
@@ -185,6 +193,9 @@ fn abrir_arquivo(pedido: Value) -> Result<Value, String> {
     host::log(&format!("{de}: {erro}; tentando o mesmo arquivo em {para}"));
     let mut p = pedido.clone();
     p["url"] = json!(outro);
+    if let Some(nome) = na_reserva {
+        p["name"] = json!(nome);
+    }
     let r = host::run("layer.addUrl", p).map_err(|e| {
         // Um erro do pedido, e não do servidor, é o que diz o que fazer.
         if crate::servidor_nao_atende(&e) {
@@ -533,8 +544,8 @@ fn executar_comando(req: Request) -> Result<Value, String> {
 
 /// O comando e o parâmetro que fazem agora o que o comando `id` de antes fazia, desde a 0.1.84, a
 /// 0.1.93 e a junção dos pares em 2027 ([`crate::PARES`]): o RustGIS aceita até 256 comandos por
-/// plugin, e as famílias viraram um comando com a escolha na janela. Um script com o id antigo
-/// recebe o novo no erro.
+/// plugin, e as famílias viraram um comando com a escolha na janela. O RustGIS recusa um id que não
+/// está no `plugin.json` antes de chamar o plugin: a troca chega a quem usa um script pelo README.
 fn comando_que_mudou(id: &str) -> Option<&'static str> {
     Some(match id {
         "radar-vv" => "radar com polarizacao VV",
@@ -4383,6 +4394,12 @@ fn sar_na_grade(pedidos: &[(String, String)], sar: &Sar, g: &Grade, c: [f64; 4],
 fn filtro_do_radar(produto: f64, real: f64) -> i64 {
     let k = ((5.0 * produto / real.max(1.0)).round() as i64).clamp(3, 15);
     if k % 2 == 0 { k + 1 } else { k }
+}
+
+/// Se um raster do mapa está em graus.
+fn em_graus(camada: &str) -> Result<bool, String> {
+    let i = host::run("raster.info", json!({"layer": camada}))?;
+    Ok(i["crs"].as_str().is_some_and(|c| c == "EPSG:4326" || c == "EPSG:4674"))
 }
 
 /// A célula de um raster do mapa, em metros (num sistema em graus, pelo grau no equador).
@@ -12966,7 +12983,8 @@ struct LeituraGlobal<'a> {
 /// Pede a janela da área `c` de um COG global, na camada de passagem, se ela ainda não está no mapa.
 /// Devolve o nível de pirâmide lido; ou o `pending` de uma leitura que ainda vem (no desktop, o
 /// comando roda de novo quando ela chega). Um comando que lê dois arquivos pede as duas janelas
-/// antes de mexer no mapa: depois disso, o RustGIS recusa a nova rodada.
+/// antes de mexer no mapa: depois disso, o RustGIS recusa a nova rodada. Para isso, só um comando de
+/// um arquivo só pode ter reserva: a janela que vem dela muda de nome aqui.
 fn pedir_janela_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Result<i32, Value>, String> {
     let sem_janela = format!(
         "{} precisa de um RustGIS que leia só a janela da área de um arquivo remoto (só no app desktop e no rustgis-cli, depois da 0.5.0): o arquivo é o mundo inteiro",
@@ -12990,8 +13008,35 @@ fn pedir_janela_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Resu
     let janela = a.janela(c, k);
     let bruto = (l.janela)(k);
     // A janela de um clique anterior serve se cobre a área.
-    let serve = nomes()?.contains(&bruto) && extensao(&bruto)?.is_some_and(|e| retangulo_cabe(c, e));
-    if !serve {
+    let serve = |nome: &str| -> Result<bool, String> {
+        Ok(nomes()?.iter().any(|n| n == nome) && extensao(nome)?.is_some_and(|e| retangulo_cabe(c, e)))
+    };
+    // A que veio da reserva chega com outro nome, e o aviso sai aqui: o da volta que a pediu se perde
+    // no app desktop. O retângulo vai no nome: a sobra de outra área, de um clique interrompido, não
+    // toma o nome da que chega.
+    let familia = format!("{bruto} da reserva");
+    let da_reserva = format!("{familia} {janela:.3?}");
+    let outro = crate::outro_endereco(&a.url);
+    let tirar_sobras = || -> Result<(), String> {
+        if outro.is_none() {
+            return Ok(());
+        }
+        let sobras: Vec<String> = nomes()?.into_iter().filter(|n| n.starts_with(&familia)).collect();
+        remover(&sobras.iter().map(String::as_str).collect::<Vec<_>>())
+    };
+    if serve(&bruto)? {
+        tirar_sobras()?;
+    } else if let Some(outro) = outro.as_deref().filter(|_| serve(&da_reserva).unwrap_or(false)) {
+        tirar_janela(&bruto)?;
+        host::run("layer.rename", json!({"layer": da_reserva, "name": bruto}))?;
+        avisar(&format!(
+            "{} não atendeu ou limitou os pedidos, e {} vem da cópia do mesmo arquivo em {}",
+            maiuscula(l.servidor),
+            l.dado,
+            crate::servidor(outro)
+        ));
+        tirar_sobras()?;
+    } else {
         tirar_janela(&bruto)?;
         let mut p = json!({"url": a.url, "name": bruto, "bbox": janela, "zoom": false});
         if k > 0 {
@@ -13000,7 +13045,7 @@ fn pedir_janela_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Resu
         // A conta (`divisor`, `soma`), as marcas da `limpeza` e a `faixa` são sobre os valores
         // guardados (o WaPOR, o CHELSA e o carbono do OpenLandMap declaram escala).
         valores_guardados(&mut p, escala_por_padrao()?);
-        let r = abrir_arquivo(p).map_err(|e| {
+        let r = abrir_arquivo_ou_reserva(p, Some(&da_reserva)).map_err(|e| {
             // O app web anuncia o `bbox`, mas ainda não lê a janela de um arquivo remoto.
             if copdem::sem_janela(&e) {
                 sem_janela.clone()
@@ -13016,8 +13061,14 @@ fn pedir_janela_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Resu
         }
         if r.get("inPlace").and_then(Value::as_bool) == Some(true) || r.get("window").is_none() {
             tirar_janela(&bruto)?;
+            tirar_sobras()?;
             return Err(sem_janela);
         }
+        // No rustgis-cli, que espera o download, ela chega já nesta volta, e o aviso já saiu.
+        if outro.is_some() && nomes()?.contains(&da_reserva) {
+            host::run("layer.rename", json!({"layer": da_reserva, "name": bruto}))?;
+        }
+        tirar_sobras()?;
     }
     Ok(Ok(k))
 }
@@ -13558,11 +13609,12 @@ fn ler_cog_da_fao(l: &LeituraGlobal, c: [f64; 4], g: &Grade, grosso: bool) -> Re
     Ok(Ok((k, lado_do_nivel, "nearest", Some(lado_do_nivel / partes))))
 }
 
-/// Onde a camada ficou, para o aviso: na grade do projeto, ou na resolução do dado.
-fn onde_ficou(nativa: Option<f64>, k: i32, lido: f64, resampling: &str, g: &Grade) -> String {
+/// Onde a camada ficou, para o aviso: na grade do projeto, ou na resolução do dado, de células de 5′,
+/// que a fonte diz ter `lado`.
+fn onde_ficou(nativa: Option<f64>, lado: &str, k: i32, lido: f64, resampling: &str, g: &Grade) -> String {
     match nativa {
         Some(m) => format!(
-            "na resolução do dado (5′, cerca de 9 km, em graus), fora da grade do projeto, que é mais fina ({}); recortada pelo contorno em células de {}",
+            "na resolução do dado (5′, cerca de {lado}, em graus), fora da grade do projeto, que é mais fina ({}); recortada pelo contorno em células de {}",
             g.texto(),
             if m >= 1000.0 { format!("{} km", formatar_decimal((m / 100.0).round() / 10.0)) } else { format!("{} m", m.round()) }
         ),
@@ -13772,7 +13824,7 @@ fn gaez_aptidao(req: &Request) -> Result<Value, String> {
         l.saida,
         minuscula_inicial(a.medida.nome()),
         a.manejo.nome(),
-        onde_ficou(nativa, k, lido, resampling, &g)
+        onde_ficou(nativa, "9 km", k, lido, resampling, &g)
     );
     avisar(&texto);
     Ok(json!({
@@ -13836,7 +13888,7 @@ fn gaez_clima(req: &Request) -> Result<Value, String> {
         l.saida,
         minuscula_inicial(i.nome()),
         p.texto(),
-        onde_ficou(nativa, k, lido, resampling, &g)
+        onde_ficou(nativa, "9 km", k, lido, resampling, &g)
     );
     avisar(&texto);
     Ok(
@@ -13845,7 +13897,7 @@ fn gaez_clima(req: &Request) -> Result<Value, String> {
 }
 
 /// Os animais de uma espécie por km² em 2020, do GLW4 da FAO ([`glw`]), a 10 km: na resolução do dado
-/// quando a grade é mais fina. Quando a FAO não atende, vem da cópia da CGIAR ([`abrir_arquivo`]).
+/// quando a grade é mais fina. Quando a FAO não atende, vem da cópia da CGIAR ([`pedir_janela_global`]).
 fn rebanhos_do_glw(req: &Request) -> Result<Value, String> {
     let e = escolha(req.str("especie"), "espécie", glw::Especie::ler, glw::Especie::Bovinos, &glw::Especie::TODAS, glw::Especie::valor)?;
     let (c, g) = area_e_grade(req)?;
@@ -13871,7 +13923,7 @@ fn rebanhos_do_glw(req: &Request) -> Result<Value, String> {
     let texto = format!(
         "{}: cabeças por km², {}; cores de 0 a {}{}. É um modelo que reparte os totais dos censos, e não uma contagem",
         l.saida,
-        onde_ficou(nativa, k, lido, resampling, &g),
+        onde_ficou(nativa, glw::LADO, k, lido, resampling, &g),
         formatar_decimal(e.maximo()),
         media_na_area(&l.saida, glw::UNIDADE)
     );
@@ -14543,7 +14595,10 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
         // O metano fica na grade de 0,1° do arquivo.
         None if metano::da_camada(&principal) => "; células do dado: 0,1° (cerca de 11 km)".into(),
         None if grace::da_camada(&principal).is_some() => "; células do dado: 0,25° (cerca de 28 km)".into(),
-        None if crate::glw::da_camada(&principal).is_some() => "; células do dado: 5′ (cerca de 10 km)".into(),
+        // Os rebanhos ficam em graus, na resolução do dado, ou na grade, quando ela é grossa.
+        None if glw::da_camada(&principal).is_some() && em_graus(&principal).unwrap_or(true) => {
+            format!("; células do dado: 5′ (cerca de {})", glw::LADO)
+        }
         None => g.as_ref().map(|g| format!("; células de {}", grade::texto_da_celula(g.celula))).unwrap_or_default(),
     };
     let referencia = [
