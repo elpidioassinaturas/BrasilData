@@ -269,6 +269,16 @@ pub const LICENCA_OSM: &str = "ODbL 1.0 (Open Database License)";
 /// responde sem camada nenhuma, e elas nunca chegam ao mapa.
 pub const STAC_OVERTURE: &str = "https://stac.overturemaps.org";
 
+/// A cópia do mesmo catálogo no S3, do próprio Overture (os mesmos bytes, no catálogo e nas coleções e
+/// itens conferidos em 01/01/2027), aberta e com CORS: o servidor do catálogo recusa pedidos às vezes
+/// (429). Os links dela apontam para o endereço de sempre.
+pub const STAC_OVERTURE_S3: &str = "https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/stac";
+
+/// O endereço, na cópia do S3, de uma página do catálogo.
+pub fn catalogo_no_s3(url: &str) -> String {
+    url.replacen(STAC_OVERTURE, STAC_OVERTURE_S3, 1)
+}
+
 /// Mais arquivos que isto numa área: grande demais para ler no lugar (o mesmo teto do RustGIS).
 pub const MAX_ARQUIVOS_OSM: usize = 6;
 
@@ -357,6 +367,13 @@ mod testes {
         });
         assert_eq!(itens_overture(&col, [-43.0, -21.2, -42.8, -21.0]), vec!["https://stac.overturemaps.org/r/t/s/00001.json"]);
         assert!(itens_overture(&col, [0.0, 0.0, 1.0, 1.0]).is_empty());
+        for (url, caminho) in [
+            (url_catalogo_overture(), "catalog.json"),
+            (url_colecao_overture("2026-11-18.0", COLECAO_OSM), "2026-11-18.0/transportation/segment/collection.json"),
+            (itens_overture(&col, [-43.0, -21.2, -42.8, -21.0]).remove(0), "r/t/s/00001.json"),
+        ] {
+            assert_eq!(catalogo_no_s3(&url), format!("https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/stac/{caminho}"));
+        }
         let item = json!({"assets": {"aws": {"href": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/part-1.parquet"}}});
         assert_eq!(
             arquivo_overture(&item).as_deref(),
