@@ -11333,8 +11333,8 @@ fn bdc_indice(req: &Request) -> Result<Value, String> {
 
 /// A imagem sem nuvens do cubo do INPE ([`sem_nuvens`]): o melhor pixel das datas de 16 dias de
 /// um período, em cor verdadeira ou falsa-cor, recortado pelo contorno, com a data de origem de
-/// cada célula. O caminho (uma leitura por data, ou o `cube.reduce` com máscara num RustGIS sem
-/// a Raster Calculator) segue [`sem_nuvens::caminho`].
+/// cada célula. O caminho (o `cube.reduce` com máscara, ou uma leitura por data) segue
+/// [`sem_nuvens::por_data_cabe_no_clique`] e [`sem_nuvens::caminho`].
 fn bdc_sem_nuvens(req: &Request) -> Result<Value, String> {
     let c = area_exigida(None)?;
     let parametros = parametros_do_comando("cube.reduce")?.unwrap_or_default();
@@ -11360,9 +11360,11 @@ fn bdc_sem_nuvens(req: &Request) -> Result<Value, String> {
     // O caminho por data primeiro; sem a Raster Calculator ("unknown tool"), o cube.reduce com
     // máscara, se este RustGIS o tiver (sem_nuvens::caminho).
     let sem_ferramenta = |e: String| if sem_nuvens::ferramenta_ausente(&e) { sem_nuvens::PRECISA_DO_GEOLIBRE.to_string() } else { e };
-    match sem_nuvens_por_data(c, &g, s, comp, inicio, fim) {
+    match sem_nuvens_por_data(c, &g, s, comp, inicio, fim, &parametros) {
         Err(e) if sem_nuvens::ferramenta_ausente(&e) => match sem_nuvens::caminho(&parametros, false) {
-            Some(Caminho::PeloCubeReduce) => sem_nuvens_pelo_cube_reduce(c, &g, s, comp, inicio, fim).map_err(sem_ferramenta),
+            Some(Caminho::PeloCubeReduce) => {
+                sem_nuvens_pelo_cube_reduce(c, &g, s, comp, (inicio, fim), &parametros, None).map_err(sem_ferramenta)
+            }
             _ => Err(sem_nuvens::PRECISA_DO_GEOLIBRE.into()),
         },
         r => r,
@@ -11467,7 +11469,7 @@ fn cenas_sem_nuvens(req: &Request) -> Result<Value, String> {
     // A data de origem só com a imagem feita; sem ela, a imagem fica e o aviso diz por quê.
     let nome_da_data = sem_nuvens::camada_da_data_das_cenas(s, inicio, fim);
     let data = match (&feito, com_data) {
-        (Ok(()), true) => Some(data_de_origem_das_cenas(&canal_da_data, &g, celula, &nome_da_data)),
+        (Ok(()), true) => Some(data_de_origem_das_cenas(&canal_da_data, &g, celula, &nome_da_data, None)),
         _ => None,
     };
     let mut fora: Vec<&str> = canais.iter().chain(&refletancia).map(String::as_str).collect();
@@ -11641,9 +11643,10 @@ fn cenas_hls(req: &Request, c: [f64; 4], parametros: &str) -> Result<Value, Stri
     let nome_da_data = sem_nuvens::camada_da_data_hls(inicio, fim);
     let dias: Vec<String> = com_imagem.iter().map(|m| m.3.clone()).filter(|d| ha.contains(d)).collect();
     let data = match (&feito, com_data, dias.as_slice()) {
-        (Ok(()), true, [um]) => Some(data_de_origem_das_cenas(um, &g, celula, &nome_da_data)),
+        (Ok(()), true, [um]) => Some(data_de_origem_das_cenas(um, &g, celula, &nome_da_data, None)),
         (Ok(()), true, [_, _]) => Some(
-            juntar_na_grade(&dias, &data_junta, "first").and_then(|_| data_de_origem_das_cenas(&data_junta, &g, celula, &nome_da_data)),
+            juntar_na_grade(&dias, &data_junta, "first")
+                .and_then(|_| data_de_origem_das_cenas(&data_junta, &g, celula, &nome_da_data, None)),
         ),
         _ => None,
     };
@@ -11683,14 +11686,15 @@ fn cenas_hls(req: &Request, c: [f64; 4], parametros: &str) -> Result<Value, Stri
 
 /// A camada `nome` da data de origem das cenas, a partir do `firstDate` lido em `canal`: no
 /// sistema da grade, pelo vizinho mais próximo (as datas não se misturam), recortada pela área e
-/// com uma cor e o rótulo dd/mm/aaaa para cada data presente. Diz quantas datas há na área.
-fn data_de_origem_das_cenas(canal: &str, g: &Grade, celula: f64, nome: &str) -> Result<usize, String> {
+/// com uma cor e o rótulo dd/mm/aaaa para cada data presente, procurada entre as `conhecidas`, se
+/// houver. Diz quantas datas há na área.
+fn data_de_origem_das_cenas(canal: &str, g: &Grade, celula: f64, nome: &str, conhecidas: Option<&[Data]>) -> Result<usize, String> {
     let na_grade = format!("{canal} na grade");
     remover(&[&na_grade, nome])?;
     let feito = (|| {
         no_sistema_da_grade(canal, g, celula, &na_grade)?;
         recortar(&na_grade, AREA, nome)?;
-        let presentes = datas_presentes(nome)?;
+        let presentes = datas_presentes(nome, conhecidas)?;
         if !presentes.is_empty() {
             host::run("style.importQgis", json!({"layer": nome, "text": sem_nuvens::qml_da_data_em_dias(&presentes)}))?;
         }
@@ -11708,8 +11712,9 @@ const MARCA_DA_DATA: f64 = 100_000_000.0;
 /// mais recente, por bisseção entre o menor e o maior valor da camada. Um `remap` leva os dias de
 /// um intervalo a [`MARCA_DA_DATA`] e guarda o resto: o intervalo tem células quando o máximo chega
 /// à marca. Só os intervalos com células se dividem: umas 2 × datas × log₂(dias) leituras, e
-/// nenhuma busca no STAC (os itens das cenas são grandes demais para o combustível do plugin).
-fn datas_presentes(nome: &str) -> Result<Vec<Data>, String> {
+/// nenhuma busca no STAC (os itens das cenas são grandes demais para o combustível do plugin). Com
+/// as datas `conhecidas`, um teste para cada.
+fn datas_presentes(nome: &str, conhecidas: Option<&[Data]>) -> Result<Vec<Data>, String> {
     let info = host::run("raster.info", json!({"layer": nome}))?;
     let banda = &info["bands"][0];
     let (Some(min), Some(max)) = (banda["min"].as_f64(), banda["max"].as_f64()) else {
@@ -11717,7 +11722,7 @@ fn datas_presentes(nome: &str) -> Result<Vec<Data>, String> {
     };
     let (min, max) = (min.round() as i64, max.round() as i64);
     if max - min > 400 {
-        return Err(format!("os valores vão de {min} a {max}: não parecem dias de um período de até 4 meses"));
+        return Err(format!("os valores vão de {min} a {max}: não parecem dias de um período de até 1 ano"));
     }
     let teste = format!("{nome} (teste da data)");
     let tem = |a: i64, b: i64| -> Result<bool, String> {
@@ -11729,6 +11734,15 @@ fn datas_presentes(nome: &str) -> Result<Vec<Data>, String> {
         remover(&[&teste])?;
         Ok(r?["bands"][0]["max"].as_f64().is_some_and(|m| m >= MARCA_DA_DATA))
     };
+    if let Some(datas) = conhecidas {
+        let mut presentes = Vec::new();
+        for d in datas {
+            if tem(d.dias(), d.dias())? {
+                presentes.push(*d);
+            }
+        }
+        return Ok(presentes);
+    }
     let mut achados = Vec::new();
     let mut pilha = vec![(min, max)];
     while let Some((a, b)) = pilha.pop() {
@@ -11783,6 +11797,8 @@ fn ler_do_cubo(s: bdc::Satelite, c: [f64; 4], celula: f64, pedidos: &[(&str, Dat
         .map_err(|e| {
             if falha_passageira(&e) || e.contains("timeout") {
                 format!("o cubo do INPE não respondeu agora: tente de novo daqui a pouco ({e})")
+            } else if e.contains("summaries are already being read") {
+                "o RustGIS só guarda 4 leituras de cubo por vez: espere as que estão em andamento, escolha um período com uma data só (16 dias) ou atualize o RustGIS".into()
             } else {
                 e
             }
@@ -11812,7 +11828,15 @@ fn decimal(x: f64, casas: usize) -> String {
 /// máscaras de todas as datas, a nuvem dilatada de cada uma e a parte nublada na área, a ordem, a
 /// data de origem, as bandas só das datas que a imagem usa, o melhor pixel de cada banda, a junção
 /// e o recorte.
-fn sem_nuvens_por_data(c: [f64; 4], g: &Grade, s: bdc::Satelite, comp: Composicao, inicio: Data, fim: Data) -> Result<Value, String> {
+fn sem_nuvens_por_data(
+    c: [f64; 4],
+    g: &Grade,
+    s: bdc::Satelite,
+    comp: Composicao,
+    inicio: Data,
+    fim: Data,
+    parametros: &str,
+) -> Result<Value, String> {
     let m = sem_nuvens::mascara(s).ok_or("o satélite não tem máscara de nuvem no cubo")?;
     let bandas = sem_nuvens::bandas(s, comp).ok_or("o satélite não tem as bandas de cor no cubo")?;
     let celula = sem_nuvens::celula_de_leitura(s, c);
@@ -11824,6 +11848,12 @@ fn sem_nuvens_por_data(c: [f64; 4], g: &Grade, s: bdc::Satelite, comp: Composica
     let todas = r.first().map(|r| sem_nuvens::datas_dos_itens(r, inicio, fim)).unwrap_or_default();
     if todas.is_empty() {
         return Err(format!("o cubo do {} não tem datas na área de {} a {}", s.nome(), inicio.texto(), fim.texto()));
+    }
+    // Clicado, o RustGIS recusa a quinta leitura, e o plugin não sabe se foi clicado: com mais de
+    // uma data, a imagem vem em até quatro leituras em qualquer modo, e o clique e o script dão o
+    // mesmo.
+    if !sem_nuvens::por_data_cabe_no_clique(todas.len()) && sem_nuvens::da_a_data_pelo_cube_reduce(parametros) {
+        return sem_nuvens_pelo_cube_reduce(c, g, s, comp, (inicio, fim), parametros, Some(&todas));
     }
     // As máscaras de todas as datas: a ordem depende delas.
     let pedidos: Vec<(&str, Data)> = todas.iter().map(|d| (m.banda, *d)).collect();
@@ -11988,59 +12018,138 @@ fn simbolizar_sem_nuvens(nome: &str, s: bdc::Satelite, comp: Composicao) -> Resu
 }
 
 /// A imagem sem nuvens pelo `cube.reduce` com máscara e `stat: "first"`
-/// ([`Caminho::PeloCubeReduce`], opengeos/RustGIS#2596): uma leitura por banda, a junção e o
-/// recorte. Sem a dilatação da máscara nem a camada da data de origem.
+/// ([`Caminho::PeloCubeReduce`], opengeos/RustGIS#2596), a junção e o recorte. As três
+/// bandas numa leitura só, onde cabem ([`sem_nuvens::bandas_cabem_juntas`]), ou uma por banda, e a
+/// data de origem onde há o `firstDate`: no máximo quatro leituras, as de um clique. `todas` são as
+/// datas do período, para a legenda. Sem a dilatação da máscara.
 fn sem_nuvens_pelo_cube_reduce(
     c: [f64; 4],
     g: &Grade,
     s: bdc::Satelite,
     comp: Composicao,
-    inicio: Data,
-    fim: Data,
+    (inicio, fim): (Data, Data),
+    parametros: &str,
+    todas: Option<&[Data]>,
 ) -> Result<Value, String> {
     let bandas = sem_nuvens::bandas(s, comp).ok_or("o satélite não tem as bandas de cor no cubo")?;
-    let ha = nomes()?;
-    let canais: Vec<String> = bandas.iter().map(|b| sem_nuvens::passo(s, &format!("primeira {b}"), inicio, fim)).collect();
-    let mut lendo = 0;
+    let sem_mascara = "o satélite não tem máscara de nuvem no cubo";
+    let de_uma_vez = sem_nuvens::bandas_cabem_juntas(s, c, parametros);
+    let com_data = sem_nuvens::tem_data_de_origem(parametros);
+    let junto = sem_nuvens::passo(s, &format!("junto {}", comp.id()), inicio, fim);
+    let canal_da_data = sem_nuvens::passo(s, &format!("data {}", comp.id()), inicio, fim);
+    let canais: Vec<String> =
+        if de_uma_vez { Vec::new() } else { bandas.iter().map(|b| sem_nuvens::passo(s, &format!("primeira {b}"), inicio, fim)).collect() };
+    let mut pedidos = Vec::new();
+    if de_uma_vez {
+        pedidos.push((&junto, sem_nuvens::cube_reduce_das_bandas(s, comp, c, inicio, fim, "first", &junto).ok_or(sem_mascara)?));
+    }
     for (b, canal) in bandas.iter().zip(&canais) {
+        pedidos.push((canal, sem_nuvens::cube_reduce_com_mascara(s, b, c, inicio, fim, canal).ok_or(sem_mascara)?));
+    }
+    if com_data {
+        // A data da primeira banda: a mesma máscara e a mesma ordem das outras.
+        let mut p = sem_nuvens::cube_reduce_com_mascara(s, bandas[0], c, inicio, fim, &canal_da_data).ok_or(sem_mascara)?;
+        p["stat"] = json!("firstDate");
+        pedidos.push((&canal_da_data, p));
+    }
+    let ha = nomes()?;
+    let mut lendo = 0;
+    let mut datas = 0;
+    for (canal, p) in pedidos {
         if ha.contains(canal) {
             continue;
         }
-        let p = sem_nuvens::cube_reduce_com_mascara(s, b, c, inicio, fim, canal).ok_or("o satélite não tem máscara de nuvem no cubo")?;
-        let r = host::run("cube.reduce", p)?;
+        let r = host::run("cube.reduce", p).map_err(|e| {
+            if falha_passageira(&e) || e.contains("timeout") {
+                format!("o cubo do INPE não respondeu agora: tente de novo daqui a pouco ({e})")
+            } else if e.contains("summaries are already being read") {
+                "o RustGIS só guarda 4 leituras de cubo por vez: espere as que estão em andamento e clique de novo".into()
+            } else {
+                e
+            }
+        })?;
         if pendente(&r) {
             lendo += 1;
         } else if r["dates"].as_u64() == Some(0) {
             remover(&[canal])?;
             return Err(format!("o cubo do {} não tem datas na área de {} a {}", s.nome(), inicio.texto(), fim.texto()));
+        } else {
+            datas = datas.max(r["dates"].as_u64().unwrap_or(0));
         }
     }
     if lendo > 0 {
         avisar(&format!("Imagem sem nuvens do {} (cubo do INPE): lendo a área; a imagem vem quando chegar", s.nome()));
         return Ok(json!({"pending": lendo}));
     }
-    let junto = sem_nuvens::passo(s, "junto", inicio, fim);
     let junto_na_grade = format!("{junto} na grade");
     let nome = sem_nuvens::camada(s, comp, inicio, fim);
+    let nome_da_data = sem_nuvens::camada_da_data(s, inicio, fim);
+    let celula = sem_nuvens::celula_de_leitura(s, c);
     let feito = (|| -> Result<(), String> {
-        remover(&[&junto, &junto_na_grade, &nome])?;
-        ferramenta("geolibre:composite_bands", json!({"inputs": canais}), &junto)?;
-        no_sistema_da_grade(&junto, g, sem_nuvens::celula_de_leitura(s, c), &junto_na_grade)?;
+        remover(&[&junto_na_grade, &nome])?;
+        if !de_uma_vez {
+            remover(&[&junto])?;
+            ferramenta("geolibre:composite_bands", json!({"inputs": canais}), &junto)?;
+        }
+        no_sistema_da_grade(&junto, g, celula, &junto_na_grade)?;
         recortar(&junto_na_grade, AREA, &nome)?;
         simbolizar_sem_nuvens(&nome, s, comp)
     })();
+    // A data de origem só com a imagem feita; sem ela, a imagem fica e o aviso diz por quê.
+    let data = (feito.is_ok() && com_data).then(|| data_de_origem_das_cenas(&canal_da_data, g, celula, &nome_da_data, todas));
+    // A parte do retângulo sem nenhuma data limpa: lá o firstDate não tem valor.
+    let buracos = sem_nuvens::passo(s, "buracos", inicio, fim);
+    let vazia = if feito.is_ok() && com_data {
+        calculadora(&format!("if((\"{canal_da_data}\" > 0), 0, 1)"), &buracos)
+            .ok()
+            .and_then(|_| host::run("raster.info", json!({"layer": buracos})).ok())
+            .and_then(|i| i["bands"][0]["mean"].as_f64())
+            .unwrap_or(0.0)
+    } else {
+        0.0
+    };
     let mut fora: Vec<&str> = canais.iter().map(String::as_str).collect();
-    fora.extend([junto.as_str(), junto_na_grade.as_str()]);
+    fora.extend([junto.as_str(), junto_na_grade.as_str(), canal_da_data.as_str(), buracos.as_str()]);
     remover(&fora)?;
     feito?;
+    if matches!(data, Some(Ok(0))) {
+        remover(&[&nome, &nome_da_data])?;
+        return Err(format!(
+            "as {datas} data(s) do {} de {} a {} estão cobertas de nuvem na área: escolha outro período",
+            s.nome(),
+            inicio.texto(),
+            fim.texto()
+        ));
+    }
+    let vazia = if vazia > 0.0005 {
+        format!(" {}% do retângulo da área ficou sem data limpa (transparente).", decimal(100.0 * vazia, 1))
+    } else {
+        String::new()
+    };
+    let sobre_a_data = match &data {
+        Some(Ok(n)) => {
+            let _ = host::run("layer.visibility", json!({"layer": nome_da_data, "visible": false}));
+            format!(" A camada {} diz de que data veio cada célula ({n} data(s) na área).", nome_da_data.trim_start_matches(PREFIXO))
+        }
+        Some(Err(e)) => {
+            host::log(&format!("data de origem da imagem sem nuvens: {e}"));
+            let _ = remover(&[&nome_da_data]);
+            format!(" A data de origem não saiu ({e}).")
+        }
+        None => String::new(),
+    };
     avisar(&format!(
-        "{}: a primeira data limpa de cada célula, na ordem da parte limpa na área, da coleção {} do INPE (cube.reduce com máscara)",
+        "{}: a primeira data limpa de cada célula, da menos nublada na área para a mais nublada, das {datas} data(s) de 16 dias do período na coleção {} do INPE, a {} m, no sistema da grade do projeto, {}. A máscara de nuvem é a dos compostos, sem crescer: bordas de nuvem podem escapar.{vazia}{sobre_a_data}",
         nome.trim_start_matches(PREFIXO),
-        s.colecao()
+        s.colecao(),
+        decimal(celula, 0),
+        grade::nome_do_sistema(g.epsg),
     ));
-    Ok(
-        json!({"layer": nome, "satellite": s.id(), "collection": s.colecao(), "composition": comp.id(), "start": inicio.iso(), "end": fim.iso()}),
-    )
+    Ok(json!({
+        "layer": nome, "dates": matches!(data, Some(Ok(_))).then_some(nome_da_data), "satellite": s.id(),
+        "collection": s.colecao(), "composition": comp.id(), "start": inicio.iso(), "end": fim.iso(),
+        "crs": format!("EPSG:{}", g.epsg), "cellSize": celula,
+    }))
 }
 
 /// Um dado mensal do JAXA Earth na área ([`jaxa`]), resumido num período (a média, a máxima, a
