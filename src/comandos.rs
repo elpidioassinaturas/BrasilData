@@ -43,6 +43,7 @@ use crate::gedtm;
 use crate::gem15;
 use crate::gfs;
 use crate::gfw;
+use crate::glw;
 use crate::grace;
 use crate::grade::{self, Escolha, GRADE, Grade};
 use crate::hybras;
@@ -338,6 +339,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "prodes" => prodes_do_bioma(&req)?,
         "inpe-focos" => focos_do_periodo(&req)?,
         "aneel-usinas" => usina_do_tipo(&req)?,
+        "deter" | "anp-dutos" | "mg-ucs" | "sgb-suscet-bacias" => crate::tema_do_par(&req.id, |p| req.str(p))?,
         "icesat2" => crate::icesat2::tema(req.str("variavel"))?,
         id => id,
     };
@@ -429,6 +431,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "wapor-evapotranspiracao" | "wapor-biomassa" | "wapor-umidade" => wapor_na_area(&req),
         "gaez-aptidao" => gaez_aptidao(&req),
         "gaez-clima" => gaez_clima(&req),
+        "glw-rebanhos" => rebanhos_do_glw(&req),
         "gaez-qualidade-solo" => gaez_qualidade_solo(&req),
         "zee-estado" => zee_do_estado(),
         "soilgrids-solo" => soilgrids_na_area(&req),
@@ -528,9 +531,10 @@ fn executar_comando(req: Request) -> Result<Value, String> {
     }
 }
 
-/// O comando e o parâmetro que fazem agora o que o comando `id` de antes fazia, desde a 0.1.84 e a
-/// 0.1.93 (o RustGIS aceita até 256 comandos por plugin, e as famílias viraram um comando com a escolha na
-/// janela): um script com o id antigo recebe o novo no erro.
+/// O comando e o parâmetro que fazem agora o que o comando `id` de antes fazia, desde a 0.1.84, a
+/// 0.1.93 e a junção dos pares em 2027 ([`crate::PARES`]): o RustGIS aceita até 256 comandos por
+/// plugin, e as famílias viraram um comando com a escolha na janela. Um script com o id antigo
+/// recebe o novo no erro.
 fn comando_que_mudou(id: &str) -> Option<&'static str> {
     Some(match id {
         "radar-vv" => "radar com polarizacao VV",
@@ -558,6 +562,14 @@ fn comando_que_mudou(id: &str) -> Option<&'static str> {
         "aneel-eol" => "aneel-usinas com tipo eol",
         "aneel-ufv" => "aneel-usinas com tipo ufv",
         "aneel-ute" => "aneel-usinas com tipo ute",
+        "deter-amazonia" => "deter com bioma amazonia",
+        "deter-cerrado" => "deter com bioma cerrado",
+        "anp-gasodutos" => "anp-dutos com tipo gasodutos",
+        "anp-oleodutos" => "anp-dutos com tipo oleodutos",
+        "mg-ucs-estaduais" => "mg-ucs com gestao estaduais",
+        "mg-ucs-municipais" => "mg-ucs com gestao municipais",
+        "sgb-suscet-enxurrada" => "sgb-suscet-bacias com processo enxurrada",
+        "sgb-suscet-corrida" => "sgb-suscet-bacias com processo corrida",
         "sobre-autoria" => "sobre com parte autoria",
         "sobre-fontes" => "sobre com parte fontes",
         "sobre-contribuir" => "sobre com parte contribuir",
@@ -3577,6 +3589,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": wapor::CITACAO, "license": wapor::LICENCA}));
         } else if let Some(cmd) = gaez::comando_da_camada(&n) {
             lista.push(json!({"layer": n, "source": gaez::CITACAO, "license": gaez::licenca(cmd)}));
+        } else if glw::da_camada(&n).is_some() {
+            lista.push(json!({"layer": n, "source": glw::CITACAO, "license": glw::LICENCA}));
         } else if gedi::eh_do_gedi(&n) {
             lista.push(json!({"layer": n, "source": gedi::CITACAO, "license": gedi::LICENCA}));
         } else if dist::eh_do_dist(&n) {
@@ -12986,7 +13000,7 @@ fn pedir_janela_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Resu
         // A conta (`divisor`, `soma`), as marcas da `limpeza` e a `faixa` são sobre os valores
         // guardados (o WaPOR, o CHELSA e o carbono do OpenLandMap declaram escala).
         valores_guardados(&mut p, escala_por_padrao()?);
-        let r = host::run("layer.addUrl", p).map_err(|e| {
+        let r = abrir_arquivo(p).map_err(|e| {
             // O app web anuncia o `bbox`, mas ainda não lê a janela de um arquivo remoto.
             if copdem::sem_janela(&e) {
                 sem_janela.clone()
@@ -13830,6 +13844,44 @@ fn gaez_clima(req: &Request) -> Result<Value, String> {
     )
 }
 
+/// Os animais de uma espécie por km² em 2020, do GLW4 da FAO ([`glw`]), a 10 km: na resolução do dado
+/// quando a grade é mais fina. Quando a FAO não atende, vem da cópia da CGIAR ([`abrir_arquivo`]).
+fn rebanhos_do_glw(req: &Request) -> Result<Value, String> {
+    let e = escolha(req.str("especie"), "espécie", glw::Especie::ler, glw::Especie::Bovinos, &glw::Especie::TODAS, glw::Especie::valor)?;
+    let (c, g) = area_e_grade(req)?;
+    let dado = format!("o mapa de {} do GLW4", minuscula_inicial(e.nome()));
+    let janela = |k: i32| e.janela_nome(k);
+    let l = LeituraGlobal {
+        arquivo: e.arquivo(),
+        janela: &janela,
+        saida: e.camada(),
+        divisor: 1.0,
+        soma: 0.0,
+        faixa: glw::FAIXA,
+        classes: false,
+        dado: &dado,
+        servidor: SERVIDOR_DA_FAO,
+        limpeza: None,
+    };
+    let (k, lido, resampling, nativa) = match ler_cog_da_fao(&l, c, &g, true)? {
+        Ok(r) => r,
+        Err(pendente) => return Ok(pendente),
+    };
+    cores_na_escala(&l.saida, glw::RAMPA, "YlOrBr", (0.0, e.maximo()))?;
+    let texto = format!(
+        "{}: cabeças por km², {}; cores de 0 a {}{}. É um modelo que reparte os totais dos censos, e não uma contagem",
+        l.saida,
+        onde_ficou(nativa, k, lido, resampling, &g),
+        formatar_decimal(e.maximo()),
+        media_na_area(&l.saida, glw::UNIDADE)
+    );
+    avisar(&texto);
+    if let Some(a) = e.aviso_de_santa_catarina(c) {
+        avisar(&a);
+    }
+    Ok(json!({"layer": l.saida, "species": e.valor(), "year": 2020, "native": nativa.is_some(), "level": k}))
+}
+
 /// Uma qualidade do solo para a agricultura do GAEZ v5 a 1 km ([`gaez`]): a que mais limita, ou a
 /// nota de 0 a 1 de uma das sete, com insumo alto ou baixo.
 fn gaez_qualidade_solo(req: &Request) -> Result<Value, String> {
@@ -14491,6 +14543,7 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
         // O metano fica na grade de 0,1° do arquivo.
         None if metano::da_camada(&principal) => "; células do dado: 0,1° (cerca de 11 km)".into(),
         None if grace::da_camada(&principal).is_some() => "; células do dado: 0,25° (cerca de 28 km)".into(),
+        None if crate::glw::da_camada(&principal).is_some() => "; células do dado: 5′ (cerca de 10 km)".into(),
         None => g.as_ref().map(|g| format!("; células de {}", grade::texto_da_celula(g.celula))).unwrap_or_default(),
     };
     let referencia = [

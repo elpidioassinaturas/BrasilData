@@ -54,6 +54,7 @@ comando e mostra embaixo o que ele fez. São eles:
 | Uso e cobertura e Sistemas de irrigação (MapBiomas) | o ano, e no uso e cobertura, se vem só a área |
 | Cobertura da terra 100 m (Copernicus) | o ano, de 2015 a 2019 |
 | Cobertura da terra a 10 m (ESA WorldCover ou Esri) | o mapa e o ano: 2020 ou 2021 no ESA, de 2017 a 2023 na Esri |
+| Rebanhos por km² (GLW4, FAO) | a espécie (bovinos, búfalos, suínos, galinhas, caprinos ou ovinos) |
 | Luzes noturnas | o ano, de 1992 a 2024 |
 | Mudança das luzes noturnas | o primeiro e o último ano |
 | Cenas hiperespectrais do EMIT (NASA) | o limite de nuvem da cena e o ano |
@@ -285,7 +286,7 @@ estilo.
 | Tópico | Subtópicos |
 |---|---|
 | Território | Limites (IBGE: Brasil, Grandes Regiões, estados, regiões intermediárias e imediatas, meso e microrregiões, municípios, distritos, subdistritos, bairros e localidades), Recortes especiais (IBGE: Amazônia Legal, Semiárido, MATOPIBA, SUDENE, municípios costeiros, regiões metropolitanas, aglomerações, concentrações e arranjos urbanos, hierarquia urbana; zonas do ZEE-MG), Cadastro fundiário (SFB, INCRA), Terras indígenas (FUNAI), Energia (ANEEL), Petróleo e gás (ANP), Transportes (DNIT), Edificações (polígonos e alturas do GlobalBuildingAtlas; endereços do CNEFE e lugares do Overture Maps) |
-| Sociedade e economia | População (IBGE: setores censitários, censos, áreas de ponderação, área urbana e rural, favelas e comunidades urbanas), Economia (Pix do Banco Central, Novo CAGED), Agricultura (crédito rural do Banco Central, Censo Agropecuário e agroecologia do IBGE; sistemas de irrigação do MapBiomas; área equipada para irrigação do GMIA v5, FAO), Eleições (TSE), Saúde (estabelecimentos do CNES; indicadores do SIM, do SINASC e do CNES, DATASUS) e Todos os indicadores |
+| Sociedade e economia | População (IBGE: setores censitários, censos, áreas de ponderação, área urbana e rural, favelas e comunidades urbanas), Economia (Pix do Banco Central, Novo CAGED), Agricultura (crédito rural do Banco Central, Censo Agropecuário e agroecologia do IBGE; sistemas de irrigação do MapBiomas; área equipada para irrigação do GMIA v5, FAO; rebanhos do GLW4, FAO), Eleições (TSE), Saúde (estabelecimentos do CNES; indicadores do SIM, do SINASC e do CNES, DATASUS) e Todos os indicadores |
 | Meio físico | Geologia e recursos minerais (IBGE, ANM, Feam, MapBiomas; geologia do SGB em seis escalas, nas cores do SGB, ocorrências minerais, afloramentos, geocronologia, petrografia, fósseis, bacias sedimentares e geodiversidade), Riscos geológicos (setores de risco e suscetibilidade a inundação, movimento de massa, enxurrada e corrida de massa, do SGB), Relevo (geomorfologia e macrocompartimentos do relevo do IBGE; elevação do Copernicus GLO-30; GEM-15 do Google a 15 m; terreno da América do Sul do ANADEM, ANA e IPH/UFRGS; GEDTM30 da OpenGeoHub, com a elevação e 15 derivadas, como declividade, TWI, curvaturas, aberturas e geomorfons), Solos (IBGE; solos, aptidão, infiltração, água disponível e erosão de MG, Sisema e ZEE-MG; propriedades do solo a 30 m do OpenLandMap-soildb; pontos de solo com as análises de laboratório do SoilData, UTFPR e MapBiomas, e os pontos de treino do MapBiomas Solo; seca do Copernicus GDO) |
 | Tempo e clima | Previsão (pelo Open-Meteo: a chuva prevista do ECMWF IFS, do AIFS, do GFS e do ICON, a chance e a faixa provável de chuva dos ensembles ECMWF ENS, AIFS-ENS e GEFS, e a temperatura prevista), Chuva observada (o total do mês do CHIRPS v3 ou do IMERG da NASA, este também com o ano, a média e a anomalia; a taxa de chuva de agora do PARDIG, Google DeepMind; a chuva medida nas estações do CEMADEN), Desastres (alertas vigentes do CEMADEN), Clima (seca do Copernicus GDO; radiação solar, umidade do solo nas raízes, evapotranspiração, geada, temperatura do solo e graus-dia do NASA POWER; climatologia do Risco de Fogo do INPE), Clima passado (chuva, temperatura e umidade do solo da reanálise ERA5, desde 1940), Satélites do JAXA (chuva do GSMaP, umidade do solo do AMSR2, temperatura da superfície e evapotranspiração do GCOM-C, SPI) |
 | Água | Hidrografia (IBGE, ANA), Bacias (IBGE, ANA, IGAM), Recursos hídricos (ANA; poços tubulares do SIAGAS, SGB; estresse hídrico do Aqueduct 4.0, WRI; outorgas e usos insignificantes de MG, IGAM; sistemas de irrigação do MapBiomas; área equipada para irrigação do GMIA v5, FAO) |
@@ -604,6 +605,15 @@ Fora da tabela, com a citação no comando **Fontes**:
   seguinte, e os recentes podem ser regravados quando sai o IMERG Final. Pede o RustGIS 0.10.0 e
   funciona também no app web. Por script:
   `plugin:brasildata/chirps-mes={"fonte": "imerg", "medida": "anomalia", "mes": "2024"}`;
+- **Rebanhos por km²:** FAO, Gridded Livestock of the World (GLW4), densidade de 2020 a 10 km, CC BY
+  4.0 (método: Gilbert et al. 2018, Scientific Data 5, 180227, doi:10.1038/sdata.2018.227). É um
+  modelo que reparte os totais dos censos. Os totais do Brasil batem com a PPM 2020 do IBGE, mas não
+  os de cada estado: em Santa Catarina, os suínos saem com 5% do rebanho, as galinhas com 8%, os
+  ovinos com 15% e os caprinos com 25%. Fora do estado, os bovinos vão de 0,7 a 1,3 vez o do IBGE, e as
+  outras espécies, de metade a quase cinco vezes (os búfalos, mais ainda). As galinhas incluem os
+  frangos de corte: são os galináceos da PPM. Quando a FAO não atende ou limita os pedidos, os mesmos
+  valores vêm da cópia do CGIAR Climate Data Hub na AWS. Só no app desktop e no `rustgis-cli`. Por
+  script: `plugin:brasildata/glw-rebanhos={"especie": "suinos"}`;
 - **Chuva nas estações e alertas:** CEMADEN/MCTI (Centro Nacional de Monitoramento e Alertas de
   Desastres Naturais), rede observacional de estações ("data from the CEMADEN/MCTI observational
   network") e alertas de risco geo-hidrológico, sem login. A chuva vem do serviço do mapa

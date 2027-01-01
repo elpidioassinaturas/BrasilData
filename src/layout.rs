@@ -94,6 +94,7 @@ const NOTA_BAM: &str = "Previsão de uma rodada do BAM, o modelo global do CPTEC
 
 const NOTA_MODIS: &str = "Do satélite MODIS (NASA), em células de cerca de 500 m: queimadas pequenas, sob a copa ou de menos de um dia de fumaça escapam. Para os focos de calor e as cicatrizes do Brasil, o INPE e o MapBiomas Fogo.";
 const NOTA_MODIS_ET: &str = "Modelo do MODIS (NASA, MOD16) com o clima de uma reanálise e a vegetação vista pelo satélite, em células de cerca de 500 m: cidades, água e solo exposto ficam sem valor (no centro de Viçosa, o mapa sai vazio).";
+const NOTA_GLW: &str = "Modelo da FAO que reparte os totais dos censos em células de cerca de 10 km, e não uma contagem: mostra onde os animais se concentram. Para o número de um município, a Pesquisa da Pecuária Municipal (IBGE).";
 const NOTA_GHSL: &str = "Modelo global do JRC (Comissão Europeia) com o Landsat, o Sentinel-2 e os censos: a população vem do censo de cada país distribuída pela área construída, em células de cerca de 90 m (a urbanização, de 1 km). 2025 e 2030 são projeções.";
 const NOTA_GPW: &str = "Mapa de um modelo de aprendizado de máquina sobre o Landsat, a 30 m: pastagem é a área com pelo menos 30% de vegetação baixa de gramíneas, até 50% de copa de árvores. Sem cor: outro uso.";
 const NOTA_AGUA: &str = "Do Landsat, de 1984 a 2020, em células de cerca de 30 m: só onde houve água em algum mês. Nuvens, sombras e rios estreitos (menos de 30 m) escapam.";
@@ -324,6 +325,14 @@ pub fn receita(nome: &str) -> Option<Receita> {
             barra: Some(("Área equipada para irrigação (% da célula)".into(), 5)),
             legenda: None,
             nota: Some(NOTA_IRRIGACAO),
+        });
+    }
+    if let Some(e) = crate::glw::da_camada(nome) {
+        return Some(Receita {
+            subtitulo: n.to_string(),
+            barra: Some((format!("{} ({})", e.nome(), crate::glw::UNIDADE), e.marcas())),
+            legenda: None,
+            nota: Some(NOTA_GLW),
         });
     }
     if let Some(c) = crate::era5::comando_da_camada(nome) {
@@ -1092,6 +1101,9 @@ mod tests {
         let r = receita(&crate::tempo::camada_ensemble(e, crate::tempo::Medida::Chance, 100.0, 15, "14/11", "28/11")).unwrap();
         assert_eq!(r.barra, Some(("Chance (%)".into(), 6)));
         assert_eq!(receita(&crate::tempo::camada_chirps(2026, 10)).unwrap().barra, Some(("Chuva no mês (mm)".into(), 5)));
+        let r = receita(&crate::glw::Especie::Suinos.camada()).unwrap();
+        assert_eq!(r.barra, Some(("Suínos (cabeças/km²)".into(), 6)));
+        assert!(r.nota.unwrap().contains("não uma contagem"));
         let r = receita(crate::irrigacao::CAMADA).unwrap();
         assert_eq!(r.barra, Some(("Área equipada para irrigação (% da célula)".into(), 5)));
         let aqueduct = crate::TEMAS.iter().find(|t| t.id == crate::aqueduct::TEMA).unwrap().camada_no_mapa();

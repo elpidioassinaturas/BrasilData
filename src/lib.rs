@@ -49,6 +49,7 @@ pub mod focos_csv;
 pub mod forty;
 mod forty_grade;
 pub mod gaez;
+pub mod glw;
 pub mod grade;
 pub mod imerg;
 pub mod inde;
@@ -338,6 +339,32 @@ pub fn ficha(id: &str) -> Option<&'static Ficha> {
     FICHAS.iter().find(|f| f.id == id)
 }
 
+/// Um comando que traz um de dois temas: o id, o parâmetro da escolha, e o valor e o tema do catálogo
+/// de cada uma (a primeira é a padrão).
+pub type Par = (&'static str, &'static str, [(&'static str, &'static str); 2]);
+
+/// Os pares de temas que viraram um comando só.
+pub const PARES: [Par; 4] = [
+    ("deter", "bioma", [("amazonia", "deter-amazonia"), ("cerrado", "deter-cerrado")]),
+    ("anp-dutos", "tipo", [("gasodutos", "anp-gasodutos"), ("oleodutos", "anp-oleodutos")]),
+    ("mg-ucs", "gestao", [("estaduais", "mg-ucs-estaduais"), ("municipais", "mg-ucs-municipais")]),
+    ("sgb-suscet-bacias", "processo", [("enxurrada", "sgb-suscet-enxurrada"), ("corrida", "sgb-suscet-corrida")]),
+];
+
+/// O tema da escolha do `comando` de [`PARES`]; `valor` dá o que veio num parâmetro.
+pub fn tema_do_par<'a>(comando: &str, valor: impl Fn(&str) -> Option<&'a str>) -> Result<&'static str, String> {
+    let (_, parametro, opcoes) = PARES.iter().find(|p| p.0 == comando).ok_or_else(|| format!("{comando} não traz dois temas"))?;
+    let t = valor(parametro).map(str::trim).unwrap_or_default().to_lowercase();
+    if t.is_empty() {
+        return Ok(opcoes[0].1);
+    }
+    opcoes
+        .iter()
+        .find(|(v, _)| *v == t)
+        .map(|(_, tema)| *tema)
+        .ok_or_else(|| format!("{parametro} '{t}': use {} ou {}", opcoes[0].0, opcoes[1].0))
+}
+
 /// O comando que traz o tema `id`: o dele, ou o que o agrupa com outros ([`AGRUPADOS`]: o
 /// PRODES de cada bioma vem do comando `prodes`).
 pub fn comando_do_tema(id: &str) -> &str {
@@ -423,7 +450,10 @@ pub const SOURCE_COOP_S3: &str = "https://s3.us-west-2.amazonaws.com/us-west-2.o
 
 /// O outro endereço do mesmo arquivo, para quando o servidor de `url` não atende.
 pub fn outro_endereco(url: &str) -> Option<String> {
-    url.strip_prefix(SOURCE_COOP).map(|arquivo| format!("{SOURCE_COOP_S3}{arquivo}")).or_else(|| worldcover::endereco_na_esa(url))
+    url.strip_prefix(SOURCE_COOP)
+        .map(|arquivo| format!("{SOURCE_COOP_S3}{arquivo}"))
+        .or_else(|| worldcover::endereco_na_esa(url))
+        .or_else(|| glw::endereco_na_cgiar(url))
 }
 
 /// Se o erro é o de um pedido que não teve resposta nenhuma.
