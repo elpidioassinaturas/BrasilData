@@ -355,6 +355,45 @@ pub fn ferramenta_ausente(erro: &str) -> bool {
 /// O aviso de um RustGIS sem as ferramentas de que a imagem precisa.
 pub const PRECISA_DO_GEOLIBRE: &str = "a imagem sem nuvens precisa das ferramentas Raster Calculator, Maximum Filter e Composite Bands do GeoLibre, que se instalam à parte (painel Geoprocessamento, Instalar as ferramentas Whitebox e GeoLibre, cerca de 20 MB), num RustGIS 0.7.0 ou mais novo";
 
+/// Quantos `cube.reduce` o RustGIS guarda para um comando clicado (`MAX_SUMMARIES`), somando os que
+/// lê e os que já chegaram: eles só saem da conta quando o comando termina. No `rustgis-cli` a
+/// leitura é na hora, sem esse limite.
+pub const LEITURAS_NO_CLIQUE: usize = 4;
+
+/// Se o [`Caminho::PorData`] cabe num clique com `datas` datas: uma máscara por data e, no mínimo,
+/// as três bandas da data mais limpa.
+pub fn por_data_cabe_no_clique(datas: usize) -> bool {
+    datas + 3 <= LEITURAS_NO_CLIQUE
+}
+
+/// Se o `cube.reduce` deste RustGIS lê as três bandas de uma vez (`assets`) e dá a data de origem
+/// (`firstDate`): a imagem do [`Caminho::PeloCubeReduce`] sai em duas leituras, com qualquer número
+/// de datas.
+pub fn le_em_duas_vezes(parametros_do_cube_reduce: &str) -> bool {
+    caminho(parametros_do_cube_reduce, false) == Some(Caminho::PeloCubeReduce)
+        && parametros_do_cube_reduce.contains("\"assets\"")
+        && tem_data_de_origem(parametros_do_cube_reduce)
+}
+
+/// Os parâmetros do `cube.reduce` das três bandas de uma vez, com a máscara de
+/// [`cube_reduce_com_mascara`]; `stat` é "first" (a imagem) ou "firstDate" (a data de cada célula).
+pub fn cube_reduce_das_bandas(
+    s: Satelite,
+    comp: Composicao,
+    c: [f64; 4],
+    inicio: Data,
+    fim: Data,
+    stat: &str,
+    nome: &str,
+) -> Option<Value> {
+    let bandas = bandas(s, comp)?;
+    let mut p = cube_reduce_com_mascara(s, bandas[0], c, inicio, fim, nome)?;
+    p.as_object_mut()?.remove("asset");
+    p["assets"] = json!(bandas);
+    p["stat"] = json!(stat);
+    Some(p)
+}
+
 /// Os parâmetros do `cube.reduce` de uma banda no [`Caminho::PeloCubeReduce`]: a máscara da
 /// data de cada célula e a primeira data limpa, na ordem da parte limpa na área.
 pub fn cube_reduce_com_mascara(s: Satelite, banda: &str, c: [f64; 4], inicio: Data, fim: Data, nome: &str) -> Option<Value> {
@@ -801,6 +840,29 @@ mod testes {
         let l = cube_reduce_com_mascara(Satelite::Landsat, "red", [0.0; 4], d(2025, 6, 1), d(2025, 8, 31), "x").unwrap();
         assert_eq!(l["mask"], json!({"asset": "CLEAROB", "drop": [0]}));
         assert!(cube_reduce_com_mascara(Satelite::Modis, "NDVI", [0.0; 4], d(2025, 6, 1), d(2025, 8, 31), "x").is_none());
+    }
+
+    #[test]
+    fn o_clique_cabe_em_quatro_leituras() {
+        assert!(por_data_cabe_no_clique(1));
+        assert!(!por_data_cabe_no_clique(2));
+        let novo = r#"{"asset"?, "assets"?: [2–16 bands], "mask"?: {}, "stat": "first"|"firstDate", "order"?: "clear"}"#;
+        assert!(le_em_duas_vezes(novo));
+        assert!(!le_em_duas_vezes(&novo.replace("\"assets\"", "")));
+        assert!(!le_em_duas_vezes(&novo.replace("\"firstDate\"", "")));
+        let p = cube_reduce_das_bandas(
+            Satelite::Sentinel2,
+            Composicao::Natural,
+            [-43.0, -20.8, -42.7, -20.6],
+            d(2025, 6, 1),
+            d(2025, 8, 31),
+            "firstDate",
+            "x",
+        )
+        .unwrap();
+        assert!(p.get("asset").is_none());
+        assert_eq!(p["assets"], json!(["B04", "B03", "B02"]));
+        assert_eq!((p["stat"].as_str(), p["order"].as_str(), p["mask"]["asset"].as_str()), (Some("firstDate"), Some("clear"), Some("SCL")));
     }
 
     #[test]
