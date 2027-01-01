@@ -201,7 +201,7 @@ pub fn ordenar(datas: &[DataNaArea]) -> Vec<DataNaArea> {
 }
 
 /// As datas dos compostos do período, pela resposta da busca de itens do STAC
-/// (`collections/{c}/items`): o início de cada composto de 16 dias, de `inicio` a `fim`, sem
+/// (`search`): o início de cada composto de 16 dias, de `inicio` a `fim`, sem
 /// repetir (cada data tem um item por tile), da mais antiga à mais recente.
 pub fn datas_dos_itens(resposta: &Value, inicio: Data, fim: Data) -> Vec<Data> {
     let mut v: Vec<Data> = resposta["features"]
@@ -221,10 +221,13 @@ pub fn datas_dos_itens(resposta: &Value, inicio: Data, fim: Data) -> Vec<Data> {
 }
 
 /// O endereço da busca dos itens da coleção do satélite `s` no retângulo `c`, de `inicio` a `fim`
-/// (até 200 itens: um ano de datas em até 8 tiles).
+/// (até 1000 itens: um ano de datas em até 40 tiles). Vêm só o id e as propriedades: com os
+/// endereços dos arquivos, cada item tem cerca de 15 KB, e 3 meses num município grande (Paracatu,
+/// 42 itens, 633 KB) passavam das 500 milhões de instruções do comando. O `fields` é da busca
+/// (`search`); a parte nublada não vem daqui, e sim da máscara de cada data na área.
 pub fn url_dos_itens(s: Satelite, c: [f64; 4], inicio: Data, fim: Data) -> String {
     format!(
-        "{STAC}collections/{}/items?bbox={},{},{},{}&datetime={}T00:00:00Z/{}T23:59:59Z&limit=200",
+        "{STAC}search?collections={}&bbox={},{},{},{}&datetime={}T00:00:00Z/{}T23:59:59Z&limit=1000&fields=properties.start_datetime,-assets,-links,-geometry,-bbox,-stac_version,-stac_extensions",
         s.colecao(),
         c[0],
         c[1],
@@ -725,8 +728,10 @@ mod testes {
         let v = datas_dos_itens(&r, d(2025, 6, 1), d(2025, 8, 31));
         assert_eq!(v, vec![d(2025, 6, 10), d(2025, 7, 12), d(2025, 8, 29)]);
         let u = url_dos_itens(Satelite::Sentinel2, [-43.0, -20.8, -42.7, -20.6], d(2025, 6, 1), d(2025, 8, 31));
-        assert!(u.starts_with("https://data.inpe.br/bdc/stac/v1/collections/S2-16D-2/items?bbox=-43,-20.8,-42.7,-20.6"));
+        assert!(u.starts_with("https://data.inpe.br/bdc/stac/v1/search?collections=S2-16D-2&bbox=-43,-20.8,-42.7,-20.6&"));
         assert!(u.contains("datetime=2025-06-01T00:00:00Z/2025-08-31T23:59:59Z"));
+        // Sem os endereços dos arquivos, que não cabem nas instruções do comando.
+        assert!(u.contains("&fields=properties.start_datetime,-assets,-links"));
     }
 
     #[test]
