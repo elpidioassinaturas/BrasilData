@@ -130,6 +130,18 @@ pub const CORES_SIAGAS: [(&str, &str); 5] = [
 pub const CORES_OUTORGAS: [(&str, &str); 4] =
     [("Finalidade do uso", "finalidade"), ("Situação da outorga", "situacao"), ("Vazão média", "vazao"), ("Nitrato", "nitrato")];
 
+/// As escolhas do comando `deter` e o `bioma` de cada uma.
+pub const BIOMAS_DETER: [(&str, &str); 2] = [("Amazônia Legal", "amazonia"), ("Cerrado", "cerrado")];
+
+/// As escolhas do comando `anp-dutos` e o `tipo` de cada uma.
+pub const TIPOS_DUTOS: [(&str, &str); 2] = [("Gasodutos", "gasodutos"), ("Oleodutos", "oleodutos")];
+
+/// As escolhas do comando `mg-ucs` e o `gestao` de cada uma.
+pub const GESTOES_UCS_MG: [(&str, &str); 2] = [("Estaduais", "estaduais"), ("Municipais", "municipais")];
+
+/// As escolhas do comando `sgb-suscet-bacias` e o `processo` de cada uma.
+pub const PROCESSOS_DAS_BACIAS: [(&str, &str); 2] = [("Enxurrada", "enxurrada"), ("Corrida de massa", "corrida")];
+
 /// Os tipos de usina da ANEEL (o comando `aneel-usinas`) e o `tipo` de cada um.
 pub const TIPOS_USINAS: [(&str, &str); 6] = [
     ("Hidrelétricas (UHE)", "uhe"),
@@ -301,6 +313,16 @@ pub const INDICADORES_GAEZ: [(&str, &str); 6] = [
     ("Temperatura média anual (°C)", "temperatura"),
     ("Chuva anual (mm)", "chuva"),
     ("Dias com mínima abaixo de 0 °C", "dias-geada"),
+];
+
+/// As escolhas da espécie do GLW4 e a `especie` de cada uma.
+pub const ESPECIES_GLW: [(&str, &str); 6] = [
+    ("Bovinos", "bovinos"),
+    ("Búfalos", "bufalos"),
+    ("Suínos", "suinos"),
+    ("Galinhas", "galinhas"),
+    ("Caprinos", "caprinos"),
+    ("Ovinos", "ovinos"),
 ];
 
 /// As escolhas do período do clima agrícola do GAEZ e o `periodo` de cada uma.
@@ -724,6 +746,10 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("prodes", "bioma", &BIOMAS_PRODES),
     ("inpe-focos", "periodo", &PERIODOS_FOCOS),
     ("aneel-usinas", "tipo", &TIPOS_USINAS),
+    ("deter", "bioma", &BIOMAS_DETER),
+    ("anp-dutos", "tipo", &TIPOS_DUTOS),
+    ("mg-ucs", "gestao", &GESTOES_UCS_MG),
+    ("sgb-suscet-bacias", "processo", &PROCESSOS_DAS_BACIAS),
     ("icesat2", "variavel", &VARIAVEIS_ICESAT2),
     ("indicadores-data-commons", "tema", &TEMAS_DATA_COMMONS),
     ("sgb-siagas", "cor", &CORES_SIAGAS),
@@ -744,6 +770,7 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("gaez-aptidao", "cenario", &CENARIOS_GAEZ),
     ("gaez-clima", "indicador", &INDICADORES_GAEZ),
     ("gaez-clima", "periodo", &PERIODOS_CLIMA_GAEZ),
+    ("glw-rebanhos", "especie", &ESPECIES_GLW),
     ("gaez-qualidade-solo", "qualidade", &QUALIDADES_GAEZ),
     ("gaez-qualidade-solo", "insumo", &INSUMOS_GAEZ),
     ("olm-solo", "propriedade", &PROPRIEDADES_OLM),
@@ -997,6 +1024,7 @@ mod tests {
             json!({"cultura": "cafe", "periodo": "2041-2060", "cenario": "ssp585"})
         );
         assert_eq!(norm("layout", json!({"perfil": "Folha A3", "estilo": "Pôster"})), json!({"perfil": "a3", "estilo": "poster"}));
+        assert_eq!(norm("glw-rebanhos", json!({"especie": "Suínos"})), json!({"especie": "suinos"}));
         assert_eq!(norm("layout", json!({"perfil": "a2"})), json!({"perfil": "a2"}));
         assert_eq!(norm("layout", json!({"orientacao": "Paisagem (deitada)"})), json!({"orientacao": "paisagem"}));
         assert_eq!(norm("dist", json!({"paleta": "A oficial da OPERA", "data": ""})), json!({"paleta": "oficial"}));
@@ -1029,6 +1057,25 @@ mod tests {
         assert_eq!(com_relato(json!({"report": "meu"}), &avisos, "BrasilData: ")["report"], "meu");
         assert!(com_relato(json!({"pending": 1}), &avisos, "BrasilData: ").get("report").is_none());
         assert!(com_relato(json!({"layer": "g"}), &[], "BrasilData: ").get("report").is_none());
+    }
+
+    /// Cada escolha da janela dos comandos de dois temas dá um tema do catálogo que só vem por ele, e
+    /// a janela e o [`crate::PARES`] têm as mesmas, na mesma ordem.
+    #[test]
+    fn os_pares_sao_temas_agrupados() {
+        for (comando, parametro, opcoes) in crate::PARES {
+            let (_, _, janela) = TROCAS.iter().find(|(c, p, _)| *c == comando && *p == parametro).unwrap();
+            assert_eq!(janela.len(), opcoes.len(), "{comando}");
+            for ((rotulo, _), (valor, tema)) in janela.iter().zip(opcoes) {
+                let p = norm(comando, json!({parametro: rotulo}));
+                assert_eq!(p[parametro], valor, "{comando}");
+                assert_eq!(crate::tema_do_par(comando, |x| p[x].as_str()), Ok(tema));
+                assert!(crate::TEMAS.iter().any(|t| t.id == tema), "{tema}");
+                assert_eq!(crate::comando_do_tema(tema), comando, "{tema}");
+            }
+            assert_eq!(crate::tema_do_par(comando, |_| None), Ok(opcoes[0].1));
+        }
+        assert_eq!(crate::tema_do_par("deter", |_| Some("pampa")), Err("bioma 'pampa': use amazonia ou cerrado".into()));
     }
 
     /// Cada escolha da janela do `icesat2` dá um tema do catálogo que só vem por esse comando.

@@ -1,10 +1,10 @@
-# Bacias suscetíveis a enxurrada (SGB)
+# Bacias suscetíveis a enxurrada ou corrida de massa (SGB)
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-As bacias de drenagem suscetíveis a enxurrada das Cartas de Suscetibilidade do SGB.
+As bacias de drenagem suscetíveis a enxurrada ou a corrida de massa (fluxo de detritos) das Cartas de Suscetibilidade do SGB.
 
-![Mapa exemplo: Bacias suscetíveis a enxurrada (SGB) em Zona da Mata (MG)](sgb-suscet-enxurrada.png)
+![Mapa exemplo: Bacias suscetíveis a enxurrada ou corrida de massa (SGB) em Zona da Mata (MG)](sgb-suscet-bacias.png)
 
 *Mapa exemplo: Zona da Mata (MG), feito com o plugin.*
 
