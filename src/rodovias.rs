@@ -270,8 +270,9 @@ pub const LICENCA_OSM: &str = "ODbL 1.0 (Open Database License)";
 pub const STAC_OVERTURE: &str = "https://stac.overturemaps.org";
 
 /// A cópia do mesmo catálogo no S3, do próprio Overture (os mesmos bytes, no catálogo e nas coleções e
-/// itens conferidos em 01/01/2027), aberta e com CORS: o servidor do catálogo recusa pedidos às vezes
-/// (429). Os links dela apontam para o endereço de sempre.
+/// itens conferidos em 01/01/2027), aberta e com CORS: em 01/01/2027 o servidor do catálogo ora
+/// recusava os pedidos (429), ora dava as coleções e os itens por removidos (410). Os links dela
+/// apontam para o endereço de sempre.
 pub const STAC_OVERTURE_S3: &str = "https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/stac";
 
 /// O endereço, na cópia do S3, de uma página do catálogo.
