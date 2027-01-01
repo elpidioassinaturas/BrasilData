@@ -5,9 +5,9 @@
 //! onde ela veio. Os ajustes do plugin ficam fora do projeto e não são desfeitos: o aviso espera lá
 //! ([`AJUSTE`]) e sai na volta que termina o comando.
 //!
-//! Vários comandos esperam ao mesmo tempo, e cada um só mexe na própria entrada. A de um clique
-//! interrompido fica: o aviso dela cai quando a fonte volta a atender o mesmo comando na mesma área,
-//! ou quando outras [`ENTRADAS`] vêm depois.
+//! Vários comandos esperam ao mesmo tempo, cada um com a sua entrada. A de um clique interrompido fica:
+//! o aviso dela cai quando a mesma janela (ou o mesmo tema) é pedida de novo à fonte, ou quando outras
+//! [`ENTRADAS`] vêm depois. Um comando que usa a janela que outro deixou no mapa diz o aviso dela.
 
 use serde_json::{Value, json};
 
@@ -18,7 +18,7 @@ pub const AJUSTE: &str = "avisos-da-reserva";
 /// Quantos comandos o ajuste guarda: os que o RustGIS deixa à espera ao mesmo tempo.
 pub const ENTRADAS: usize = 8;
 
-/// O aviso de que o dado da `fonte` (um arquivo, um serviço) veio da reserva dela.
+/// O aviso de que o dado da `fonte` (o nome da janela no mapa, ou o id de um tema) veio da reserva.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Aviso {
     pub fonte: String,
@@ -35,8 +35,17 @@ pub enum Volta {
     Erro,
 }
 
-/// A entrada de um comando: o `comando` (o id e o que foi pedido) e o retângulo da área, iguais em todas as voltas de
-/// um clique.
+/// O que um comando pediu: o id, os parâmetros e, no uso e cobertura do MapBiomas, o `ano`, que pode
+/// vir do painel.
+pub fn pedido(id: &str, params: &Value, ano: Option<i64>) -> String {
+    match ano {
+        Some(a) => format!("{id} {params} {a}"),
+        None => format!("{id} {params}"),
+    }
+}
+
+/// A entrada de um comando: o [`pedido`] e o retângulo da área. É a mesma em todas as voltas de um
+/// clique, a não ser que a área (ou o ano do MapBiomas no painel) mude no meio: aí o dado é outro.
 pub fn chave(comando: &str, area: Option<[f64; 4]>) -> String {
     match area {
         Some(a) => format!("{comando} {a:.4?}"),
@@ -51,39 +60,79 @@ pub fn mesmo(a: &str, b: &str) -> bool {
 }
 
 /// O que uma volta do comando da `chave` faz com os avisos: o novo valor do ajuste, se muda, e os
-/// textos que a volta que termina diz. `novos` são os desta volta, e `esquecidas`, as fontes cujo
-/// aviso guardado não vale mais.
-pub fn na_volta(ajuste: &Value, chave: &str, novos: &[Aviso], esquecidas: &[String], volta: Volta) -> (Option<Value>, Vec<String>) {
-    let mut entradas: Vec<Value> = ajuste.as_array().cloned().unwrap_or_default();
-    let minha = entradas.iter().position(|e| e["comando"] == chave).map(|i| entradas.remove(i));
-    let mut avisos: Vec<Aviso> = minha
-        .iter()
-        .flat_map(|e| e["avisos"].as_array().into_iter().flatten())
-        .filter_map(|a| Some(Aviso { fonte: a["fonte"].as_str()?.to_string(), texto: a["texto"].as_str()?.to_string() }))
-        .filter(|a| !esquecidas.contains(&a.fonte))
-        .collect();
+/// textos que a volta que termina diz. `novos` são os desta volta; `esquecidas`, as fontes cujo aviso
+/// guardado não vale mais; e `reusadas`, as janelas que o comando achou no mapa, cujo aviso pode estar
+/// na entrada de outro.
+///
+/// A volta que espera, ou que dá erro, é desfeita, e a janela de antes volta ao mapa: o que ela esquece
+/// sai só da própria entrada. Se outra tem o aviso da mesma janela, a própria guarda um de texto vazio,
+/// para quem usar a janela nova não achar o aviso da antiga. Na volta final, ele sai de todas.
+pub fn na_volta(
+    ajuste: &Value,
+    chave: &str,
+    novos: &[Aviso],
+    esquecidas: &[String],
+    reusadas: &[String],
+    volta: Volta,
+) -> (Option<Value>, Vec<String>) {
+    let mut entradas: Vec<(String, Vec<Aviso>)> = ajuste.as_array().into_iter().flatten().filter_map(entrada).collect();
+    let mut avisos = entradas.iter().position(|(c, _)| c == chave).map(|i| entradas.remove(i).1).unwrap_or_default();
+    avisos.retain(|a| !esquecidas.contains(&a.fonte));
+    match volta {
+        Volta::Fim => {
+            // A janela nova, que uma volta anterior marcou, já trocou a antiga no mapa.
+            let trocada = |f: &String| esquecidas.contains(f) || avisos.iter().any(|a| a.fonte == *f && a.texto.is_empty());
+            entradas.iter_mut().for_each(|(_, avisos)| avisos.retain(|a| !trocada(&a.fonte)));
+            entradas.retain(|(_, avisos)| !avisos.is_empty());
+        }
+        Volta::Espera => {
+            let de_outra = |f: &String| entradas.iter().any(|(_, avisos)| avisos.iter().any(|a| a.fonte == *f));
+            avisos.extend(esquecidas.iter().filter(|f| de_outra(f)).map(|f| Aviso { fonte: f.clone(), texto: String::new() }));
+        }
+        Volta::Erro => {}
+    }
     if volta != Volta::Erro {
+        // Da entrada mais nova à mais antiga: a janela no mapa é a do último pedido.
+        for a in entradas.iter().rev().flat_map(|(_, avisos)| avisos).filter(|a| reusadas.contains(&a.fonte)) {
+            if !avisos.iter().any(|b| b.fonte == a.fonte) {
+                avisos.push(a.clone());
+            }
+        }
+        // Um aviso por fonte: o de um pedido novo troca o guardado, a não ser que só o motivo mude.
         for n in novos {
-            if !avisos.iter().any(|a| a.fonte == n.fonte && mesmo(&a.texto, &n.texto)) {
-                avisos.push(n.clone());
+            match avisos.iter_mut().find(|a| a.fonte == n.fonte) {
+                Some(a) if mesmo(&a.texto, &n.texto) => {}
+                Some(a) => *a = n.clone(),
+                None => avisos.push(n.clone()),
             }
         }
     }
     let mut dizer: Vec<String> = Vec::new();
     if volta == Volta::Fim {
-        for a in &avisos {
+        for a in avisos.iter().filter(|a| !a.texto.is_empty()) {
             if !dizer.iter().any(|d| mesmo(d, &a.texto)) {
                 dizer.push(a.texto.clone());
             }
         }
     } else if !avisos.is_empty() {
-        let avisos: Vec<Value> = avisos.iter().map(|a| json!({"fonte": a.fonte, "texto": a.texto})).collect();
-        entradas.push(json!({"comando": chave, "avisos": avisos}));
+        entradas.push((chave.to_string(), avisos));
     }
     let sobram = entradas.len().saturating_sub(ENTRADAS);
     entradas.drain(..sobram);
-    let novo = if entradas.is_empty() { Value::Null } else { Value::Array(entradas) };
+    let novo = if entradas.is_empty() { Value::Null } else { entradas.iter().map(|(c, avisos)| em_json(c, avisos)).collect() };
     ((novo != *ajuste).then_some(novo), dizer)
+}
+
+/// Uma entrada do ajuste: o comando e os avisos dele.
+fn entrada(e: &Value) -> Option<(String, Vec<Aviso>)> {
+    let aviso = |a: &Value| Some(Aviso { fonte: a["fonte"].as_str()?.to_string(), texto: a["texto"].as_str()?.to_string() });
+    Some((e["comando"].as_str()?.to_string(), e["avisos"].as_array()?.iter().filter_map(aviso).collect()))
+}
+
+/// A [`entrada`] como vai para o ajuste.
+fn em_json(comando: &str, avisos: &[Aviso]) -> Value {
+    let avisos: Vec<Value> = avisos.iter().map(|a| json!({"fonte": a.fonte, "texto": a.texto})).collect();
+    json!({"comando": comando, "avisos": avisos})
 }
 
 /// O `report` da resposta `r` com os `avisos` que ele ainda não diz na frente. Uma resposta sem
@@ -107,8 +156,13 @@ mod tests {
 
     /// Uma volta que troca o valor do ajuste, e o que ela diz.
     fn roda(ajuste: &mut Value, chave: &str, novos: &[Aviso], esquecidas: &[&str], volta: Volta) -> Vec<String> {
-        let esquecidas: Vec<String> = esquecidas.iter().map(|v| v.to_string()).collect();
-        let (novo, dizer) = na_volta(ajuste, chave, novos, &esquecidas, volta);
+        com_reuso(ajuste, chave, novos, esquecidas, &[], volta)
+    }
+
+    /// [`roda`], com as janelas `reusadas` que o comando achou no mapa.
+    fn com_reuso(ajuste: &mut Value, chave: &str, novos: &[Aviso], esquecidas: &[&str], reusadas: &[&str], volta: Volta) -> Vec<String> {
+        let lista = |v: &[&str]| v.iter().map(|v| v.to_string()).collect::<Vec<_>>();
+        let (novo, dizer) = na_volta(ajuste, chave, novos, &lista(esquecidas), &lista(reusadas), volta);
         if let Some(n) = novo {
             *ajuste = n;
         }
@@ -170,6 +224,67 @@ mod tests {
         roda(&mut a, "glw", &[aviso("f", "reserva")], &[], Volta::Espera);
         assert!(roda(&mut a, "glw", &[], &[], Volta::Erro).is_empty());
         assert_eq!(roda(&mut a, "glw", &[], &[], Volta::Fim), ["reserva"]);
+    }
+
+    #[test]
+    fn a_janela_reusada_leva_o_aviso_a_outro_comando() {
+        let mut a = Value::Null;
+        // Dois blocos da reserva; a área muda para dentro do primeiro antes de o segundo chegar.
+        roda(&mut a, "wc [1]", &[aviso("bloco 1", "reserva"), aviso("bloco 2", "reserva")], &[], Volta::Espera);
+        assert_eq!(com_reuso(&mut a, "wc [2]", &[], &[], &["bloco 1"], Volta::Fim), ["reserva"]);
+        // Quem não usa a janela não diz nada, e quem a pediu ainda avisa.
+        assert!(com_reuso(&mut a, "glw", &[], &[], &["outra"], Volta::Fim).is_empty());
+        assert_eq!(roda(&mut a, "wc [1]", &[], &[], Volta::Fim), ["reserva"]);
+    }
+
+    #[test]
+    fn a_volta_desfeita_nao_apaga_o_aviso_de_outro_comando() {
+        let mut a = Value::Null;
+        roda(&mut a, "glw 1", &[aviso("janela", "reserva")], &[], Volta::Espera);
+        let so_a_primeira = a.clone();
+        // Outra área pede a janela à fonte, ou não a consegue de ninguém: a volta é desfeita.
+        roda(&mut a, "glw 2", &[], &["janela"], Volta::Erro);
+        assert_eq!(a, so_a_primeira);
+        roda(&mut a, "glw 2", &[], &["janela"], Volta::Espera);
+        // Com a janela da fonte no mapa, nem ela nem um terceiro comando dizem o aviso da antiga.
+        assert!(com_reuso(&mut a.clone(), "glw 2", &[], &[], &["janela"], Volta::Fim).is_empty());
+        assert!(com_reuso(&mut a.clone(), "glw 3", &[], &[], &["janela"], Volta::Fim).is_empty());
+        // A camada da fonte que fica no mapa depois da volta final não ganha o aviso da antiga.
+        let mut depois = a.clone();
+        com_reuso(&mut depois, "glw 2", &[], &[], &["janela"], Volta::Fim);
+        assert!(com_reuso(&mut depois, "glw 1", &[], &[], &["janela"], Volta::Fim).is_empty());
+        // De volta à primeira área antes disso, com a janela dela no mapa.
+        assert_eq!(com_reuso(&mut a, "glw 1", &[], &[], &["janela"], Volta::Fim), ["reserva"]);
+    }
+
+    #[test]
+    fn a_volta_final_com_a_fonte_apaga_o_aviso_em_todos() {
+        let mut a = Value::Null;
+        roda(&mut a, "glw 1", &[aviso("janela", "reserva")], &[], Volta::Espera);
+        assert!(roda(&mut a, "glw 2", &[], &["janela"], Volta::Fim).is_empty());
+        assert_eq!(a, Value::Null);
+    }
+
+    #[test]
+    fn o_motivo_que_muda_entre_as_voltas_nao_repete_o_aviso() {
+        let t = |m: &str| format!("x.org {m}, e o mesmo arquivo vem de y.org");
+        let mut a = Value::Null;
+        roda(&mut a, "car", &[aviso("car", &t(crate::LIMITOU))], &[], Volta::Espera);
+        assert_eq!(roda(&mut a, "car", &[aviso("car", &t(crate::NAO_ATENDEU))], &[], Volta::Fim), [t(crate::LIMITOU)]);
+    }
+
+    #[test]
+    fn o_aviso_novo_da_fonte_troca_o_guardado() {
+        let mut a = Value::Null;
+        roda(&mut a, "wc", &[aviso("bloco", "a lista falhou")], &[], Volta::Espera);
+        assert_eq!(roda(&mut a, "wc", &[aviso("bloco", "o arquivo falhou")], &[], Volta::Fim), ["o arquivo falhou"]);
+    }
+
+    #[test]
+    fn so_o_mapbiomas_leva_o_ano_do_painel() {
+        let p = json!({"celula": 30});
+        assert_eq!(pedido("glw-rebanhos", &p, None), r#"glw-rebanhos {"celula":30}"#);
+        assert_ne!(pedido("mapbiomas-cobertura", &p, Some(2020)), pedido("mapbiomas-cobertura", &p, Some(2024)));
     }
 
     #[test]

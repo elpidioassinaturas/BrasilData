@@ -127,9 +127,12 @@ fn handle(mut req: Request) -> Result<Value, String> {
     PARAMETROS.with(|m| m.borrow_mut().clear());
     RESERVAS.with(|a| a.borrow_mut().clear());
     ESQUECIDAS.with(|a| a.borrow_mut().clear());
+    REUSADAS.with(|a| a.borrow_mut().clear());
     let id = req.id.clone();
-    // O ano do MapBiomas pode vir do controle do painel, e não dos parâmetros.
-    let pedido = format!("{id} {} {}", req.params, req.panel.get(mapbiomas::CONTROLE).unwrap_or(&Value::Null));
+    // O ano do MapBiomas pode vir do controle do painel, e não dos parâmetros. Nos outros comandos, o
+    // controle não conta: quem mexe nele durante um download não muda o que eles pediram.
+    let ano = (id == "mapbiomas-cobertura").then(|| ano_do_mapbiomas(&req));
+    let pedido = crate::troca::pedido(&id, &req.params, ano);
     guardar_estilos();
     let mut r = executar(req);
     if let Ok(v) = &r
@@ -158,25 +161,42 @@ fn avisos_da_reserva(pedido: &str, r: Option<&Value>) -> Vec<String> {
     use crate::troca::{self, Volta};
     let novos = RESERVAS.with(|a| std::mem::take(&mut *a.borrow_mut()));
     let esquecidas = ESQUECIDAS.with(|a| std::mem::take(&mut *a.borrow_mut()));
+    let reusadas = REUSADAS.with(|a| std::mem::take(&mut *a.borrow_mut()));
     let volta = match r {
         None => Volta::Erro,
-        Some(r) if pendente(r) || estilo::esperando(r) => Volta::Espera,
+        // O clique que só fez a grade não deu a camada: o aviso fica para o que a der.
+        Some(r) if pendente(r) || estilo::esperando(r) || so_a_grade(r) => Volta::Espera,
         Some(_) => Volta::Fim,
     };
-    if volta == Volta::Espera && novos.is_empty() && esquecidas.is_empty() {
-        return Vec::new();
+    if volta == Volta::Espera {
+        // Nem toda espera roda o comando de novo (a camada que o app abre sozinho): o aviso já sai.
+        let mut ditos: Vec<&str> = Vec::new();
+        for n in &novos {
+            if !ditos.iter().any(|d| troca::mesmo(d, &n.texto)) {
+                avisar(&n.texto);
+                ditos.push(&n.texto);
+            }
+        }
+        if novos.is_empty() && esquecidas.is_empty() {
+            return Vec::new();
+        }
     }
     let guardado = host::call("host.settings", json!({})).map(|a| a[troca::AJUSTE].clone()).unwrap_or_default();
     // A área só importa quando há o que guardar ou o que achar.
     let area = if guardado.is_null() && (volta != Volta::Espera || novos.is_empty()) { None } else { extensao(AREA).ok().flatten() };
-    let (ajuste, dizer) = troca::na_volta(&guardado, &troca::chave(pedido, area), &novos, &esquecidas, volta);
+    let (ajuste, dizer) = troca::na_volta(&guardado, &troca::chave(pedido, area), &novos, &esquecidas, &reusadas, volta);
     if let Some(a) = ajuste {
         let _ = host::call("host.setSettings", json!({"values": {troca::AJUSTE: a}}));
     }
-    for d in dizer.iter().filter(|d| !novos.iter().any(|n| troca::mesmo(&n.texto, d))) {
+    for d in &dizer {
         avisar(d);
     }
     dizer
+}
+
+/// Se a resposta é a de um clique que parou depois de fazer a grade ([`GRADE_FEITA`]).
+fn so_a_grade(r: &Value) -> bool {
+    r["report"].as_str() == Some(TEXTO_DA_GRADE_FEITA)
 }
 
 thread_local! {
@@ -186,6 +206,8 @@ thread_local! {
     static RESERVAS: std::cell::RefCell<Vec<crate::troca::Aviso>> = const { std::cell::RefCell::new(Vec::new()) };
     /// As fontes cujo aviso guardado não vale mais ([`esquecer_o_aviso`]).
     static ESQUECIDAS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// As janelas que o comando achou no mapa e usa ([`reusar`]).
+    static REUSADAS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
     /// O id no mapa de cada camada cujo estilo o comando guardou ([`guardar_estilos`]).
     static IDS_GUARDADOS: std::cell::RefCell<std::collections::HashMap<String, Value>> = std::cell::RefCell::new(std::collections::HashMap::new());
     /// O id do comando que está rodando, para [`area_exigida`] lembrá-lo.
@@ -201,21 +223,26 @@ fn avisar(texto: &str) {
     host::notify(texto.strip_prefix(PREFIXO).unwrap_or(texto));
 }
 
-/// O aviso de que o dado da `fonte` veio da reserva dela, que chega ao usuário mesmo quando a volta
-/// que o dá espera um download e é desfeita ([`avisos_da_reserva`]). Vários arquivos dos mesmos
-/// servidores dão um aviso só.
+/// O aviso de que o dado da `fonte` (a janela no mapa, ou o id de um tema) veio da reserva. Sai em cada
+/// volta que pede o dado e, mesmo que elas sejam desfeitas, na que termina o comando
+/// ([`avisos_da_reserva`]). Vários arquivos dos mesmos servidores dão um aviso só.
 fn avisar_da_reserva(fonte: &str, texto: &str) {
-    let ja_disse = RESERVAS.with(|a| a.borrow().iter().any(|a| crate::troca::mesmo(&a.texto, texto)));
     RESERVAS.with(|a| a.borrow_mut().push(crate::troca::Aviso { fonte: fonte.to_string(), texto: texto.to_string() }));
-    if !ja_disse {
-        avisar(texto);
-    }
 }
 
-/// O aviso guardado da `fonte` não vale mais: o dado foi pedido de novo a ela, e não à reserva (o
-/// aviso era de um clique que não terminou), ou a reserva também falhou.
+/// O aviso da `fonte`, guardado ou desta volta, não vale mais para este comando: o dado foi pedido de
+/// novo a ela, e não à reserva (o aviso era de um clique que não terminou), a reserva também falhou, ou
+/// o comando segue sem o dado.
 fn esquecer_o_aviso(fonte: &str) {
+    RESERVAS.with(|a| a.borrow_mut().retain(|a| a.fonte != fonte));
+    REUSADAS.with(|a| a.borrow_mut().retain(|r| r != fonte));
     ESQUECIDAS.with(|a| a.borrow_mut().push(fonte.to_string()));
+}
+
+/// O comando usa a janela `nome`, que já estava no mapa. Se ela veio da reserva, ele avisa, mesmo que
+/// outro comando, ou este com outra área ou outra célula, a tenha pedido.
+fn reusar(nome: &str) {
+    REUSADAS.with(|a| a.borrow_mut().push(nome.to_string()));
 }
 
 /// O `layer.addUrl` de um arquivo que tem outro endereço ([`crate::outro_endereco`]): vai a ele quando
@@ -226,7 +253,7 @@ fn esquecer_o_aviso(fonte: &str) {
 /// no mapa e não passa mais por aqui.
 fn abrir_arquivo(pedido: Value) -> Result<Value, String> {
     let url = pedido["url"].as_str().unwrap_or("");
-    let fonte = url.split('?').next().unwrap_or(url);
+    let fonte = pedido["name"].as_str().unwrap_or(url);
     let erro = match host::run("layer.addUrl", pedido.clone()) {
         Ok(r) => {
             if crate::outro_endereco(url).is_some() {
@@ -349,9 +376,8 @@ fn executar(req: Request) -> Result<Value, String> {
     let ficha = crate::ficha(&req.id);
     let mut r = match executar_comando(req) {
         Err(e) if e == GRADE_FEITA => {
-            let t = "Grade do projeto feita para a área. Clique de novo para trazer os dados";
-            avisar(t);
-            let mut r = json!({"grid": GRADE, "report": t});
+            avisar(TEXTO_DA_GRADE_FEITA);
+            let mut r = json!({"grid": GRADE, "report": TEXTO_DA_GRADE_FEITA});
             if let Some(g) = grade_no_mapa()? {
                 grade_no_painel(&mut r, &g);
             }
@@ -1007,6 +1033,7 @@ fn conferir_grade_fina(c: [f64; 4], celula: f64, dado: &str) -> Result<(), Strin
 /// O "erro" com que [`grade_para`] para um comando depois de criar ou refazer a grade: o
 /// [`executar`] o troca por uma resposta, e o comando não é desfeito (ver lá por quê).
 const GRADE_FEITA: &str = "BrasilData: grade feita (aviso interno)";
+const TEXTO_DA_GRADE_FEITA: &str = "Grade do projeto feita para a área. Clique de novo para trazer os dados";
 
 /// O que a área é, pelos nomes nas feições (os do painel, ou os da malha do IBGE em
 /// `nm_mun` e `sigla_uf`), e o retângulo.
@@ -1661,6 +1688,8 @@ fn tema(t: &Tema) -> Result<Value, String> {
         r["reserve"] = json!(servidor);
         return Ok(r);
     }
+    // Nem a reserva trouxe a camada: o aviso de uma volta anterior não vale mais.
+    esquecer_o_aviso(t.id);
     if falhas.is_empty() {
         return Err(erro);
     }
@@ -1738,6 +1767,7 @@ fn tema_da_fonte(t: &Tema) -> Result<Value, String> {
     let baixada = if na_area { feicoes_da_camada(&bruto)? } else { None };
     let r = match baixada {
         Some(n) => {
+            reusar(t.id);
             remover(&[&nome])?;
             json!({"features": n})
         }
@@ -1926,6 +1956,7 @@ fn parquet_na_area(p: &NaArea, c: [f64; 4]) -> Result<Result<DoParquet, Value>, 
     let partes: Vec<String> = (0..n).map(|i| recorte_parquet::parte(p.nome, i, n, c)).collect();
     let ha = nomes()?;
     let (mut baixando, mut cheio) = (0, false);
+    partes.iter().filter(|parte| ha.contains(parte)).for_each(|parte| reusar(parte));
     for (url, parte) in p.arquivos.iter().zip(&partes).filter(|(_, parte)| !ha.contains(parte)) {
         let mut pedido = json!({"url": url, "name": parte, "bbox": c, "zoom": false});
         if let Some(onde) = p.onde {
@@ -2035,10 +2066,13 @@ fn lida_no_lugar(nome: &str) -> bool {
     })
 }
 
-/// Tira do mapa as partes de `nome` à espera das outras, também as de uma área que mudou no meio.
+/// Tira do mapa as partes de `nome` à espera das outras, também as de uma área que mudou no meio. O
+/// comando segue sem elas, e o aviso de que uma veio da reserva sai junto.
 fn tirar_as_partes(nome: &str) -> Result<(), String> {
     let nomes = nomes()?;
-    remover(&nomes.iter().map(String::as_str).filter(|n| recorte_parquet::eh_parte(n, nome)).collect::<Vec<_>>())
+    let partes: Vec<&str> = nomes.iter().map(String::as_str).filter(|n| recorte_parquet::eh_parte(n, nome)).collect();
+    partes.iter().for_each(|parte| esquecer_o_aviso(parte));
+    remover(&partes)
 }
 
 /// O ajuste do plugin que guarda a [`recorte_parquet::marca`] da camada `nome`.
@@ -2091,6 +2125,7 @@ fn car_no_lugar(motivo: &str) -> Result<Value, String> {
         aberta = aberta.or(camada_no_projeto(&n)?.filter(|l| l["source"].as_str().is_some_and(car::fonte_da_copia)));
     }
     if let Some(l) = aberta {
+        reusar(car::CAMADA);
         // Ao lado da recortada de outra área, ela chega com "(2)" no nome.
         substituir(&[car::CAMADA], car::CAMADA, &l["id"])?;
         let _ = host::run("layer.definitionQuery", json!({"layer": car::CAMADA, "where": car::FILTRO}));
@@ -7719,6 +7754,11 @@ fn camada_recortada(ano: i64) -> String {
     format!("{PREFIXO}Uso e cobertura {ano} (MapBiomas, recortado)")
 }
 
+/// O nome da janela do COG de `ano` lida para o recorte.
+fn janela_do_mapbiomas(ano: i64) -> String {
+    format!("{PREFIXO}MapBiomas {ano} (janela)")
+}
+
 /// O uso e a cobertura do MapBiomas em `ano`: com uma área, um ano do espelho, `recortar` e um
 /// RustGIS que lê a janela de um COG, o raster de classes recortado pela área
 /// ([`cobertura_recortada`]); senão, o mapa de mosaicos do Brasil inteiro, com as cores da
@@ -7739,9 +7779,17 @@ fn cobertura_mapbiomas(ano: i64, recortar: bool) -> Result<Value, String> {
             match cobertura_recortada(ano) {
                 Ok(Recorte::Feito(v)) => return Ok(v),
                 Ok(Recorte::SemJanela) => {
+                    esquecer_o_aviso(&janela_do_mapbiomas(ano));
                     por_que = Some("esta versão do RustGIS não lê só a janela da área de um COG; o recorte vem com a próxima".into())
                 }
-                Err(e) => por_que = Some(format!("o recorte pela área falhou ({e})")),
+                Err(e) if e == GRADE_FEITA => return Err(e),
+                Err(e) => {
+                    // O mapa de mosaicos não vem do arquivo recortado, nem da reserva dele. A janela sai
+                    // com o aviso: se ficasse, o próximo clique a usaria sem dizer de onde veio.
+                    tirar_janela(&janela_do_mapbiomas(ano))?;
+                    esquecer_o_aviso(&janela_do_mapbiomas(ano));
+                    por_que = Some(format!("o recorte pela área falhou ({e})"));
+                }
             }
         }
     }
@@ -9274,12 +9322,12 @@ fn chirps_da_reserva(mes: (i64, u32), mais_recente: bool, janela: [f64; 4], erro
     let pedido =
         json!({"url": tempo::CUBO_CHIRPS, "variable": tempo::VARIAVEL_DO_CUBO, "index": {"time": passo}, "bbox": janela, "name": nome});
     let r = host::run("layer.addZarr", pedido).map_err(|e| {
-        esquecer_o_aviso("chirps");
+        esquecer_o_aviso(&nome);
         sem_chirps(erro, &e)
     })?;
     let atraso = if mais_recente { ". É o mês mais recente da reserva: o CHIRPS pode já ter um posterior" } else { "" };
     avisar_da_reserva(
-        "chirps",
+        &nome,
         &format!(
             "Chuva de {:02}/{} (CHIRPS v3): o data.chc.ucsb.edu {}, e o mês vem da reserva, o cubo da CGIAR no Hugging Face: a soma dos dias do mesmo CHIRPS v3, que pode diferir do total mensal em cerca de 1 mm{atraso}",
             mes.1,
@@ -9322,13 +9370,16 @@ fn chuva_do_mes(req: &Request) -> Result<Value, String> {
     let serve = |nome: &str| -> Result<bool, String> { Ok(extensao(nome)?.is_some_and(|e| retangulo_cabe(janela, e))) };
     // A janela da reserva no mapa é a que a volta anterior pediu.
     let mut da_reserva = serve(&do_cubo)?;
+    if da_reserva {
+        reusar(&do_cubo);
+    }
     if !da_reserva && !serve(&do_mes)? {
         if falha.is_none() {
             tirar_janela(&do_mes)?;
             let pedido = json!({"url": tempo::url_chirps(ano, mes), "name": do_mes, "bbox": janela, "cog": true, "zoom": false});
             match host::run("layer.addUrl", pedido) {
                 Ok(r) if r.get("pending").and_then(Value::as_bool) == Some(true) => {
-                    esquecer_o_aviso("chirps");
+                    esquecer_o_aviso(&do_cubo);
                     avisar(&format!("Chuva de {mes:02}/{ano} (CHIRPS v3): lendo a área no arquivo do mês; a camada vem quando chegar"));
                     return Ok(json!({"pending": 1}));
                 }
@@ -9336,7 +9387,7 @@ fn chuva_do_mes(req: &Request) -> Result<Value, String> {
                     tirar_janela(&do_mes)?;
                     return Err(sem_janela.into());
                 }
-                Ok(_) => esquecer_o_aviso("chirps"),
+                Ok(_) => esquecer_o_aviso(&do_cubo),
                 Err(e) if e.contains("status: 404") || e.contains("HTTP 404") => {
                     return Err(format!("o CHIRPS ainda não tem {mes:02}/{ano}: o total do mês sai na terceira semana do mês seguinte"));
                 }
@@ -10080,6 +10131,7 @@ fn worldcover_na_area(req: &Request) -> Result<Value, String> {
             && let Some(e) = extensao(&nome)?
             && retangulo_cabe(b.parte, e)
         {
+            reusar(&nome);
             lidas.push(nome);
             continue;
         }
@@ -10099,10 +10151,9 @@ fn worldcover_na_area(req: &Request) -> Result<Value, String> {
             if crate::servidor_nao_atende(&e) { format!("o WorldCover não veio agora: tente de novo daqui a pouco ({e})") } else { e }
         })?;
         // O aviso é de cada janela: a busca de uma volta seguinte pode vir de outro servidor, e as
-        // janelas já lidas não mudam de origem.
-        match &lista {
-            Lista::Planetary(_) => esquecer_o_aviso(&nome),
-            Lista::Esa(aviso) => avisar_da_reserva(&nome, aviso),
+        // janelas já lidas não mudam de origem. Nas do Planetary Computer, o `abrir_arquivo` cuida dele.
+        if let Lista::Esa(aviso) = &lista {
+            avisar_da_reserva(&nome, aviso);
         }
         if pendente(&r) {
             lendo += 1;
@@ -10765,6 +10816,8 @@ fn agroindustria(req: &Request) -> Result<Value, String> {
             avisar(&format!("{}: abrindo o arquivo do Source Cooperative; a camada vem quando chegar", nome.trim_start_matches(PREFIXO)));
             return Ok(json!({"pending": 1}));
         }
+    } else {
+        reusar(&bruto);
     }
     // Sem "output": para um plugin, o RustGIS conta essa chave como um arquivo e pede a permissão
     // `files`. A camada recortada é renomeada depois.
@@ -11062,6 +11115,7 @@ fn ler_em_blocos(l: &LeituraEmBlocos, c: [f64; 4], g: &Grade) -> Result<Result<(
             && let Some(e) = extensao(&nome)?
             && retangulo_cabe(b.parte, e)
         {
+            reusar(&nome);
             lidas.push(nome);
             continue;
         }
@@ -12610,6 +12664,8 @@ fn gba_na_area() -> Result<Value, String> {
                 continue;
             }
             edificacoes += r["features"].as_u64().unwrap_or(0);
+        } else {
+            reusar(&nome);
         }
         // Uma camada que acaba de chegar (de um símbolo só) ganha as classes de altura, e o estilo
         // que o plugin guardou dela antes do comando (o símbolo só, quando o comando roda de novo
@@ -13281,6 +13337,8 @@ fn pedir_janela_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Resu
             tirar_janela(&bruto)?;
             return Err(sem_janela);
         }
+    } else {
+        reusar(&bruto);
     }
     Ok(Ok(k))
 }
@@ -15023,7 +15081,7 @@ fn cobertura_recortada(ano: i64) -> Result<Recorte, String> {
     }
     let (c, _) = retangulo()?;
     let nome = camada_recortada(ano);
-    let bruto = format!("{PREFIXO}MapBiomas {ano} (janela)");
+    let bruto = janela_do_mapbiomas(ano);
     let recorte = format!("{PREFIXO}MapBiomas {ano} (recorte)");
     // A janela de um clique anterior serve se cobre a área (no desktop, o comando roda de novo
     // quando ela chega).
@@ -15049,6 +15107,8 @@ fn cobertura_recortada(ano: i64) -> Result<Recorte, String> {
             tirar_janela(&bruto)?;
             return Ok(Recorte::SemJanela);
         }
+    } else {
+        reusar(&bruto);
     }
     let g = grade_para(c, None)?;
     let classes = mapbiomas::nome_das_classes(ano);
