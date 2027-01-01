@@ -3220,19 +3220,20 @@ fn arquivos_do_overture(
     ou: &str,
 ) -> Result<Result<(String, Vec<String>), Value>, String> {
     let passageira = |e: String| {
-        if crate::falha_passageira(&e) || e.contains("timeout") {
+        if crate::falha_passageira(&e) || crate::limite_de_conexoes(&e) || e.contains("timeout") {
             format!("o Overture Maps não respondeu agora: tente de novo daqui a pouco ({e})")
         } else {
             e
         }
     };
-    let catalogo = match buscar(&[rodovias::url_catalogo_overture()]).map_err(passageira)? {
+    let mut na_copia = false;
+    let catalogo = match buscar_no_catalogo(&mut na_copia, &[rodovias::url_catalogo_overture()]).map_err(passageira)? {
         Ok(r) => r,
         Err(p) => return Ok(Err(p)),
     };
     let versao =
         catalogo.first().and_then(|r| rodovias::versao_overture(&r["json"])).ok_or("o catálogo do Overture Maps não diz a versão")?;
-    let colecao = match buscar(&[rodovias::url_colecao_overture(&versao, tema)]).map_err(passageira)? {
+    let colecao = match buscar_no_catalogo(&mut na_copia, &[rodovias::url_colecao_overture(&versao, tema)]).map_err(passageira)? {
         Ok(r) => r,
         Err(p) => return Ok(Err(p)),
     };
@@ -3246,7 +3247,7 @@ fn arquivos_do_overture(
             itens.len()
         ));
     }
-    let respostas = match buscar(&itens).map_err(passageira)? {
+    let respostas = match buscar_no_catalogo(&mut na_copia, &itens).map_err(passageira)? {
         Ok(r) => r,
         Err(p) => return Ok(Err(p)),
     };
@@ -3255,6 +3256,27 @@ fn arquivos_do_overture(
         return Err("um item do Overture Maps não diz o arquivo GeoParquet dele".into());
     }
     Ok(Ok((versao, arquivos)))
+}
+
+/// [`buscar`] de páginas do catálogo do Overture, com a cópia delas no S3 quando o servidor de sempre
+/// não atende. Sem aviso: é o mesmo catálogo, e os arquivos vêm do mesmo lugar. Depois da primeira
+/// troca, `na_copia` leva as outras buscas direto à cópia: um servidor que trava gastaria, a cada
+/// uma, parte do tempo que o RustGIS dá à chamada inteira.
+fn buscar_no_catalogo(na_copia: &mut bool, urls: &[String]) -> Result<Result<Vec<Value>, Value>, String> {
+    let copias = || urls.iter().map(|u| rodovias::catalogo_no_s3(u)).collect::<Vec<_>>();
+    if *na_copia {
+        return buscar(&copias());
+    }
+    let erro = match buscar(urls) {
+        Err(e) if crate::servidor_nao_atende(&e) => e,
+        r => return r,
+    };
+    host::log(&format!("{erro}; tentando a cópia do catálogo no S3"));
+    *na_copia = true;
+    buscar(&copias()).map_err(|e| {
+        // Um limite do RustGIS não é falta da cópia.
+        if crate::servidor_nao_atende(&e) { format!("{erro}. A cópia do catálogo também não atendeu: {e}") } else { e }
+    })
 }
 
 /// O fim do nome provisório da camada que vai tomar o lugar de outra de mesmo nome.
