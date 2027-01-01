@@ -43,6 +43,7 @@ use crate::gedtm;
 use crate::gem15;
 use crate::gfs;
 use crate::gfw;
+use crate::glw;
 use crate::grace;
 use crate::grade::{self, Escolha, GRADE, Grade};
 use crate::hybras;
@@ -159,27 +160,45 @@ fn avisar(texto: &str) {
     host::notify(texto.strip_prefix(PREFIXO).unwrap_or(texto));
 }
 
-/// O `layer.addUrl` de um arquivo que tem outro endereço ([`crate::espelho`]): vai a ele quando
+/// O `layer.addUrl` de um arquivo que tem outro endereço ([`crate::outro_endereco`]): vai a ele quando
 /// o servidor não atende.
 ///
 /// Clicado, o comando roda de novo quando um download falha, e o RustGIS responde o erro de antes ao
 /// mesmo pedido: a volta passa pelo primeiro endereço e segue no outro. O aviso sai já com o pedido
-/// do outro, porque a volta seguinte acha a camada no mapa e não passa mais por aqui; com vários arquivos, sai de
-/// novo a cada volta em que ainda falta algum.
+/// do outro; com vários arquivos, sai de novo a cada volta em que ainda falta algum. No app desktop,
+/// porém, o RustGIS apaga os avisos da volta que fica esperando o download, e a seguinte acha a
+/// camada no mapa e não passa por aqui: para o aviso chegar, quem chama usa
+/// [`abrir_arquivo_ou_reserva`].
 fn abrir_arquivo(pedido: Value) -> Result<Value, String> {
-    let erro = match host::run("layer.addUrl", pedido.clone()) {
-        Err(e) if crate::servidor_nao_atende(&e) => e,
-        r => return r,
-    };
+    abrir_arquivo_ou_reserva(pedido, None)
+}
+
+/// O [`abrir_arquivo`] que dá o nome `na_reserva` à camada que vem do outro endereço, para a volta
+/// seguinte saber de onde ela veio (o RustGIS não guarda o endereço de uma janela).
+fn abrir_arquivo_ou_reserva(pedido: Value, na_reserva: Option<&str>) -> Result<Value, String> {
     let url = pedido["url"].as_str().unwrap_or("");
+    let erro = match host::run("layer.addUrl", pedido.clone()) {
+        Ok(r) => return Ok(r),
+        // O token de um endereço assinado não vai para o log, para o aviso nem para o erro.
+        Err(e) => match url.split_once('?') {
+            Some((_, token)) if !token.is_empty() => e.replace(&format!("?{token}"), ""),
+            _ => e,
+        },
+    };
+    if !crate::servidor_nao_atende(&erro) {
+        return Err(erro);
+    }
     // No app web, um servidor sem CORS só trocaria o erro por outro.
-    let Some((outro, espelho)) = crate::espelho(url).filter(|(_, e)| e.web || !crate::erro_do_app_web(&erro)) else {
+    let Some(outro) = crate::outro_endereco(url).filter(|o| !(crate::sem_cors(o) && crate::erro_do_app_web(&erro))) else {
         return Err(erro);
     };
     let (de, para) = (crate::servidor(url), crate::servidor(&outro));
     host::log(&format!("{de}: {erro}; tentando o mesmo arquivo em {para}"));
     let mut p = pedido.clone();
     p["url"] = json!(outro);
+    if let Some(nome) = na_reserva {
+        p["name"] = json!(nome);
+    }
     let r = host::run("layer.addUrl", p).map_err(|e| {
         // Um erro do pedido, e não do servidor, é o que diz o que fazer.
         if crate::servidor_nao_atende(&e) {
@@ -188,7 +207,7 @@ fn abrir_arquivo(pedido: Value) -> Result<Value, String> {
             e
         }
     })?;
-    let texto = format!("{de} não atendeu, e o mesmo arquivo vem de outro endereço {}, em {para}", espelho.dono);
+    let texto = format!("{de} {}, e o mesmo arquivo vem de outro endereço, em {para}", crate::motivo_da_troca(&erro));
     // Vários arquivos na mesma volta dão um aviso só.
     if !AVISOS.with(|a| a.borrow().contains(&texto)) {
         avisar(&texto);
@@ -334,6 +353,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "prodes" => prodes_do_bioma(&req)?,
         "inpe-focos" => focos_do_periodo(&req)?,
         "aneel-usinas" => usina_do_tipo(&req)?,
+        "deter" | "anp-dutos" | "mg-ucs" | "sgb-suscet-bacias" => crate::tema_do_par(&req.id, |p| req.str(p))?,
         "icesat2" => crate::icesat2::tema(req.str("variavel"))?,
         id => id,
     };
@@ -425,6 +445,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "wapor-evapotranspiracao" | "wapor-biomassa" | "wapor-umidade" => wapor_na_area(&req),
         "gaez-aptidao" => gaez_aptidao(&req),
         "gaez-clima" => gaez_clima(&req),
+        "glw-rebanhos" => rebanhos_do_glw(&req),
         "gaez-qualidade-solo" => gaez_qualidade_solo(&req),
         "zee-estado" => zee_do_estado(),
         "soilgrids-solo" => soilgrids_na_area(&req),
@@ -524,9 +545,10 @@ fn executar_comando(req: Request) -> Result<Value, String> {
     }
 }
 
-/// O comando e o parâmetro que fazem agora o que o comando `id` de antes fazia, desde a 0.1.84 e a
-/// 0.1.93 (o RustGIS aceita até 256 comandos por plugin, e as famílias viraram um comando com a escolha na
-/// janela): um script com o id antigo recebe o novo no erro.
+/// O comando e o parâmetro que fazem agora o que o comando `id` de antes fazia, desde a 0.1.84, a
+/// 0.1.93 e a junção dos pares em 2027 ([`crate::PARES`]): o RustGIS aceita até 256 comandos por
+/// plugin, e as famílias viraram um comando com a escolha na janela. O RustGIS recusa um id que não
+/// está no `plugin.json` antes de chamar o plugin: a troca chega a quem usa um script pelo README.
 fn comando_que_mudou(id: &str) -> Option<&'static str> {
     Some(match id {
         "radar-vv" => "radar com polarizacao VV",
@@ -554,6 +576,14 @@ fn comando_que_mudou(id: &str) -> Option<&'static str> {
         "aneel-eol" => "aneel-usinas com tipo eol",
         "aneel-ufv" => "aneel-usinas com tipo ufv",
         "aneel-ute" => "aneel-usinas com tipo ute",
+        "deter-amazonia" => "deter com bioma amazonia",
+        "deter-cerrado" => "deter com bioma cerrado",
+        "anp-gasodutos" => "anp-dutos com tipo gasodutos",
+        "anp-oleodutos" => "anp-dutos com tipo oleodutos",
+        "mg-ucs-estaduais" => "mg-ucs com gestao estaduais",
+        "mg-ucs-municipais" => "mg-ucs com gestao municipais",
+        "sgb-suscet-enxurrada" => "sgb-suscet-bacias com processo enxurrada",
+        "sgb-suscet-corrida" => "sgb-suscet-bacias com processo corrida",
         "sobre-autoria" => "sobre com parte autoria",
         "sobre-fontes" => "sobre com parte fontes",
         "sobre-contribuir" => "sobre com parte contribuir",
@@ -1550,7 +1580,7 @@ fn tema(t: &Tema) -> Result<Value, String> {
         if pendente(&r) {
             return Ok(r);
         }
-        let motivo = if recusa { "não aceita pedidos do app web" } else { "não atendeu" };
+        let motivo = if recusa { "não aceita pedidos do app web" } else { crate::motivo_da_troca(&erro) };
         let avisar_da_troca = |quem: &str| {
             avisar(&format!(
                 "{}: {} {motivo}, e {quem} da fonte reserva, em {servidor}: {}",
@@ -3560,7 +3590,12 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
         } else if imerg::ler_camada(&n).is_some() {
             lista.push(json!({"layer": n, "source": imerg::CITACAO, "license": imerg::LICENCA}));
         } else if tempo::eh_do_chirps(&n) {
-            lista.push(json!({"layer": n, "source": tempo::CITACAO_CHIRPS, "license": tempo::LICENCA_CHIRPS}));
+            let (fonte, licenca) = if tempo::pela_reserva(&n) {
+                (tempo::CITACAO_DO_CUBO, tempo::LICENCA_DO_CUBO)
+            } else {
+                (tempo::CITACAO_CHIRPS, tempo::LICENCA_CHIRPS)
+            };
+            lista.push(json!({"layer": n, "source": fonte, "license": licenca}));
         } else if crate::pardig::eh_do_pardig(&n) {
             lista.push(json!({"layer": n, "source": crate::pardig::CITACAO, "license": crate::pardig::LICENCA}));
         } else if risco_fogo::mes_da_camada(&n).is_some() {
@@ -3571,6 +3606,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": wapor::CITACAO, "license": wapor::LICENCA}));
         } else if let Some(cmd) = gaez::comando_da_camada(&n) {
             lista.push(json!({"layer": n, "source": gaez::CITACAO, "license": gaez::licenca(cmd)}));
+        } else if glw::da_camada(&n).is_some() {
+            lista.push(json!({"layer": n, "source": glw::CITACAO, "license": glw::LICENCA}));
         } else if gedi::eh_do_gedi(&n) {
             lista.push(json!({"layer": n, "source": gedi::CITACAO, "license": gedi::LICENCA}));
         } else if dist::eh_do_dist(&n) {
@@ -3607,8 +3644,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": forty::CITACAO, "license": forty::LICENCA}));
         } else if let Some((v, ano)) = ctrees::da_camada(&n) {
             lista.push(json!({"layer": n, "source": ctrees::citacao(v, ano), "license": ctrees::LICENCA}));
-        } else if let Some(c) = gsw::Camada::da_camada(&n) {
-            lista.push(json!({"layer": n, "source": gsw::citacao(c), "license": gsw::LICENCA}));
+        } else if let Some((c, v)) = gsw::Camada::da_camada(&n) {
+            lista.push(json!({"layer": n, "source": gsw::citacao(c, v), "license": gsw::LICENCA}));
         } else if let Some((c, ano)) = ghsl::da_camada(&n) {
             lista.push(json!({"layer": n, "source": ghsl::citacao(c, ano), "license": ghsl::LICENCA}));
         } else if let Some((c, ano)) = gpw::da_camada(&n) {
@@ -4363,6 +4400,12 @@ fn sar_na_grade(pedidos: &[(String, String)], sar: &Sar, g: &Grade, c: [f64; 4],
 fn filtro_do_radar(produto: f64, real: f64) -> i64 {
     let k = ((5.0 * produto / real.max(1.0)).round() as i64).clamp(3, 15);
     if k % 2 == 0 { k + 1 } else { k }
+}
+
+/// Se um raster do mapa está em graus.
+fn em_graus(camada: &str) -> Result<bool, String> {
+    let i = host::run("raster.info", json!({"layer": camada}))?;
+    Ok(i["crs"].as_str().is_some_and(|c| c == "EPSG:4326" || c == "EPSG:4674"))
 }
 
 /// A célula de um raster do mapa, em metros (num sistema em graus, pelo grau no equador).
@@ -9120,29 +9163,78 @@ fn era5_na_area(req: &Request, v: era5::Variavel) -> Result<Value, String> {
     }))
 }
 
-/// O mês do CHIRPS: o pedido ("mm/aaaa") ou o mais recente da pasta do Climate Hazards Center.
-fn mes_do_chirps(req: &Request) -> Result<Result<(i64, u32), Value>, String> {
+/// O mês do CHIRPS e o erro do servidor dele, se não atendeu.
+type MesDoChirps = ((i64, u32), Option<String>);
+
+/// O mês do CHIRPS: o pedido ("mm/aaaa") ou o mais recente da pasta do Climate Hazards Center; se
+/// ele não atende, o mais recente da reserva ([`tempo::CUBO_CHIRPS`]), com o erro.
+fn mes_do_chirps(req: &Request) -> Result<Result<MesDoChirps, Value>, String> {
     if let Some(t) = req.str("mes") {
-        return tempo::ler_mes(t).map(Ok).ok_or_else(|| format!("o mês é mm/aaaa (por exemplo 10/2026), não '{t}'"));
+        return tempo::ler_mes(t).map(|m| Ok((m, None))).ok_or_else(|| format!("o mês é mm/aaaa (por exemplo 10/2026), não '{t}'"));
     }
-    let r = match buscar(&[tempo::PASTA_CHIRPS.to_string()]).map_err(|e| {
-        if e.contains("429") {
-            "o servidor do CHIRPS (data.chc.ucsb.edu) recusou por excesso de pedidos: tente daqui a alguns minutos, ou diga o mês (mm/aaaa), que não precisa da lista da pasta".to_string()
-        } else {
-            e
+    let r = match buscar(&[tempo::PASTA_CHIRPS.to_string()]) {
+        Ok(Ok(r)) => r,
+        Ok(Err(p)) => return Ok(Err(p)),
+        Err(e) if crate::servidor_nao_atende(&e) => {
+            return Ok(meses_da_reserva_do_chirps(&e)?.map(|[_, ultimo]| (ultimo, Some(e))));
         }
-    })? {
-        Ok(r) => r,
-        Err(p) => return Ok(Err(p)),
+        Err(e) => return Err(e),
     };
     let texto = r.first().and_then(|r| r["text"].as_str()).unwrap_or_default();
     tempo::ultimo_mes(texto)
-        .map(Ok)
+        .map(|m| Ok((m, None)))
         .ok_or_else(|| "não achei o último mês do CHIRPS na pasta do Climate Hazards Center: diga o mês (mm/aaaa)".into())
 }
 
+/// O primeiro e o último mês da reserva do CHIRPS, para quando o servidor dele deu o `erro`.
+fn meses_da_reserva_do_chirps(erro: &str) -> Result<Result<[(i64, u32); 2], Value>, String> {
+    let r = match buscar_varios(&[format!("{}/zarr.json", tempo::CUBO_CHIRPS)]) {
+        Ok(Ok(r)) => r,
+        Ok(Err(p)) => return Ok(Err(p)),
+        Err(e) => return Err(sem_chirps(erro, &e)),
+    };
+    tempo::meses_do_cubo(&r[0]).map(Ok).ok_or_else(|| sem_chirps(erro, "os metadados do cubo não dizem os meses"))
+}
+
+/// O erro de quando nem o servidor do CHIRPS nem a reserva deram o mês.
+fn sem_chirps(erro: &str, da_reserva: &str) -> String {
+    format!(
+        "o servidor do CHIRPS (data.chc.ucsb.edu) {} ({erro}), e a reserva, o cubo da CGIAR no Hugging Face, também não deu o mês: {da_reserva}",
+        crate::motivo_da_troca(erro)
+    )
+}
+
+/// Lê a `janela` do mês na reserva do CHIRPS ([`tempo::CUBO_CHIRPS`]), depois de o servidor dele dar
+/// o `erro`. Com `mais_recente`, o mês é o último da reserva, e não um pedido. `Ok(Some)` é o pedido
+/// pendente.
+fn chirps_da_reserva(mes: (i64, u32), mais_recente: bool, janela: [f64; 4], erro: &str) -> Result<Option<Value>, String> {
+    if !tem_parametro("layer.addZarr", "bbox")? {
+        return Err(sem_chirps(erro, "ela precisa de um RustGIS que leia só a janela da área de um store Zarr (layer.addZarr com bbox)"));
+    }
+    let meses = match meses_da_reserva_do_chirps(erro)? {
+        Ok(m) => m,
+        Err(p) => return Ok(Some(p)),
+    };
+    let [(ai, mi), (af, mf)] = meses;
+    let passo = tempo::passo_no_cubo(meses, mes).ok_or_else(|| sem_chirps(erro, &format!("ela vai de {mi:02}/{ai} a {mf:02}/{af}")))?;
+    let nome = tempo::janela_do_cubo(mes.0, mes.1);
+    tirar_janela(&nome)?;
+    let pedido =
+        json!({"url": tempo::CUBO_CHIRPS, "variable": tempo::VARIAVEL_DO_CUBO, "index": {"time": passo}, "bbox": janela, "name": nome});
+    let r = host::run("layer.addZarr", pedido).map_err(|e| sem_chirps(erro, &e))?;
+    let atraso = if mais_recente { ". É o mês mais recente da reserva: o CHIRPS pode já ter um posterior" } else { "" };
+    // O aviso sai já com o pedido: a volta seguinte acha a janela no mapa e não passa mais por aqui.
+    avisar(&format!(
+        "Chuva de {:02}/{} (CHIRPS v3): o data.chc.ucsb.edu {}, e o mês vem da reserva, o cubo da CGIAR no Hugging Face: a soma dos dias do mesmo CHIRPS v3, que pode diferir do total mensal em cerca de 1 mm{atraso}",
+        mes.1,
+        mes.0,
+        crate::motivo_da_troca(erro)
+    ));
+    Ok((r.get("pending").and_then(Value::as_bool) == Some(true)).then(|| json!({"pending": 1})))
+}
+
 /// A chuva de um mês do CHIRPS v3 ([`tempo`]): a janela da área no COG mundial do mês, posta na
-/// grade do projeto e recortada pela área.
+/// grade do projeto e recortada pela área. Quando o servidor dele não atende, vem da reserva.
 fn chuva_do_mes(req: &Request) -> Result<Value, String> {
     match req.str("fonte").map(str::trim).unwrap_or("") {
         "" | "chirps" => {
@@ -9162,41 +9254,52 @@ fn chuva_do_mes(req: &Request) -> Result<Value, String> {
     if !le_janela_remota()? {
         return Err(sem_janela.into());
     }
-    let (ano, mes) = match mes_do_chirps(req)? {
+    let ((ano, mes), mut falha) = match mes_do_chirps(req)? {
         Ok(m) => m,
         Err(p) => return Ok(p),
     };
+    // Sem a pasta do CHIRPS, o mês mais recente é o da reserva.
+    let mais_recente = falha.is_some();
     let janela = tempo::janela(c);
-    let nome_da_janela = tempo::janela_chirps(ano, mes);
-    let serve = extensao(&nome_da_janela)?.is_some_and(|e| retangulo_cabe(janela, e));
-    if !serve {
-        tirar_janela(&nome_da_janela)?;
-        let r = host::run(
-            "layer.addUrl",
-            json!({"url": tempo::url_chirps(ano, mes), "name": nome_da_janela, "bbox": janela, "cog": true, "zoom": false}),
-        )
-        .map_err(|e| {
-            if e.contains("404") {
-                format!("o CHIRPS ainda não tem {mes:02}/{ano}: o total do mês sai na terceira semana do mês seguinte")
-            } else if falha_passageira(&e) || e.contains("timeout") {
-                format!("o servidor do CHIRPS (data.chc.ucsb.edu) não respondeu agora: tente de novo daqui a pouco ({e})")
-            } else {
-                e
+    let (do_mes, do_cubo) = (tempo::janela_chirps(ano, mes), tempo::janela_do_cubo(ano, mes));
+    let serve = |nome: &str| -> Result<bool, String> { Ok(extensao(nome)?.is_some_and(|e| retangulo_cabe(janela, e))) };
+    // A janela da reserva no mapa é a que a volta anterior pediu.
+    let mut da_reserva = serve(&do_cubo)?;
+    if !da_reserva && !serve(&do_mes)? {
+        if falha.is_none() {
+            tirar_janela(&do_mes)?;
+            let pedido = json!({"url": tempo::url_chirps(ano, mes), "name": do_mes, "bbox": janela, "cog": true, "zoom": false});
+            match host::run("layer.addUrl", pedido) {
+                Ok(r) if r.get("pending").and_then(Value::as_bool) == Some(true) => {
+                    avisar(&format!("Chuva de {mes:02}/{ano} (CHIRPS v3): lendo a área no arquivo do mês; a camada vem quando chegar"));
+                    return Ok(json!({"pending": 1}));
+                }
+                Ok(r) if r.get("inPlace").and_then(Value::as_bool) == Some(true) || r.get("window").is_none() => {
+                    tirar_janela(&do_mes)?;
+                    return Err(sem_janela.into());
+                }
+                Ok(_) => {}
+                Err(e) if e.contains("status: 404") || e.contains("HTTP 404") => {
+                    return Err(format!("o CHIRPS ainda não tem {mes:02}/{ano}: o total do mês sai na terceira semana do mês seguinte"));
+                }
+                Err(e) if crate::servidor_nao_atende(&e) => falha = Some(e),
+                Err(e) => return Err(e),
             }
-        })?;
-        if r.get("pending").and_then(Value::as_bool) == Some(true) {
-            avisar(&format!("Chuva de {mes:02}/{ano} (CHIRPS v3): lendo a área no arquivo do mês; a camada vem quando chegar"));
-            return Ok(json!({"pending": 1}));
         }
-        if r.get("inPlace").and_then(Value::as_bool) == Some(true) || r.get("window").is_none() {
-            tirar_janela(&nome_da_janela)?;
-            return Err(sem_janela.into());
+        if let Some(erro) = &falha {
+            if let Some(p) = chirps_da_reserva((ano, mes), mais_recente, janela, erro)? {
+                return Ok(p);
+            }
+            da_reserva = true;
         }
     }
+    let nome_da_janela = if da_reserva { &do_cubo } else { &do_mes };
     let g = grade_para(c, celula)?;
-    let saida = tempo::camada_chirps(ano, mes);
-    let temporarias = [nome_da_janela.as_str(), tempo::NA_GRADE_CHIRPS];
-    remover(&[&saida])?;
+    let (do_servidor, do_hub) = (tempo::camada_chirps(ano, mes), tempo::camada_do_cubo(ano, mes));
+    let saida = if da_reserva { &do_hub } else { &do_servidor };
+    let temporarias = [do_mes.as_str(), do_cubo.as_str(), tempo::NA_GRADE_CHIRPS];
+    // Uma camada só por mês, venha de onde vier.
+    remover(&[&do_servidor, &do_hub])?;
     let (rn, rt) = tempo::rampa_chuva(tempo::ESCALA_CHIRPS);
     let pintura = Pintura { rampa: (&rn, &rt), reserva: "YlGnBu", escala: (0.0, tempo::ESCALA_CHIRPS), aceitos: (0.0, 5000.0) };
     let feito = (|| -> Result<(), String> {
@@ -9206,9 +9309,9 @@ fn chuva_do_mes(req: &Request) -> Result<Value, String> {
             "raster.project",
             json!({"layer": nome_da_janela, "crs": g.epsg, "cellSize": g.celula, "extent": GRADE, "resampling": tempo::reamostragem_chirps(g.celula), "name": tempo::NA_GRADE_CHIRPS}),
         )?;
-        recortar(tempo::NA_GRADE_CHIRPS, AREA, &saida)?;
+        recortar(tempo::NA_GRADE_CHIRPS, AREA, saida)?;
         host::run("raster.mask", json!({"layer": saida, "min": 0.0, "max": 5000.0}))?;
-        pintar(&saida, &pintura);
+        pintar(saida, &pintura);
         Ok(())
     })();
     remover(&temporarias)?;
@@ -9216,7 +9319,7 @@ fn chuva_do_mes(req: &Request) -> Result<Value, String> {
     avisar(&format!(
         "{saida}: o total do mês, por satélite e estações (CHIRPS v3, 0,05°), na grade do projeto, {}{}",
         g.texto(),
-        media_na_area(&saida, "mm")
+        media_na_area(saida, "mm")
     ));
     Ok(json!({"layer": saida, "month": format!("{mes:02}/{ano}"), "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula}))
 }
@@ -9865,7 +9968,8 @@ fn cobertura_clms(req: &Request) -> Result<Value, String> {
 
 /// A cobertura da terra do ESA WorldCover a 10 m ([`worldcover`]) de 2020 ou 2021 na área: a janela
 /// da área em cada bloco de 3° que ela toca, lida do Planetary Computer, posta na grade do projeto
-/// com a classe mais frequente; as janelas se juntam e o mosaico é recortado pela área.
+/// com a classe mais frequente; as janelas se juntam e o mosaico é recortado pela área. Quando o
+/// Planetary Computer não atende, os mesmos arquivos vêm do balde da ESA.
 fn worldcover_na_area(req: &Request) -> Result<Value, String> {
     match req.str("fonte").map(str::trim).unwrap_or_default() {
         "" | "esa" => {}
@@ -9897,15 +10001,13 @@ fn worldcover_na_area(req: &Request) -> Result<Value, String> {
     let g = grade_para(c, celula)?;
     conferir_grade_fina(c, g.celula, "a cobertura da terra do WorldCover")?;
     // Os blocos e o token.
-    let r = match buscar_varios(&[worldcover::url_busca(c), worldcover::URL_DO_TOKEN.to_string()])? {
-        Ok(r) => r,
+    let (bs, token) = match blocos_do_worldcover(ano, c)? {
+        Ok(b) => b,
         Err(p) => return Ok(p),
     };
-    let bs = worldcover::blocos(&r[0], ano, c);
     if bs.is_empty() {
-        return Err(format!("o Planetary Computer não tem blocos do WorldCover {ano} nesta área (no mar não há)"));
+        return Err(format!("não há blocos do WorldCover {ano} nesta área (no mar não há)"));
     }
-    let token = radar_pc::token(&r[1]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
     let lat = (c[1] + c[3]) / 2.0;
     let k = worldcover::nivel(&bs, g.celula, lat).ok_or("a área é grande demais para o WorldCover: escolha uma área menor")?;
     let arquivo = worldcover::arquivo();
@@ -9927,16 +10029,13 @@ fn worldcover_na_area(req: &Request) -> Result<Value, String> {
             break;
         }
         tirar_janela(&nome)?;
-        let mut p = json!({"url": radar_pc::assinar(&b.href, &token), "name": nome, "bbox": arquivo.janela(b.parte, k), "zoom": false});
+        let url = token.as_deref().map_or_else(|| b.href.clone(), |t| radar_pc::assinar(&b.href, t));
+        let mut p = json!({"url": url, "name": nome, "bbox": arquivo.janela(b.parte, k), "zoom": false});
         if k > 0 {
             p["cellSize"] = json!(worldcover::celula_pedida(k));
         }
-        let r = host::run("layer.addUrl", p).map_err(|e| {
-            if falha_passageira(&e) || e.contains("timeout") || e.contains("403") {
-                format!("o Planetary Computer não respondeu agora: tente de novo daqui a pouco ({e})")
-            } else {
-                e
-            }
+        let r = abrir_arquivo(p).map_err(|e| {
+            if crate::servidor_nao_atende(&e) { format!("o WorldCover não veio agora: tente de novo daqui a pouco ({e})") } else { e }
         })?;
         if pendente(&r) {
             lendo += 1;
@@ -9998,8 +10097,44 @@ fn worldcover_na_area(req: &Request) -> Result<Value, String> {
     }
     Ok(json!({
         "layer": saida, "year": ano, "tiles": bs.len(), "level": k, "crs": format!("EPSG:{}", g.epsg), "cellSize": g.celula,
-        "report": texto.trim_start_matches(PREFIXO),
     }))
+}
+
+/// Os blocos do WorldCover e o token que os lê, se precisam de um.
+type BlocosDoWorldCover = (Vec<worldcover::Bloco>, Option<String>);
+
+/// Os blocos do WorldCover de `ano` que `c` toca e o token que os lê: do Planetary Computer ou, se
+/// ele não atende, do balde da ESA, que não pede token (só no desktop: lá não há CORS). O pedido
+/// pendente em `Err`.
+fn blocos_do_worldcover(ano: i64, c: [f64; 4]) -> Result<Result<BlocosDoWorldCover, Value>, String> {
+    let sem_token = "o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco";
+    let erro = match buscar_varios(&[worldcover::url_busca(c), worldcover::URL_DO_TOKEN.to_string()]) {
+        Ok(Ok(r)) => match radar_pc::token(&r[1]) {
+            // Sem a lista, a resposta é um erro do serviço, e não uma área sem blocos.
+            Some(_) if !r[0]["features"].is_array() => "a busca do Planetary Computer respondeu sem a lista dos blocos".to_string(),
+            Some(t) => return Ok(Ok((worldcover::blocos(&r[0], ano, c), Some(t)))),
+            None => sem_token.to_string(),
+        },
+        Ok(Err(p)) => return Ok(Err(p)),
+        // Uma página de manutenção vem com o status 200, mas não é JSON.
+        Err(e) if (crate::servidor_nao_atende(&e) && !crate::erro_do_app_web(&e)) || e.contains("a resposta não é JSON") => e,
+        Err(e) => return Err(e),
+    };
+    host::log(&format!("Planetary Computer: {erro}; tentando os mesmos arquivos no balde da ESA"));
+    let r = match buscar(&worldcover::listagens_da_esa(ano, c)) {
+        Ok(Ok(r)) => r,
+        Ok(Err(p)) => return Ok(Err(p)),
+        Err(e) => return Err(format!("{erro}. A reserva, o balde da ESA na AWS, também não atendeu: {e}")),
+    };
+    let listagens: Vec<String> = r.iter().filter_map(|r| r["text"].as_str()).map(str::to_string).collect();
+    if listagens.len() < r.len() || listagens.iter().any(|l| !l.contains("<ListBucketResult")) {
+        return Err(format!("{erro}. A reserva, o balde da ESA na AWS, respondeu sem a lista dos blocos"));
+    }
+    avisar(&format!(
+        "Cobertura da terra {ano} (WorldCover): o Planetary Computer {}, e os mesmos arquivos vêm do balde da ESA na AWS",
+        crate::motivo_da_troca(&erro)
+    ));
+    Ok(Ok((worldcover::blocos(&worldcover::busca_na_esa(&listagens), ano, c), None)))
 }
 
 /// A perda de cobertura arbórea do Global Forest Watch ([`gfw`]): o ano da perda, de `inicio` a
@@ -10931,8 +11066,9 @@ fn ler_em_blocos(l: &LeituraEmBlocos, c: [f64; 4], g: &Grade) -> Result<Result<(
     Ok(Ok((k, lido, resampling)))
 }
 
-/// A água superficial de 1984 a 2020 do JRC na área ([`gsw`]): a camada escolhida, dos blocos de 10°
-/// do Planetary Computer, posta na grade do projeto e recortada pela área.
+/// A água superficial do JRC na área ([`gsw`]): a camada escolhida, dos blocos de 10°, posta na grade
+/// do projeto e recortada pela área. Da versão 1.5 (até 2024), do servidor do JRC; quando ele não
+/// atende, e no app web, da 1.3 (até 2020), do Planetary Computer.
 fn agua_superficial(req: &Request) -> Result<Value, String> {
     let camada = gsw::Camada::ler(req.str("camada"))?;
     let (c, g) = area_e_grade(req)?;
@@ -10943,30 +11079,81 @@ fn agua_superficial(req: &Request) -> Result<Value, String> {
             gsw::MAX_BLOCOS
         ));
     }
-    let r = match buscar_varios(&[gsw::url_busca(c), gsw::URL_DO_TOKEN.to_string()])? {
-        Ok(r) => r,
-        Err(p) => return Ok(p),
+    let erro = match agua_da_versao(camada, gsw::Versao::Atual, c, &g) {
+        Err(e) if crate::servidor_nao_atende(&e) || e.contains(SEM_LISTA_DO_JRC) => e,
+        r => {
+            let r = r?;
+            tirar_sobras_da_agua(camada, gsw::Versao::Atual, &r)?;
+            return Ok(r);
+        }
     };
-    let bs = gsw::blocos(&r[0], camada, c);
-    if bs.is_empty() {
-        return Err("o Planetary Computer não tem blocos da água superficial do JRC nesta área (no mar não há)".into());
+    host::log(&format!("água superficial 1.5: {erro}; tentando a 1.3 no Planetary Computer"));
+    let mut r = agua_da_versao(camada, gsw::Versao::Reserva, c, &g)
+        .map_err(|e| format!("{erro}. A reserva, a versão 1.3 no Planetary Computer, também não veio: {e}"))?;
+    tirar_sobras_da_agua(camada, gsw::Versao::Reserva, &r)?;
+    // Clicado, o comando passa por aqui a cada volta: o aviso sai só na que dá a camada.
+    if !pendente(&r) {
+        let motivo = if crate::erro_do_app_web(&erro) { "não aceita pedidos do app web" } else { crate::motivo_da_troca(&erro) };
+        let aviso = format!("o servidor do JRC {motivo}, e a camada vem da reserva, a versão 1.3, que vai só até 2020");
+        avisar(&format!("Água superficial: {aviso}"));
+        let relato = format!("{}\n\n{}", r["report"].as_str().unwrap_or_default(), maiuscula(&aviso));
+        r["report"] = json!(relato);
     }
-    let token = radar_pc::token(&r[1]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
-    let janela = |b: &blocos::Bloco, k: i32| camada.janela_nome(b, k);
+    Ok(r)
+}
+
+/// Com a resposta `veio` da versão `v`, tira do mapa as janelas que sobraram das duas versões e, com a
+/// atual, a camada da reserva, que ficaria ao lado com um período menor e, talvez, outra área.
+fn tirar_sobras_da_agua(camada: gsw::Camada, v: gsw::Versao, veio: &Value) -> Result<(), String> {
+    if pendente(veio) {
+        return Ok(());
+    }
+    let sobras = camada.sobras(v, &nomes()?);
+    remover(&sobras.iter().map(String::as_str).collect::<Vec<_>>())
+}
+
+/// O começo do erro de quando o servidor do JRC responde outra coisa no lugar da listagem.
+const SEM_LISTA_DO_JRC: &str = "o servidor do JRC respondeu sem a lista dos blocos";
+
+/// A camada da água superficial na versão `v`.
+fn agua_da_versao(camada: gsw::Camada, v: gsw::Versao, c: [f64; 4], g: &Grade) -> Result<Value, String> {
+    let (bs, token) = match v {
+        gsw::Versao::Atual => {
+            let r = match buscar(&[gsw::url_listagem(camada)])? {
+                Ok(r) => r,
+                Err(p) => return Ok(p),
+            };
+            let texto = r.first().and_then(|r| r["text"].as_str()).unwrap_or_default();
+            (gsw::blocos_da_listagem(texto, camada, c).ok_or(SEM_LISTA_DO_JRC)?, None)
+        }
+        gsw::Versao::Reserva => {
+            let r = match buscar_varios(&[gsw::url_busca(c), gsw::URL_DO_TOKEN.to_string()])? {
+                Ok(r) => r,
+                Err(p) => return Ok(p),
+            };
+            let token =
+                radar_pc::token(&r[1]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
+            (gsw::blocos(&r[0], camada, c), Some(token))
+        }
+    };
+    if bs.is_empty() {
+        return Err("não há blocos da água superficial do JRC nesta área (no mar não há)".into());
+    }
+    let janela = |b: &blocos::Bloco, k: i32| camada.janela_nome(v, b, k);
     let l = LeituraEmBlocos {
         blocos: bs,
-        arquivo: gsw::arquivo(),
-        token: Some(token),
+        arquivo: v.arquivo(),
+        token,
         janela: &janela,
-        saida: camada.camada(),
+        saida: camada.camada(v),
         marcas: Some(camada.marcas()),
         expressao: Some(camada.expressao()),
         faixa: camada.faixa(),
         classes: camada.classes(),
         dado: "a água superficial do JRC",
-        servidor: "o Planetary Computer",
+        servidor: v.servidor(),
     };
-    let (k, lido, resampling) = match ler_em_blocos(&l, c, &g)? {
+    let (k, lido, resampling) = match ler_em_blocos(&l, c, g)? {
         Ok(r) => r,
         Err(pendente) => return Ok(pendente),
     };
@@ -10983,12 +11170,17 @@ fn agua_superficial(req: &Request) -> Result<Value, String> {
         "{}: {} bloco(s), {}{media}{onde}{chave}",
         l.saida.trim_start_matches(PREFIXO),
         l.blocos.len(),
-        texto_da_leitura(k, lido, if resampling == "mode" { "a classe mais frequente" } else { resampling }, &g)
+        texto_da_leitura(k, lido, if resampling == "mode" { "a classe mais frequente" } else { resampling }, g)
     );
     avisar(&texto);
+    let mut relato = texto.trim_start_matches(PREFIXO).to_string();
+    if let Some(aviso) = camada.aviso_da_visao(v, k) {
+        avisar(&format!("Água superficial: {aviso}"));
+        relato = format!("{relato}\n\n{aviso}");
+    }
     Ok(json!({
-        "layer": l.saida, "camada": camada.valor(), "tiles": l.blocos.len(), "level": k, "crs": format!("EPSG:{}", g.epsg),
-        "cellSize": g.celula, "report": texto.trim_start_matches(PREFIXO),
+        "layer": l.saida, "camada": camada.valor(), "version": v.numero(), "tiles": l.blocos.len(), "level": k, "crs": format!("EPSG:{}", g.epsg),
+        "cellSize": g.celula, "report": relato,
     }))
 }
 
@@ -11235,8 +11427,8 @@ fn bdc_indice(req: &Request) -> Result<Value, String> {
 
 /// A imagem sem nuvens do cubo do INPE ([`sem_nuvens`]): o melhor pixel das datas de 16 dias de
 /// um período, em cor verdadeira ou falsa-cor, recortado pelo contorno, com a data de origem de
-/// cada célula. O caminho (uma leitura por data, ou o `cube.reduce` com máscara num RustGIS sem
-/// a Raster Calculator) segue [`sem_nuvens::caminho`].
+/// cada célula. O caminho (o `cube.reduce` com máscara, ou uma leitura por data) segue
+/// [`sem_nuvens::por_data_cabe_no_clique`] e [`sem_nuvens::caminho`].
 fn bdc_sem_nuvens(req: &Request) -> Result<Value, String> {
     let c = area_exigida(None)?;
     let parametros = parametros_do_comando("cube.reduce")?.unwrap_or_default();
@@ -11262,9 +11454,11 @@ fn bdc_sem_nuvens(req: &Request) -> Result<Value, String> {
     // O caminho por data primeiro; sem a Raster Calculator ("unknown tool"), o cube.reduce com
     // máscara, se este RustGIS o tiver (sem_nuvens::caminho).
     let sem_ferramenta = |e: String| if sem_nuvens::ferramenta_ausente(&e) { sem_nuvens::PRECISA_DO_GEOLIBRE.to_string() } else { e };
-    match sem_nuvens_por_data(c, &g, s, comp, inicio, fim) {
+    match sem_nuvens_por_data(c, &g, s, comp, inicio, fim, &parametros) {
         Err(e) if sem_nuvens::ferramenta_ausente(&e) => match sem_nuvens::caminho(&parametros, false) {
-            Some(Caminho::PeloCubeReduce) => sem_nuvens_pelo_cube_reduce(c, &g, s, comp, inicio, fim).map_err(sem_ferramenta),
+            Some(Caminho::PeloCubeReduce) => {
+                sem_nuvens_pelo_cube_reduce(c, &g, s, comp, (inicio, fim), &parametros, None).map_err(sem_ferramenta)
+            }
             _ => Err(sem_nuvens::PRECISA_DO_GEOLIBRE.into()),
         },
         r => r,
@@ -11369,7 +11563,7 @@ fn cenas_sem_nuvens(req: &Request) -> Result<Value, String> {
     // A data de origem só com a imagem feita; sem ela, a imagem fica e o aviso diz por quê.
     let nome_da_data = sem_nuvens::camada_da_data_das_cenas(s, inicio, fim);
     let data = match (&feito, com_data) {
-        (Ok(()), true) => Some(data_de_origem_das_cenas(&canal_da_data, &g, celula, &nome_da_data)),
+        (Ok(()), true) => Some(data_de_origem_das_cenas(&canal_da_data, &g, celula, &nome_da_data, None)),
         _ => None,
     };
     let mut fora: Vec<&str> = canais.iter().chain(&refletancia).map(String::as_str).collect();
@@ -11543,9 +11737,10 @@ fn cenas_hls(req: &Request, c: [f64; 4], parametros: &str) -> Result<Value, Stri
     let nome_da_data = sem_nuvens::camada_da_data_hls(inicio, fim);
     let dias: Vec<String> = com_imagem.iter().map(|m| m.3.clone()).filter(|d| ha.contains(d)).collect();
     let data = match (&feito, com_data, dias.as_slice()) {
-        (Ok(()), true, [um]) => Some(data_de_origem_das_cenas(um, &g, celula, &nome_da_data)),
+        (Ok(()), true, [um]) => Some(data_de_origem_das_cenas(um, &g, celula, &nome_da_data, None)),
         (Ok(()), true, [_, _]) => Some(
-            juntar_na_grade(&dias, &data_junta, "first").and_then(|_| data_de_origem_das_cenas(&data_junta, &g, celula, &nome_da_data)),
+            juntar_na_grade(&dias, &data_junta, "first")
+                .and_then(|_| data_de_origem_das_cenas(&data_junta, &g, celula, &nome_da_data, None)),
         ),
         _ => None,
     };
@@ -11585,14 +11780,15 @@ fn cenas_hls(req: &Request, c: [f64; 4], parametros: &str) -> Result<Value, Stri
 
 /// A camada `nome` da data de origem das cenas, a partir do `firstDate` lido em `canal`: no
 /// sistema da grade, pelo vizinho mais próximo (as datas não se misturam), recortada pela área e
-/// com uma cor e o rótulo dd/mm/aaaa para cada data presente. Diz quantas datas há na área.
-fn data_de_origem_das_cenas(canal: &str, g: &Grade, celula: f64, nome: &str) -> Result<usize, String> {
+/// com uma cor e o rótulo dd/mm/aaaa para cada data presente, procurada entre as `conhecidas`, se
+/// houver. Diz quantas datas há na área.
+fn data_de_origem_das_cenas(canal: &str, g: &Grade, celula: f64, nome: &str, conhecidas: Option<&[Data]>) -> Result<usize, String> {
     let na_grade = format!("{canal} na grade");
     remover(&[&na_grade, nome])?;
     let feito = (|| {
         no_sistema_da_grade(canal, g, celula, &na_grade)?;
         recortar(&na_grade, AREA, nome)?;
-        let presentes = datas_presentes(nome)?;
+        let presentes = datas_presentes(nome, conhecidas)?;
         if !presentes.is_empty() {
             host::run("style.importQgis", json!({"layer": nome, "text": sem_nuvens::qml_da_data_em_dias(&presentes)}))?;
         }
@@ -11610,8 +11806,9 @@ const MARCA_DA_DATA: f64 = 100_000_000.0;
 /// mais recente, por bisseção entre o menor e o maior valor da camada. Um `remap` leva os dias de
 /// um intervalo a [`MARCA_DA_DATA`] e guarda o resto: o intervalo tem células quando o máximo chega
 /// à marca. Só os intervalos com células se dividem: umas 2 × datas × log₂(dias) leituras, e
-/// nenhuma busca no STAC (os itens das cenas são grandes demais para o combustível do plugin).
-fn datas_presentes(nome: &str) -> Result<Vec<Data>, String> {
+/// nenhuma busca no STAC (os itens das cenas são grandes demais para o combustível do plugin). Com
+/// as datas `conhecidas`, um teste para cada.
+fn datas_presentes(nome: &str, conhecidas: Option<&[Data]>) -> Result<Vec<Data>, String> {
     let info = host::run("raster.info", json!({"layer": nome}))?;
     let banda = &info["bands"][0];
     let (Some(min), Some(max)) = (banda["min"].as_f64(), banda["max"].as_f64()) else {
@@ -11619,7 +11816,7 @@ fn datas_presentes(nome: &str) -> Result<Vec<Data>, String> {
     };
     let (min, max) = (min.round() as i64, max.round() as i64);
     if max - min > 400 {
-        return Err(format!("os valores vão de {min} a {max}: não parecem dias de um período de até 4 meses"));
+        return Err(format!("os valores vão de {min} a {max}: não parecem dias de um período de até 1 ano"));
     }
     let teste = format!("{nome} (teste da data)");
     let tem = |a: i64, b: i64| -> Result<bool, String> {
@@ -11631,6 +11828,15 @@ fn datas_presentes(nome: &str) -> Result<Vec<Data>, String> {
         remover(&[&teste])?;
         Ok(r?["bands"][0]["max"].as_f64().is_some_and(|m| m >= MARCA_DA_DATA))
     };
+    if let Some(datas) = conhecidas {
+        let mut presentes = Vec::new();
+        for d in datas {
+            if tem(d.dias(), d.dias())? {
+                presentes.push(*d);
+            }
+        }
+        return Ok(presentes);
+    }
     let mut achados = Vec::new();
     let mut pilha = vec![(min, max)];
     while let Some((a, b)) = pilha.pop() {
@@ -11685,6 +11891,8 @@ fn ler_do_cubo(s: bdc::Satelite, c: [f64; 4], celula: f64, pedidos: &[(&str, Dat
         .map_err(|e| {
             if falha_passageira(&e) || e.contains("timeout") {
                 format!("o cubo do INPE não respondeu agora: tente de novo daqui a pouco ({e})")
+            } else if e.contains("summaries are already being read") {
+                "o RustGIS só guarda 4 leituras de cubo por vez: espere as que estão em andamento, escolha um período com uma data só (16 dias) ou atualize o RustGIS".into()
             } else {
                 e
             }
@@ -11714,7 +11922,15 @@ fn decimal(x: f64, casas: usize) -> String {
 /// máscaras de todas as datas, a nuvem dilatada de cada uma e a parte nublada na área, a ordem, a
 /// data de origem, as bandas só das datas que a imagem usa, o melhor pixel de cada banda, a junção
 /// e o recorte.
-fn sem_nuvens_por_data(c: [f64; 4], g: &Grade, s: bdc::Satelite, comp: Composicao, inicio: Data, fim: Data) -> Result<Value, String> {
+fn sem_nuvens_por_data(
+    c: [f64; 4],
+    g: &Grade,
+    s: bdc::Satelite,
+    comp: Composicao,
+    inicio: Data,
+    fim: Data,
+    parametros: &str,
+) -> Result<Value, String> {
     let m = sem_nuvens::mascara(s).ok_or("o satélite não tem máscara de nuvem no cubo")?;
     let bandas = sem_nuvens::bandas(s, comp).ok_or("o satélite não tem as bandas de cor no cubo")?;
     let celula = sem_nuvens::celula_de_leitura(s, c);
@@ -11726,6 +11942,12 @@ fn sem_nuvens_por_data(c: [f64; 4], g: &Grade, s: bdc::Satelite, comp: Composica
     let todas = r.first().map(|r| sem_nuvens::datas_dos_itens(r, inicio, fim)).unwrap_or_default();
     if todas.is_empty() {
         return Err(format!("o cubo do {} não tem datas na área de {} a {}", s.nome(), inicio.texto(), fim.texto()));
+    }
+    // Clicado, o RustGIS recusa a quinta leitura, e o plugin não sabe se foi clicado: com mais de
+    // uma data, a imagem vem em até quatro leituras em qualquer modo, e o clique e o script dão o
+    // mesmo.
+    if !sem_nuvens::por_data_cabe_no_clique(todas.len()) && sem_nuvens::da_a_data_pelo_cube_reduce(parametros) {
+        return sem_nuvens_pelo_cube_reduce(c, g, s, comp, (inicio, fim), parametros, Some(&todas));
     }
     // As máscaras de todas as datas: a ordem depende delas.
     let pedidos: Vec<(&str, Data)> = todas.iter().map(|d| (m.banda, *d)).collect();
@@ -11890,59 +12112,138 @@ fn simbolizar_sem_nuvens(nome: &str, s: bdc::Satelite, comp: Composicao) -> Resu
 }
 
 /// A imagem sem nuvens pelo `cube.reduce` com máscara e `stat: "first"`
-/// ([`Caminho::PeloCubeReduce`], opengeos/RustGIS#2596): uma leitura por banda, a junção e o
-/// recorte. Sem a dilatação da máscara nem a camada da data de origem.
+/// ([`Caminho::PeloCubeReduce`], opengeos/RustGIS#2596), a junção e o recorte. As três
+/// bandas numa leitura só, onde cabem ([`sem_nuvens::bandas_cabem_juntas`]), ou uma por banda, e a
+/// data de origem onde há o `firstDate`: no máximo quatro leituras, as de um clique. `todas` são as
+/// datas do período, para a legenda. Sem a dilatação da máscara.
 fn sem_nuvens_pelo_cube_reduce(
     c: [f64; 4],
     g: &Grade,
     s: bdc::Satelite,
     comp: Composicao,
-    inicio: Data,
-    fim: Data,
+    (inicio, fim): (Data, Data),
+    parametros: &str,
+    todas: Option<&[Data]>,
 ) -> Result<Value, String> {
     let bandas = sem_nuvens::bandas(s, comp).ok_or("o satélite não tem as bandas de cor no cubo")?;
-    let ha = nomes()?;
-    let canais: Vec<String> = bandas.iter().map(|b| sem_nuvens::passo(s, &format!("primeira {b}"), inicio, fim)).collect();
-    let mut lendo = 0;
+    let sem_mascara = "o satélite não tem máscara de nuvem no cubo";
+    let de_uma_vez = sem_nuvens::bandas_cabem_juntas(s, c, parametros);
+    let com_data = sem_nuvens::tem_data_de_origem(parametros);
+    let junto = sem_nuvens::passo(s, &format!("junto {}", comp.id()), inicio, fim);
+    let canal_da_data = sem_nuvens::passo(s, &format!("data {}", comp.id()), inicio, fim);
+    let canais: Vec<String> =
+        if de_uma_vez { Vec::new() } else { bandas.iter().map(|b| sem_nuvens::passo(s, &format!("primeira {b}"), inicio, fim)).collect() };
+    let mut pedidos = Vec::new();
+    if de_uma_vez {
+        pedidos.push((&junto, sem_nuvens::cube_reduce_das_bandas(s, comp, c, inicio, fim, "first", &junto).ok_or(sem_mascara)?));
+    }
     for (b, canal) in bandas.iter().zip(&canais) {
+        pedidos.push((canal, sem_nuvens::cube_reduce_com_mascara(s, b, c, inicio, fim, canal).ok_or(sem_mascara)?));
+    }
+    if com_data {
+        // A data da primeira banda: a mesma máscara e a mesma ordem das outras.
+        let mut p = sem_nuvens::cube_reduce_com_mascara(s, bandas[0], c, inicio, fim, &canal_da_data).ok_or(sem_mascara)?;
+        p["stat"] = json!("firstDate");
+        pedidos.push((&canal_da_data, p));
+    }
+    let ha = nomes()?;
+    let mut lendo = 0;
+    let mut datas = 0;
+    for (canal, p) in pedidos {
         if ha.contains(canal) {
             continue;
         }
-        let p = sem_nuvens::cube_reduce_com_mascara(s, b, c, inicio, fim, canal).ok_or("o satélite não tem máscara de nuvem no cubo")?;
-        let r = host::run("cube.reduce", p)?;
+        let r = host::run("cube.reduce", p).map_err(|e| {
+            if falha_passageira(&e) || e.contains("timeout") {
+                format!("o cubo do INPE não respondeu agora: tente de novo daqui a pouco ({e})")
+            } else if e.contains("summaries are already being read") {
+                "o RustGIS só guarda 4 leituras de cubo por vez: espere as que estão em andamento e clique de novo".into()
+            } else {
+                e
+            }
+        })?;
         if pendente(&r) {
             lendo += 1;
         } else if r["dates"].as_u64() == Some(0) {
             remover(&[canal])?;
             return Err(format!("o cubo do {} não tem datas na área de {} a {}", s.nome(), inicio.texto(), fim.texto()));
+        } else {
+            datas = datas.max(r["dates"].as_u64().unwrap_or(0));
         }
     }
     if lendo > 0 {
         avisar(&format!("Imagem sem nuvens do {} (cubo do INPE): lendo a área; a imagem vem quando chegar", s.nome()));
         return Ok(json!({"pending": lendo}));
     }
-    let junto = sem_nuvens::passo(s, "junto", inicio, fim);
     let junto_na_grade = format!("{junto} na grade");
     let nome = sem_nuvens::camada(s, comp, inicio, fim);
+    let nome_da_data = sem_nuvens::camada_da_data(s, inicio, fim);
+    let celula = sem_nuvens::celula_de_leitura(s, c);
     let feito = (|| -> Result<(), String> {
-        remover(&[&junto, &junto_na_grade, &nome])?;
-        ferramenta("geolibre:composite_bands", json!({"inputs": canais}), &junto)?;
-        no_sistema_da_grade(&junto, g, sem_nuvens::celula_de_leitura(s, c), &junto_na_grade)?;
+        remover(&[&junto_na_grade, &nome])?;
+        if !de_uma_vez {
+            remover(&[&junto])?;
+            ferramenta("geolibre:composite_bands", json!({"inputs": canais}), &junto)?;
+        }
+        no_sistema_da_grade(&junto, g, celula, &junto_na_grade)?;
         recortar(&junto_na_grade, AREA, &nome)?;
         simbolizar_sem_nuvens(&nome, s, comp)
     })();
+    // A data de origem só com a imagem feita; sem ela, a imagem fica e o aviso diz por quê.
+    let data = (feito.is_ok() && com_data).then(|| data_de_origem_das_cenas(&canal_da_data, g, celula, &nome_da_data, todas));
+    // A parte do retângulo sem nenhuma data limpa: lá o firstDate não tem valor.
+    let buracos = sem_nuvens::passo(s, "buracos", inicio, fim);
+    let vazia = if feito.is_ok() && com_data {
+        calculadora(&format!("if((\"{canal_da_data}\" > 0), 0, 1)"), &buracos)
+            .ok()
+            .and_then(|_| host::run("raster.info", json!({"layer": buracos})).ok())
+            .and_then(|i| i["bands"][0]["mean"].as_f64())
+            .unwrap_or(0.0)
+    } else {
+        0.0
+    };
     let mut fora: Vec<&str> = canais.iter().map(String::as_str).collect();
-    fora.extend([junto.as_str(), junto_na_grade.as_str()]);
+    fora.extend([junto.as_str(), junto_na_grade.as_str(), canal_da_data.as_str(), buracos.as_str()]);
     remover(&fora)?;
     feito?;
+    if matches!(data, Some(Ok(0))) {
+        remover(&[&nome, &nome_da_data])?;
+        return Err(format!(
+            "as {datas} data(s) do {} de {} a {} estão cobertas de nuvem na área: escolha outro período",
+            s.nome(),
+            inicio.texto(),
+            fim.texto()
+        ));
+    }
+    let vazia = if vazia > 0.0005 {
+        format!(" {}% do retângulo da área ficou sem data limpa (transparente).", decimal(100.0 * vazia, 1))
+    } else {
+        String::new()
+    };
+    let sobre_a_data = match &data {
+        Some(Ok(n)) => {
+            let _ = host::run("layer.visibility", json!({"layer": nome_da_data, "visible": false}));
+            format!(" A camada {} diz de que data veio cada célula ({n} data(s) na área).", nome_da_data.trim_start_matches(PREFIXO))
+        }
+        Some(Err(e)) => {
+            host::log(&format!("data de origem da imagem sem nuvens: {e}"));
+            let _ = remover(&[&nome_da_data]);
+            format!(" A data de origem não saiu ({e}).")
+        }
+        None => String::new(),
+    };
     avisar(&format!(
-        "{}: a primeira data limpa de cada célula, na ordem da parte limpa na área, da coleção {} do INPE (cube.reduce com máscara)",
+        "{}: a primeira data limpa de cada célula, da menos nublada na área para a mais nublada, das {datas} data(s) de 16 dias do período na coleção {} do INPE, a {} m, no sistema da grade do projeto, {}. A máscara de nuvem é a dos compostos, sem crescer: bordas de nuvem podem escapar.{vazia}{sobre_a_data}",
         nome.trim_start_matches(PREFIXO),
-        s.colecao()
+        s.colecao(),
+        decimal(celula, 0),
+        grade::nome_do_sistema(g.epsg),
     ));
-    Ok(
-        json!({"layer": nome, "satellite": s.id(), "collection": s.colecao(), "composition": comp.id(), "start": inicio.iso(), "end": fim.iso()}),
-    )
+    Ok(json!({
+        "layer": nome, "dates": matches!(data, Some(Ok(_))).then_some(nome_da_data), "satellite": s.id(),
+        "collection": s.colecao(), "composition": comp.id(), "start": inicio.iso(), "end": fim.iso(),
+        "crs": format!("EPSG:{}", g.epsg), "cellSize": celula,
+    }))
 }
 
 /// Um dado mensal do JAXA Earth na área ([`jaxa`]), resumido num período (a média, a máxima, a
@@ -12854,7 +13155,8 @@ struct LeituraGlobal<'a> {
 /// Pede a janela da área `c` de um COG global, na camada de passagem, se ela ainda não está no mapa.
 /// Devolve o nível de pirâmide lido; ou o `pending` de uma leitura que ainda vem (no desktop, o
 /// comando roda de novo quando ela chega). Um comando que lê dois arquivos pede as duas janelas
-/// antes de mexer no mapa: depois disso, o RustGIS recusa a nova rodada.
+/// antes de mexer no mapa: depois disso, o RustGIS recusa a nova rodada. Para isso, só um comando de
+/// um arquivo só pode ter reserva: a janela que vem dela muda de nome aqui.
 fn pedir_janela_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Result<i32, Value>, String> {
     let sem_janela = format!(
         "{} precisa de um RustGIS que leia só a janela da área de um arquivo remoto (só no app desktop e no rustgis-cli, depois da 0.5.0): o arquivo é o mundo inteiro",
@@ -12878,8 +13180,35 @@ fn pedir_janela_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Resu
     let janela = a.janela(c, k);
     let bruto = (l.janela)(k);
     // A janela de um clique anterior serve se cobre a área.
-    let serve = nomes()?.contains(&bruto) && extensao(&bruto)?.is_some_and(|e| retangulo_cabe(c, e));
-    if !serve {
+    let serve = |nome: &str| -> Result<bool, String> {
+        Ok(nomes()?.iter().any(|n| n == nome) && extensao(nome)?.is_some_and(|e| retangulo_cabe(c, e)))
+    };
+    // A que veio da reserva chega com outro nome, e o aviso sai aqui: o da volta que a pediu se perde
+    // no app desktop. O retângulo vai no nome: a sobra de outra área, de um clique interrompido, não
+    // toma o nome da que chega.
+    let familia = format!("{bruto} da reserva");
+    let da_reserva = format!("{familia} {janela:.3?}");
+    let outro = crate::outro_endereco(&a.url);
+    let tirar_sobras = || -> Result<(), String> {
+        if outro.is_none() {
+            return Ok(());
+        }
+        let sobras: Vec<String> = nomes()?.into_iter().filter(|n| n.starts_with(&familia)).collect();
+        remover(&sobras.iter().map(String::as_str).collect::<Vec<_>>())
+    };
+    if serve(&bruto)? {
+        tirar_sobras()?;
+    } else if let Some(outro) = outro.as_deref().filter(|_| serve(&da_reserva).unwrap_or(false)) {
+        tirar_janela(&bruto)?;
+        host::run("layer.rename", json!({"layer": da_reserva, "name": bruto}))?;
+        avisar(&format!(
+            "{} não atendeu ou limitou os pedidos, e {} vem da cópia do mesmo arquivo em {}",
+            maiuscula(l.servidor),
+            l.dado,
+            crate::servidor(outro)
+        ));
+        tirar_sobras()?;
+    } else {
         tirar_janela(&bruto)?;
         let mut p = json!({"url": a.url, "name": bruto, "bbox": janela, "zoom": false});
         if k > 0 {
@@ -12888,7 +13217,7 @@ fn pedir_janela_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Resu
         // A conta (`divisor`, `soma`), as marcas da `limpeza` e a `faixa` são sobre os valores
         // guardados (o WaPOR, o CHELSA e o carbono do OpenLandMap declaram escala).
         valores_guardados(&mut p, escala_por_padrao()?);
-        let r = host::run("layer.addUrl", p).map_err(|e| {
+        let r = abrir_arquivo_ou_reserva(p, Some(&da_reserva)).map_err(|e| {
             // O app web anuncia o `bbox`, mas ainda não lê a janela de um arquivo remoto.
             if copdem::sem_janela(&e) {
                 sem_janela.clone()
@@ -12904,8 +13233,14 @@ fn pedir_janela_global(l: &LeituraGlobal, c: [f64; 4], g: &Grade) -> Result<Resu
         }
         if r.get("inPlace").and_then(Value::as_bool) == Some(true) || r.get("window").is_none() {
             tirar_janela(&bruto)?;
+            tirar_sobras()?;
             return Err(sem_janela);
         }
+        // No rustgis-cli, que espera o download, ela chega já nesta volta, e o aviso já saiu.
+        if outro.is_some() && nomes()?.contains(&da_reserva) {
+            host::run("layer.rename", json!({"layer": da_reserva, "name": bruto}))?;
+        }
+        tirar_sobras()?;
     }
     Ok(Ok(k))
 }
@@ -13446,11 +13781,12 @@ fn ler_cog_da_fao(l: &LeituraGlobal, c: [f64; 4], g: &Grade, grosso: bool) -> Re
     Ok(Ok((k, lado_do_nivel, "nearest", Some(lado_do_nivel / partes))))
 }
 
-/// Onde a camada ficou, para o aviso: na grade do projeto, ou na resolução do dado.
-fn onde_ficou(nativa: Option<f64>, k: i32, lido: f64, resampling: &str, g: &Grade) -> String {
+/// Onde a camada ficou, para o aviso: na grade do projeto, ou na resolução do dado, de células de 5′,
+/// que a fonte diz ter `lado`.
+fn onde_ficou(nativa: Option<f64>, lado: &str, k: i32, lido: f64, resampling: &str, g: &Grade) -> String {
     match nativa {
         Some(m) => format!(
-            "na resolução do dado (5′, cerca de 9 km, em graus), fora da grade do projeto, que é mais fina ({}); recortada pelo contorno em células de {}",
+            "na resolução do dado (5′, cerca de {lado}, em graus), fora da grade do projeto, que é mais fina ({}); recortada pelo contorno em células de {}",
             g.texto(),
             if m >= 1000.0 { format!("{} km", formatar_decimal((m / 100.0).round() / 10.0)) } else { format!("{} m", m.round()) }
         ),
@@ -13660,7 +13996,7 @@ fn gaez_aptidao(req: &Request) -> Result<Value, String> {
         l.saida,
         minuscula_inicial(a.medida.nome()),
         a.manejo.nome(),
-        onde_ficou(nativa, k, lido, resampling, &g)
+        onde_ficou(nativa, "9 km", k, lido, resampling, &g)
     );
     avisar(&texto);
     Ok(json!({
@@ -13724,12 +14060,50 @@ fn gaez_clima(req: &Request) -> Result<Value, String> {
         l.saida,
         minuscula_inicial(i.nome()),
         p.texto(),
-        onde_ficou(nativa, k, lido, resampling, &g)
+        onde_ficou(nativa, "9 km", k, lido, resampling, &g)
     );
     avisar(&texto);
     Ok(
         json!({"layer": l.saida, "indicator": i.valor(), "period": p.valor(), "native": nativa.is_some(), "level": k, "report": texto.trim_start_matches(PREFIXO)}),
     )
+}
+
+/// Os animais de uma espécie por km² em 2020, do GLW4 da FAO ([`glw`]), a 10 km: na resolução do dado
+/// quando a grade é mais fina. Quando a FAO não atende, vem da cópia da CGIAR ([`pedir_janela_global`]).
+fn rebanhos_do_glw(req: &Request) -> Result<Value, String> {
+    let e = escolha(req.str("especie"), "espécie", glw::Especie::ler, glw::Especie::Bovinos, &glw::Especie::TODAS, glw::Especie::valor)?;
+    let (c, g) = area_e_grade(req)?;
+    let dado = format!("o mapa de {} do GLW4", minuscula_inicial(e.nome()));
+    let janela = |k: i32| e.janela_nome(k);
+    let l = LeituraGlobal {
+        arquivo: e.arquivo(),
+        janela: &janela,
+        saida: e.camada(),
+        divisor: 1.0,
+        soma: 0.0,
+        faixa: glw::FAIXA,
+        classes: false,
+        dado: &dado,
+        servidor: SERVIDOR_DA_FAO,
+        limpeza: None,
+    };
+    let (k, lido, resampling, nativa) = match ler_cog_da_fao(&l, c, &g, true)? {
+        Ok(r) => r,
+        Err(pendente) => return Ok(pendente),
+    };
+    cores_na_escala(&l.saida, glw::RAMPA, "YlOrBr", (0.0, e.maximo()))?;
+    let texto = format!(
+        "{}: cabeças por km², {}; cores de 0 a {}{}. É um modelo que reparte os totais dos censos, e não uma contagem",
+        l.saida,
+        onde_ficou(nativa, glw::LADO, k, lido, resampling, &g),
+        formatar_decimal(e.maximo()),
+        media_na_area(&l.saida, glw::UNIDADE)
+    );
+    avisar(&texto);
+    if let Some(a) = e.aviso_de_santa_catarina(c) {
+        avisar(&a);
+    }
+    Ok(json!({"layer": l.saida, "species": e.valor(), "year": 2020, "native": nativa.is_some(), "level": k}))
 }
 
 /// Uma qualidade do solo para a agricultura do GAEZ v5 a 1 km ([`gaez`]): a que mais limita, ou a
@@ -14393,6 +14767,10 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
         // O metano fica na grade de 0,1° do arquivo.
         None if metano::da_camada(&principal) => "; células do dado: 0,1° (cerca de 11 km)".into(),
         None if grace::da_camada(&principal).is_some() => "; células do dado: 0,25° (cerca de 28 km)".into(),
+        // Os rebanhos ficam em graus, na resolução do dado, ou na grade, quando ela é grossa.
+        None if glw::da_camada(&principal).is_some() && em_graus(&principal).unwrap_or(true) => {
+            format!("; células do dado: 5′ (cerca de {})", glw::LADO)
+        }
         None => g.as_ref().map(|g| format!("; células de {}", grade::texto_da_celula(g.celula))).unwrap_or_default(),
     };
     let referencia = [

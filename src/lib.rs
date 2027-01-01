@@ -49,6 +49,7 @@ pub mod focos_csv;
 pub mod forty;
 mod forty_grade;
 pub mod gaez;
+pub mod glw;
 pub mod grade;
 pub mod imerg;
 pub mod inde;
@@ -245,9 +246,41 @@ pub fn servidor_nao_atende(erro: &str) -> bool {
     ];
     sem_conexao(erro)
         || falha_passageira(erro)
+        || limite_de_conexoes(erro)
         || erro_do_app_web(erro)
         || outros.iter().any(|s| erro.contains(s))
         || [401, 403, 404, 410, 429, 500].iter().any(|n| erro.contains(&format!("http status: {n}")) || erro.contains(&format!("HTTP {n}")))
+}
+
+/// Se o erro é o de um servidor que limita os pedidos ou as conexões ao mesmo tempo: a recusa
+/// declarada (429, 509) ou a conexão que ele corta no meio.
+pub fn limite_de_conexoes(erro: &str) -> bool {
+    let erro = erro.to_lowercase();
+    let sinais = [
+        "status: 429",
+        "http 429",
+        "status: 509",
+        "http 509",
+        "too many requests",
+        "too many connections",
+        "connection reset",
+        "connection aborted",
+        "forcibly closed",
+        // A conexão fechada antes do fim da resposta, no RustGIS e no TLS.
+        "peer disconnected",
+        "the connection dropped",
+        "close_notify",
+        // O mesmo corte, no Windows (em qualquer língua) e no Linux.
+        "os error 10053",
+        "os error 10054",
+        "os error 104)",
+    ];
+    sinais.iter().any(|s| erro.contains(s))
+}
+
+/// O que houve com o servidor que deu o `erro`, para o aviso da troca de fonte.
+pub fn motivo_da_troca(erro: &str) -> &'static str {
+    if limite_de_conexoes(erro) { "limitou os pedidos ou cortou a conexão" } else { "não atendeu" }
 }
 
 /// Dos nomes `ha`, os das camadas `alvo` e dos pedaços delas ("(sem recorte)", "(parte 1 de 5)").
@@ -304,6 +337,32 @@ pub struct Ficha {
 /// A ficha do comando `id`.
 pub fn ficha(id: &str) -> Option<&'static Ficha> {
     FICHAS.iter().find(|f| f.id == id)
+}
+
+/// Um comando que traz um de dois temas: o id, o parâmetro da escolha, e o valor e o tema do catálogo
+/// de cada uma (a primeira é a padrão).
+pub type Par = (&'static str, &'static str, [(&'static str, &'static str); 2]);
+
+/// Os pares de temas que viraram um comando só.
+pub const PARES: [Par; 4] = [
+    ("deter", "bioma", [("amazonia", "deter-amazonia"), ("cerrado", "deter-cerrado")]),
+    ("anp-dutos", "tipo", [("gasodutos", "anp-gasodutos"), ("oleodutos", "anp-oleodutos")]),
+    ("mg-ucs", "gestao", [("estaduais", "mg-ucs-estaduais"), ("municipais", "mg-ucs-municipais")]),
+    ("sgb-suscet-bacias", "processo", [("enxurrada", "sgb-suscet-enxurrada"), ("corrida", "sgb-suscet-corrida")]),
+];
+
+/// O tema da escolha do `comando` de [`PARES`]; `valor` dá o que veio num parâmetro.
+pub fn tema_do_par<'a>(comando: &str, valor: impl Fn(&str) -> Option<&'a str>) -> Result<&'static str, String> {
+    let (_, parametro, opcoes) = PARES.iter().find(|p| p.0 == comando).ok_or_else(|| format!("{comando} não traz dois temas"))?;
+    let t = valor(parametro).map(str::trim).unwrap_or_default().to_lowercase();
+    if t.is_empty() {
+        return Ok(opcoes[0].1);
+    }
+    opcoes
+        .iter()
+        .find(|(v, _)| *v == t)
+        .map(|(_, tema)| *tema)
+        .ok_or_else(|| format!("{parametro} '{t}': use {} ou {}", opcoes[0].0, opcoes[1].0))
 }
 
 /// O comando que traz o tema `id`: o dele, ou o que o agrupa com outros ([`AGRUPADOS`]: o
@@ -397,29 +456,18 @@ pub const OVERTURE_AWS: &str = "https://overturemaps-us-west-2.s3.us-west-2.amaz
 /// serve ao app web. O catálogo que diz os arquivos fica em outro servidor, sem reserva.
 pub const OVERTURE_AZURE: &str = "https://overturemapswestus2.blob.core.windows.net/release/";
 
-/// Um servidor com os mesmos arquivos de outro, nos mesmos caminhos.
-pub struct Espelho {
-    pub de: &'static str,
-    pub para: &'static str,
-    /// Se o `para` aceita pedidos do app web (CORS).
-    pub web: bool,
-    /// De quem é o endereço, para o aviso.
-    pub dono: &'static str,
+/// Se o servidor de `url`, um outro endereço, recusa o app web (não manda o CORS).
+pub fn sem_cors(url: &str) -> bool {
+    url.starts_with(OVERTURE_AZURE)
 }
 
-pub const ESPELHOS: &[Espelho] = &[
-    Espelho { de: SOURCE_COOP, para: SOURCE_COOP_S3, web: true, dono: "do Source Cooperative" },
-    Espelho { de: OVERTURE_AWS, para: OVERTURE_AZURE, web: false, dono: "do Overture Maps" },
-];
-
-/// O outro endereço do mesmo arquivo, e o espelho que o tem, para quando o servidor de `url` não atende.
-pub fn espelho(url: &str) -> Option<(String, &'static Espelho)> {
-    ESPELHOS.iter().find_map(|e| Some((format!("{}{}", e.para, url.strip_prefix(e.de)?), e)))
-}
-
-/// O outro endereço do mesmo arquivo ([`espelho`]).
+/// O outro endereço do mesmo arquivo, para quando o servidor de `url` não atende.
 pub fn outro_endereco(url: &str) -> Option<String> {
-    espelho(url).map(|(outro, _)| outro)
+    url.strip_prefix(SOURCE_COOP)
+        .map(|arquivo| format!("{SOURCE_COOP_S3}{arquivo}"))
+        .or_else(|| url.strip_prefix(OVERTURE_AWS).map(|arquivo| format!("{OVERTURE_AZURE}{arquivo}")))
+        .or_else(|| worldcover::endereco_na_esa(url))
+        .or_else(|| glw::endereco_na_cgiar(url))
 }
 
 /// Se o erro é o de um pedido que não teve resposta nenhuma.
@@ -755,12 +803,35 @@ mod tests {
         let caminho = "2026-12-16.0/theme=places/type=place/part-00004.zstd.parquet";
         // O catálogo já deu os dois jeitos: `s3://` e `https://`.
         for href in [format!("s3://overturemaps-us-west-2/release/{caminho}"), format!("{OVERTURE_AWS}{caminho}")] {
-            let (outro, e) = espelho(&item(&href)).unwrap();
+            let outro = outro_endereco(&item(&href)).unwrap();
             assert_eq!(outro, format!("{OVERTURE_AZURE}{caminho}"));
-            assert!(!e.web);
+            assert!(sem_cors(&outro));
         }
         assert_eq!(outro_endereco(&format!("{OVERTURE_AZURE}{caminho}")), None);
-        assert!(espelho(car::URL).unwrap().1.web);
+        assert!(!sem_cors(&outro_endereco(car::URL).unwrap()));
+    }
+
+    #[test]
+    fn o_limite_de_conexoes_pede_outra_fonte() {
+        for e in [
+            "https://x/a: http status: 429",
+            "https://x/a: HTTP 509",
+            "https://x/a: io: Connection reset by peer (os error 104)",
+            "https://x/a: io: Foi forçado o cancelamento de uma conexão existente pelo host remoto. (os error 10054)",
+            "https://x/a: Too Many Connections",
+            // Os textos do rustgis-cli quando o servidor fecha a conexão antes do fim da resposta.
+            "https://x/a.tif: io: Peer disconnected (the connection dropped, tries: 5)",
+            "https://x/a.tif: Peer disconnected (the connection dropped, tries: 5)",
+        ] {
+            assert!(limite_de_conexoes(e) && servidor_nao_atende(e), "{e}");
+            assert_eq!(motivo_da_troca(e), "limitou os pedidos ou cortou a conexão");
+        }
+        for e in ["https://x/a: HTTP 503", "https://x/a: http status: 404", "io: Este host não é conhecido. (os error 11001)"] {
+            assert!(!limite_de_conexoes(e), "{e}");
+            assert_eq!(motivo_da_troca(e), "não atendeu");
+        }
+        // A fila cheia é do RustGIS, e não do servidor.
+        assert!(!servidor_nao_atende("https://x: 16 downloads are already waiting; try again when they have landed"));
     }
 
     #[test]

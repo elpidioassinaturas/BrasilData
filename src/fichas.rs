@@ -92,6 +92,8 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         m.comando()
     } else if let Some(id) = crate::gaez::comando_da_camada(nome) {
         id
+    } else if crate::glw::da_camada(nome).is_some() {
+        "glw-rebanhos"
     } else if gedi::eh_do_gedi(nome) {
         gedi::Variavel::TODAS.into_iter().find(|v| v.camada() == nome)?.comando()
     } else if dist::eh_do_dist(nome) {
@@ -236,6 +238,7 @@ mod tests {
             ("BrasilData: Uso e cobertura 2024 (MapBiomas, recortado)", "mapbiomas-cobertura"),
             ("BrasilData: Elevação (Copernicus GLO-30)", "elevacao"),
             ("BrasilData: Altura acima da drenagem (HAND, ASF)", "hand"),
+            ("BrasilData: Água superficial: meses com água em 2024 (JRC)", "agua-superficial"),
             ("BrasilData: Água superficial: meses com água em 2020 (JRC)", "agua-superficial"),
             ("BrasilData: Inundação de 500 anos: profundidade (GloFAS, JRC)", "inundacao-glofas"),
             ("BrasilData: Grau de urbanização 1990 (GHSL)", "ghsl"),
@@ -267,6 +270,7 @@ mod tests {
             ("BrasilData: Mudança das luzes noturnas, 2000 a 2024 (PCNL, DMSP e VIIRS)", "luzes-mudanca"),
             ("BrasilData: NDVI de 11/10/2026 a 20/10/2026 (Copernicus 300 m)", "ndvi-copernicus"),
             (irrigacao::CAMADA, "irrigacao-gmia"),
+            ("BrasilData: Bovinos por km² em 2020 (GLW4, FAO)", "glw-rebanhos"),
             ("BrasilData: Cobertura da terra 2021 (ESA WorldCover, 10 m)", "worldcover"),
         ];
         for (nome, id) in casos {

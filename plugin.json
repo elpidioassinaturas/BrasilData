@@ -1,7 +1,7 @@
 {
   "id": "brasildata",
   "name": "BrasilData",
-  "version": "0.1.105",
+  "version": "0.1.106",
   "description": "Dados públicos do Brasil para a área do usuário (IBGE, MMA, ICMBio, INPE, CEMADEN, ANA, ANEEL, ANP, SFB/CAR, INCRA, FUNAI, IBAMA, ANM, DNIT, Ministério da Saúde, Copernicus, NASA/ASF, FAO, WRI, Open-Meteo, CHIRPS, Google DeepMind): só o que cruza a área, recortado por ela, com a fonte e a licença de cada camada.",
   "author": "Elpídio Filho",
   "homepage": "https://github.com/elpidioassinaturas/BrasilData",
@@ -415,20 +415,6 @@
       "params": "{}"
     },
     {
-      "id": "mg-ucs-estaduais",
-      "label": "UCs estaduais de MG (IEF)",
-      "help": "Unidades de conservação estaduais de MG (IEF): as unidades de conservação estaduais de Minas Gerais, sob a gestão do Instituto Estadual de Florestas (IEF). Fonte: IDE-Sisema, Unidades de conservação estaduais de Minas Gerais (IEF). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: O limite legal é o do ato de criação; a área geométrica pode diferir da oficial. Período: base do IEF na data do pedido. Resolução ou escala: limites legais digitalizados. Unidades: área oficial e geométrica em ha (area_ofic, area_geo). Licença: uso irrestrito (licenceUnrestricted nos metadados da IDE-Sisema). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mg-ucs-estaduais.md",
-      "icon": "polygon_layer",
-      "params": "{}"
-    },
-    {
-      "id": "mg-ucs-municipais",
-      "label": "UCs municipais de MG (IEF)",
-      "help": "Unidades de conservação municipais de MG (IEF): as unidades de conservação municipais de Minas Gerais registradas pelo IEF. Fonte: IDE-Sisema, Unidades de conservação municipais de Minas Gerais (IEF). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Só as UCs municipais que chegaram ao IEF; APAs municipais podem cobrir o município inteiro. Período: base do IEF na data do pedido. Resolução ou escala: limites legais digitalizados (escala variável). Unidades: área oficial e geométrica em ha (area_ofic, area_geo). Licença: uso irrestrito (licenceUnrestricted nos metadados da IDE-Sisema). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mg-ucs-municipais.md",
-      "icon": "polygon_layer",
-      "params": "{}"
-    },
-    {
       "id": "terras-indigenas",
       "label": "Terras indígenas (FUNAI)",
       "help": "Terras indígenas (FUNAI, via Infra S.A.): as terras indígenas em todas as fases do processo de demarcação (em estudo, declarada, homologada, regularizada). Fonte: FUNAI, Terras Indígenas (cópia publicada pela Infra S.A.). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Cópia de terceiros: confira a fase na FUNAI. Terras em estudo podem não ter limite definido. Período: base da FUNAI copiada pela Infra S.A.. Resolução ou escala: limites da demarcação (escala variável). Unidades: área em ha. Licença: reprodução permitida citando a fonte (FUNAI). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/terras-indigenas.md",
@@ -467,20 +453,6 @@
       "id": "sigef-glebas",
       "label": "Glebas públicas (SIGEF, INCRA)",
       "help": "Glebas públicas (SIGEF): as glebas públicas federais certificadas no SIGEF. Fonte: INCRA, Sistema de Gestão Fundiária (SIGEF), Geoportal INCRA. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Só o que já foi certificado no SIGEF; comum na Amazônia. Período: SIGEF, base vigente na data do pedido. Resolução ou escala: georreferenciamento certificado (precisão de cerca de 0,5 m nos vértices). Unidades: área em ha (area_hectares). Licença: licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sigef-glebas.md",
-      "icon": "polygon_layer",
-      "params": "{}"
-    },
-    {
-      "id": "deter-cerrado",
-      "label": "DETER Cerrado (INPE)",
-      "help": "Alertas de desmatamento (DETER Cerrado): os alertas de desmatamento do DETER no Cerrado: avisos diários do INPE de vegetação suprimida. Fonte: INPE, DETER Cerrado (TerraBrasilis). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Alerta rápido para a fiscalização, não estatística: a área oficial é a do PRODES. Inclui degradação, cicatrizes de fogo e mineração, além do corte raso. Período: de 2018 até a véspera. Resolução ou escala: imagens de 20 a 64 m (CBERS, Amazonia-1); área mínima de 1 ha. Unidades: área em km². Licença: CC BY-SA 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/deter-cerrado.md",
-      "icon": "polygon_layer",
-      "params": "{}"
-    },
-    {
-      "id": "deter-amazonia",
-      "label": "DETER Amazônia (INPE)",
-      "help": "Alertas de desmatamento (DETER Amazônia): os alertas de desmatamento e degradação do DETER na Amazônia Legal. Fonte: INPE, DETER Amazônia (TerraBrasilis). Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Alerta rápido para a fiscalização, não estatística: a área oficial é a do PRODES. Inclui degradação, cicatrizes de fogo e mineração, além do corte raso. Período: de 2016 até a véspera. Resolução ou escala: imagens de 20 a 64 m (CBERS, Amazonia-1); área mínima de 3 ha. Unidades: área em km². Licença: CC BY-SA 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/deter-amazonia.md",
       "icon": "polygon_layer",
       "params": "{}"
     },
@@ -545,20 +517,6 @@
       "label": "Poços de petróleo e gás (ANP)",
       "help": "Poços de petróleo e gás (ANP): os poços de petróleo e gás perfurados (exploratórios e de produção). Fonte: ANP, GeoMaps, Poços. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Só no app desktop: o servidor não aceita pedidos do app web. Cuidados: Base da ANP para a exploração e a produção de petróleo e gás; os limites de blocos e campos mudam a cada rodada de licitação. Período: base do GeoMaps da ANP na data do pedido. Resolução ou escala: pontos (cabeça do poço). Unidades: profundidade em m, quando há. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/anp-pocos.md",
       "icon": "point_layer",
-      "params": "{}"
-    },
-    {
-      "id": "anp-gasodutos",
-      "label": "Gasodutos de transporte (ANP)",
-      "help": "Gasodutos de transporte (ANP): os gasodutos de transporte de gás natural. Fonte: ANP, GeoMaps, Gasodutos de Transporte. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Só no app desktop: o servidor não aceita pedidos do app web. Cuidados: Traçado aproximado; não serve para localizar o duto no terreno (ligue para o operador antes de escavar). Período: base do GeoMaps da ANP na data do pedido. Resolução ou escala: traçado em escala regional. Unidades: diâmetro em polegadas e extensão em km, quando há. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/anp-gasodutos.md",
-      "icon": "line_layer",
-      "params": "{}"
-    },
-    {
-      "id": "anp-oleodutos",
-      "label": "Oleodutos de transporte (ANP)",
-      "help": "Oleodutos de transporte (ANP): os oleodutos de transporte de petróleo e derivados. Fonte: ANP, GeoMaps, Oleodutos de Transporte. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Só no app desktop: o servidor não aceita pedidos do app web. Cuidados: Traçado aproximado; não serve para localizar o duto no terreno. Período: base do GeoMaps da ANP na data do pedido. Resolução ou escala: traçado em escala regional. Unidades: diâmetro em polegadas e extensão em km, quando há. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/anp-oleodutos.md",
-      "icon": "line_layer",
       "params": "{}"
     },
     {
@@ -863,20 +821,6 @@
       "params": "{}"
     },
     {
-      "id": "sgb-suscet-enxurrada",
-      "label": "Bacias suscetíveis a enxurrada (SGB)",
-      "help": "Bacias suscetíveis a enxurrada (SGB): as bacias de drenagem suscetíveis a enxurrada das Cartas de Suscetibilidade do SGB. Fonte: SGB (Serviço Geológico do Brasil), GeoSGB, Cartas de suscetibilidade a movimentos gravitacionais de massa e inundações. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Mostra só as bacias suscetíveis, não as outras. Suscetibilidade não é risco. Período: cartas de 2013 em diante (campo ano). Resolução ou escala: bacias de drenagem, escala 1:25.000. Unidades: área em km² (area_km2); índice de Melton (ind_melton). Licença: dados abertos do SGB; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-suscet-enxurrada.md",
-      "icon": "polygon_layer",
-      "params": "{}"
-    },
-    {
-      "id": "sgb-suscet-corrida",
-      "label": "Bacias suscetíveis a corrida de massa (SGB)",
-      "help": "Bacias suscetíveis a corrida de massa (SGB): as bacias de drenagem suscetíveis a corridas de massa (fluxos de detritos) das Cartas de Suscetibilidade do SGB. Fonte: SGB (Serviço Geológico do Brasil), GeoSGB, Cartas de suscetibilidade a movimentos gravitacionais de massa e inundações. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Mostra só as bacias suscetíveis, não as outras. Suscetibilidade não é risco. Período: cartas de 2013 em diante (campo ano). Resolução ou escala: bacias de drenagem, escala 1:25.000. Unidades: área em km² (area_km2); índice de Melton (ind_melton). Licença: dados abertos do SGB; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-suscet-corrida.md",
-      "icon": "polygon_layer",
-      "params": "{}"
-    },
-    {
       "id": "sgb-siagas",
       "label": "Poços tubulares (SIAGAS/SGB)",
       "help": "Poços do SIAGAS (SGB): os poços tubulares, cacimbas e fontes do SIAGAS, o Sistema de Informações de Águas Subterrâneas do SGB, com a profundidade, os níveis, a vazão e a qualidade da água. Fonte: SGB (Serviço Geológico do Brasil), SIAGAS, Sistema de Informações de Águas Subterrâneas. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Cuidados: Muitos poços têm só parte dos campos preenchida: o pH está em cerca de 23% deles e a condutividade em 36%, e na cor por um número os poços sem o valor ficam em branco. A qualidade da água é de uma coleta, às vezes antiga. O cadastro depende do que perfuradores e órgãos informam: não tem todos os poços. Período: cadastro contínuo (data da perfuração e do cadastro de cada poço). Resolução ou escala: pontos: a posição do poço. Unidades: m (profundidade, nível estático nd_m e dinâmico ne_m), m³/h/m (vazão específica), µS/cm (condutividade, apesar do nome do campo), NTU (turbidez), °C (temperatura). Licença: dados abertos do SGB; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-siagas.md",
@@ -1167,6 +1111,31 @@
       "help": "Práticas agroecológicas do Censo Agropecuário de 2017 (IBGE), em número de estabelecimentos: agricultura ou pecuária orgânica, associação a cooperativa ou entidade, práticas de conservação (plantio em nível, rotação de culturas, pousio, proteção de encostas, recuperação de mata ciliar, reflorestamento de nascentes, manejo florestal), plantio direto (e sua área), cultivo mínimo, adubação orgânica ou química, quem não usou agrotóxicos e a área de sistemas agroflorestais (ha). Na camada Indicadores por município (os municípios que cruzam a área, até 200, mostrados só dentro dela): os campos se somam aos que ela já tem; o painel Fontes diz o que é cada campo. Período: 2017. Resolução ou escala: município. Unidades: número de estabelecimentos; ha (plantio direto, SAFs). Licença: uso livre com citação da fonte. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/censo-agroecologia.md",
       "icon": "field",
       "params": "{}"
+    },
+    {
+      "id": "glw-rebanhos",
+      "label": "Rebanhos por km² (GLW4, FAO)",
+      "help": "Quantos animais por km² em 2020, a 5′ (cerca de 10 km): bovinos, búfalos, suínos, galinhas, caprinos ou ovinos, do Gridded Livestock of the World (GLW4) da FAO, sem login. É um modelo que reparte os totais dos censos pelo clima, pela vegetação e pela população: mostra onde os animais se concentram, e não serve para contar os de um município. Em Santa Catarina, os suínos, as galinhas, os caprinos e os ovinos saem muito abaixo do real. Fora do estado, os bovinos de cada estado vão de 0,7 a 1,3 vez o do IBGE, e as outras espécies, de metade a quase cinco vezes (os búfalos, mais ainda). Só a área, lida do arquivo mundial e recortada pelo contorno; numa grade mais fina que 10 km, fica na resolução do dado. Só no app desktop e no rustgis-cli. Período: 2020. Resolução ou escala: 5′ (cerca de 10 km), na resolução do dado; posto na grade do projeto só quando as células dela têm uns 6 km ou mais. Unidades: cabeças por km². Licença: CC BY 4.0 (FAO). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/glw-rebanhos.md",
+      "icon": "graduated",
+      "params": "{\"especie\"?: \"bovinos\" (padrão) | \"bufalos\" | \"suinos\" | \"galinhas\" | \"caprinos\" | \"ovinos\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "especie",
+          "label": "Espécie",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Bovinos",
+            "Búfalos",
+            "Suínos",
+            "Galinhas",
+            "Caprinos",
+            "Ovinos"
+          ],
+          "default": "Bovinos",
+          "help": "Cabeças por km². Cada espécie tem a escala de cores dela. As galinhas incluem os frangos de corte (os galináceos do IBGE)."
+        }
+      ]
     },
     {
       "id": "indicadores-tse",
@@ -1479,7 +1448,7 @@
     {
       "id": "bdc-sem-nuvens",
       "label": "Imagem sem nuvens (cubo do INPE)",
-      "help": "Uma imagem de satélite sem nuvens da área, em cor verdadeira ou em falsa-cor (a vegetação em vermelho), dos compostos de 16 dias do Sentinel-2, do Landsat ou do CBERS-4 WFI do cubo de dados do INPE (Brazil Data Cube). Os compostos ainda têm nuvem onde a quinzena toda foi nublada: o plugin lê a máscara de nuvem de cada data na área (o SCL do Sentinel-2, as observações limpas do Landsat, o CMASK do CBERS), a cresce de 1 ou 2 células, ordena as datas da menos nublada para a mais nublada e dá a cada célula a primeira data limpa. Vêm a imagem, recortada pelo contorno, com um contraste fixo, e a data de origem de cada célula. Lida pelo RustGIS da coleção no STAC do INPE (sem login), na resolução do satélite, no sistema da grade do projeto. Sem período, os 3 meses até a data mais recente do cubo; até 1 ano. Precisa de um RustGIS com o resumo de um cubo STAC (cube.reduce, desde a 0.6.0) e das ferramentas Raster Calculator, Maximum Filter e Composite Bands do GeoLibre; só no app desktop e no rustgis-cli. Período: Sentinel-2 desde 2017, Landsat desde 1990, CBERS-4 desde 2016, até a data mais recente; períodos de 16 dias a 1 ano. Resolução ou escala: 10 m (Sentinel-2), 30 m (Landsat) ou 64 m (CBERS-4 WFI), na resolução do satélite, no sistema da grade do projeto (não nas células dela); áreas grandes, com células maiores. Unidades: reflectância de superfície, de 0 a 1, em três bandas. Licença: Sentinel-2: dados Copernicus, livres com atribuição; Landsat: domínio público (USGS); CBERS-4: CC BY 4.0 (INPE). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/bdc-sem-nuvens.md",
+      "help": "Uma imagem de satélite sem nuvens da área, em cor verdadeira ou em falsa-cor (a vegetação em vermelho), dos compostos de 16 dias do Sentinel-2, do Landsat ou do CBERS-4 WFI do cubo de dados do INPE (Brazil Data Cube). Os compostos ainda têm nuvem onde a quinzena toda foi nublada: o plugin lê a máscara de nuvem de cada data na área (o SCL do Sentinel-2, as observações limpas do Landsat, o CMASK do CBERS), ordena as datas da menos nublada para a mais nublada e dá a cada célula a primeira data limpa. Vêm a imagem, recortada pelo contorno, com um contraste fixo, e a data de origem de cada célula. Lida pelo RustGIS da coleção no STAC do INPE (sem login), na resolução do satélite, no sistema da grade do projeto. Sem período, os 3 meses até a data mais recente do cubo; até 1 ano. Precisa de um RustGIS com o resumo de um cubo STAC (cube.reduce, desde a 0.6.0) e das ferramentas Raster Calculator, Maximum Filter e Composite Bands do GeoLibre; só no app desktop e no rustgis-cli. Período: Sentinel-2 desde 2017, Landsat desde 1990, CBERS-4 desde 2016, até a data mais recente; períodos de 16 dias a 1 ano. Resolução ou escala: 10 m (Sentinel-2), 30 m (Landsat) ou 64 m (CBERS-4 WFI), na resolução do satélite, no sistema da grade do projeto (não nas células dela); áreas grandes, com células maiores. Unidades: reflectância de superfície, de 0 a 1, em três bandas. Licença: Sentinel-2: dados Copernicus, livres com atribuição; Landsat: domínio público (USGS); CBERS-4: CC BY 4.0 (INPE). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/bdc-sem-nuvens.md",
       "icon": "rgb",
       "params": "{\"satelite\"?: \"sentinel-2\" (padrão) | \"landsat\" | \"cbers-4\", \"composicao\"?: \"natural\" (padrão: cor verdadeira) | \"falsa-cor\", \"inicio\"?, \"fim\"?: dd/mm/aaaa ou aaaa-mm-dd (padrão: os 3 meses até a data mais recente; de 16 dias a 1 ano)}",
       "form": [
@@ -1744,6 +1713,90 @@
           "label": "Data (dd/mm/aaaa)",
           "kind": "text",
           "help": "Vazio: a semana mais recente. Numa data, vale a última segunda-feira até ela."
+        }
+      ]
+    },
+    {
+      "id": "deter",
+      "label": "Alertas de desmatamento (DETER, INPE)",
+      "help": "Os avisos diários do DETER (INPE) no bioma escolhido na janela do comando: com a classe, a data e a área. Na Amazônia Legal, desde 2016 (a partir de 3 ha), o desmatamento com solo exposto ou com vegetação, a mineração, a degradação, o corte seletivo e as cicatrizes de queimada; no Cerrado, desde 2018 (a partir de 1 ha), só o desmatamento com solo exposto. É alerta para a fiscalização, e não a área oficial, que é a do PRODES. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Antes eram os comandos deter-amazonia e deter-cerrado. Período: até a véspera: de 2016 em diante na Amazônia Legal, de 2018 em diante no Cerrado. Resolução ou escala: imagens de 20 a 64 m (CBERS, Amazonia-1); área mínima de 3 ha na Amazônia Legal e de 1 ha no Cerrado. Unidades: área em km². Licença: CC BY-SA 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/deter.md",
+      "icon": "polygon_layer",
+      "params": "{\"bioma\"?: \"amazonia\" (padrão) | \"cerrado\"}",
+      "form": [
+        {
+          "name": "bioma",
+          "label": "Bioma",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Amazônia Legal",
+            "Cerrado"
+          ],
+          "default": "Amazônia Legal",
+          "help": "Cada bioma é uma camada do INPE. Uma área fora dele não traz nada."
+        }
+      ]
+    },
+    {
+      "id": "anp-dutos",
+      "label": "Gasodutos e oleodutos (ANP)",
+      "help": "Os dutos de transporte do tipo escolhido na janela do comando, do GeoMaps da ANP: os gasodutos, de gás natural, ou os oleodutos, de petróleo e derivados, com o nome, o operador, o diâmetro e a extensão, quando há. O traçado é aproximado e não serve para localizar o duto no terreno. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Antes eram os comandos anp-gasodutos e anp-oleodutos. Período: base do GeoMaps da ANP na data do pedido. Resolução ou escala: traçado em escala regional. Unidades: diâmetro em polegadas e extensão em km, quando há. Licença: dados abertos; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/anp-dutos.md",
+      "icon": "line_layer",
+      "params": "{\"tipo\"?: \"gasodutos\" (padrão) | \"oleodutos\"}",
+      "form": [
+        {
+          "name": "tipo",
+          "label": "Tipo de duto",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Gasodutos",
+            "Oleodutos"
+          ],
+          "default": "Gasodutos",
+          "help": "Cada tipo é uma camada da ANP."
+        }
+      ]
+    },
+    {
+      "id": "mg-ucs",
+      "label": "UCs estaduais e municipais de MG (IEF)",
+      "help": "As unidades de conservação de Minas Gerais da gestão escolhida na janela do comando, do Instituto Estadual de Florestas (IEF), pela IDE-Sisema: as estaduais ou as municipais registradas no IEF, com a categoria, o grupo (proteção integral ou uso sustentável), o ato legal e a área. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Antes eram os comandos mg-ucs-estaduais e mg-ucs-municipais. Período: base do IEF na data do pedido. Resolução ou escala: limites legais digitalizados (nas municipais, em escala variável). Unidades: área oficial e geométrica em ha (area_ofic, area_geo). Licença: uso irrestrito (licenceUnrestricted nos metadados da IDE-Sisema). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/mg-ucs.md",
+      "icon": "polygon_layer",
+      "params": "{\"gestao\"?: \"estaduais\" (padrão) | \"municipais\"}",
+      "form": [
+        {
+          "name": "gestao",
+          "label": "Gestão",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Estaduais",
+            "Municipais"
+          ],
+          "default": "Estaduais",
+          "help": "Cada gestão é uma camada do IEF. As federais vêm do botão UCs federais."
+        }
+      ]
+    },
+    {
+      "id": "sgb-suscet-bacias",
+      "label": "Bacias suscetíveis a enxurrada ou corrida de massa (SGB)",
+      "help": "As bacias de drenagem suscetíveis ao processo escolhido na janela do comando, das Cartas de Suscetibilidade do Serviço Geológico do Brasil (1:25.000): enxurrada, ou corrida de massa (fluxo de detritos), com a classe, a amplitude e o índice de Melton. Só nos municípios com carta; mostra só as bacias suscetíveis. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Antes eram os comandos sgb-suscet-enxurrada e sgb-suscet-corrida. Período: cartas de 2013 em diante (campo ano). Resolução ou escala: bacias de drenagem, escala 1:25.000. Unidades: área em km² (area_km2); índice de Melton (ind_melton). Licença: dados abertos do SGB; licença não declarada no serviço. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/sgb-suscet-bacias.md",
+      "icon": "polygon_layer",
+      "params": "{\"processo\"?: \"enxurrada\" (padrão) | \"corrida\"}",
+      "form": [
+        {
+          "name": "processo",
+          "label": "Processo",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Enxurrada",
+            "Corrida de massa"
+          ],
+          "default": "Enxurrada",
+          "help": "Cada processo é uma camada do SGB."
         }
       ]
     },
@@ -3552,8 +3605,8 @@
     },
     {
       "id": "agua-superficial",
-      "label": "Água superficial 1984–2020 (JRC)",
-      "help": "Onde houve água em 37 anos de imagens do Landsat, a 30 m, do Global Surface Water do JRC (Comissão Europeia e Google): a ocorrência (% dos meses com água), a recorrência (% dos anos em que ela voltou), os meses com água em 2020, a mudança da ocorrência de 1984–1999 para 2000–2020 ou as transições (água permanente, sazonal, nova, perdida...). Mostra as várzeas, as lagoas temporárias e os reservatórios que encolheram. Só a área, lida dos blocos de 10° do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login. Período: de março de 1984 a dezembro de 2020 (versão 1.3). Resolução ou escala: 0,00025° (cerca de 30 m); numa área grande, a pirâmide do arquivo (60 m, 120 m...). Unidades: % dos meses com água (ocorrência), % dos anos (recorrência), meses (sazonalidade), pontos percentuais (mudança) ou classes (transições). Licença: programa Copernicus: uso livre e sem restrição, com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/agua-superficial.md",
+      "label": "Água superficial 1984–2024 (JRC)",
+      "help": "Onde houve água em 41 anos de imagens do Landsat, a 30 m, do Global Surface Water do JRC (Comissão Europeia e Google): a ocorrência (% dos meses com água), a recorrência (% dos anos em que ela voltou), os meses com água em 2024, a mudança da ocorrência de 1984–1999 para 2000–2024 ou as transições (água permanente, sazonal, nova, perdida...). Mostra as várzeas, as lagoas temporárias e os reservatórios que encolheram. Só a área, lida dos blocos de 10° do servidor do JRC, posta na grade do projeto e recortada pelo contorno; sem login. Se ele não atende, e no app web, vem a versão anterior, até 2020, do Planetary Computer. Período: de março de 1984 a dezembro de 2024 (versão 1.5); na reserva, até dezembro de 2020 (versão 1.3). Resolução ou escala: 0,00025° (cerca de 30 m); numa área grande, a pirâmide do arquivo (60 m, 120 m...). Unidades: % dos meses com água (ocorrência), % dos anos (recorrência), meses (sazonalidade), pontos percentuais (mudança) ou classes (transições). Licença: programa Copernicus: uso livre e sem restrição, com a citação. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/agua-superficial.md",
       "icon": "raster_layer",
       "params": "{\"camada\"?: \"ocorrencia\" (padrão) | \"recorrencia\" | \"sazonalidade\" | \"mudanca\" | \"transicoes\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
       "form": [
@@ -3563,13 +3616,13 @@
           "kind": "choice",
           "required": true,
           "choices": [
-            "Ocorrência (% dos meses com água, 1984–2020)",
+            "Ocorrência (% dos meses com água, 1984–2024)",
             "Recorrência (% dos anos em que a água voltou)",
-            "Meses com água em 2020",
-            "Mudança da ocorrência (1984–1999 a 2000–2020)",
+            "Meses com água em 2024",
+            "Mudança da ocorrência (1984–1999 a 2000–2024)",
             "Transições (permanente, sazonal, nova, perdida...)"
           ],
-          "default": "Ocorrência (% dos meses com água, 1984–2020)",
+          "default": "Ocorrência (% dos meses com água, 1984–2024)",
           "help": "A ocorrência diz quanto tempo houve água; a recorrência, se ela volta todo ano; a mudança e as transições, o que ganhou ou perdeu água entre os dois períodos."
         }
       ]
@@ -5266,7 +5319,7 @@
         "kind": "text",
         "id": "sobre",
         "label": "Sobre o BrasilData: Autoria",
-        "text": "BrasilData 0.1.105, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData"
+        "text": "BrasilData 0.1.106, plugin do RustGIS que traz dados públicos do Brasil para a área de trabalho.\n\nAutor: Professor Elpídio, do Laboratório de Geoprocessamento e Pedometria (LABGEO) da Universidade Federal de Viçosa (UFV).\nLicença: MIT, a do código. Os dados são dos órgãos que os publicam, cada um com a sua licença: o botão Fontes põe a citação e a licença de cada camada do mapa na tabela BrasilData: fontes.\nRepositório: https://github.com/elpidioassinaturas/BrasilData"
       }
     ]
   },
@@ -5388,9 +5441,8 @@
               "anp-blocos",
               "anp-campos",
               "anp-pocos",
-              "anp-gasodutos",
-              "anp-oleodutos",
-              "anp-postos"
+              "anp-postos",
+              "anp-dutos"
             ]
           },
           {
@@ -5451,6 +5503,7 @@
               "agroindustria",
               "censo-agro",
               "censo-agroecologia",
+              "glw-rebanhos",
               "mapbiomas-pastagem",
               "mapbiomas-agricultura",
               "mapbiomas-irrigacao",
@@ -5520,8 +5573,7 @@
               "sgb-risco",
               "sgb-suscet-inundacao",
               "sgb-suscet-movimento",
-              "sgb-suscet-enxurrada",
-              "sgb-suscet-corrida",
+              "sgb-suscet-bacias",
               "sgb-sismos"
             ]
           },
@@ -5758,9 +5810,8 @@
             "menu": "Desmatamento",
             "icon": "time_slider",
             "items": [
-              "deter-cerrado",
-              "deter-amazonia",
               "mg-supressao",
+              "deter",
               "dist",
               "prodes",
               "mapbiomas-perda",
@@ -5784,8 +5835,7 @@
             "items": [
               "ucs",
               "ucs-federais",
-              "mg-ucs-estaduais",
-              "mg-ucs-municipais"
+              "mg-ucs"
             ]
           },
           {

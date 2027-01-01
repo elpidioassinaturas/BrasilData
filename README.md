@@ -54,6 +54,7 @@ comando e mostra embaixo o que ele fez. São eles:
 | Uso e cobertura e Sistemas de irrigação (MapBiomas) | o ano, e no uso e cobertura, se vem só a área |
 | Cobertura da terra 100 m (Copernicus) | o ano, de 2015 a 2019 |
 | Cobertura da terra a 10 m (ESA WorldCover ou Esri) | o mapa e o ano: 2020 ou 2021 no ESA, de 2017 a 2023 na Esri |
+| Rebanhos por km² (GLW4, FAO) | a espécie (bovinos, búfalos, suínos, galinhas, caprinos ou ovinos) |
 | Luzes noturnas | o ano, de 1992 a 2024 |
 | Mudança das luzes noturnas | o primeiro e o último ano |
 | Cenas hiperespectrais do EMIT (NASA) | o limite de nuvem da cena e o ano |
@@ -285,7 +286,7 @@ estilo.
 | Tópico | Subtópicos |
 |---|---|
 | Território | Limites (IBGE: Brasil, Grandes Regiões, estados, regiões intermediárias e imediatas, meso e microrregiões, municípios, distritos, subdistritos, bairros e localidades), Recortes especiais (IBGE: Amazônia Legal, Semiárido, MATOPIBA, SUDENE, municípios costeiros, regiões metropolitanas, aglomerações, concentrações e arranjos urbanos, hierarquia urbana; zonas do ZEE-MG), Cadastro fundiário (SFB, INCRA), Terras indígenas (FUNAI), Energia (ANEEL), Petróleo e gás (ANP), Transportes (DNIT), Edificações (polígonos e alturas do GlobalBuildingAtlas; endereços do CNEFE e lugares do Overture Maps) |
-| Sociedade e economia | População (IBGE: setores censitários, censos, áreas de ponderação, área urbana e rural, favelas e comunidades urbanas), Economia (Pix do Banco Central, Novo CAGED), Agricultura (crédito rural do Banco Central, Censo Agropecuário e agroecologia do IBGE; sistemas de irrigação do MapBiomas; área equipada para irrigação do GMIA v5, FAO), Eleições (TSE), Saúde (estabelecimentos do CNES; indicadores do SIM, do SINASC e do CNES, DATASUS) e Todos os indicadores |
+| Sociedade e economia | População (IBGE: setores censitários, censos, áreas de ponderação, área urbana e rural, favelas e comunidades urbanas), Economia (Pix do Banco Central, Novo CAGED), Agricultura (crédito rural do Banco Central, Censo Agropecuário e agroecologia do IBGE; sistemas de irrigação do MapBiomas; área equipada para irrigação do GMIA v5, FAO; rebanhos do GLW4, FAO), Eleições (TSE), Saúde (estabelecimentos do CNES; indicadores do SIM, do SINASC e do CNES, DATASUS) e Todos os indicadores |
 | Meio físico | Geologia e recursos minerais (IBGE, ANM, Feam, MapBiomas; geologia do SGB em seis escalas, nas cores do SGB, ocorrências minerais, afloramentos, geocronologia, petrografia, fósseis, bacias sedimentares e geodiversidade), Riscos geológicos (setores de risco e suscetibilidade a inundação, movimento de massa, enxurrada e corrida de massa, do SGB), Relevo (geomorfologia e macrocompartimentos do relevo do IBGE; elevação do Copernicus GLO-30; GEM-15 do Google a 15 m; terreno da América do Sul do ANADEM, ANA e IPH/UFRGS; GEDTM30 da OpenGeoHub, com a elevação e 15 derivadas, como declividade, TWI, curvaturas, aberturas e geomorfons), Solos (IBGE; solos, aptidão, infiltração, água disponível e erosão de MG, Sisema e ZEE-MG; propriedades do solo a 30 m do OpenLandMap-soildb; pontos de solo com as análises de laboratório do SoilData, UTFPR e MapBiomas, e os pontos de treino do MapBiomas Solo; seca do Copernicus GDO) |
 | Tempo e clima | Previsão (pelo Open-Meteo: a chuva prevista do ECMWF IFS, do AIFS, do GFS e do ICON, a chance e a faixa provável de chuva dos ensembles ECMWF ENS, AIFS-ENS e GEFS, e a temperatura prevista), Chuva observada (o total do mês do CHIRPS v3 ou do IMERG da NASA, este também com o ano, a média e a anomalia; a taxa de chuva de agora do PARDIG, Google DeepMind; a chuva medida nas estações do CEMADEN), Desastres (alertas vigentes do CEMADEN), Clima (seca do Copernicus GDO; radiação solar, umidade do solo nas raízes, evapotranspiração, geada, temperatura do solo e graus-dia do NASA POWER; climatologia do Risco de Fogo do INPE), Clima passado (chuva, temperatura e umidade do solo da reanálise ERA5, desde 1940), Satélites do JAXA (chuva do GSMaP, umidade do solo do AMSR2, temperatura da superfície e evapotranspiração do GCOM-C, SPI) |
 | Água | Hidrografia (IBGE, ANA), Bacias (IBGE, ANA, IGAM), Recursos hídricos (ANA; poços tubulares do SIAGAS, SGB; estresse hídrico do Aqueduct 4.0, WRI; outorgas e usos insignificantes de MG, IGAM; sistemas de irrigação do MapBiomas; área equipada para irrigação do GMIA v5, FAO) |
@@ -297,6 +298,20 @@ abaixo: serviço, camada, fonte, licença e se a camada abre no app web. O coman
 põe a citação e a licença de cada camada trazida na tabela **BrasilData: fontes**, que abre embaixo
 do mapa e fica salva com o projeto. Os indicadores são agregados por município: o plugin não traz CPF, CNPJ ou
 nomes de pessoas.
+
+Quatro pares de comandos viraram um comando cada, porque o RustGIS aceita até 256 por plugin. Um
+script com o id antigo recebe "unknown command"; troque-o pelo novo:
+
+| Antes | Agora |
+|---|---|
+| `deter-amazonia` | `deter={"bioma": "amazonia"}` |
+| `deter-cerrado` | `deter={"bioma": "cerrado"}` |
+| `anp-gasodutos` | `anp-dutos={"tipo": "gasodutos"}` |
+| `anp-oleodutos` | `anp-dutos={"tipo": "oleodutos"}` |
+| `mg-ucs-estaduais` | `mg-ucs={"gestao": "estaduais"}` |
+| `mg-ucs-municipais` | `mg-ucs={"gestao": "municipais"}` |
+| `sgb-suscet-enxurrada` | `sgb-suscet-bacias={"processo": "enxurrada"}` |
+| `sgb-suscet-corrida` | `sgb-suscet-bacias={"processo": "corrida"}` |
 
 Algumas camadas só abrem num dos aplicativos, e a ajuda de cada botão diz quando é o caso:
 - 19 das 99 camadas vetoriais só abrem no app desktop, porque o servidor não manda os cabeçalhos CORS que o navegador exige; dos rasters, o cubo do INPE, os satélites do JAXA e o ForTy também só abrem no desktop, e a ficha de cada um diz se abre no app web;
@@ -592,7 +607,10 @@ Fora da tabela, com a citação no comando **Fontes**:
   estações, a 0,05°, de 1981 até o último mês fechado. Só a janela da área, lida do COG mundial
   do mês (depois do RustGIS 0.5.0), posta na grade do projeto e recortada pela área. Só no app
   desktop: o servidor não manda CORS. O README da v3 não declara licença; o Climate Hazards
-  Center distribui o CHIRPS como domínio público. Por script:
+  Center distribui o CHIRPS como domínio público. Quando o servidor não atende ou limita os
+  pedidos, o mês vem da reserva, o cubo `spi-chirps-v3-monthly` do CGIAR Climate Data Hub no
+  Hugging Face (CC BY 4.0), que soma os dias do mesmo CHIRPS v3; o nome da camada diz. Cada leitura
+  dela baixa uns 12 MB ou mais, mesmo numa área pequena. Por script:
   `plugin:brasildata/chirps-mes={"mes": "10/2026"}`. A outra fonte do mesmo comando é o IMERG
   V07 da NASA (GPM; Huffman et al. 2023, doi:10.5067/GPM/IMERG/3B-HH/07), pelos stores Zarr do
   NASA POWER: satélites de micro-ondas e infravermelho calibrados com pluviômetros, a 0,1°, na
@@ -601,6 +619,15 @@ Fora da tabela, com a citação no comando **Fontes**:
   seguinte, e os recentes podem ser regravados quando sai o IMERG Final. Pede o RustGIS 0.10.0 e
   funciona também no app web. Por script:
   `plugin:brasildata/chirps-mes={"fonte": "imerg", "medida": "anomalia", "mes": "2024"}`;
+- **Rebanhos por km²:** FAO, Gridded Livestock of the World (GLW4), densidade de 2020 a 10 km, CC BY
+  4.0 (método: Gilbert et al. 2018, Scientific Data 5, 180227, doi:10.1038/sdata.2018.227). É um
+  modelo que reparte os totais dos censos. Os totais do Brasil batem com a PPM 2020 do IBGE, mas não
+  os de cada estado: em Santa Catarina, os suínos saem com 5% do rebanho, as galinhas com 8%, os
+  ovinos com 15% e os caprinos com 25%. Fora do estado, os bovinos vão de 0,7 a 1,3 vez o do IBGE, e as
+  outras espécies, de metade a quase cinco vezes (os búfalos, mais ainda). As galinhas incluem os
+  frangos de corte: são os galináceos da PPM. Quando a FAO não atende ou limita os pedidos, os mesmos
+  valores vêm da cópia do CGIAR Climate Data Hub na AWS. Só no app desktop e no `rustgis-cli`. Por
+  script: `plugin:brasildata/glw-rebanhos={"especie": "suinos"}`;
 - **Chuva nas estações e alertas:** CEMADEN/MCTI (Centro Nacional de Monitoramento e Alertas de
   Desastres Naturais), rede observacional de estações ("data from the CEMADEN/MCTI observational
   network") e alertas de risco geo-hidrológico, sem login. A chuva vem do serviço do mapa
@@ -670,8 +697,9 @@ Fora da tabela, com a citação no comando **Fontes**:
 - **Cobertura da terra a 10 m (ESA WorldCover):** © ESA WorldCover project 2020 ou 2021 / Contains
   modified Copernicus Sentinel data processed by ESA WorldCover consortium; Zanaga, D. et al.,
   doi:10.5281/zenodo.5571936 (2020) e doi:10.5281/zenodo.7254221 (2021), CC BY 4.0, pelo Planetary
-  Computer da Microsoft, sem login. Os dois anos usam versões diferentes do algoritmo e não se
-  subtraem;
+  Computer da Microsoft, sem login. Quando ele não atende ou limita os pedidos, os mesmos arquivos
+  vêm do balde da ESA na AWS (só no app desktop: lá não há CORS). Os dois anos usam versões
+  diferentes do algoritmo e não se subtraem;
 - **Cobertura da terra a 10 m (Esri):** Esri Land Cover, produzido pela Impact Observatory para a
   Esri (© 2024 Esri, CC BY 4.0; Karra, K. et al. 2021, doi:10.1109/IGARSS47720.2021.9553499), de
   2017 a 2023, pela coleção `io-lulc-annual-v02` do Planetary Computer, sem login. É a opção Esri
@@ -723,8 +751,8 @@ Fora da tabela, com a citação no comando **Fontes**:
   Copernicus DEM GLO-30 de 2021, no balde aberto `glo-30-hand` da AWS (os mesmos tiles de 1° da
   Elevação, sem login). Por script: `plugin:brasildata/hand={}`;
 - **Água superficial:** Pekel, J.-F. et al. (2016), Nature 540, 418–422 (doi:10.1038/nature20584),
-  EC JRC/Google Global Surface Water 1.3 (1984–2020, 30 m), pelo Planetary Computer, com o token
-  anônimo. Por script: `plugin:brasildata/agua-superficial={"camada": "transicoes"}`;
+  EC JRC/Google Global Surface Water 1.5 (1984–2024, 30 m), pelo servidor de download do JRC; se ele
+  não atende, a versão 1.3 (1984–2020), pelo Planetary Computer, com o token anônimo. Por script: `plugin:brasildata/agua-superficial={"camada": "transicoes"}`;
 - **Inundação por tempo de retorno:** JRC, Global river flood hazard maps 2.1 (CEMS-GloFAS, CC BY
   4.0), da cópia em COG do Source Cooperative (`nlebovits/jrc-glofas`). Por script:
   `plugin:brasildata/inundacao-glofas={"retorno": 100}`;

@@ -50,7 +50,7 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSAO = "0.1.105"
+VERSAO = "0.1.106"
 AUTOR = "Elpídio Filho"
 # Como o texto Sobre chama o autor (o manifesto e o README levam o nome completo).
 AUTOR_SOBRE = "Professor Elpídio"
@@ -102,7 +102,7 @@ FRACOES_EMIT = ["Solo exposto", "Vegetação verde (fotossintética)", "Vegetaç
 CAMADAS_METANO_EMIT = ["Plumas confirmadas (contornos, todas as datas)", "Realce do metano de uma passagem (ppm·m)"]
 # As escolhas da água superficial, do GloFAS, do GHSL, das pastagens e da agroindústria (as mesmas de
 # src/dialogos.rs).
-CAMADAS_AGUA = ["Ocorrência (% dos meses com água, 1984–2020)", "Recorrência (% dos anos em que a água voltou)", "Meses com água em 2020", "Mudança da ocorrência (1984–1999 a 2000–2020)", "Transições (permanente, sazonal, nova, perdida...)"]
+CAMADAS_AGUA = ["Ocorrência (% dos meses com água, 1984–2024)", "Recorrência (% dos anos em que a água voltou)", "Meses com água em 2024", "Mudança da ocorrência (1984–1999 a 2000–2024)", "Transições (permanente, sazonal, nova, perdida...)"]
 VAZOES = ["Q95 (a vazão superada em 95% do tempo)", "Vazão média de longo termo"]
 RETORNOS_GLOFAS = ["10 anos", "20 anos", "50 anos", "75 anos", "100 anos", "200 anos", "500 anos"]
 TEMAS_SAUDE = ["Nascimentos, óbitos e leitos (DATASUS)", "Óbitos por causa (SIM)", "Cesáreas (%)", "Baixo peso ao nascer (%)", "Mães com menos de 20 anos (%)", "7 ou mais consultas de pré-natal (%)", "SRAG: todos os casos", "SRAG: covid-19", "SRAG: influenza", "SRAG: outro vírus respiratório", "SRAG: não especificado"]
@@ -150,6 +150,10 @@ JANELAS_DOS_TEMAS = {
         ],
     },
 }
+BIOMAS_DETER = ["Amazônia Legal", "Cerrado"]
+TIPOS_DUTOS = ["Gasodutos", "Oleodutos"]
+GESTOES_UCS_MG = ["Estaduais", "Municipais"]
+PROCESSOS_DAS_BACIAS = ["Enxurrada", "Corrida de massa"]
 TIPOS_USINAS = ["Hidrelétricas (UHE)", "Pequenas centrais hidrelétricas (PCH)", "Centrais geradoras hidrelétricas (CGH)", "Eólicas (EOL)", "Solares fotovoltaicas (UFV)", "Termelétricas (UTE)"]
 # O que o comando icesat2 traz (o mesmo de src/dialogos.rs, VARIAVEIS_ICESAT2).
 VARIAVEIS_ICESAT2 = ["Altura do dossel (h_canopy)", "Altitude do terreno (h_te_best_fit)"]
@@ -221,6 +225,7 @@ MANEJOS_GAEZ = ["Sequeiro, insumo alto", "Sequeiro, insumo baixo", "Irrigado, in
 PERIODOS_GAEZ = ["2001 a 2020 (1 km)", "1981 a 2000 (1 km)", "2021 a 2040 (futuro, 9 km)", "2041 a 2060 (futuro, 9 km)", "2061 a 2080 (futuro, 9 km)", "2081 a 2100 (futuro, 9 km)"]
 CENARIOS_GAEZ = ["SSP3-7.0 (intermediário alto)", "SSP1-2.6 (emissões baixas)", "SSP5-8.5 (emissões muito altas)"]
 INDICADORES_GAEZ = ["Clima de Köppen-Geiger", "Período de crescimento (dias)", "Chuva / evapotranspiração potencial (P/PET, %)", "Temperatura média anual (°C)", "Chuva anual (mm)", "Dias com mínima abaixo de 0 °C"]
+ESPECIES_GLW = ["Bovinos", "Búfalos", "Suínos", "Galinhas", "Caprinos", "Ovinos"]
 PERIODOS_CLIMA_GAEZ = ["2001 a 2020", "1981 a 2000"]
 QUALIDADES_GAEZ = ["A que mais limita", "Disponibilidade de nutrientes", "Retenção de nutrientes", "Condições de enraizamento", "Oxigênio para as raízes", "Sais e sódio", "Calcário e gesso", "Trabalhabilidade"]
 INSUMOS_GAEZ = ["Insumo alto (adubação, calagem e máquinas)", "Insumo baixo (sem adubação)"]
@@ -746,6 +751,20 @@ EM_MENUS = [
     ),
     (
         "Sociedade e economia",
+        "Agricultura",
+        {
+            "id": "glw-rebanhos",
+            "label": "Rebanhos por km² (GLW4, FAO)",
+            "help": "Quantos animais por km² em 2020, a 5′ (cerca de 10 km): bovinos, búfalos, suínos, galinhas, caprinos ou ovinos, do Gridded Livestock of the World (GLW4) da FAO, sem login. É um modelo que reparte os totais dos censos pelo clima, pela vegetação e pela população: mostra onde os animais se concentram, e não serve para contar os de um município. Em Santa Catarina, os suínos, as galinhas, os caprinos e os ovinos saem muito abaixo do real. Fora do estado, os bovinos de cada estado vão de 0,7 a 1,3 vez o do IBGE, e as outras espécies, de metade a quase cinco vezes (os búfalos, mais ainda). Só a área, lida do arquivo mundial e recortada pelo contorno; numa grade mais fina que 10 km, fica na resolução do dado. Só no app desktop e no rustgis-cli.",
+            "icon": "graduated",
+            "params": "{\"especie\"?: \"bovinos\" (padrão) | \"bufalos\" | \"suinos\" | \"galinhas\" | \"caprinos\" | \"ovinos\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "especie", "label": "Espécie", "kind": "choice", "required": True, "choices": ESPECIES_GLW, "default": ESPECIES_GLW[0], "help": "Cabeças por km². Cada espécie tem a escala de cores dela. As galinhas incluem os frangos de corte (os galináceos do IBGE)."},
+            ],
+        },
+    ),
+    (
+        "Sociedade e economia",
         "Eleições",
         {
             "id": "indicadores-tse",
@@ -899,7 +918,7 @@ EM_MENUS = [
         {
             "id": "bdc-sem-nuvens",
             "label": "Imagem sem nuvens (cubo do INPE)",
-            "help": "Uma imagem de satélite sem nuvens da área, em cor verdadeira ou em falsa-cor (a vegetação em vermelho), dos compostos de 16 dias do Sentinel-2, do Landsat ou do CBERS-4 WFI do cubo de dados do INPE (Brazil Data Cube). Os compostos ainda têm nuvem onde a quinzena toda foi nublada: o plugin lê a máscara de nuvem de cada data na área (o SCL do Sentinel-2, as observações limpas do Landsat, o CMASK do CBERS), a cresce de 1 ou 2 células, ordena as datas da menos nublada para a mais nublada e dá a cada célula a primeira data limpa. Vêm a imagem, recortada pelo contorno, com um contraste fixo, e a data de origem de cada célula. Lida pelo RustGIS da coleção no STAC do INPE (sem login), na resolução do satélite, no sistema da grade do projeto. Sem período, os 3 meses até a data mais recente do cubo; até 1 ano. Precisa de um RustGIS com o resumo de um cubo STAC (cube.reduce, desde a 0.6.0) e das ferramentas Raster Calculator, Maximum Filter e Composite Bands do GeoLibre; só no app desktop e no rustgis-cli.",
+            "help": "Uma imagem de satélite sem nuvens da área, em cor verdadeira ou em falsa-cor (a vegetação em vermelho), dos compostos de 16 dias do Sentinel-2, do Landsat ou do CBERS-4 WFI do cubo de dados do INPE (Brazil Data Cube). Os compostos ainda têm nuvem onde a quinzena toda foi nublada: o plugin lê a máscara de nuvem de cada data na área (o SCL do Sentinel-2, as observações limpas do Landsat, o CMASK do CBERS), ordena as datas da menos nublada para a mais nublada e dá a cada célula a primeira data limpa. Vêm a imagem, recortada pelo contorno, com um contraste fixo, e a data de origem de cada célula. Lida pelo RustGIS da coleção no STAC do INPE (sem login), na resolução do satélite, no sistema da grade do projeto. Sem período, os 3 meses até a data mais recente do cubo; até 1 ano. Precisa de um RustGIS com o resumo de um cubo STAC (cube.reduce, desde a 0.6.0) e das ferramentas Raster Calculator, Maximum Filter e Composite Bands do GeoLibre; só no app desktop e no rustgis-cli.",
             "icon": "rgb",
             "params": "{\"satelite\"?: \"sentinel-2\" (padrão) | \"landsat\" | \"cbers-4\", \"composicao\"?: \"natural\" (padrão: cor verdadeira) | \"falsa-cor\", \"inicio\"?, \"fim\"?: dd/mm/aaaa ou aaaa-mm-dd (padrão: os 3 meses até a data mais recente; de 16 dias a 1 ano)}",
             "form": [
@@ -1011,6 +1030,62 @@ EM_MENUS = [
             "form": [
                 {"name": "indicador", "label": "Indicador", "kind": "choice", "required": True, "choices": INDICADORES_GRACE, "default": INDICADORES_GRACE[0], "help": "A zona das raízes fala da seca agrícola; a água subterrânea, da seca longa, nas reservas; a superfície muda em dias, com a chuva."},
                 {"name": "data", "label": "Data (dd/mm/aaaa)", "kind": "text", "help": "Vazio: a semana mais recente. Numa data, vale a última segunda-feira até ela."},
+            ],
+        },
+    ),
+    (
+        "Vegetação e meio ambiente",
+        "Desmatamento",
+        {
+            "id": "deter",
+            "label": "Alertas de desmatamento (DETER, INPE)",
+            "help": "Os avisos diários do DETER (INPE) no bioma escolhido na janela do comando: com a classe, a data e a área. Na Amazônia Legal, desde 2016 (a partir de 3 ha), o desmatamento com solo exposto ou com vegetação, a mineração, a degradação, o corte seletivo e as cicatrizes de queimada; no Cerrado, desde 2018 (a partir de 1 ha), só o desmatamento com solo exposto. É alerta para a fiscalização, e não a área oficial, que é a do PRODES. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Antes eram os comandos deter-amazonia e deter-cerrado.",
+            "icon": "polygon_layer",
+            "params": "{\"bioma\"?: \"amazonia\" (padrão) | \"cerrado\"}",
+            "form": [
+                {"name": "bioma", "label": "Bioma", "kind": "choice", "required": True, "choices": BIOMAS_DETER, "default": BIOMAS_DETER[0], "help": "Cada bioma é uma camada do INPE. Uma área fora dele não traz nada."},
+            ],
+        },
+    ),
+    (
+        "Território",
+        "Petróleo e gás",
+        {
+            "id": "anp-dutos",
+            "label": "Gasodutos e oleodutos (ANP)",
+            "help": "Os dutos de transporte do tipo escolhido na janela do comando, do GeoMaps da ANP: os gasodutos, de gás natural, ou os oleodutos, de petróleo e derivados, com o nome, o operador, o diâmetro e a extensão, quando há. O traçado é aproximado e não serve para localizar o duto no terreno. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Antes eram os comandos anp-gasodutos e anp-oleodutos.",
+            "icon": "line_layer",
+            "params": "{\"tipo\"?: \"gasodutos\" (padrão) | \"oleodutos\"}",
+            "form": [
+                {"name": "tipo", "label": "Tipo de duto", "kind": "choice", "required": True, "choices": TIPOS_DUTOS, "default": TIPOS_DUTOS[0], "help": "Cada tipo é uma camada da ANP."},
+            ],
+        },
+    ),
+    (
+        "Vegetação e meio ambiente",
+        "Áreas protegidas",
+        {
+            "id": "mg-ucs",
+            "label": "UCs estaduais e municipais de MG (IEF)",
+            "help": "As unidades de conservação de Minas Gerais da gestão escolhida na janela do comando, do Instituto Estadual de Florestas (IEF), pela IDE-Sisema: as estaduais ou as municipais registradas no IEF, com a categoria, o grupo (proteção integral ou uso sustentável), o ato legal e a área. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Antes eram os comandos mg-ucs-estaduais e mg-ucs-municipais.",
+            "icon": "polygon_layer",
+            "params": "{\"gestao\"?: \"estaduais\" (padrão) | \"municipais\"}",
+            "form": [
+                {"name": "gestao", "label": "Gestão", "kind": "choice", "required": True, "choices": GESTOES_UCS_MG, "default": GESTOES_UCS_MG[0], "help": "Cada gestão é uma camada do IEF. As federais vêm do botão UCs federais."},
+            ],
+        },
+    ),
+    (
+        "Meio físico",
+        "Riscos geológicos",
+        {
+            "id": "sgb-suscet-bacias",
+            "label": "Bacias suscetíveis a enxurrada ou corrida de massa (SGB)",
+            "help": "As bacias de drenagem suscetíveis ao processo escolhido na janela do comando, das Cartas de Suscetibilidade do Serviço Geológico do Brasil (1:25.000): enxurrada, ou corrida de massa (fluxo de detritos), com a classe, a amplitude e o índice de Melton. Só nos municípios com carta; mostra só as bacias suscetíveis. Só o que cruza a área, recortado pela área; sem área, o que está na vista. Antes eram os comandos sgb-suscet-enxurrada e sgb-suscet-corrida.",
+            "icon": "polygon_layer",
+            "params": "{\"processo\"?: \"enxurrada\" (padrão) | \"corrida\"}",
+            "form": [
+                {"name": "processo", "label": "Processo", "kind": "choice", "required": True, "choices": PROCESSOS_DAS_BACIAS, "default": PROCESSOS_DAS_BACIAS[0], "help": "Cada processo é uma camada do SGB."},
             ],
         },
     ),
@@ -1926,8 +2001,8 @@ EM_MENUS = [
         "Recursos hídricos",
         {
             "id": "agua-superficial",
-            "label": "Água superficial 1984–2020 (JRC)",
-            "help": "Onde houve água em 37 anos de imagens do Landsat, a 30 m, do Global Surface Water do JRC (Comissão Europeia e Google): a ocorrência (% dos meses com água), a recorrência (% dos anos em que ela voltou), os meses com água em 2020, a mudança da ocorrência de 1984–1999 para 2000–2020 ou as transições (água permanente, sazonal, nova, perdida...). Mostra as várzeas, as lagoas temporárias e os reservatórios que encolheram. Só a área, lida dos blocos de 10° do Planetary Computer, posta na grade do projeto e recortada pelo contorno; sem login.",
+            "label": "Água superficial 1984–2024 (JRC)",
+            "help": "Onde houve água em 41 anos de imagens do Landsat, a 30 m, do Global Surface Water do JRC (Comissão Europeia e Google): a ocorrência (% dos meses com água), a recorrência (% dos anos em que ela voltou), os meses com água em 2024, a mudança da ocorrência de 1984–1999 para 2000–2024 ou as transições (água permanente, sazonal, nova, perdida...). Mostra as várzeas, as lagoas temporárias e os reservatórios que encolheram. Só a área, lida dos blocos de 10° do servidor do JRC, posta na grade do projeto e recortada pelo contorno; sem login. Se ele não atende, e no app web, vem a versão anterior, até 2020, do Planetary Computer.",
             "icon": "raster_layer",
             "params": "{\"camada\"?: \"ocorrencia\" (padrão) | \"recorrencia\" | \"sazonalidade\" | \"mudanca\" | \"transicoes\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
             "form": [
@@ -2353,6 +2428,14 @@ TEMAS_AGRUPADOS = {
     "aneel-eol": "aneel-usinas",
     "aneel-ufv": "aneel-usinas",
     "aneel-ute": "aneel-usinas",
+    "deter-amazonia": "deter",
+    "deter-cerrado": "deter",
+    "anp-gasodutos": "anp-dutos",
+    "anp-oleodutos": "anp-dutos",
+    "mg-ucs-estaduais": "mg-ucs",
+    "mg-ucs-municipais": "mg-ucs",
+    "sgb-suscet-enxurrada": "sgb-suscet-bacias",
+    "sgb-suscet-corrida": "sgb-suscet-bacias",
     "icesat2-dossel": "icesat2",
     "icesat2-terreno": "icesat2",
 }
@@ -2562,7 +2645,6 @@ FOLHAS_PROPRIAS = {
     "solo-pontos",
     "mapbiomas-solo-pontos",
     "solo-hybras",
-    "sgb-suscet-corrida",
     "sgb-afloramentos",
     "sgb-geocronologia",
     "sgb-petrografia",
