@@ -4,13 +4,14 @@
 //! Os cubos de 16 dias já guardam, em cada data, a observação menos nublada da quinzena; onde
 //! todas estavam nubladas, fica a nuvem. Por isso o comando lê a máscara de nuvem de cada data na
 //! área, ordena as datas pela parte limpa dentro dela e dá a cada célula a primeira data limpa
-//! nessa ordem. A máscara é dilatada (as bordas de nuvem escapam ao SCL do Sentinel-2).
+//! nessa ordem.
 //!
 //! Este módulo tem as escolhas (bandas, máscaras, contraste, ordem), as expressões da Raster
 //! Calculator do GeoLibre e os nomes das camadas; quem chama o RustGIS é o `comandos.rs`. A
-//! escolha do caminho fica em [`caminho`]: uma leitura por data e banda com o `cube.reduce` e a
-//! Raster Calculator, do RustGIS 0.7.0 em diante; num RustGIS sem a Raster Calculator mas com o
-//! `cube.reduce` com `mask` e `stat: "first"` (opengeos/RustGIS#2596), uma leitura por banda.
+//! escolha do caminho fica em [`caminho`] e em [`por_data_cabe_no_clique`]: com mais de uma data, o
+//! `cube.reduce` com `mask` e `stat: "first"` (opengeos/RustGIS#2596), em até 4 leituras; com uma
+//! data, ou num RustGIS sem o `firstDate`, uma leitura por data e banda e a Raster Calculator, com
+//! a máscara dilatada (as bordas de nuvem escapam ao SCL do Sentinel-2).
 
 use serde_json::{Value, json};
 
@@ -35,11 +36,14 @@ pub const MAX_CELULAS: f64 = 12.0e6;
 /// O lado das células a ler na área `c` (oeste, sul, leste, norte, em graus): o do satélite, ou
 /// maior, para não passar de [`MAX_CELULAS`]. Arredondado ao metro.
 pub fn celula_de_leitura(s: Satelite, c: [f64; 4]) -> f64 {
-    let lat = ((c[1] + c[3]) / 2.0).to_radians();
-    let largura = (c[2] - c[0]).abs() * 111_320.0 * lat.cos();
-    let altura = (c[3] - c[1]).abs() * 110_574.0;
-    let minima = (largura * altura / MAX_CELULAS).sqrt();
+    let minima = (metros_quadrados(c) / MAX_CELULAS).sqrt();
     s.celula().max(minima.ceil())
+}
+
+/// A área do retângulo `c` (em graus), em m², aproximada.
+fn metros_quadrados(c: [f64; 4]) -> f64 {
+    let lat = ((c[1] + c[3]) / 2.0).to_radians();
+    (c[2] - c[0]).abs() * 111_320.0 * lat.cos() * (c[3] - c[1]).abs() * 110_574.0
 }
 
 /// O nome da camada temporária de uma leitura, de uma máscara ou de uma banda num dia:
@@ -326,14 +330,15 @@ pub enum Caminho {
     /// Composite Bands. Funciona do RustGIS 0.7.0 em diante e dá a data de origem.
     PorData,
     /// Uma leitura do `cube.reduce` por banda, com `mask` e `stat: "first"` na ordem da parte
-    /// limpa (opengeos/RustGIS#2596, depois da 0.7.0). Sem a nuvem crescida nem a data de origem.
+    /// limpa (opengeos/RustGIS#2596, depois da 0.7.0), ou uma das três juntas; a data de origem
+    /// com o `firstDate`. Sem a nuvem crescida.
     PeloCubeReduce,
 }
 
 /// O caminho, pelos parâmetros que o `cube.reduce` deste RustGIS diz aceitar (o `params` dele no
 /// `info.commands`) e por haver a Raster Calculator do GeoLibre. O [`Caminho::PorData`] vem
 /// primeiro, mesmo com o `cube.reduce` com máscara: só ele cresce a nuvem (as bordas que escapam
-/// ao SCL) e diz a data de origem de cada célula. O [`Caminho::PeloCubeReduce`] fica para um
+/// ao SCL); o comando o troca quando ele não cabe no clique ([`por_data_cabe_no_clique`]). O [`Caminho::PeloCubeReduce`] fica para um
 /// RustGIS sem a Raster Calculator; sem nenhum dos dois, `None`.
 pub fn caminho(parametros_do_cube_reduce: &str, calculadora: bool) -> Option<Caminho> {
     let tem = |p: &str| parametros_do_cube_reduce.contains(p);
@@ -366,13 +371,23 @@ pub fn por_data_cabe_no_clique(datas: usize) -> bool {
     datas + 3 <= LEITURAS_NO_CLIQUE
 }
 
-/// Se o `cube.reduce` deste RustGIS lê as três bandas de uma vez (`assets`) e dá a data de origem
-/// (`firstDate`): a imagem do [`Caminho::PeloCubeReduce`] sai em duas leituras, com qualquer número
-/// de datas.
-pub fn le_em_duas_vezes(parametros_do_cube_reduce: &str) -> bool {
-    caminho(parametros_do_cube_reduce, false) == Some(Caminho::PeloCubeReduce)
-        && parametros_do_cube_reduce.contains("\"assets\"")
-        && tem_data_de_origem(parametros_do_cube_reduce)
+/// Se este RustGIS dá a imagem e a data de origem pelo [`Caminho::PeloCubeReduce`]: no máximo
+/// quatro leituras (três bandas e a data), com qualquer número de datas.
+pub fn da_a_data_pelo_cube_reduce(parametros_do_cube_reduce: &str) -> bool {
+    caminho(parametros_do_cube_reduce, false) == Some(Caminho::PeloCubeReduce) && tem_data_de_origem(parametros_do_cube_reduce)
+}
+
+/// As células que as três bandas juntas podem ter. O `cube.reduce` recusa mais de 32 milhões de
+/// valores na saída (células × bandas); a folga cobre o retângulo da área, que cresce no sistema do
+/// cubo.
+pub const MAX_CELULAS_JUNTAS: f64 = 8.5e6;
+
+/// Se as três bandas da área `c` cabem numa leitura só (`assets`). Conta as células do nível da
+/// pirâmide que o `cube.reduce` lê, o mais próximo da [`celula_de_leitura`]: cada um dobra a célula.
+pub fn bandas_cabem_juntas(s: Satelite, c: [f64; 4], parametros_do_cube_reduce: &str) -> bool {
+    let nivel = (celula_de_leitura(s, c) / s.celula()).log2().round().max(0.0);
+    let lida = s.celula() * 2f64.powf(nivel);
+    parametros_do_cube_reduce.contains("\"assets\"") && metros_quadrados(c) / (lida * lida) <= MAX_CELULAS_JUNTAS
 }
 
 /// Os parâmetros do `cube.reduce` das três bandas de uma vez, com a máscara de
@@ -847,9 +862,25 @@ mod testes {
         assert!(por_data_cabe_no_clique(1));
         assert!(!por_data_cabe_no_clique(2));
         let novo = r#"{"asset"?, "assets"?: [2–16 bands], "mask"?: {}, "stat": "first"|"firstDate", "order"?: "clear"}"#;
-        assert!(le_em_duas_vezes(novo));
-        assert!(!le_em_duas_vezes(&novo.replace("\"assets\"", "")));
-        assert!(!le_em_duas_vezes(&novo.replace("\"firstDate\"", "")));
+        assert!(da_a_data_pelo_cube_reduce(novo));
+        assert!(!da_a_data_pelo_cube_reduce(&novo.replace("\"firstDate\"", "")));
+        // Um município pequeno cabe nas três bandas juntas; sem o "assets", nunca.
+        let pequeno = [-46.95, -17.30, -46.80, -17.15];
+        assert!(bandas_cabem_juntas(Satelite::Sentinel2, pequeno, novo));
+        assert!(!bandas_cabem_juntas(Satelite::Sentinel2, pequeno, &novo.replace("\"assets\"", "")));
+        // Nenhuma área que cabe passa dos 32 milhões de valores, nem com 20% a mais no sistema do cubo.
+        for lado in 1..400 {
+            let l = f64::from(lado) * 0.01;
+            let c = [-47.0, -17.0 - l, -47.0 + l, -17.0];
+            if bandas_cabem_juntas(Satelite::Sentinel2, c, novo) {
+                let pedida = celula_de_leitura(Satelite::Sentinel2, c);
+                let lida =
+                    (0..9).map(|k| 10.0 * f64::from(1 << k)).min_by(|a, b| (a / pedida).ln().abs().total_cmp(&(b / pedida).ln().abs()));
+                assert!(metros_quadrados(c) / lida.unwrap().powi(2) * 1.2 * 3.0 <= 32.0e6, "{l}");
+            }
+        }
+        // 1.140 km² a 10 m: 11,4 milhões de células, que as três bandas juntas não comportam.
+        assert!(!bandas_cabem_juntas(Satelite::Sentinel2, [-47.0, -17.315, -46.69, -17.0], novo));
         let p = cube_reduce_das_bandas(
             Satelite::Sentinel2,
             Composicao::Natural,

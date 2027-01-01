@@ -11229,8 +11229,8 @@ fn bdc_indice(req: &Request) -> Result<Value, String> {
 
 /// A imagem sem nuvens do cubo do INPE ([`sem_nuvens`]): o melhor pixel das datas de 16 dias de
 /// um período, em cor verdadeira ou falsa-cor, recortado pelo contorno, com a data de origem de
-/// cada célula. O caminho (uma leitura por data, ou o `cube.reduce` com máscara num RustGIS sem
-/// a Raster Calculator) segue [`sem_nuvens::caminho`].
+/// cada célula. O caminho (o `cube.reduce` com máscara, ou uma leitura por data) segue
+/// [`sem_nuvens::por_data_cabe_no_clique`] e [`sem_nuvens::caminho`].
 fn bdc_sem_nuvens(req: &Request) -> Result<Value, String> {
     let c = area_exigida(None)?;
     let parametros = parametros_do_comando("cube.reduce")?.unwrap_or_default();
@@ -11258,7 +11258,9 @@ fn bdc_sem_nuvens(req: &Request) -> Result<Value, String> {
     let sem_ferramenta = |e: String| if sem_nuvens::ferramenta_ausente(&e) { sem_nuvens::PRECISA_DO_GEOLIBRE.to_string() } else { e };
     match sem_nuvens_por_data(c, &g, s, comp, inicio, fim, &parametros) {
         Err(e) if sem_nuvens::ferramenta_ausente(&e) => match sem_nuvens::caminho(&parametros, false) {
-            Some(Caminho::PeloCubeReduce) => sem_nuvens_pelo_cube_reduce(c, &g, s, comp, inicio, fim, &parametros).map_err(sem_ferramenta),
+            Some(Caminho::PeloCubeReduce) => {
+                sem_nuvens_pelo_cube_reduce(c, &g, s, comp, (inicio, fim), &parametros, None).map_err(sem_ferramenta)
+            }
             _ => Err(sem_nuvens::PRECISA_DO_GEOLIBRE.into()),
         },
         r => r,
@@ -11363,7 +11365,7 @@ fn cenas_sem_nuvens(req: &Request) -> Result<Value, String> {
     // A data de origem só com a imagem feita; sem ela, a imagem fica e o aviso diz por quê.
     let nome_da_data = sem_nuvens::camada_da_data_das_cenas(s, inicio, fim);
     let data = match (&feito, com_data) {
-        (Ok(()), true) => Some(data_de_origem_das_cenas(&canal_da_data, &g, celula, &nome_da_data)),
+        (Ok(()), true) => Some(data_de_origem_das_cenas(&canal_da_data, &g, celula, &nome_da_data, None)),
         _ => None,
     };
     let mut fora: Vec<&str> = canais.iter().chain(&refletancia).map(String::as_str).collect();
@@ -11537,9 +11539,10 @@ fn cenas_hls(req: &Request, c: [f64; 4], parametros: &str) -> Result<Value, Stri
     let nome_da_data = sem_nuvens::camada_da_data_hls(inicio, fim);
     let dias: Vec<String> = com_imagem.iter().map(|m| m.3.clone()).filter(|d| ha.contains(d)).collect();
     let data = match (&feito, com_data, dias.as_slice()) {
-        (Ok(()), true, [um]) => Some(data_de_origem_das_cenas(um, &g, celula, &nome_da_data)),
+        (Ok(()), true, [um]) => Some(data_de_origem_das_cenas(um, &g, celula, &nome_da_data, None)),
         (Ok(()), true, [_, _]) => Some(
-            juntar_na_grade(&dias, &data_junta, "first").and_then(|_| data_de_origem_das_cenas(&data_junta, &g, celula, &nome_da_data)),
+            juntar_na_grade(&dias, &data_junta, "first")
+                .and_then(|_| data_de_origem_das_cenas(&data_junta, &g, celula, &nome_da_data, None)),
         ),
         _ => None,
     };
@@ -11579,14 +11582,15 @@ fn cenas_hls(req: &Request, c: [f64; 4], parametros: &str) -> Result<Value, Stri
 
 /// A camada `nome` da data de origem das cenas, a partir do `firstDate` lido em `canal`: no
 /// sistema da grade, pelo vizinho mais próximo (as datas não se misturam), recortada pela área e
-/// com uma cor e o rótulo dd/mm/aaaa para cada data presente. Diz quantas datas há na área.
-fn data_de_origem_das_cenas(canal: &str, g: &Grade, celula: f64, nome: &str) -> Result<usize, String> {
+/// com uma cor e o rótulo dd/mm/aaaa para cada data presente, procurada entre as `conhecidas`, se
+/// houver. Diz quantas datas há na área.
+fn data_de_origem_das_cenas(canal: &str, g: &Grade, celula: f64, nome: &str, conhecidas: Option<&[Data]>) -> Result<usize, String> {
     let na_grade = format!("{canal} na grade");
     remover(&[&na_grade, nome])?;
     let feito = (|| {
         no_sistema_da_grade(canal, g, celula, &na_grade)?;
         recortar(&na_grade, AREA, nome)?;
-        let presentes = datas_presentes(nome)?;
+        let presentes = datas_presentes(nome, conhecidas)?;
         if !presentes.is_empty() {
             host::run("style.importQgis", json!({"layer": nome, "text": sem_nuvens::qml_da_data_em_dias(&presentes)}))?;
         }
@@ -11604,8 +11608,9 @@ const MARCA_DA_DATA: f64 = 100_000_000.0;
 /// mais recente, por bisseção entre o menor e o maior valor da camada. Um `remap` leva os dias de
 /// um intervalo a [`MARCA_DA_DATA`] e guarda o resto: o intervalo tem células quando o máximo chega
 /// à marca. Só os intervalos com células se dividem: umas 2 × datas × log₂(dias) leituras, e
-/// nenhuma busca no STAC (os itens das cenas são grandes demais para o combustível do plugin).
-fn datas_presentes(nome: &str) -> Result<Vec<Data>, String> {
+/// nenhuma busca no STAC (os itens das cenas são grandes demais para o combustível do plugin). Com
+/// as datas `conhecidas`, um teste para cada.
+fn datas_presentes(nome: &str, conhecidas: Option<&[Data]>) -> Result<Vec<Data>, String> {
     let info = host::run("raster.info", json!({"layer": nome}))?;
     let banda = &info["bands"][0];
     let (Some(min), Some(max)) = (banda["min"].as_f64(), banda["max"].as_f64()) else {
@@ -11613,7 +11618,7 @@ fn datas_presentes(nome: &str) -> Result<Vec<Data>, String> {
     };
     let (min, max) = (min.round() as i64, max.round() as i64);
     if max - min > 400 {
-        return Err(format!("os valores vão de {min} a {max}: não parecem dias de um período de até 4 meses"));
+        return Err(format!("os valores vão de {min} a {max}: não parecem dias de um período de até 1 ano"));
     }
     let teste = format!("{nome} (teste da data)");
     let tem = |a: i64, b: i64| -> Result<bool, String> {
@@ -11625,6 +11630,15 @@ fn datas_presentes(nome: &str) -> Result<Vec<Data>, String> {
         remover(&[&teste])?;
         Ok(r?["bands"][0]["max"].as_f64().is_some_and(|m| m >= MARCA_DA_DATA))
     };
+    if let Some(datas) = conhecidas {
+        let mut presentes = Vec::new();
+        for d in datas {
+            if tem(d.dias(), d.dias())? {
+                presentes.push(*d);
+            }
+        }
+        return Ok(presentes);
+    }
     let mut achados = Vec::new();
     let mut pilha = vec![(min, max)];
     while let Some((a, b)) = pilha.pop() {
@@ -11679,6 +11693,8 @@ fn ler_do_cubo(s: bdc::Satelite, c: [f64; 4], celula: f64, pedidos: &[(&str, Dat
         .map_err(|e| {
             if falha_passageira(&e) || e.contains("timeout") {
                 format!("o cubo do INPE não respondeu agora: tente de novo daqui a pouco ({e})")
+            } else if e.contains("summaries are already being read") {
+                "o RustGIS só guarda 4 leituras de cubo por vez: espere as que estão em andamento, escolha um período com uma data só (16 dias) ou atualize o RustGIS".into()
             } else {
                 e
             }
@@ -11730,9 +11746,10 @@ fn sem_nuvens_por_data(
         return Err(format!("o cubo do {} não tem datas na área de {} a {}", s.nome(), inicio.texto(), fim.texto()));
     }
     // Clicado, o RustGIS recusa a quinta leitura, e o plugin não sabe se foi clicado: com mais de
-    // uma data, a imagem vem em duas leituras em qualquer modo, e o clique e o script dão o mesmo.
-    if !sem_nuvens::por_data_cabe_no_clique(todas.len()) && sem_nuvens::le_em_duas_vezes(parametros) {
-        return sem_nuvens_pelo_cube_reduce(c, g, s, comp, inicio, fim, parametros);
+    // uma data, a imagem vem em até quatro leituras em qualquer modo, e o clique e o script dão o
+    // mesmo.
+    if !sem_nuvens::por_data_cabe_no_clique(todas.len()) && sem_nuvens::da_a_data_pelo_cube_reduce(parametros) {
+        return sem_nuvens_pelo_cube_reduce(c, g, s, comp, (inicio, fim), parametros, Some(&todas));
     }
     // As máscaras de todas as datas: a ordem depende delas.
     let pedidos: Vec<(&str, Data)> = todas.iter().map(|d| (m.banda, *d)).collect();
@@ -11897,34 +11914,39 @@ fn simbolizar_sem_nuvens(nome: &str, s: bdc::Satelite, comp: Composicao) -> Resu
 }
 
 /// A imagem sem nuvens pelo `cube.reduce` com máscara e `stat: "first"`
-/// ([`Caminho::PeloCubeReduce`], opengeos/RustGIS#2596), a junção e o recorte. Num RustGIS que lê
-/// as três bandas de uma vez ([`sem_nuvens::le_em_duas_vezes`]), duas leituras: a imagem e a data de
-/// origem; num mais antigo, uma por banda, sem a data. Sem a dilatação da máscara.
+/// ([`Caminho::PeloCubeReduce`], opengeos/RustGIS#2596), a junção e o recorte. As três
+/// bandas numa leitura só, onde cabem ([`sem_nuvens::bandas_cabem_juntas`]), ou uma por banda, e a
+/// data de origem onde há o `firstDate`: no máximo quatro leituras, as de um clique. `todas` são as
+/// datas do período, para a legenda. Sem a dilatação da máscara.
 fn sem_nuvens_pelo_cube_reduce(
     c: [f64; 4],
     g: &Grade,
     s: bdc::Satelite,
     comp: Composicao,
-    inicio: Data,
-    fim: Data,
+    (inicio, fim): (Data, Data),
     parametros: &str,
+    todas: Option<&[Data]>,
 ) -> Result<Value, String> {
     let bandas = sem_nuvens::bandas(s, comp).ok_or("o satélite não tem as bandas de cor no cubo")?;
     let sem_mascara = "o satélite não tem máscara de nuvem no cubo";
-    let de_uma_vez = sem_nuvens::le_em_duas_vezes(parametros);
+    let de_uma_vez = sem_nuvens::bandas_cabem_juntas(s, c, parametros);
+    let com_data = sem_nuvens::tem_data_de_origem(parametros);
     let junto = sem_nuvens::passo(s, &format!("junto {}", comp.id()), inicio, fim);
     let canal_da_data = sem_nuvens::passo(s, &format!("data {}", comp.id()), inicio, fim);
     let canais: Vec<String> =
         if de_uma_vez { Vec::new() } else { bandas.iter().map(|b| sem_nuvens::passo(s, &format!("primeira {b}"), inicio, fim)).collect() };
     let mut pedidos = Vec::new();
     if de_uma_vez {
-        for (stat, canal) in [("first", &junto), ("firstDate", &canal_da_data)] {
-            pedidos.push((canal, sem_nuvens::cube_reduce_das_bandas(s, comp, c, inicio, fim, stat, canal).ok_or(sem_mascara)?));
-        }
-    } else {
-        for (b, canal) in bandas.iter().zip(&canais) {
-            pedidos.push((canal, sem_nuvens::cube_reduce_com_mascara(s, b, c, inicio, fim, canal).ok_or(sem_mascara)?));
-        }
+        pedidos.push((&junto, sem_nuvens::cube_reduce_das_bandas(s, comp, c, inicio, fim, "first", &junto).ok_or(sem_mascara)?));
+    }
+    for (b, canal) in bandas.iter().zip(&canais) {
+        pedidos.push((canal, sem_nuvens::cube_reduce_com_mascara(s, b, c, inicio, fim, canal).ok_or(sem_mascara)?));
+    }
+    if com_data {
+        // A data da primeira banda: a mesma máscara e a mesma ordem das outras.
+        let mut p = sem_nuvens::cube_reduce_com_mascara(s, bandas[0], c, inicio, fim, &canal_da_data).ok_or(sem_mascara)?;
+        p["stat"] = json!("firstDate");
+        pedidos.push((&canal_da_data, p));
     }
     let ha = nomes()?;
     let mut lendo = 0;
@@ -11936,6 +11958,8 @@ fn sem_nuvens_pelo_cube_reduce(
         let r = host::run("cube.reduce", p).map_err(|e| {
             if falha_passageira(&e) || e.contains("timeout") {
                 format!("o cubo do INPE não respondeu agora: tente de novo daqui a pouco ({e})")
+            } else if e.contains("summaries are already being read") {
+                "o RustGIS só guarda 4 leituras de cubo por vez: espere as que estão em andamento e clique de novo".into()
             } else {
                 e
             }
@@ -11968,7 +11992,7 @@ fn sem_nuvens_pelo_cube_reduce(
         simbolizar_sem_nuvens(&nome, s, comp)
     })();
     // A data de origem só com a imagem feita; sem ela, a imagem fica e o aviso diz por quê.
-    let data = (feito.is_ok() && de_uma_vez).then(|| data_de_origem_das_cenas(&canal_da_data, g, celula, &nome_da_data));
+    let data = (feito.is_ok() && com_data).then(|| data_de_origem_das_cenas(&canal_da_data, g, celula, &nome_da_data, todas));
     let mut fora: Vec<&str> = canais.iter().map(String::as_str).collect();
     fora.extend([junto.as_str(), junto_na_grade.as_str(), canal_da_data.as_str()]);
     remover(&fora)?;
