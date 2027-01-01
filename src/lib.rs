@@ -113,6 +113,7 @@ pub mod soilgrids;
 pub mod sol;
 pub mod tempo;
 pub mod transportes;
+pub mod troca;
 pub mod vazoes;
 pub mod vento;
 pub mod versao;
@@ -249,7 +250,9 @@ pub fn servidor_nao_atende(erro: &str) -> bool {
         || limite_de_conexoes(erro)
         || erro_do_app_web(erro)
         || outros.iter().any(|s| erro.contains(s))
-        || [401, 403, 404, 410, 429, 500].iter().any(|n| erro.contains(&format!("http status: {n}")) || erro.contains(&format!("HTTP {n}")))
+        || [401, 403, 404, 410, 429, 500, 520, 521, 522, 523, 524]
+            .iter()
+            .any(|n| erro.contains(&format!("http status: {n}")) || erro.contains(&format!("HTTP {n}")))
 }
 
 /// Se o erro é o de um servidor que limita os pedidos ou as conexões ao mesmo tempo: a recusa
@@ -278,9 +281,13 @@ pub fn limite_de_conexoes(erro: &str) -> bool {
     sinais.iter().any(|s| erro.contains(s))
 }
 
+/// Os motivos da troca de fonte ([`motivo_da_troca`]).
+pub const LIMITOU: &str = "limitou os pedidos ou cortou a conexão";
+pub const NAO_ATENDEU: &str = "não atendeu";
+
 /// O que houve com o servidor que deu o `erro`, para o aviso da troca de fonte.
 pub fn motivo_da_troca(erro: &str) -> &'static str {
-    if limite_de_conexoes(erro) { "limitou os pedidos ou cortou a conexão" } else { "não atendeu" }
+    if limite_de_conexoes(erro) { LIMITOU } else { NAO_ATENDEU }
 }
 
 /// Dos nomes `ha`, os das camadas `alvo` e dos pedaços delas ("(sem recorte)", "(parte 1 de 5)").
@@ -858,6 +865,9 @@ mod tests {
             "https://x/a: HTTP 503",
             "https://x/a: http status: 429",
             "https://x/a: HTTP 500",
+            "https://x/a: HTTP 410",
+            // O Cloudflare, quando o servidor atrás dele falha.
+            "https://x/a: HTTP 522",
             "ANA (0): o serviço recusou a contagem: a resposta não traz a contagem",
             "ANA (0): o serviço recusou a contagem: Invalid URL",
             "service.add: https://x/a: the service answered with an error: Invalid URL",
