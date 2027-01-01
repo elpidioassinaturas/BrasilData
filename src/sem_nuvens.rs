@@ -378,9 +378,9 @@ pub fn da_a_data_pelo_cube_reduce(parametros_do_cube_reduce: &str) -> bool {
 }
 
 /// As células que as três bandas juntas podem ter. O `cube.reduce` recusa mais de 32 milhões de
-/// valores na saída (células × bandas); a folga cobre o retângulo da área, que cresce no sistema do
-/// cubo.
-pub const MAX_CELULAS_JUNTAS: f64 = 8.5e6;
+/// valores na saída (células × bandas); a folga cobre o retângulo da área, que gira
+/// uns graus no Albers do cubo e cresce, mais ainda se for alongado.
+pub const MAX_CELULAS_JUNTAS: f64 = 7.0e6;
 
 /// Se as três bandas da área `c` cabem numa leitura só (`assets`). Conta as células do nível da
 /// pirâmide que o `cube.reduce` lê, o mais próximo da [`celula_de_leitura`]: cada um dobra a célula.
@@ -868,7 +868,7 @@ mod testes {
         let pequeno = [-46.95, -17.30, -46.80, -17.15];
         assert!(bandas_cabem_juntas(Satelite::Sentinel2, pequeno, novo));
         assert!(!bandas_cabem_juntas(Satelite::Sentinel2, pequeno, &novo.replace("\"assets\"", "")));
-        // Nenhuma área que cabe passa dos 32 milhões de valores, nem com 20% a mais no sistema do cubo.
+        // Nenhuma área que cabe passa dos 32 milhões de valores, nem com 50% a mais no sistema do cubo.
         for lado in 1..400 {
             let l = f64::from(lado) * 0.01;
             let c = [-47.0, -17.0 - l, -47.0 + l, -17.0];
@@ -876,7 +876,7 @@ mod testes {
                 let pedida = celula_de_leitura(Satelite::Sentinel2, c);
                 let lida =
                     (0..9).map(|k| 10.0 * f64::from(1 << k)).min_by(|a, b| (a / pedida).ln().abs().total_cmp(&(b / pedida).ln().abs()));
-                assert!(metros_quadrados(c) / lida.unwrap().powi(2) * 1.2 * 3.0 <= 32.0e6, "{l}");
+                assert!(metros_quadrados(c) / lida.unwrap().powi(2) * 1.5 * 3.0 <= 32.0e6, "{l}");
             }
         }
         // 1.140 km² a 10 m: 11,4 milhões de células, que as três bandas juntas não comportam.

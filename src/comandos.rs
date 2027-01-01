@@ -11993,10 +11993,35 @@ fn sem_nuvens_pelo_cube_reduce(
     })();
     // A data de origem só com a imagem feita; sem ela, a imagem fica e o aviso diz por quê.
     let data = (feito.is_ok() && com_data).then(|| data_de_origem_das_cenas(&canal_da_data, g, celula, &nome_da_data, todas));
+    // A parte do retângulo sem nenhuma data limpa: lá o firstDate não tem valor.
+    let buracos = sem_nuvens::passo(s, "buracos", inicio, fim);
+    let vazia = if feito.is_ok() && com_data {
+        calculadora(&format!("if((\"{canal_da_data}\" > 0), 0, 1)"), &buracos)
+            .ok()
+            .and_then(|_| host::run("raster.info", json!({"layer": buracos})).ok())
+            .and_then(|i| i["bands"][0]["mean"].as_f64())
+            .unwrap_or(0.0)
+    } else {
+        0.0
+    };
     let mut fora: Vec<&str> = canais.iter().map(String::as_str).collect();
-    fora.extend([junto.as_str(), junto_na_grade.as_str(), canal_da_data.as_str()]);
+    fora.extend([junto.as_str(), junto_na_grade.as_str(), canal_da_data.as_str(), buracos.as_str()]);
     remover(&fora)?;
     feito?;
+    if matches!(data, Some(Ok(0))) {
+        remover(&[&nome, &nome_da_data])?;
+        return Err(format!(
+            "as {datas} data(s) do {} de {} a {} estão cobertas de nuvem na área: escolha outro período",
+            s.nome(),
+            inicio.texto(),
+            fim.texto()
+        ));
+    }
+    let vazia = if vazia > 0.0005 {
+        format!(" {}% do retângulo da área ficou sem data limpa (transparente).", decimal(100.0 * vazia, 1))
+    } else {
+        String::new()
+    };
     let sobre_a_data = match &data {
         Some(Ok(n)) => {
             let _ = host::run("layer.visibility", json!({"layer": nome_da_data, "visible": false}));
@@ -12010,7 +12035,7 @@ fn sem_nuvens_pelo_cube_reduce(
         None => String::new(),
     };
     avisar(&format!(
-        "{}: a primeira data limpa de cada célula, da menos nublada na área para a mais nublada, das {datas} data(s) de 16 dias do período na coleção {} do INPE, a {} m, no sistema da grade do projeto, {}. A máscara de nuvem é a dos compostos, sem crescer: bordas de nuvem podem escapar.{sobre_a_data}",
+        "{}: a primeira data limpa de cada célula, da menos nublada na área para a mais nublada, das {datas} data(s) de 16 dias do período na coleção {} do INPE, a {} m, no sistema da grade do projeto, {}. A máscara de nuvem é a dos compostos, sem crescer: bordas de nuvem podem escapar.{vazia}{sobre_a_data}",
         nome.trim_start_matches(PREFIXO),
         s.colecao(),
         decimal(celula, 0),
