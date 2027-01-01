@@ -97,7 +97,8 @@ const NOTA_MODIS_ET: &str = "Modelo do MODIS (NASA, MOD16) com o clima de uma re
 const NOTA_GLW: &str = "Modelo da FAO que reparte os totais dos censos em células de cerca de 10 km, e não uma contagem: mostra onde os animais se concentram. Para o número de um município, a Pesquisa da Pecuária Municipal (IBGE).";
 const NOTA_GHSL: &str = "Modelo global do JRC (Comissão Europeia) com o Landsat, o Sentinel-2 e os censos: a população vem do censo de cada país distribuída pela área construída, em células de cerca de 90 m (a urbanização, de 1 km). 2025 e 2030 são projeções.";
 const NOTA_GPW: &str = "Mapa de um modelo de aprendizado de máquina sobre o Landsat, a 30 m: pastagem é a área com pelo menos 30% de vegetação baixa de gramíneas, até 50% de copa de árvores. Sem cor: outro uso.";
-const NOTA_AGUA: &str = "Do Landsat, de 1984 a 2020, em células de cerca de 30 m: só onde houve água em algum mês. Nuvens, sombras e rios estreitos (menos de 30 m) escapam.";
+const NOTA_AGUA: &str = "Do Landsat, de 1984 a 2024, em células de cerca de 30 m: só onde houve água em algum mês. Nuvens, sombras e rios estreitos (menos de 30 m) escapam.";
+const NOTA_AGUA_ATE_2020: &str = "Do Landsat, de 1984 a 2020, em células de cerca de 30 m: só onde houve água em algum mês. Nuvens, sombras e rios estreitos (menos de 30 m) escapam.";
 const NOTA_GLOFAS: &str = "Modelo global (LISFLOOD e LISFLOOD-FP) dos rios de bacia maior que uns 500 km², em células de cerca de 90 m: não vê os córregos nem as obras de proteção. Fora da mancha, sem dado.";
 const NOTA_HAND: &str = "Desnível de cada célula até o fundo do canal mais próximo para onde ela drena, na rede tirada do Copernicus GLO-30 (de superfície: na mata, conta a altura das copas). Valores baixos marcam várzeas e baixadas sujeitas a encharcar.";
 const NOTA_GRACE: &str = "Percentil (0 seco, 100 úmido) da semana na distribuição de 1948 a 2012 do mesmo lugar e da mesma época: 5 é mais seco que em 95% do tempo. Não é a quantidade de água. Células de 0,25° (cerca de 28 km) de um modelo da NASA que assimila os satélites GRACE e GRACE-FO.";
@@ -560,7 +561,7 @@ pub fn receita(nome: &str) -> Option<Receita> {
             nota: Some(NOTA_GEM15),
         });
     }
-    if let Some(c) = crate::gsw::Camada::da_camada(nome) {
+    if let Some((c, v)) = crate::gsw::Camada::da_camada(nome) {
         let barra = match c {
             crate::gsw::Camada::Ocorrencia => Some(("Meses com água (%)".into(), 5)),
             crate::gsw::Camada::Recorrencia => Some(("Anos em que a água voltou (%)".into(), 5)),
@@ -568,12 +569,15 @@ pub fn receita(nome: &str) -> Option<Receita> {
             crate::gsw::Camada::Mudanca => Some(("Mudança (pontos percentuais)".into(), 5)),
             crate::gsw::Camada::Transicoes => None,
         };
-        let titulo = c.titulo();
+        let titulo = c.titulo(v);
         return Some(Receita {
             subtitulo: format!("{}{} (JRC Global Surface Water, Landsat)", titulo[..1].to_uppercase(), &titulo[1..]),
             barra,
             legenda: None,
-            nota: Some(NOTA_AGUA),
+            nota: Some(match v {
+                crate::gsw::Versao::Atual => NOTA_AGUA,
+                crate::gsw::Versao::Reserva => NOTA_AGUA_ATE_2020,
+            }),
         });
     }
     if let Some((c, ano)) = crate::ghsl::da_camada(nome) {

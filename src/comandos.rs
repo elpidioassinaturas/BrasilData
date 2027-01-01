@@ -3696,8 +3696,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": forty::CITACAO, "license": forty::LICENCA}));
         } else if let Some((v, ano)) = ctrees::da_camada(&n) {
             lista.push(json!({"layer": n, "source": ctrees::citacao(v, ano), "license": ctrees::LICENCA}));
-        } else if let Some(c) = gsw::Camada::da_camada(&n) {
-            lista.push(json!({"layer": n, "source": gsw::citacao(c), "license": gsw::LICENCA}));
+        } else if let Some((c, v)) = gsw::Camada::da_camada(&n) {
+            lista.push(json!({"layer": n, "source": gsw::citacao(c, v), "license": gsw::LICENCA}));
         } else if let Some((c, ano)) = ghsl::da_camada(&n) {
             lista.push(json!({"layer": n, "source": ghsl::citacao(c, ano), "license": ghsl::LICENCA}));
         } else if let Some((c, ano)) = gpw::da_camada(&n) {
@@ -11140,8 +11140,9 @@ fn ler_em_blocos(l: &LeituraEmBlocos, c: [f64; 4], g: &Grade) -> Result<Result<(
     Ok(Ok((k, lido, resampling)))
 }
 
-/// A água superficial de 1984 a 2020 do JRC na área ([`gsw`]): a camada escolhida, dos blocos de 10°
-/// do Planetary Computer, posta na grade do projeto e recortada pela área.
+/// A água superficial do JRC na área ([`gsw`]): a camada escolhida, dos blocos de 10°, posta na grade
+/// do projeto e recortada pela área. Da versão 1.5 (até 2024), do servidor do JRC; quando ele não
+/// atende, e no app web, da 1.3 (até 2020), do Planetary Computer.
 fn agua_superficial(req: &Request) -> Result<Value, String> {
     let camada = gsw::Camada::ler(req.str("camada"))?;
     let (c, g) = area_e_grade(req)?;
@@ -11152,30 +11153,81 @@ fn agua_superficial(req: &Request) -> Result<Value, String> {
             gsw::MAX_BLOCOS
         ));
     }
-    let r = match buscar_varios(&[gsw::url_busca(c), gsw::URL_DO_TOKEN.to_string()])? {
-        Ok(r) => r,
-        Err(p) => return Ok(p),
+    let erro = match agua_da_versao(camada, gsw::Versao::Atual, c, &g) {
+        Err(e) if crate::servidor_nao_atende(&e) || e.contains(SEM_LISTA_DO_JRC) => e,
+        r => {
+            let r = r?;
+            tirar_sobras_da_agua(camada, gsw::Versao::Atual, &r)?;
+            return Ok(r);
+        }
     };
-    let bs = gsw::blocos(&r[0], camada, c);
-    if bs.is_empty() {
-        return Err("o Planetary Computer não tem blocos da água superficial do JRC nesta área (no mar não há)".into());
+    host::log(&format!("água superficial 1.5: {erro}; tentando a 1.3 no Planetary Computer"));
+    let mut r = agua_da_versao(camada, gsw::Versao::Reserva, c, &g)
+        .map_err(|e| format!("{erro}. A reserva, a versão 1.3 no Planetary Computer, também não veio: {e}"))?;
+    tirar_sobras_da_agua(camada, gsw::Versao::Reserva, &r)?;
+    // Clicado, o comando passa por aqui a cada volta: o aviso sai só na que dá a camada.
+    if !pendente(&r) {
+        let motivo = if crate::erro_do_app_web(&erro) { "não aceita pedidos do app web" } else { crate::motivo_da_troca(&erro) };
+        let aviso = format!("o servidor do JRC {motivo}, e a camada vem da reserva, a versão 1.3, que vai só até 2020");
+        avisar(&format!("Água superficial: {aviso}"));
+        let relato = format!("{}\n\n{}", r["report"].as_str().unwrap_or_default(), maiuscula(&aviso));
+        r["report"] = json!(relato);
     }
-    let token = radar_pc::token(&r[1]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
-    let janela = |b: &blocos::Bloco, k: i32| camada.janela_nome(b, k);
+    Ok(r)
+}
+
+/// Com a resposta `veio` da versão `v`, tira do mapa as janelas que sobraram das duas versões e, com a
+/// atual, a camada da reserva, que ficaria ao lado com um período menor e, talvez, outra área.
+fn tirar_sobras_da_agua(camada: gsw::Camada, v: gsw::Versao, veio: &Value) -> Result<(), String> {
+    if pendente(veio) {
+        return Ok(());
+    }
+    let sobras = camada.sobras(v, &nomes()?);
+    remover(&sobras.iter().map(String::as_str).collect::<Vec<_>>())
+}
+
+/// O começo do erro de quando o servidor do JRC responde outra coisa no lugar da listagem.
+const SEM_LISTA_DO_JRC: &str = "o servidor do JRC respondeu sem a lista dos blocos";
+
+/// A camada da água superficial na versão `v`.
+fn agua_da_versao(camada: gsw::Camada, v: gsw::Versao, c: [f64; 4], g: &Grade) -> Result<Value, String> {
+    let (bs, token) = match v {
+        gsw::Versao::Atual => {
+            let r = match buscar(&[gsw::url_listagem(camada)])? {
+                Ok(r) => r,
+                Err(p) => return Ok(p),
+            };
+            let texto = r.first().and_then(|r| r["text"].as_str()).unwrap_or_default();
+            (gsw::blocos_da_listagem(texto, camada, c).ok_or(SEM_LISTA_DO_JRC)?, None)
+        }
+        gsw::Versao::Reserva => {
+            let r = match buscar_varios(&[gsw::url_busca(c), gsw::URL_DO_TOKEN.to_string()])? {
+                Ok(r) => r,
+                Err(p) => return Ok(p),
+            };
+            let token =
+                radar_pc::token(&r[1]).ok_or("o serviço de tokens do Planetary Computer não deu um token: tente de novo daqui a pouco")?;
+            (gsw::blocos(&r[0], camada, c), Some(token))
+        }
+    };
+    if bs.is_empty() {
+        return Err("não há blocos da água superficial do JRC nesta área (no mar não há)".into());
+    }
+    let janela = |b: &blocos::Bloco, k: i32| camada.janela_nome(v, b, k);
     let l = LeituraEmBlocos {
         blocos: bs,
-        arquivo: gsw::arquivo(),
-        token: Some(token),
+        arquivo: v.arquivo(),
+        token,
         janela: &janela,
-        saida: camada.camada(),
+        saida: camada.camada(v),
         marcas: Some(camada.marcas()),
         expressao: Some(camada.expressao()),
         faixa: camada.faixa(),
         classes: camada.classes(),
         dado: "a água superficial do JRC",
-        servidor: "o Planetary Computer",
+        servidor: v.servidor(),
     };
-    let (k, lido, resampling) = match ler_em_blocos(&l, c, &g)? {
+    let (k, lido, resampling) = match ler_em_blocos(&l, c, g)? {
         Ok(r) => r,
         Err(pendente) => return Ok(pendente),
     };
@@ -11192,12 +11244,17 @@ fn agua_superficial(req: &Request) -> Result<Value, String> {
         "{}: {} bloco(s), {}{media}{onde}{chave}",
         l.saida.trim_start_matches(PREFIXO),
         l.blocos.len(),
-        texto_da_leitura(k, lido, if resampling == "mode" { "a classe mais frequente" } else { resampling }, &g)
+        texto_da_leitura(k, lido, if resampling == "mode" { "a classe mais frequente" } else { resampling }, g)
     );
     avisar(&texto);
+    let mut relato = texto.trim_start_matches(PREFIXO).to_string();
+    if let Some(aviso) = camada.aviso_da_visao(v, k) {
+        avisar(&format!("Água superficial: {aviso}"));
+        relato = format!("{relato}\n\n{aviso}");
+    }
     Ok(json!({
-        "layer": l.saida, "camada": camada.valor(), "tiles": l.blocos.len(), "level": k, "crs": format!("EPSG:{}", g.epsg),
-        "cellSize": g.celula, "report": texto.trim_start_matches(PREFIXO),
+        "layer": l.saida, "camada": camada.valor(), "version": v.numero(), "tiles": l.blocos.len(), "level": k, "crs": format!("EPSG:{}", g.epsg),
+        "cellSize": g.celula, "report": relato,
     }))
 }
 

@@ -751,8 +751,8 @@ Fora da tabela, com a citação no comando **Fontes**:
   Copernicus DEM GLO-30 de 2021, no balde aberto `glo-30-hand` da AWS (os mesmos tiles de 1° da
   Elevação, sem login). Por script: `plugin:brasildata/hand={}`;
 - **Água superficial:** Pekel, J.-F. et al. (2016), Nature 540, 418–422 (doi:10.1038/nature20584),
-  EC JRC/Google Global Surface Water 1.3 (1984–2020, 30 m), pelo Planetary Computer, com o token
-  anônimo. Por script: `plugin:brasildata/agua-superficial={"camada": "transicoes"}`;
+  EC JRC/Google Global Surface Water 1.5 (1984–2024, 30 m), pelo servidor de download do JRC; se ele
+  não atende, a versão 1.3 (1984–2020), pelo Planetary Computer, com o token anônimo. Por script: `plugin:brasildata/agua-superficial={"camada": "transicoes"}`;
 - **Inundação por tempo de retorno:** JRC, Global river flood hazard maps 2.1 (CEMS-GloFAS, CC BY
   4.0), da cópia em COG do Source Cooperative (`nlebovits/jrc-glofas`). Por script:
   `plugin:brasildata/inundacao-glofas={"retorno": 100}`;
