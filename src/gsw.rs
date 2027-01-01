@@ -1,14 +1,19 @@
-//! A água superficial de 1984 a 2020 do JRC (Global Surface Water, Pekel e outros, Nature 540, 418–422,
-//! 2016; versão 1.3): onde houve água em 37 anos de imagens do Landsat, a 30 m.
+//! A água superficial de 1984 a 2024 do JRC (Global Surface Water, Pekel e outros, Nature 540, 418–422,
+//! 2016; versão 1.5): onde houve água em 41 anos de imagens do Landsat, a 30 m.
 //!
-//! - **De onde:** a coleção `jrc-gsw` do Planetary Computer da Microsoft. Os arquivos são blocos de
-//!   10° × 10° em WGS 84 (o canto noroeste no nome, `50W_20S`), 40.000 × 40.000 células de 0,00025°,
-//!   `uint8`, em COG com sete visões reduzidas (conferido em 28/11/2026 no bloco 50W_20S); ficam no
-//!   Azure Blob Storage e se leem com o token anônimo, como no [`crate::radar_pc`]. Sem login; com
-//!   CORS (`*`). A busca do STAC diz quais blocos existem (no mar não há).
+//! - **De onde:** o servidor de download do JRC (CloudFerro), sem login nem token, mas sem CORS: só no
+//!   desktop. Os arquivos são blocos de 10° × 10° em WGS 84 (o canto noroeste no nome, `50W_20S`),
+//!   40.000 × 40.000 células de 0,00025°, `uint8`, em GeoTIFF de ladrilhos com ao menos seis visões
+//!   reduzidas (conferido em 01/01/2027 nos 25 blocos de 80°O a 30°O e de 10°N a 40°S, nas cinco
+//!   camadas). A listagem da pasta diz quais blocos existem. Nas visões reduzidas, a ocorrência é a
+//!   média (com os zeros); as outras camadas, um valor que existe nas células.
+//! - **Reserva:** a versão 1.3, de 1984 a 2020, na coleção `jrc-gsw` do Planetary Computer da
+//!   Microsoft, em COG no Azure, lido com o token anônimo, como no [`crate::radar_pc`], e com CORS
+//!   (`*`): é a que serve ao app web. Os códigos são os mesmos; o período não, e por isso o nome da
+//!   camada, a citação e a nota dizem o de cada versão, e os blocos das duas não se misturam.
 //! - **As camadas:** a ocorrência (% dos meses com água, entre os meses com imagem), a recorrência
-//!   (% dos anos em que a água voltou), a sazonalidade (meses com água num ano, em 2020), a mudança
-//!   da ocorrência de 1984–1999 para 2000–2020 (−100 a 100 pontos) e as transições entre os dois
+//!   (% dos anos em que a água voltou), a sazonalidade (meses com água no último ano), a mudança
+//!   da ocorrência de 1984–1999 para 2000 em diante (−100 a 100 pontos) e as transições entre os dois
 //!   períodos (dez classes). O 0 é "nunca teve água" e o 255, sem dado; na mudança, o 100 é "sem
 //!   mudança" e 253 a 255 são as marcas. O remap leva as marcas a 0 e a conta `b1 / (b1 / b1)` as
 //!   apaga antes da grade ([`Camada::marcas`]).
@@ -19,7 +24,12 @@ use crate::blocos::{self, Bloco};
 use crate::cog_global::Arquivo;
 use serde_json::Value;
 
-/// A busca do STAC e o pedido do token anônimo.
+/// A pasta da versão 1.5 no servidor do JRC: a raiz, que lista, e o caminho dos arquivos nela.
+const NO_JRC: &str = "https://s3.waw4-1.cloudferro.com/swift/v1/global-surface-water/";
+const PASTA: &str = "download2024/Aggregated/VER1-5/";
+const FIM_DO_NOME: &str = "_v1_5_2024.tif";
+
+/// A busca do STAC e o pedido do token anônimo, da reserva.
 const BUSCA: &str = "https://planetarycomputer.microsoft.com/api/stac/v1/search";
 const COLECAO: &str = "jrc-gsw";
 pub const URL_DO_TOKEN: &str = "https://planetarycomputer.microsoft.com/api/sas/v1/token/jrc-gsw";
@@ -27,14 +37,58 @@ pub const URL_DO_TOKEN: &str = "https://planetarycomputer.microsoft.com/api/sas/
 /// O lado do bloco, em graus.
 const BLOCO: f64 = 10.0;
 
-/// O lado da célula do arquivo inteiro, em graus, e quantas visões reduzidas ele tem.
+/// O lado da célula do arquivo inteiro, em graus.
 const LADO: f64 = 0.00025;
-const PIRAMIDES: i32 = 7;
 
 /// Quantos blocos um clique lê, no máximo: Minas Gerais toca seis.
 pub const MAX_BLOCOS: usize = 12;
 
 pub const LICENCA: &str = "programa Copernicus: uso livre e sem restrição, com a citação";
+
+/// A versão do dado.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Versao {
+    /// A 1.5, até 2024, do servidor do JRC.
+    Atual,
+    /// A 1.3, até 2020, do Planetary Computer.
+    Reserva,
+}
+
+impl Versao {
+    pub const TODAS: [Versao; 2] = [Versao::Atual, Versao::Reserva];
+
+    pub fn numero(self) -> &'static str {
+        match self {
+            Versao::Atual => "1.5",
+            Versao::Reserva => "1.3",
+        }
+    }
+
+    /// O último ano.
+    pub fn ate(self) -> i64 {
+        match self {
+            Versao::Atual => 2024,
+            Versao::Reserva => 2020,
+        }
+    }
+
+    /// O servidor, nas mensagens.
+    pub fn servidor(self) -> &'static str {
+        match self {
+            Versao::Atual => "o servidor do JRC",
+            Versao::Reserva => "o Planetary Computer",
+        }
+    }
+
+    /// As contas da pirâmide de um bloco. Na 1.5, a ocorrência tem seis visões reduzidas.
+    pub fn arquivo(self) -> Arquivo {
+        let piramides = match self {
+            Versao::Atual => 6,
+            Versao::Reserva => 7,
+        };
+        Arquivo { url: String::new(), graus: LADO, piramides }
+    }
+}
 
 /// Uma camada da água superficial.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -84,13 +138,14 @@ impl Camada {
     }
 
     /// O que a camada é, no nome dela.
-    pub fn titulo(self) -> &'static str {
+    pub fn titulo(self, v: Versao) -> String {
+        let ate = v.ate();
         match self {
-            Camada::Ocorrencia => "ocorrência da água 1984–2020",
-            Camada::Recorrencia => "recorrência da água 1984–2020",
-            Camada::Sazonalidade => "meses com água em 2020",
-            Camada::Mudanca => "mudança da ocorrência da água, 1984–1999 a 2000–2020",
-            Camada::Transicoes => "transições da água, 1984 a 2020",
+            Camada::Ocorrencia => format!("ocorrência da água 1984–{ate}"),
+            Camada::Recorrencia => format!("recorrência da água 1984–{ate}"),
+            Camada::Sazonalidade => format!("meses com água em {ate}"),
+            Camada::Mudanca => format!("mudança da ocorrência da água, 1984–1999 a 2000–{ate}"),
+            Camada::Transicoes => format!("transições da água, 1984 a {ate}"),
         }
     }
 
@@ -160,18 +215,39 @@ impl Camada {
     }
 
     /// O nome da camada no mapa.
-    pub fn camada(self) -> String {
-        format!("{PREFIXO}Água superficial: {} (JRC)", self.titulo())
+    pub fn camada(self, v: Versao) -> String {
+        format!("{PREFIXO}Água superficial: {} (JRC)", self.titulo(v))
+    }
+
+    /// O começo do nome das janelas desta camada na versão `v`.
+    pub fn janelas(self, v: Versao) -> String {
+        format!("{PREFIXO}JRC {} {} ", v.numero(), self.valor())
     }
 
     /// O nome da janela do bloco `b` no nível `k`.
-    pub fn janela_nome(self, b: &Bloco, k: i32) -> String {
-        format!("{PREFIXO}JRC {} {} nível {k} (janela)", self.valor(), b.chave)
+    pub fn janela_nome(self, v: Versao, b: &Bloco, k: i32) -> String {
+        format!("{}{} nível {k} (janela)", self.janelas(v), b.chave)
     }
 
-    /// A camada `nome`, se é da água superficial.
-    pub fn da_camada(nome: &str) -> Option<Camada> {
-        Camada::TODAS.into_iter().find(|c| c.camada() == nome)
+    /// O aviso da leitura no nível `k` da versão `v`, se ela muda o valor: nas visões reduzidas da 1.5, a
+    /// ocorrência é a média com o terreno seco em volta.
+    pub fn aviso_da_visao(self, v: Versao, k: i32) -> Option<&'static str> {
+        (self == Camada::Ocorrencia && v == Versao::Atual && k > 0).then_some(
+            "Nesta leitura reduzida, a ocorrência é a média da água com o terreno seco em volta: nas margens e nos rios estreitos ela sai menor do que a 30 m, e a mancha de água, maior. Para o valor original, use uma área menor e a grade de 30 m",
+        )
+    }
+
+    /// Das camadas `no_mapa`, as que sobram quando esta vem na versão `v`: as janelas das duas versões e a
+    /// camada da reserva, quando vem a atual. A da versão atual fica: a reserva tem um período menor.
+    pub fn sobras(self, v: Versao, no_mapa: &[String]) -> Vec<String> {
+        let da_reserva = |n: &str| v == Versao::Atual && self.camada(Versao::Reserva) == n;
+        let janela = |n: &str| Versao::TODAS.into_iter().any(|o| n.starts_with(&self.janelas(o)));
+        no_mapa.iter().filter(|n| da_reserva(n) || janela(n)).cloned().collect()
+    }
+
+    /// A camada `nome` e a versão dela, se é da água superficial.
+    pub fn da_camada(nome: &str) -> Option<(Camada, Versao)> {
+        Versao::TODAS.into_iter().flat_map(|v| Camada::TODAS.map(|c| (c, v))).find(|(c, v)| c.camada(*v) == nome)
     }
 }
 
@@ -205,9 +281,15 @@ pub fn qml_das_transicoes() -> String {
 }
 
 /// A citação da camada.
-pub fn citacao(c: Camada) -> String {
+pub fn citacao(c: Camada, v: Versao) -> String {
+    let lido = match v {
+        Versao::Atual => "servidor de download do JRC",
+        Versao::Reserva => "Microsoft Planetary Computer",
+    };
     format!(
-        "Pekel, J.-F., Cottam, A., Gorelick, N. e Belward, A. S. (2016), High-resolution mapping of global surface water and its long-term changes, Nature 540, 418–422, doi:10.1038/nature20584; EC JRC/Google, Global Surface Water 1.3 (1984–2020), {}; lido do Microsoft Planetary Computer",
+        "Pekel, J.-F., Cottam, A., Gorelick, N. e Belward, A. S. (2016), High-resolution mapping of global surface water and its long-term changes, Nature 540, 418–422, doi:10.1038/nature20584; EC JRC/Google, Global Surface Water {} (1984–{}), {}; lido do {lido}",
+        v.numero(),
+        v.ate(),
         c.asset()
     )
 }
@@ -217,7 +299,39 @@ pub fn quantos_blocos(c: [f64; 4]) -> usize {
     blocos::cantos(c, BLOCO).len()
 }
 
-/// A busca dos blocos que o retângulo `c` toca.
+/// A listagem dos blocos da camada `c` da versão 1.5, um caminho por linha (504 no mundo; a resposta
+/// traz até 10.000). O começo do nome deixa de fora os outros arquivos da pasta da ocorrência.
+pub fn url_listagem(c: Camada) -> String {
+    format!("{NO_JRC}?prefix={PASTA}{0}/{0}_", c.asset())
+}
+
+/// Os blocos da camada `c` na listagem do JRC que a área `area` toca, em ordem de nome. `None` se a
+/// resposta não é a listagem (uma página de manutenção, por exemplo).
+pub fn blocos_da_listagem(texto: &str, c: Camada, area: [f64; 4]) -> Option<Vec<Bloco>> {
+    let comeco = format!("{PASTA}{0}/{0}_", c.asset());
+    let cantos: Vec<&str> = texto.lines().filter_map(|l| l.trim().strip_prefix(&comeco)?.strip_suffix(FIM_DO_NOME)).collect();
+    if cantos.is_empty() {
+        return None;
+    }
+    let bloco = |canto: &str| bloco(canto, format!("{NO_JRC}{comeco}{canto}{FIM_DO_NOME}"), area);
+    Some(em_ordem(cantos.into_iter().filter_map(bloco).collect()))
+}
+
+/// O bloco do canto noroeste `canto`, se a área `area` o toca.
+fn bloco(canto: &str, href: String, area: [f64; 4]) -> Option<Bloco> {
+    let (x, y) = canto_em_graus(canto)?;
+    let parte = blocos::parte(area, [x, y - BLOCO, x + BLOCO, y])?;
+    Some(Bloco { chave: canto.into(), href, parte })
+}
+
+/// Os blocos em ordem de nome, sem repetir.
+fn em_ordem(mut v: Vec<Bloco>) -> Vec<Bloco> {
+    v.sort_by(|a, b| a.chave.cmp(&b.chave));
+    v.dedup_by(|a, b| a.chave == b.chave);
+    v
+}
+
+/// A busca, na reserva, dos blocos que o retângulo `c` toca.
 pub fn url_busca(c: [f64; 4]) -> String {
     format!("{BUSCA}?collections={COLECAO}&bbox={:.4},{:.4},{:.4},{:.4}&limit=50", c[0], c[1], c[2], c[3])
 }
@@ -237,9 +351,9 @@ fn canto_em_graus(canto: &str) -> Option<(f64, f64)> {
     Some((num(x, 'E', 'W')?, num(y, 'N', 'S')?))
 }
 
-/// Os blocos da camada `c` na resposta da busca `r` que a área `area` toca, em ordem de nome.
+/// Os blocos da reserva da camada `c` na resposta da busca `r` que a área `area` toca, em ordem de nome.
 pub fn blocos(r: &Value, c: Camada, area: [f64; 4]) -> Vec<Bloco> {
-    let mut v: Vec<Bloco> = r["features"]
+    let v = r["features"]
         .as_array()
         .into_iter()
         .flatten()
@@ -248,19 +362,10 @@ pub fn blocos(r: &Value, c: Camada, area: [f64; 4]) -> Vec<Bloco> {
             let id = f["id"].as_str()?;
             let canto = &id[..id.find('v')?];
             let href = f["assets"][c.asset()]["href"].as_str()?;
-            let (x, y) = canto_em_graus(canto)?;
-            let parte = blocos::parte(area, [x, y - BLOCO, x + BLOCO, y])?;
-            Some(Bloco { chave: canto.into(), href: href.into(), parte })
+            bloco(canto, href.into(), area)
         })
         .collect();
-    v.sort_by(|a, b| a.chave.cmp(&b.chave));
-    v.dedup_by(|a, b| a.chave == b.chave);
-    v
-}
-
-/// As contas da pirâmide de um bloco.
-pub fn arquivo() -> Arquivo {
-    Arquivo { url: String::new(), graus: LADO, piramides: PIRAMIDES }
+    em_ordem(v)
 }
 
 #[cfg(test)]
@@ -290,6 +395,66 @@ mod tests {
     }
 
     #[test]
+    fn os_blocos_da_listagem_do_jrc() {
+        let l = "download2024/Aggregated/VER1-5/occurrence/occurrence_50W_10S_v1_5_2024.tif\ndownload2024/Aggregated/VER1-5/occurrence/occurrence_50W_20S_v1_5_2024.tif\n";
+        let b = blocos_da_listagem(l, Camada::Ocorrencia, VICOSA).unwrap();
+        assert_eq!(b.len(), 1);
+        assert_eq!((b[0].chave.as_str(), b[0].parte), ("50W_20S", VICOSA));
+        assert_eq!(
+            b[0].href,
+            "https://s3.waw4-1.cloudferro.com/swift/v1/global-surface-water/download2024/Aggregated/VER1-5/occurrence/occurrence_50W_20S_v1_5_2024.tif"
+        );
+        assert!(url_listagem(Camada::Mudanca).ends_with("?prefix=download2024/Aggregated/VER1-5/change/change_"));
+        // No mar não há bloco; sem nenhum caminho, não é a listagem.
+        assert_eq!(blocos_da_listagem(l, Camada::Ocorrencia, [-20.0, -30.0, -19.0, -29.0]), Some(vec![]));
+        assert_eq!(blocos_da_listagem(l, Camada::Transicoes, VICOSA), None);
+        assert_eq!(blocos_da_listagem("<html>", Camada::Ocorrencia, VICOSA), None);
+    }
+
+    #[test]
+    fn as_sobras_sao_as_janelas_e_a_camada_da_reserva() {
+        let (c, outra) = (Camada::Ocorrencia, Camada::Recorrencia);
+        let bloco = Bloco { chave: "50W_10S".into(), href: String::new(), parte: [0.0; 4] };
+        let janelas = Versao::TODAS.map(|v| c.janela_nome(v, &bloco, 0));
+        let ficam = [outra.janela_nome(Versao::Reserva, &bloco, 0), outra.camada(Versao::Reserva), format!("{PREFIXO}área")];
+        let mut mapa: Vec<String> = Versao::TODAS.map(|v| c.camada(v)).into();
+        mapa.extend(janelas.clone());
+        mapa.extend(ficam);
+        assert_eq!(c.sobras(Versao::Reserva, &mapa), janelas);
+        let mut esperado = vec![c.camada(Versao::Reserva)];
+        esperado.extend(janelas);
+        assert_eq!(c.sobras(Versao::Atual, &mapa), esperado);
+    }
+
+    #[test]
+    fn so_a_ocorrencia_reduzida_da_versao_atual_tem_aviso() {
+        for c in Camada::TODAS {
+            for v in Versao::TODAS {
+                assert_eq!(c.aviso_da_visao(v, 0), None);
+                assert_eq!(c.aviso_da_visao(v, 2).is_some(), c == Camada::Ocorrencia && v == Versao::Atual);
+            }
+        }
+    }
+
+    #[test]
+    fn as_versoes_nao_se_confundem() {
+        let b = Bloco { chave: "50W_20S".into(), href: String::new(), parte: VICOSA };
+        for c in Camada::TODAS {
+            let [a, r] = Versao::TODAS.map(|v| (c.camada(v), c.janela_nome(v, &b, 0), citacao(c, v)));
+            assert!(a.0 != r.0 && a.1 != r.1 && a.2 != r.2);
+            assert!(r.1.starts_with(&c.janelas(Versao::Reserva)) && !a.1.starts_with(&c.janelas(Versao::Reserva)));
+        }
+        assert!(
+            citacao(Camada::Mudanca, Versao::Atual)
+                .ends_with("Global Surface Water 1.5 (1984–2024), change; lido do servidor de download do JRC")
+        );
+        assert!(
+            citacao(Camada::Mudanca, Versao::Reserva)
+                .ends_with("Global Surface Water 1.3 (1984–2020), change; lido do Microsoft Planetary Computer")
+        );
+    }
+
+    #[test]
     fn os_cantos_dos_nomes() {
         assert_eq!(canto_em_graus("50W_20S"), Some((-50.0, -20.0)));
         assert_eq!(canto_em_graus("0E_10N"), Some((0.0, 10.0)));
@@ -305,9 +470,13 @@ mod tests {
         assert!(Camada::ler(Some("extensao")).is_err());
         for c in Camada::TODAS {
             assert_eq!(Camada::ler(Some(c.valor())), Ok(c));
-            assert_eq!(Camada::da_camada(&c.camada()), Some(c));
+            for v in Versao::TODAS {
+                assert_eq!(Camada::da_camada(&c.camada(v)), Some((c, v)));
+            }
         }
-        assert_eq!(Camada::Ocorrencia.camada(), "BrasilData: Água superficial: ocorrência da água 1984–2020 (JRC)");
+        assert_eq!(Camada::Sazonalidade.camada(Versao::Atual), "BrasilData: Água superficial: meses com água em 2024 (JRC)");
+        // O nome da 1.3 é o das camadas dos projetos salvos antes da 1.5.
+        assert_eq!(Camada::Ocorrencia.camada(Versao::Reserva), "BrasilData: Água superficial: ocorrência da água 1984–2020 (JRC)");
         assert_eq!(Camada::Mudanca.expressao(), "(b1 - 100) / (b1 / b1)");
         assert_eq!(Camada::Mudanca.marcas(), json!([[0, 1, 1], [201, 256, 0]]));
         assert_eq!(Camada::Mudanca.faixa(), (-100.0, 100.0));

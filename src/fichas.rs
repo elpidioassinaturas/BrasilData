@@ -238,6 +238,7 @@ mod tests {
             ("BrasilData: Uso e cobertura 2024 (MapBiomas, recortado)", "mapbiomas-cobertura"),
             ("BrasilData: Elevação (Copernicus GLO-30)", "elevacao"),
             ("BrasilData: Altura acima da drenagem (HAND, ASF)", "hand"),
+            ("BrasilData: Água superficial: meses com água em 2024 (JRC)", "agua-superficial"),
             ("BrasilData: Água superficial: meses com água em 2020 (JRC)", "agua-superficial"),
             ("BrasilData: Inundação de 500 anos: profundidade (GloFAS, JRC)", "inundacao-glofas"),
             ("BrasilData: Grau de urbanização 1990 (GHSL)", "ghsl"),
