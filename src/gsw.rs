@@ -251,6 +251,15 @@ impl Camada {
     }
 }
 
+/// O erro de quando a camada não veio nem da 1.5 (`atual`) nem da 1.3 (`reserva`). No app web a 1.5
+/// nunca vem, e só o da reserva diz o que fazer.
+pub fn erro_das_duas(atual: &str, reserva: &str) -> String {
+    if crate::erro_do_app_web(atual) {
+        return reserva.to_string();
+    }
+    format!("{atual}. A reserva, a versão 1.3 no Planetary Computer, também não veio: {reserva}")
+}
+
 /// As classes das transições: o valor, o nome e a cor (as do JRC).
 pub const TRANSICOES: [(u8, &str, &str); 10] = [
     (1, "permanente", "#0000ff"),
@@ -378,6 +387,14 @@ mod tests {
     fn item(canto: &str) -> Value {
         let a = |n: &str| json!({"href": format!("https://ai4edataeuwest.blob.core.windows.net/jrcglobalwater/{n}/{n}_{canto}v1_3_2020cog.tif")});
         json!({"id": format!("{canto}v1_3_2020"), "assets": {"occurrence": a("occurrence"), "change": a("change"), "transitions": a("transitions")}})
+    }
+
+    #[test]
+    fn no_app_web_o_erro_e_so_o_da_reserva() {
+        let web = "https://s3.waw4-1.cloudferro.com/x: the browser couldn't reach it (offline): Failed to fetch";
+        assert_eq!(erro_das_duas(web, "ligue a Imagens"), "ligue a Imagens");
+        let e = erro_das_duas("HTTP 503", "sem token");
+        assert!(e.starts_with("HTTP 503. A reserva") && e.ends_with("também não veio: sem token"), "{e}");
     }
 
     #[test]
