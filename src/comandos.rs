@@ -29,6 +29,7 @@ use crate::drenagem;
 use crate::emit;
 use crate::emit_l2b;
 use crate::enderecos;
+use crate::energia;
 use crate::era5;
 use crate::esri_lulc;
 use crate::estilo;
@@ -425,6 +426,9 @@ fn executar_comando(req: Request) -> Result<Value, String> {
             "gfw" => return perda_do_gfw(&req),
             f => return Err(format!("fonte '{f}': use prodes ou gfw")),
         }
+    }
+    if let Some(camada) = energia::Camada::da_fonte(&req.id, req.str("fonte"))? {
+        return energia_do_osm(camada);
     }
     let id_do_tema = match req.id.as_str() {
         "prodes" => prodes_do_bioma(&req)?,
@@ -1935,6 +1939,10 @@ struct NaArea<'a> {
     onde: Option<&'a str>,
     /// Os campos de dentro de uma estrutura, com o nome para mostrar.
     colunas: &'a [(&'a str, &'a str)],
+    /// Se as `colunas` vêm também na camada lida no lugar: o estilo precisa delas.
+    colunas_no_lugar: bool,
+    /// Se cada feição, antes do recorte, vira um ponto dentro dela.
+    em_pontos: bool,
 }
 
 /// Lê `p` só no retângulo da área, junta os arquivos e recorta pelo contorno: a camada tem só as
@@ -2013,6 +2021,18 @@ fn parquet_na_area(p: &NaArea, c: [f64; 4]) -> Result<Result<DoParquet, Value>, 
     let nova = format!("{}{NOVA}", p.nome);
     if !cheias.is_empty() {
         let bruto = format!("{} (sem recorte)", p.nome);
+        if p.em_pontos {
+            // Antes de juntar: numa camada com o tipo de outra feição do arquivo, o `merge` recusa os
+            // polígonos. E antes do recorte: uma feição na divisa fica inteira, ou de fora.
+            for parte in &mut cheias {
+                let r = host::run("gp.run", json!({"tool": "featureToPoint", "params": {"input": parte, "location": "inside"}}))?;
+                let feitos = r.get("layer").cloned().ok_or("o featureToPoint não disse a camada que fez")?;
+                let pontos = format!("{parte}{PONTOS}");
+                host::run("layer.rename", json!({"layer": feitos, "name": pontos}))?;
+                remover(&[parte.as_str()])?;
+                *parte = pontos;
+            }
+        }
         juntar(&cheias, &bruto)?;
         let r = host::run("gp.run", json!({"tool": "clip", "params": {"input": bruto, "clip": AREA}}))?;
         let recortada = r.get("layer").cloned().ok_or("o clip não disse a camada que fez")?;
@@ -2103,7 +2123,14 @@ fn car_copia() -> Result<Value, String> {
         if let Some(r) = parquet_ja_no_mapa(car::CAMADA, c)? {
             return Ok(r);
         }
-        let p = NaArea { nome: car::CAMADA, arquivos: &[car::URL.to_string()], onde: Some(car::FILTRO), colunas: &[] };
+        let p = NaArea {
+            nome: car::CAMADA,
+            arquivos: &[car::URL.to_string()],
+            onde: Some(car::FILTRO),
+            colunas: &[],
+            colunas_no_lugar: false,
+            em_pontos: false,
+        };
         match parquet_na_area(&p, c)? {
             Err(p) => return Ok(p),
             Ok(DoParquet::Vazia) => return Ok(json!({"layer": null, "features": 0})),
@@ -3062,8 +3089,14 @@ fn osm_vias() -> Result<Value, String> {
         Ok(a) => a,
         Err(p) => return Ok(p),
     };
-    let p =
-        NaArea { nome: rodovias::CAMADA_OSM, arquivos: &arquivos, onde: Some(rodovias::SO_VIAS), colunas: &[(rodovias::NOME_OSM, "Nome")] };
+    let p = NaArea {
+        nome: rodovias::CAMADA_OSM,
+        arquivos: &arquivos,
+        onde: Some(rodovias::SO_VIAS),
+        colunas: &[(rodovias::NOME_OSM, "Nome")],
+        colunas_no_lugar: false,
+        em_pontos: false,
+    };
     let Vindas { camadas, recorte, como } = match do_overture(&p, c, na_area, rodovias::camadas_osm(arquivos.len()))? {
         Ok(v) => v,
         Err(p) => return Ok(p),
@@ -3088,6 +3121,83 @@ fn osm_vias() -> Result<Value, String> {
     Ok(json!({"layers": camadas, "files": arquivos.len(), "features": recorte, "clipped": recorte.is_some(), "report": texto}))
 }
 
+/// As linhas de energia ou as subestações do OpenStreetMap ([`energia`]): as do tema de
+/// infraestrutura do Overture, com as classes de tensão (linhas) ou de tipo (subestações). Com uma
+/// área, recortadas por ela; sem área, ou numa grande demais, lidas no lugar ([`do_overture`]).
+fn energia_do_osm(camada: energia::Camada) -> Result<Value, String> {
+    let (c, na_area) = retangulo()?;
+    if let Some(r) = parquet_ja_no_mapa(camada.nome(), c)? {
+        return Ok(r);
+    }
+    // A tensão e o tipo só vêm com as colunas de dentro de uma estrutura.
+    let ajuda = chamar_cru(&json!({"op": "info.commands", "params": {}}).to_string())?;
+    if !recorte_parquet::le_as_colunas(&String::from_utf8_lossy(&ajuda)) {
+        return Err(format!("as {} do OpenStreetMap precisam de um RustGIS mais novo; este só traz as do IBGE", camada.o_que()));
+    }
+    let (versao, arquivos) = match arquivos_do_overture(c, energia::COLECAO, camada.o_que(), energia::MAX_ARQUIVOS, ", ou use as do IBGE")?
+    {
+        Ok(a) => a,
+        Err(p) => return Ok(p),
+    };
+    let p = NaArea {
+        nome: camada.nome(),
+        arquivos: &arquivos,
+        onde: Some(camada.onde()),
+        colunas: energia::COLUNAS,
+        colunas_no_lugar: true,
+        em_pontos: camada == energia::Camada::Subestacoes,
+    };
+    let Vindas { camadas, recorte, como } = match do_overture(&p, c, na_area, rodovias::uma_por_arquivo(camada.nome(), arquivos.len()))? {
+        Ok(v) => v,
+        Err(p) => return Ok(p),
+    };
+    for nome in &camadas {
+        if recorte.is_none() {
+            host::run("layer.definitionQuery", json!({"layer": nome, "where": camada.onde()}))?;
+        }
+        match camada {
+            energia::Camada::Linhas => estilo_de_vias(nome, camada.estilo(), &camada.classes(), "class", json!([]))?,
+            energia::Camada::Subestacoes => {
+                // Trazida de novo, a camada volta com o estilo que o usuário deu (`devolver_estilos`): só
+                // o da primeira vez não fica guardado.
+                let l = camada_no_projeto(nome)?;
+                let simples = l.as_ref().is_none_or(|l| l["renderer"].as_str() == Some("Single Symbol"));
+                // Lida no lugar, o tipo é o do arquivo, que mistura pontos, linhas e polígonos.
+                let tipo = l.as_ref().and_then(|l| l["type"].as_str()).unwrap_or("Point");
+                let _ = host::run("style.remove", json!({"name": camada.estilo()}));
+                host::run("style.add", json!({"text": energia::estilo_das_subestacoes(tipo)}))?;
+                host::run("style.apply", json!({"layer": nome, "name": camada.estilo()}))?;
+                if simples {
+                    let _ = host::run("style.remove", json!({"name": estilo::guardado(nome)}));
+                }
+            }
+        }
+        if recorte.is_none() {
+            host::run("layer.scaleRange", json!({"layer": nome, "min": energia::NO_LUGAR_MAIS_LONGE}))?;
+            if na_area {
+                let _ = host::run("layer.mask", json!({"layer": nome, "mask": AREA}));
+            }
+        }
+    }
+    let texto = format!(
+        "{}: {} do OpenStreetMap pelo Overture Maps ({} arquivo(s), versão {versao}); {como}. {} O nome está no campo names.primary, e a tensão (em volts) e o operador, nas etiquetas do OSM (source_tags). É o que os colaboradores mapearam, não um cadastro oficial.{} © colaboradores do OpenStreetMap (ODbL)",
+        camadas[0].trim_start_matches(PREFIXO),
+        camada.o_que(),
+        arquivos.len(),
+        match camada {
+            energia::Camada::Linhas => "Cores pela maior tensão da linha.",
+            energia::Camada::Subestacoes => "Cores pelo tipo da subestação.",
+        },
+        if recorte.is_none() {
+            " Aparecem de 1:250.000 para perto; numa vista muito densa podem faltar algumas, porque o RustGIS lê até 60 mil feições do arquivo por vista."
+        } else {
+            ""
+        }
+    );
+    avisar(&texto);
+    Ok(json!({"layers": camadas, "files": arquivos.len(), "features": recorte, "clipped": recorte.is_some(), "report": texto}))
+}
+
 /// Os lugares do Overture ([`lugares`]): os pontos do tema de lugares, coloridos pelo grupo da
 /// categoria e visíveis só de perto. Com uma área, recortados por ela, com o nome; sem área, ou
 /// numa grande demais, lidos no lugar ([`do_overture`]).
@@ -3100,7 +3210,14 @@ fn lugares_na_area() -> Result<Value, String> {
         Ok(a) => a,
         Err(p) => return Ok(p),
     };
-    let p = NaArea { nome: lugares::CAMADA, arquivos: &arquivos, onde: None, colunas: &[(lugares::NOME, "Nome")] };
+    let p = NaArea {
+        nome: lugares::CAMADA,
+        arquivos: &arquivos,
+        onde: None,
+        colunas: &[(lugares::NOME, "Nome")],
+        colunas_no_lugar: false,
+        em_pontos: false,
+    };
     let Vindas { camadas, recorte, como } = match do_overture(&p, c, na_area, lugares::camadas(arquivos.len()))? {
         Ok(v) => v,
         Err(p) => return Ok(p),
@@ -3146,7 +3263,7 @@ fn enderecos_na_area() -> Result<Value, String> {
         Ok(a) => a,
         Err(p) => return Ok(p),
     };
-    let p = NaArea { nome: enderecos::CAMADA, arquivos: &arquivos, onde: None, colunas: &[] };
+    let p = NaArea { nome: enderecos::CAMADA, arquivos: &arquivos, onde: None, colunas: &[], colunas_no_lugar: false, em_pontos: false };
     let Vindas { camadas, recorte, como } = match do_overture(&p, c, na_area, enderecos::camadas(arquivos.len()))? {
         Ok(v) => v,
         Err(p) => return Ok(p),
@@ -3205,7 +3322,8 @@ fn do_overture(p: &NaArea, c: [f64; 4], na_area: bool, camadas: Vec<String>) -> 
             Ok(DoParquet::NoLugar(None)) => {}
         }
     }
-    Ok(camadas_do_overture(p.arquivos, camadas, p.nome)?.map(|camadas| {
+    let colunas = if p.colunas_no_lugar { p.colunas } else { &[] };
+    Ok(camadas_do_overture(p.arquivos, camadas, p.nome, colunas)?.map(|camadas| {
         pronta_no_lugar(p.nome);
         Vindas { camadas, recorte: None, como }
     }))
@@ -3282,12 +3400,20 @@ fn buscar_no_catalogo(na_copia: &mut bool, urls: &[String]) -> Result<Result<Vec
     })
 }
 
+/// O fim do nome provisório dos pontos das feições, antes do recorte.
+const PONTOS: &str = " (pontos)";
+
 /// O fim do nome provisório da camada que vai tomar o lugar de outra de mesmo nome.
 const NOVA: &str = " (nova)";
 
 /// Os `arquivos` do Overture abertos no lugar, um por camada das `camadas` (as que eles substituem
-/// são as da `familia`, o nome da camada sem a parte): as que estão no mapa, ou o `Err(pendente)` de dentro, enquanto abrem.
-fn camadas_do_overture(arquivos: &[String], camadas: Vec<String>, familia: &str) -> Result<Result<Vec<String>, Value>, String> {
+/// são as da `familia`, o nome da camada sem a parte), com as `colunas` de dentro de uma estrutura: as que estão no mapa, ou o `Err(pendente)` de dentro, enquanto abrem.
+fn camadas_do_overture(
+    arquivos: &[String],
+    camadas: Vec<String>,
+    familia: &str,
+    colunas: &[(&str, &str)],
+) -> Result<Result<Vec<String>, Value>, String> {
     // As que já são de um destes arquivos (de um clique anterior, ou da volta do RustGIS quando um
     // download chega) ficam, e só as que faltam são pedidas. As de outros arquivos (outra área, ou
     // outra versão) só saem depois que todas chegaram: na janela, o comando que fica à espera de um
@@ -3308,7 +3434,11 @@ fn camadas_do_overture(arquivos: &[String], camadas: Vec<String>, familia: &str)
         }
         let ocupado = daqui.iter().any(|(n, _)| n == nome);
         let provisorio = if ocupado { format!("{nome}{NOVA}") } else { nome.clone() };
-        let r = abrir_arquivo(json!({"url": url, "name": provisorio, "zoom": false}))?;
+        let mut pedido = json!({"url": url, "name": provisorio, "zoom": false});
+        if !colunas.is_empty() {
+            pedido["columns"] = colunas.iter().map(|(campo, _)| *campo).collect();
+        }
+        let r = abrir_arquivo(pedido)?;
         if estilo::esperando(&r) {
             baixando += 1;
         } else {
@@ -3751,6 +3881,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": lugares::CITACAO, "license": lugares::LICENCA}));
         } else if enderecos::eh_daqui(&n) {
             lista.push(json!({"layer": n, "source": enderecos::CITACAO, "license": enderecos::LICENCA}));
+        } else if energia::da_camada(&n).is_some() {
+            lista.push(json!({"layer": n, "source": energia::CITACAO, "license": energia::LICENCA}));
         } else if rodovias::eh_do_osm(&n) {
             lista.push(json!({"layer": n, "source": rodovias::CITACAO_OSM, "license": rodovias::LICENCA_OSM}));
         } else if crate::bdgex::eh_do_bdgex(&n) {

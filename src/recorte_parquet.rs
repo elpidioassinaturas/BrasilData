@@ -45,7 +45,7 @@ pub fn substituida(n: &str, nome: &str) -> bool {
     let repetida = |r: &str| r.strip_prefix(" (").and_then(|r| r.strip_suffix(')')).is_some_and(|d| d.parse::<u32>().is_ok());
     // O que vem depois da parte: "(parte 1)_Clip (2)" é do usuário.
     let r = r.strip_prefix(" (parte ").and_then(|r| r.split_once(')')).map_or(r, |(_, fim)| fim);
-    r.is_empty() || r == " (sem recorte)" || r == " (nova)" || repetida(r)
+    r.is_empty() || r == " (sem recorte)" || r == " (nova)" || r == " (pontos)" || repetida(r)
 }
 
 /// O que identifica um recorte: o retângulo da área e, da camada, as feições e a extensão. Em
@@ -116,7 +116,19 @@ mod testes {
         let nome = "BrasilData: Lugares (Overture Maps)";
         let s = |fim: &str| substituida(&format!("{nome}{fim}"), nome);
         assert!(
-            ["", " (2)", " (sem recorte)", " (nova)", " (parte 1)", " (parte 2) (nova)", " (parte 1 de 2: 1,2,3,4)"].into_iter().all(s)
+            [
+                "",
+                " (2)",
+                " (sem recorte)",
+                " (nova)",
+                " (parte 1)",
+                " (parte 2) (nova)",
+                " (parte 1 de 2: 1,2,3,4)",
+                " (pontos)",
+                " (parte 1 de 2: 1,2,3,4) (pontos)"
+            ]
+            .into_iter()
+            .all(s)
         );
         assert!(
             !["_Buffer", "_Clip", " (parte 1)_Buffer", " (parte 1)_Clip (2)", " de Viçosa", " (cópia)", " (2)_Export"].into_iter().any(s)

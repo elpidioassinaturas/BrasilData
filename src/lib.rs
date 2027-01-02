@@ -40,6 +40,7 @@ pub mod dist;
 pub mod emit;
 pub mod emit_l2b;
 pub mod enderecos;
+pub mod energia;
 pub mod era5;
 pub mod estilo;
 pub mod extensoes;

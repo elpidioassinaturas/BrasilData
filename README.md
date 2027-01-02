@@ -744,9 +744,13 @@ Fora da tabela, com a citação no comando **Fontes**:
   Microsoft, da Foursquare (Open Source Places) e de outros (CDLA Permissive 2.0). Coloridos pelo
   grupo da categoria; o nome ainda não vem, porque o RustGIS 0.10 deixa de fora as colunas de
   estrutura do GeoParquet. Por script: `plugin:brasildata/enderecos={"tipo": "lugares"}`. Nos
-  endereços, nos lugares e nas vias, o catálogo do Overture tem uma reserva, a cópia dele no S3,
-  para quando o servidor não atende. Os arquivos também têm, na Azure, só no desktop e num RustGIS
-  posterior ao 0.14.0;
+  endereços, nos lugares, nas vias e na energia, o catálogo do Overture tem uma reserva, a cópia
+  dele no S3, para quando o servidor não atende. Os arquivos também têm, na Azure, só no desktop e
+  num RustGIS posterior ao 0.14.0;
+- **Linhas de energia e subestações do OpenStreetMap:** © colaboradores do OpenStreetMap (ODbL), pelo
+  tema de infraestrutura do [Overture Maps](https://overturemaps.org). É a opção OpenStreetMap dos dois
+  comandos; o padrão é o IBGE. Por script: `plugin:brasildata/linhas-energia={"fonte": "osm"}` e
+  `plugin:brasildata/subestacoes={"fonte": "osm"}`;
 - **Radar NISAR:** NISAR Geocoded Polarimetric Covariance Product, versão 1, da NASA/JPL e da ISRO,
   pelo ASF DAAC (doi:10.5067/NIL2GCOV-V1). Banda L a 20 m, nas polarizações HH e HV, com a razão e
   a composição colorida. Pede o login Earthdata, como o Sentinel-1;
