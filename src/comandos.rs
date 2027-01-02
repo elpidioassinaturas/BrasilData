@@ -10906,33 +10906,53 @@ fn fbds_hidrografia(req: &Request) -> Result<Value, String> {
     };
     // Por que a reserva da IDE-Sisema entrou (o servidor da FBDS fora, ou o app web), quando entrou.
     let mut reserva: Option<String> = None;
+    // Primeiro os arquivos de todas as camadas, e só depois as mudanças no mapa. Nos apps, o comando
+    // roda de novo quando os downloads chegam, e acha as partes pelo nome.
+    let ha = nomes()?;
+    let (mut pedidos, mut esperando) = (0, false);
+    let mut prontas: Vec<(fbds::Camada, String, Vec<String>)> = Vec::new();
     for camada in camadas {
         if let Some(r) = [camada.nome(), camada.nome_pela_reserva()].iter().find_map(|n| ja_no_mapa(n, true).transpose()) {
             feitas.push(r?);
             continue;
         }
-        remover(&[&camada.nome(), &camada.nome_pela_reserva()])?;
-        let mut partes: Vec<String> = Vec::new();
-        if reserva.is_none() {
-            match partes_da_fbds(camada, &mapeados)? {
-                Ok(p) => partes = p,
-                Err(motivo) => reserva = Some(motivo),
+        // Com a FBDS fora, uma camada que já tinha chegado inteira dela ainda serve.
+        if reserva.is_some() {
+            let partes: Vec<String> = mapeados.iter().map(|(cd, ..)| fbds::parte(camada, cd)).collect();
+            if partes.iter().all(|p| ha.contains(p)) {
+                prontas.push((camada, camada.nome(), partes));
+                continue;
+            }
+        } else {
+            match partes_da_fbds(camada, &mapeados, &ha, &mut pedidos)? {
+                PartesDaFbds::Prontas(p) => prontas.push((camada, camada.nome(), p)),
+                PartesDaFbds::Baixando => esperando = true,
+                PartesDaFbds::Fora(motivo) => reserva = Some(motivo),
             }
         }
-        let nome = if let Some(motivo) = &reserva {
+        if let Some(motivo) = &reserva {
             match partes_da_ide_sisema(camada, c, &mapeados, motivo)? {
-                Some(p) => partes = p,
+                Some(p) => prontas.push((camada, camada.nome_pela_reserva(), p)),
+                // Uma camada por vez: no app web, as contagens de todas juntas passariam dos 8
+                // `host.fetch` que o RustGIS deixa pendentes numa chamada.
                 None => {
-                    avisar(
-                        "Hidrografia da FBDS: baixando da IDE-Sisema; quando as camadas aparecerem no mapa, clique de novo para recortá-las",
-                    );
-                    return Ok(json!({"pending": 1}));
+                    esperando = true;
+                    break;
                 }
             }
-            camada.nome_pela_reserva()
-        } else {
-            camada.nome()
-        };
+        }
+    }
+    if esperando {
+        let de = if reserva.is_some() { "da cópia da IDE-Sisema" } else { "da FBDS" };
+        avisar(&format!("Hidrografia da FBDS: baixando os arquivos {de}; as camadas vêm quando chegarem"));
+        return Ok(json!({"pending": 1}));
+    }
+    for (camada, nome, partes) in prontas {
+        remover(&[&camada.nome(), &camada.nome_pela_reserva()])?;
+        let da_reserva = fbds::pela_reserva(&nome);
+        // As partes que sobraram da outra fonte, ou de um clique que falhou, nesta área ou em outra.
+        let sobras = fbds::sobras(camada, &nomes()?, &partes);
+        remover(&sobras.iter().map(String::as_str).collect::<Vec<_>>())?;
         let curto = nome.trim_start_matches(PREFIXO).to_string();
         if partes.is_empty() {
             textos.push(format!("{curto}: nenhuma nos municípios da área"));
@@ -10953,7 +10973,7 @@ fn fbds_hidrografia(req: &Request) -> Result<Value, String> {
             continue;
         }
         pintar_fbds(camada, &nome);
-        let campos = if reserva.is_some() { camada.campos().to_lowercase() } else { camada.campos().to_string() };
+        let campos = if da_reserva { camada.campos().to_lowercase() } else { camada.campos().to_string() };
         textos.push(format!("{curto}: {}, com {campos}", feicoes(n)));
         feitas.push(json!({"layer": nome, "features": n}));
     }
@@ -10961,58 +10981,85 @@ fn fbds_hidrografia(req: &Request) -> Result<Value, String> {
         textos.push(format!("sem mapeamento da FBDS: {}", sem_mapa.join(", ")));
     }
     if let Some(motivo) = &reserva {
-        textos.push(format!("{motivo}: as camadas vieram da cópia da IDE-Sisema, só de Minas Gerais"));
+        textos.push(format!("{motivo}: as camadas com IDE-Sisema no nome vieram da cópia dela, só de Minas Gerais"));
     }
     let texto = format!("Hidrografia da FBDS (1:25.000): {}", textos.join("; "));
     avisar(&texto);
     Ok(json!({"layers": feitas, "unmapped": sem_mapa, "fallback": reserva.is_some(), "report": texto}))
 }
 
-/// As partes da camada `c` no servidor da FBDS, uma por município de `mapeados`, no mapa com o
-/// nome da camada e o código do município. `Err(motivo)` quando o servidor não serve (fora do ar, ou
-/// o app web, que ele recusa por não mandar o CORS): as partes que vieram saem do mapa, e o comando
-/// passa à reserva. Um município sem a camada (sem rio de margem dupla) fica de fora sem erro.
-fn partes_da_fbds(c: fbds::Camada, mapeados: &[(&str, &str, String)]) -> Result<Result<Vec<String>, String>, String> {
-    let nome = c.nome();
+/// Por que o app web usa a reserva.
+const SEM_CORS_NA_FBDS: &str = "o app web não lê o servidor da FBDS (sem CORS)";
+
+/// O que [`partes_da_fbds`] achou.
+enum PartesDaFbds {
+    /// As partes no mapa, uma por município que tem a camada.
+    Prontas(Vec<String>),
+    /// Faltam downloads: o comando roda de novo quando chegarem.
+    Baixando,
+    /// O servidor não serve, e por quê: o comando passa à reserva.
+    Fora(String),
+}
+
+/// O erro de quando outros comandos ocupam a fila de downloads do app.
+const FILA_OCUPADA: &str = "o RustGIS já espera outros downloads: clique de novo quando eles terminarem";
+
+/// As partes da camada `c` no servidor da FBDS, uma por município de `mapeados`: as que já estão no
+/// mapa (`ha`) servem, e as outras são pedidas, até a fila do app encher (`pedidos` conta as que o
+/// comando já tem nela). Um município sem a camada (sem rio de margem dupla) fica de fora sem erro.
+fn partes_da_fbds(c: fbds::Camada, mapeados: &[(&str, &str, String)], ha: &[String], pedidos: &mut usize) -> Result<PartesDaFbds, String> {
     let mut partes: Vec<String> = Vec::new();
+    let mut faltam = false;
     for (cd, uf, pasta) in mapeados {
-        let parte = format!("{nome} ({cd}, sem recorte)");
-        remover(&[&parte])?;
-        let falha = match host::run("layer.addUrl", json!({"url": fbds::url(uf, pasta, cd, c), "name": parte, "zoom": false})) {
-            Ok(r) if pendente(&r) => "o app web não lê o servidor da FBDS (sem CORS)".to_string(),
-            Ok(_) => {
-                partes.push(parte);
-                continue;
+        let parte = fbds::parte(c, cd);
+        if ha.contains(&parte) {
+            partes.push(parte);
+            continue;
+        }
+        if *pedidos >= crate::FILA_DO_APP {
+            faltam = true;
+            continue;
+        }
+        match host::run("layer.addUrl", json!({"url": fbds::url(uf, pasta, cd, c), "name": parte, "zoom": false})) {
+            Ok(r) if pendente(&r) => {
+                *pedidos += 1;
+                faltam = true;
             }
-            Err(e) if e.contains("404") || e.contains("Not Found") || e.contains("not found") => continue,
-            Err(e) if falha_passageira(&e) || e.contains("timeout") || e.contains("connect") || e.contains("error sending request") => {
+            Ok(_) => partes.push(parte),
+            Err(e) if fbds::sem_o_arquivo(&e) => {}
+            // As que faltam são pedidas quando as da fila chegarem.
+            Err(e) if crate::fila_cheia(&e) && *pedidos > 0 => {
+                *pedidos = crate::FILA_DO_APP;
+                faltam = true;
+            }
+            Err(e) if crate::fila_cheia(&e) => return Err(FILA_OCUPADA.into()),
+            Err(e) if crate::erro_do_app_web(&e) => return Ok(PartesDaFbds::Fora(SEM_CORS_NA_FBDS.into())),
+            Err(e) if crate::servidor_nao_atende(&e) => {
                 host::log(&format!("FBDS: {e}"));
-                "o servidor da FBDS (geo.fbds.org.br) não respondeu".to_string()
+                return Ok(PartesDaFbds::Fora(format!("o servidor da FBDS (geo.fbds.org.br) {}", crate::motivo_da_troca(&e))));
             }
             Err(e) => return Err(e),
-        };
-        let p: Vec<&str> = partes.iter().map(String::as_str).collect();
-        remover(&p)?;
-        return Ok(Err(falha));
+        }
     }
-    Ok(Ok(partes))
+    Ok(if faltam { PartesDaFbds::Baixando } else { PartesDaFbds::Prontas(partes) })
 }
 
 /// As partes da camada `c` da cópia da IDE-Sisema (só de MG, sem as APPs), no retângulo `area`:
-/// uma por camada do WFS. Uma parte que já está no mapa (de um clique anterior, no app web) é usada
-/// como está. `None` quando o app web ainda baixa alguma: o comando pede um novo clique.
+/// uma por camada do WFS. Uma parte que já está no mapa é usada como está: o nome leva o retângulo.
+/// `None` quando falta algum download: o comando roda de novo quando ele chegar.
 fn partes_da_ide_sisema(
     c: fbds::Camada,
     area: [f64; 4],
     mapeados: &[(&str, &str, String)],
     motivo: &str,
 ) -> Result<Option<Vec<String>>, String> {
+    let dica = if motivo == SEM_CORS_NA_FBDS { "use o app desktop" } else { "tente de novo daqui a pouco" };
     if !mapeados.iter().any(|(_, uf, _)| uf.eq_ignore_ascii_case("MG")) {
-        return Err(format!("{motivo}, e a cópia da IDE-Sisema só cobre Minas Gerais: tente de novo daqui a pouco"));
+        return Err(format!("{motivo}, e a cópia da IDE-Sisema só cobre Minas Gerais: {dica}"));
     }
     let camadas = fbds::camadas_do_sisema(c, area);
     if camadas.is_empty() {
-        return Err(format!("{motivo}, e a cópia da IDE-Sisema não tem as APPs: tente de novo daqui a pouco"));
+        return Err(format!("{motivo}, e a cópia da IDE-Sisema não tem as APPs: {dica}"));
     }
     // Só as camadas com feições no retângulo: um GeoJSON vazio não abre no RustGIS ("unsupported
     // file type"), e o retângulo de uma circunscrição pode cruzar o da área sem rio nele.
@@ -11030,13 +11077,18 @@ fn partes_da_ide_sisema(
         if n == 0 {
             continue;
         }
-        let parte = format!("{nome} ({}, sem recorte)", camada.trim_start_matches("IDE:"));
+        let [o, s, l, n] = area;
+        let parte = format!("{nome} ({}, {o:.4} {s:.4} {l:.4} {n:.4}, sem recorte)", camada.trim_start_matches("IDE:"));
         if feicoes_da_camada(&parte)?.is_none() {
-            let r = host::run("layer.addUrl", json!({"url": fbds::url_do_sisema(camada, area), "name": parte, "zoom": false}))
-                .map_err(|e| format!("a IDE-Sisema (geoserver.meioambiente.mg.gov.br) também falhou: {e}"))?;
-            if pendente(&r) {
-                esperando = true;
-                continue;
+            match host::run("layer.addUrl", json!({"url": fbds::url_do_sisema(camada, area), "name": parte, "zoom": false})) {
+                Ok(r) if pendente(&r) => {
+                    esperando = true;
+                    continue;
+                }
+                Ok(_) => {}
+                Err(e) if crate::fila_cheia(&e) && esperando => break,
+                Err(e) if crate::fila_cheia(&e) => return Err(FILA_OCUPADA.into()),
+                Err(e) => return Err(format!("a IDE-Sisema (geoserver.meioambiente.mg.gov.br) também falhou: {e}")),
             }
         }
         partes.push(parte);

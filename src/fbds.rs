@@ -16,8 +16,8 @@
 //! - **Cobertura:** os 26 estados e o DF, menos 101 municípios sem mapeamento (94 do Pampa, no
 //!   RS, 6 do Pantanal, em MS e MT, e Fernando de Noronha): o `fbds.csv`, de
 //!   `scripts/baixar_fbds.py`.
-//! - **App web:** o servidor não manda o cabeçalho CORS, e o navegador recusa os arquivos: só no app
-//!   desktop.
+//! - **App web:** o servidor não manda o cabeçalho CORS, e o navegador recusa os arquivos: lá,
+//!   só a reserva de MG.
 //! - **Licença:** os metadados da FBDS dizem "Restrições legais: irrestrito"; cite a FBDS.
 //! - **Reserva em MG:** a IDE-Sisema (Semad/MG) publica a mesma hidrografia da FBDS no WFS dela,
 //!   só de Minas Gerais e sem as APPs: os rios de margem simples numa camada por circunscrição
@@ -289,6 +289,25 @@ pub fn url(uf: &str, pasta: &str, codigo: &str, c: Camada) -> String {
     format!("{BASE}/{uf}/{}/{sub}/{uf}_{codigo}_{fim}.shp", codificar(pasta))
 }
 
+/// Se o erro de um pedido diz que o servidor não tem o arquivo: o município não tem a camada. Só o
+/// status 404 conta: um "host not found" é falha de rede, e o erro traz o endereço, e o código de um município pode ter "404" (o de Blumenau é 4202404).
+pub fn sem_o_arquivo(erro: &str) -> bool {
+    ["status: 404", "HTTP 404"].iter().any(|s| erro.contains(s))
+}
+
+/// O nome, no mapa, do arquivo da camada `c` do município `codigo`.
+pub fn parte(c: Camada, codigo: &str) -> String {
+    format!("{} ({codigo}, sem recorte)", c.nome())
+}
+
+/// As partes sem recorte da camada `c`, de qualquer das duas fontes, que estão no mapa (`nomes`) e
+/// não são das que o comando usa agora (`em_uso`).
+pub fn sobras(c: Camada, nomes: &[String], em_uso: &[String]) -> Vec<String> {
+    let inicios = [format!("{} (", c.nome()), format!("{} (", c.nome_pela_reserva())];
+    let sobra = |n: &&String| n.ends_with("sem recorte)") && inicios.iter().any(|i| n.starts_with(i)) && !em_uso.contains(n);
+    nomes.iter().filter(sobra).cloned().collect()
+}
+
 /// `t` pronto para um caminho de URL: o que não é letra, número, `_` ou `-` vai em `%XX`.
 fn codificar(t: &str) -> String {
     let mut s = String::new();
@@ -341,6 +360,28 @@ mod tests {
         assert!(camadas_do_sisema(Camada::App, vicosa).is_empty());
         assert_eq!(camadas_do_sisema(Camada::Nascentes, vicosa), ["IDE:ide_240903_mg_nascentes_fbds_pto"]);
         assert!(url_do_sisema("IDE:x", vicosa).ends_with("&bbox=-43.00000,-20.84000,-42.76000,-20.64000,EPSG:4326"));
+    }
+
+    #[test]
+    fn so_o_status_diz_que_falta_o_arquivo() {
+        let u = url("MG", "VICOSA", "3171303", Camada::Nascentes);
+        assert!(sem_o_arquivo(&format!("{u}: http status: 404")));
+        assert!(sem_o_arquivo(&format!("{u}: HTTP 404")));
+        let com_404 = url("SC", "BLUMENAU", "4202404", Camada::Nascentes);
+        assert!(com_404.contains("404"));
+        assert!(!sem_o_arquivo(&format!("{com_404}: http status: 503")));
+        assert!(!sem_o_arquivo(&format!("{com_404}: timeout")));
+        assert!(!sem_o_arquivo(&format!("{u}: host not found")));
+    }
+
+    #[test]
+    fn sobras_sao_as_partes_que_o_comando_nao_usa() {
+        let c = Camada::Massas;
+        let (usada, outra) = (parte(c, "3171303"), parte(c, "4202404"));
+        let da_reserva = format!("{} (ide_240904, -43 -21 -42 -20, sem recorte)", c.nome_pela_reserva());
+        let nomes =
+            [usada.clone(), outra.clone(), da_reserva.clone(), c.nome(), c.nome_pela_reserva(), parte(Camada::Nascentes, "4202404")];
+        assert_eq!(sobras(c, &nomes, &[usada]), [outra, da_reserva]);
     }
 
     #[test]
