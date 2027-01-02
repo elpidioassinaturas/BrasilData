@@ -456,10 +456,37 @@ pub const SOURCE_COOP: &str = "https://data.source.coop/";
 /// 30/12/2026), aberto e com CORS. Só ajuda quando a porta de entrada falha, e não o bucket.
 pub const SOURCE_COOP_S3: &str = "https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/";
 
+/// Os arquivos do Overture Maps na AWS, o endereço de sempre.
+pub const OVERTURE_AWS: &str = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/";
+
+/// Os mesmos arquivos na Azure, publicados pelo próprio Overture (nos 24 que cobrem o Brasil, o mesmo
+/// tamanho e os mesmos trechos do começo, do meio e do fim, conferidos em 31/12/2026). Sem CORS: não
+/// serve ao app web. Nem ao RustGIS até o 0.14.0 ([`RUSTGIS_DA_AZURE`]).
+pub const OVERTURE_AZURE: &str = "https://overturemapswestus2.blob.core.windows.net/release/";
+
+/// A última versão do RustGIS que não lê os arquivos grandes na Azure: pede o fim do arquivo, a Azure
+/// responde com ele inteiro, e o comando espera uns três minutos para falhar (corrigido em
+/// opengeos/RustGIS#6563, que saiu depois dela).
+const RUSTGIS_DA_AZURE: (u64, u64, u64) = (0, 14, 0);
+
+/// Se vale ir a `outro`, o outro endereço de um arquivo, depois do `erro` do primeiro: a Azure, só fora
+/// do app web e num `rustgis` (a versão dele) que a leia. Os demais servem a todos.
+pub fn vale_a_troca(outro: &str, erro: &str, rustgis: &str) -> bool {
+    // O app web diz o status assim; o desktop, "http status: 503".
+    let do_web = erro_do_app_web(erro) || erro.contains(": HTTP ");
+    !outro.starts_with(OVERTURE_AZURE) || (!do_web && versao::numeros(rustgis).is_some_and(|v| v > RUSTGIS_DA_AZURE))
+}
+
+/// Se uma camada da `fonte` é a do arquivo de `url`, que pode ter vindo do outro endereço dele.
+pub fn mesmo_arquivo(fonte: &str, url: &str) -> bool {
+    fonte == url || outro_endereco(url).is_some_and(|o| o == fonte)
+}
+
 /// O outro endereço do mesmo arquivo, para quando o servidor de `url` não atende.
 pub fn outro_endereco(url: &str) -> Option<String> {
     url.strip_prefix(SOURCE_COOP)
         .map(|arquivo| format!("{SOURCE_COOP_S3}{arquivo}"))
+        .or_else(|| url.strip_prefix(OVERTURE_AWS).map(|arquivo| format!("{OVERTURE_AZURE}{arquivo}")))
         .or_else(|| worldcover::endereco_na_esa(url))
         .or_else(|| glw::endereco_na_cgiar(url))
 }
@@ -789,6 +816,31 @@ mod tests {
             assert!(outro_endereco(&b.href).is_some(), "{}", b.href);
         }
         assert_eq!(outro_endereco(gba::LISTAGEM), None);
+    }
+
+    #[test]
+    fn os_arquivos_do_overture_tem_outro_endereco_num_rustgis_que_o_leia() {
+        let item = |href: &str| rodovias::arquivo_overture(&serde_json::json!({"assets": {"aws": {"href": href}}})).unwrap();
+        let caminho = "2026-12-16.0/theme=places/type=place/part-00004.zstd.parquet";
+        // O catálogo já deu os dois jeitos: `s3://` e `https://`.
+        for href in [format!("s3://overturemaps-us-west-2/release/{caminho}"), format!("{OVERTURE_AWS}{caminho}")] {
+            let outro = outro_endereco(&item(&href)).unwrap();
+            assert_eq!(outro, format!("{OVERTURE_AZURE}{caminho}"));
+            let erro = "https://x/a: http status: 503";
+            assert!(vale_a_troca(&outro, erro, "0.14.1") && vale_a_troca(&outro, erro, "0.15.0"));
+            // Uma versão que não diz o número fica sem a troca.
+            for antiga in ["0.14.0", "0.9.0", "", "0.15.0-beta.1"] {
+                assert!(!vale_a_troca(&outro, erro, antiga), "{antiga}");
+            }
+            for do_web in ["the browser couldn't reach it (...): Failed to fetch", "https://x/a: HTTP 503"] {
+                assert!(!vale_a_troca(&outro, do_web, "0.15.0"), "{do_web}");
+            }
+            assert!(mesmo_arquivo(&outro, &item(&href)) && mesmo_arquivo(&item(&href), &item(&href)));
+            assert!(!mesmo_arquivo(&outro.replace("2026-12", "2026-11"), &item(&href)));
+            assert!(!mesmo_arquivo(&outro.replace("00004", "00005"), &item(&href)));
+        }
+        assert_eq!(outro_endereco(&format!("{OVERTURE_AZURE}{caminho}")), None);
+        assert!(vale_a_troca(&outro_endereco(car::URL).unwrap(), "https://x/a: http status: 503", "0.10.0"));
     }
 
     #[test]
