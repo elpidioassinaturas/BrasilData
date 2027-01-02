@@ -18,6 +18,7 @@
 //! extensão (a do raster, e não a justa do contorno), o tipo (Float32) e a tabela de cores mudam; o
 //! plugin põe o estilo depois. Este módulo monta os pedidos; quem chama o RustGIS é o `comandos.rs`.
 
+use crate::grade::{MAX_VALORES_OPERACAO, texto_da_celula};
 use serde_json::{Value, json};
 
 /// A data do raster no `cube.reduce`, que quer uma por camada: a primeira.
@@ -161,6 +162,67 @@ pub fn mosaico_nao_saiu(erro: &str, na_grade: bool) -> String {
     )
 }
 
+/// Quantos valores o `cube.reduce` aceita no app web; no desktop são [`MAX_VALORES_OPERACAO`].
+const MAX_VALORES_NO_WEB: f64 = 8e6;
+/// Quantas células um raster pode ter no app web, com ou sem a extensão Imagens.
+const MAX_CELULAS_NO_WEB: f64 = 32e6;
+/// Quanto o retângulo da área pode passar do do contorno, que é o que a máscara menor recorta. Sem a
+/// folga, áreas que cabem seriam recusadas; com ela, uma área retangular nessa faixa (de 8 a 9,2
+/// milhões de células no app web) ainda falha depois de baixar.
+const FOLGA_DO_CONTORNO: f64 = 1.15;
+
+/// O tamanho de uma leitura em blocos, em células, mais ou menos.
+#[derive(Clone, Copy)]
+pub struct Tamanho {
+    /// Da grade do projeto, que pode ser maior que a área: cada bloco é posto nela inteira.
+    pub grade: f64,
+    /// Do retângulo da área.
+    pub area: f64,
+    /// A célula da grade, em metros.
+    pub celula: f64,
+    /// Quantos blocos a área toca.
+    pub blocos: usize,
+}
+
+/// Por que a leitura em blocos não cabe no RustGIS, perguntado antes de baixar os blocos: o RustGIS
+/// desfaz a volta que dá erro, e os blocos já baixados ficariam no mapa.
+///
+/// Sem a extensão Imagens, vários blocos se juntam na grade inteira; um só é recortado no retângulo
+/// do contorno e, no desktop, pode ir pelo GeoLibre (no app web, o GeoLibre
+/// não aceita uma camada feita no mesmo comando).
+///
+/// Args:
+///     t: o tamanho da leitura.
+///     imagens: se a extensão Imagens está ligada.
+///     geolibre: o que o `gp.geolibre` respondeu (`web` e `tools`), ou nulo se ele falhou.
+///
+/// Returns:
+///     A mensagem, ou `None` se cabe.
+pub fn nao_cabe(t: Tamanho, imagens: bool, geolibre: &Value) -> Option<String> {
+    let web = geolibre["web"] == true;
+    let milhoes = |n: f64| format!("{:.1} milhões", n / 1e6).replace('.', ",");
+    let celula = texto_da_celula(t.celula);
+    if web && t.grade > MAX_CELULAS_NO_WEB {
+        return Some(format!(
+            "use uma célula maior, ou uma área menor e refaça a grade (Grade do projeto): o app web aceita até {:.0} milhões de células, e a grade tem cerca de {}, com células de {celula}",
+            MAX_CELULAS_NO_WEB / 1e6,
+            milhoes(t.grade)
+        ));
+    }
+    let limite = if web { MAX_VALORES_NO_WEB } else { MAX_VALORES_OPERACAO };
+    let um_so = t.blocos == 1;
+    let (celulas, maximo) = if um_so { (t.area, limite * FOLGA_DO_CONTORNO) } else { (t.grade, limite) };
+    let pelo_geolibre = um_so && !web && geolibre["tools"].as_u64().is_some_and(|n| n > 0);
+    (!imagens && celulas > maximo && !pelo_geolibre).then(|| {
+        format!(
+            "ligue a extensão Imagens do RustGIS (Plugins › Extensões) e clique de novo, ou use uma célula maior, ou uma área menor e refaça a grade (Grade do projeto). Sem a Imagens, o limite é de {:.0} milhões de células, e {} tem cerca de {}, com células de {celula}",
+            limite / 1e6,
+            if um_so { "esta área" } else { "a grade" },
+            milhoes(celulas)
+        )
+    })
+}
+
 /// O aviso de que o recorte do GeoLibre demorou, se o raster tem muitas células.
 ///
 /// Args:
@@ -294,6 +356,49 @@ mod testes {
             assert!(tiles_na_janela(&[("t0".into(), a.clone()), ("t1".into(), x)], "área", |k| k.to_string()).is_none());
         }
         assert!(tiles_na_janela(&[], "área", |k| k.to_string()).is_none());
+    }
+
+    fn tamanho(grade: f64, area: f64, blocos: usize) -> Tamanho {
+        Tamanho { grade: grade * 1e6, area: area * 1e6, celula: 30.0, blocos }
+    }
+
+    #[test]
+    fn varios_blocos_contam_a_grade_inteira() {
+        let (web, desktop) = (json!({"web": true, "tools": 1063}), json!({"web": false, "tools": 1063}));
+        // Lagoa da Confusão (TO), 2 blocos e 18,7 milhões de células: só o app web recusa.
+        let e = nao_cabe(tamanho(18.7, 18.7, 2), false, &web).unwrap();
+        assert!(e.starts_with("ligue a extensão Imagens"), "{e}");
+        assert!(e.ends_with("8 milhões de células, e a grade tem cerca de 18,7 milhões, com células de 30 m"), "{e}");
+        assert_eq!(nao_cabe(tamanho(18.7, 18.7, 2), false, &desktop), None);
+        assert_eq!(nao_cabe(tamanho(18.7, 18.7, 2), true, &web), None);
+        assert_eq!(nao_cabe(tamanho(7.9, 7.9, 2), false, &web), None);
+        // Uma área menor na grade da anterior: os blocos ainda vão para a grade inteira.
+        assert!(nao_cabe(tamanho(18.7, 3.0, 2), false, &web).is_some());
+        // No desktop, a junção não tem o GeoLibre.
+        assert!(nao_cabe(tamanho(33.0, 33.0, 2), false, &desktop).is_some_and(|e| e.contains("32 milhões")));
+        // Sem a resposta do `gp.geolibre`, vale o limite do desktop.
+        assert_eq!(nao_cabe(tamanho(18.7, 18.7, 2), false, &Value::Null), None);
+    }
+
+    #[test]
+    fn um_bloco_so_conta_a_area_e_no_desktop_pode_ir_pelo_geolibre() {
+        let (web, desktop) = (json!({"web": true, "tools": 1063}), json!({"web": false, "tools": 1063}));
+        assert!(nao_cabe(tamanho(26.7, 26.7, 1), false, &web).is_some_and(|e| e.contains("esta área tem cerca de 26,7")));
+        assert_eq!(nao_cabe(tamanho(26.7, 3.0, 1), false, &web), None);
+        // O contorno pode caber quando o retângulo passa por pouco.
+        assert_eq!(nao_cabe(tamanho(8.5, 8.5, 1), false, &web), None);
+        assert_eq!(nao_cabe(tamanho(50.0, 50.0, 1), false, &desktop), None);
+        assert!(nao_cabe(tamanho(50.0, 50.0, 1), false, &json!({"web": false, "tools": 0})).is_some());
+    }
+
+    #[test]
+    fn no_app_web_a_imagens_nao_resolve_uma_grade_grande_demais() {
+        let web = json!({"web": true, "tools": 0});
+        for imagens in [false, true] {
+            let e = nao_cabe(tamanho(40.0, 3.0, 1), imagens, &web).unwrap();
+            assert!(e.starts_with("use uma célula maior") && !e.contains("Imagens"), "{e}");
+        }
+        assert_eq!(nao_cabe(tamanho(40.0, 40.0, 2), true, &json!({"web": false, "tools": 0})), None);
     }
 
     #[test]

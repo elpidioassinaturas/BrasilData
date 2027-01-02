@@ -11312,6 +11312,16 @@ fn ler_em_blocos(l: &LeituraEmBlocos, c: [f64; 4], g: &Grade) -> Result<Result<(
     let lat = (c[1] + c[3]) / 2.0;
     let a = &l.arquivo;
     let k = blocos::nivel(&l.blocos, a, g.celula, lat).ok_or(format!("a área é grande demais para {}: escolha uma área menor", l.dado))?;
+    let tamanho = recorte::Tamanho {
+        grade: grade::celulas_no_sistema(g.caixa, g.epsg, g.celula),
+        area: grade::celulas_no_sistema(c, g.epsg, g.celula),
+        celula: g.celula,
+        blocos: l.blocos.len(),
+    };
+    let geolibre = host::run("gp.geolibre", json!({})).unwrap_or_default();
+    if let Some(e) = recorte::nao_cabe(tamanho, !sem_imagens(), &geolibre) {
+        return Err(e);
+    }
     let sem_resposta = |e: String| {
         if falha_passageira(&e) || e.contains("timeout") || e.contains("403") {
             format!("{} não respondeu agora: tente de novo daqui a pouco ({e})", l.servidor)
@@ -11430,8 +11440,7 @@ fn agua_superficial(req: &Request) -> Result<Value, String> {
         }
     };
     host::log(&format!("água superficial 1.5: {erro}; tentando a 1.3 no Planetary Computer"));
-    let mut r = agua_da_versao(camada, gsw::Versao::Reserva, c, &g)
-        .map_err(|e| format!("{erro}. A reserva, a versão 1.3 no Planetary Computer, também não veio: {e}"))?;
+    let mut r = agua_da_versao(camada, gsw::Versao::Reserva, c, &g).map_err(|e| gsw::erro_das_duas(&erro, &e))?;
     tirar_sobras_da_agua(camada, gsw::Versao::Reserva, &r)?;
     // Clicado, o comando passa por aqui a cada volta: o aviso sai só na que dá a camada.
     if !pendente(&r) {
