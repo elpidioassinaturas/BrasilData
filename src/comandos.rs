@@ -3297,14 +3297,13 @@ fn camadas_do_overture(arquivos: &[String], camadas: Vec<String>, familia: &str)
         let fonte = camada_no_projeto(&nome)?.and_then(|l| l["source"].as_str().map(|s| s.split('?').next().unwrap_or(s).to_string()));
         daqui.push((nome, fonte));
     }
-    // O mesmo arquivo pode ter vindo do outro endereço dele ([`abrir_arquivo`]).
-    let mesmo = |fonte: &str, url: &str| fonte == url || crate::outro_endereco(url).is_some_and(|o| o == fonte);
     let do_arquivo = |daqui: &[(String, Option<String>)], url: &str| {
-        daqui.iter().find(|(_, f)| f.as_deref().is_some_and(|f| mesmo(f, url))).map(|(n, _)| n.clone())
+        daqui.iter().find(|(_, f)| f.as_deref().is_some_and(|f| crate::mesmo_arquivo(f, url))).map(|(n, _)| n.clone())
     };
     let mut baixando = 0;
     for (url, nome) in arquivos.iter().zip(&camadas) {
-        if do_arquivo(&daqui, url).is_some() {
+        if let Some(n) = do_arquivo(&daqui, url) {
+            reusar(&n);
             continue;
         }
         let ocupado = daqui.iter().any(|(n, _)| n == nome);
@@ -3321,8 +3320,11 @@ fn camadas_do_overture(arquivos: &[String], camadas: Vec<String>, familia: &str)
         avisar(&format!("{nome}: abrindo os arquivos do Overture Maps; a camada vem quando eles chegarem"));
         return Ok(Err(json!({"downloading": camadas[0], "parts": camadas.len()})));
     }
-    let velhas: Vec<&str> =
-        daqui.iter().filter(|(_, f)| !f.as_ref().is_some_and(|f| arquivos.iter().any(|a| mesmo(f, a)))).map(|(n, _)| n.as_str()).collect();
+    let velhas: Vec<&str> = daqui
+        .iter()
+        .filter(|(_, f)| !f.as_ref().is_some_and(|f| arquivos.iter().any(|a| crate::mesmo_arquivo(f, a))))
+        .map(|(n, _)| n.as_str())
+        .collect();
     remover(&velhas)?;
     // Os nomes por parte, na ordem dos arquivos: primeiro um provisório, porque uma camada que ficou
     // pode ter o nome que agora é de outra.

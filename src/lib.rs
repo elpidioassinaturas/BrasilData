@@ -471,7 +471,14 @@ const RUSTGIS_DA_AZURE: (u64, u64, u64) = (0, 14, 0);
 /// Se vale ir a `outro`, o outro endereço de um arquivo, depois do `erro` do primeiro: a Azure, só fora
 /// do app web e num `rustgis` (a versão dele) que a leia. Os demais servem a todos.
 pub fn vale_a_troca(outro: &str, erro: &str, rustgis: &str) -> bool {
-    !outro.starts_with(OVERTURE_AZURE) || (!erro_do_app_web(erro) && versao::numeros(rustgis).is_some_and(|v| v > RUSTGIS_DA_AZURE))
+    // O app web diz o status assim; o desktop, "http status: 503".
+    let do_web = erro_do_app_web(erro) || erro.contains(": HTTP ");
+    !outro.starts_with(OVERTURE_AZURE) || (!do_web && versao::numeros(rustgis).is_some_and(|v| v > RUSTGIS_DA_AZURE))
+}
+
+/// Se uma camada da `fonte` é a do arquivo de `url`, que pode ter vindo do outro endereço dele.
+pub fn mesmo_arquivo(fonte: &str, url: &str) -> bool {
+    fonte == url || outro_endereco(url).is_some_and(|o| o == fonte)
 }
 
 /// O outro endereço do mesmo arquivo, para quando o servidor de `url` não atende.
@@ -824,7 +831,12 @@ mod tests {
             for antiga in ["0.14.0", "0.9.0", "", "0.15.0-beta.1"] {
                 assert!(!vale_a_troca(&outro, erro, antiga), "{antiga}");
             }
-            assert!(!vale_a_troca(&outro, "the browser couldn't reach it (...): Failed to fetch", "0.15.0"));
+            for do_web in ["the browser couldn't reach it (...): Failed to fetch", "https://x/a: HTTP 503"] {
+                assert!(!vale_a_troca(&outro, do_web, "0.15.0"), "{do_web}");
+            }
+            assert!(mesmo_arquivo(&outro, &item(&href)) && mesmo_arquivo(&item(&href), &item(&href)));
+            assert!(!mesmo_arquivo(&outro.replace("2026-12", "2026-11"), &item(&href)));
+            assert!(!mesmo_arquivo(&outro.replace("00004", "00005"), &item(&href)));
         }
         assert_eq!(outro_endereco(&format!("{OVERTURE_AZURE}{caminho}")), None);
         assert!(vale_a_troca(&outro_endereco(car::URL).unwrap(), "https://x/a: http status: 503", "0.10.0"));
