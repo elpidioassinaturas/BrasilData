@@ -18,12 +18,18 @@ use crate::cog_global::Arquivo;
 /// Onde ficam os blocos.
 const BASE: &str = "https://data.source.coop/nlebovits/jrc-glofas";
 
-/// O lado do bloco, em graus.
+/// O lado do bloco no nome, em graus.
 const BLOCO: f64 = 10.0;
 
 /// O lado da célula do arquivo inteiro, em graus, e quantas visões reduzidas ele tem.
 const LADO: f64 = 1.0 / 1200.0;
 const PIRAMIDES: i32 = 5;
+
+/// O canto 0°, 0° do catálogo, em graus, e quantos graus do arquivo valem um grau do nome. Os blocos
+/// são contíguos, mas têm 11.999 células, e não 12.000: o S20_W50 começa em 50,0112° O e 19,9904° S
+/// (conferido nos 23 arquivos em 02/01/2027).
+const ORIGEM: (f64, f64) = (-0.015_415_5, 0.007_9);
+const ESCALA_DO_NOME: f64 = 11_999.0 / 12_000.0;
 
 /// Os tempos de retorno, em anos.
 pub const RETORNOS: [i64; 7] = [10, 20, 50, 75, 100, 200, 500];
@@ -97,18 +103,31 @@ fn url(lon: i32, lat: i32, id: u32, rp: i64) -> String {
     format!("{BASE}/depth-rp{rp}/{nome}/{nome}_RP{rp}_depth.tif")
 }
 
+/// O retângulo `c` nos graus dos nomes dos blocos, em que eles começam nos múltiplos de 10.
+fn nos_nomes(c: [f64; 4]) -> [f64; 4] {
+    let (x, y) = (|v: f64| (v - ORIGEM.0) / ESCALA_DO_NOME, |v: f64| (v - ORIGEM.1) / ESCALA_DO_NOME);
+    [x(c[0]), y(c[1]), x(c[2]), y(c[3])]
+}
+
+/// O retângulo que o arquivo cobre, do retângulo `b` nos graus dos nomes.
+fn no_arquivo(b: [f64; 4]) -> [f64; 4] {
+    let (x, y) = (|v: f64| v * ESCALA_DO_NOME + ORIGEM.0, |v: f64| v * ESCALA_DO_NOME + ORIGEM.1);
+    [x(b[0]), y(b[1]), x(b[2]), y(b[3])]
+}
+
 /// Quantos blocos de 10° o retângulo `c` toca.
 pub fn quantos_blocos(c: [f64; 4]) -> usize {
-    blocos::cantos(c, BLOCO).len()
+    blocos::cantos(nos_nomes(c), BLOCO).len()
 }
 
 /// Os blocos que existem e que a área `c` toca, no tempo de retorno `rp`.
 pub fn blocos(c: [f64; 4], rp: i64) -> Vec<Bloco> {
-    blocos::cantos(c, BLOCO)
+    blocos::cantos(nos_nomes(c), BLOCO)
         .into_iter()
         .filter_map(|(lon, lat, b)| {
             let (_, _, id) = NUMEROS.iter().find(|(x, y, _)| (*x, *y) == (lon, lat))?;
-            Some(Bloco { chave: rotulo(lon, lat), href: url(lon, lat, *id, rp), parte: blocos::parte(c, b)? })
+            let parte = blocos::parte(c, no_arquivo(b))?;
+            Some(Bloco { chave: rotulo(lon, lat), href: url(lon, lat, *id, rp), parte })
         })
         .collect()
 }
@@ -158,6 +177,34 @@ mod tests {
         // O mar a leste do Espírito Santo não tem bloco.
         assert!(blocos([-35.0, -25.0, -34.0, -24.0], 100).is_empty());
         assert_eq!(rotulo(-40, 0), "N0_W40");
+    }
+
+    #[test]
+    fn os_blocos_cobrem_o_que_os_arquivos_cobrem() {
+        // Os limites lidos dos arquivos (oeste, sul, leste, norte).
+        for (nome, lido) in [
+            ([-50.0, -20.0, -40.0, -10.0], [-50.0112489, -19.9904333, -40.0120822, -9.9912667]),
+            ([-60.0, -20.0, -50.0, -10.0], [-60.0104156, -19.9904333, -50.0112489, -9.9912667]),
+            ([-80.0, -50.0, -70.0, -40.0], [-80.008749, -49.9879333, -70.0095823, -39.9887667]),
+            ([-70.0, 0.0, -60.0, 10.0], [-70.0095823, 0.0079, -60.0104156, 10.0070667]),
+        ] {
+            let b = no_arquivo(nome);
+            assert!((0..4).all(|i| (b[i] - lido[i]).abs() < 2e-7), "{b:?} {lido:?}");
+        }
+    }
+
+    #[test]
+    fn a_area_na_borda_se_reparte_no_limite_dos_arquivos() {
+        // Belo Horizonte cruza os 20° S: as partes se encontram no limite dos arquivos, não no grau.
+        let bh = [-44.0633, -20.0595, -43.8572, -19.7764];
+        let b = blocos(bh, 100);
+        assert_eq!(b.iter().map(|b| b.chave.as_str()).collect::<Vec<_>>(), ["S10_W50", "S20_W50"]);
+        assert!((b[0].parte[1] + 19.9904333).abs() < 2e-7 && b[0].parte[1] == b[1].parte[3], "{b:?}");
+        assert_eq!((b[0].parte[3], b[1].parte[1]), (bh[3], bh[1]));
+        assert_eq!(quantos_blocos(bh), 2);
+        // Entre o limite do arquivo (50,0112° O) e os 50° O, o dado está no bloco do leste.
+        let faixa = blocos([-50.009, -15.2, -50.002, -15.1], 100);
+        assert_eq!(faixa.iter().map(|b| b.chave.as_str()).collect::<Vec<_>>(), ["S10_W50"]);
     }
 
     #[test]

@@ -11346,7 +11346,6 @@ fn ler_em_blocos(l: &LeituraEmBlocos, c: [f64; 4], g: &Grade) -> Result<Result<(
         if lendo >= crate::FILA_DO_APP {
             break;
         }
-        tirar_janela(&nome)?;
         let url = l.token.as_deref().map_or_else(|| b.href.clone(), |t| radar_pc::assinar(&b.href, t));
         let mut p = json!({"url": url, "name": nome, "bbox": a.janela(b.parte, k), "zoom": false});
         if k > 0 {
@@ -11364,6 +11363,10 @@ fn ler_em_blocos(l: &LeituraEmBlocos, c: [f64; 4], g: &Grade) -> Result<Result<(
             tirar_janela(&nome)?;
             return Err(sem_janela);
         }
+        // Uma janela velha que não cobre a parte (de outra área, ou de um clique que falhou) só sai
+        // depois que a nova chega: tirada antes do pedido, ela voltaria com a rodada desfeita, e a
+        // nova ficaria ao lado dela, com "(2)" no nome.
+        substituir(&[&nome], &nome, &r["layer"])?;
         lidas.push(nome);
     }
     if lendo > 0 {
