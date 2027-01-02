@@ -460,7 +460,8 @@ pub const OVERTURE_AWS: &str = "https://overturemaps-us-west-2.s3.us-west-2.amaz
 
 /// Os mesmos arquivos na Azure, publicados pelo próprio Overture (nos 24 que cobrem o Brasil, o mesmo
 /// tamanho e os mesmos trechos do começo, do meio e do fim, conferidos em 31/12/2026). Sem CORS: não
-/// serve ao app web. O catálogo que diz os arquivos fica em outro servidor, sem reserva.
+/// serve ao app web. E o RustGIS até o 0.14.0 não lê os maiores: pede o fim do arquivo, e a Azure
+/// responde com ele inteiro (corrigido em opengeos/RustGIS#6563).
 pub const OVERTURE_AZURE: &str = "https://overturemapswestus2.blob.core.windows.net/release/";
 
 /// Se o servidor de `url`, um outro endereço, recusa o app web (não manda o CORS).
