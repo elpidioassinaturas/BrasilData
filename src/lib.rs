@@ -51,6 +51,7 @@ pub mod forty;
 mod forty_grade;
 pub mod gaez;
 pub mod glw;
+pub mod glwd;
 pub mod grade;
 pub mod imerg;
 pub mod inde;

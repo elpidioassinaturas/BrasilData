@@ -44,7 +44,6 @@ use crate::gedtm;
 use crate::gem15;
 use crate::gfs;
 use crate::gfw;
-use crate::glw;
 use crate::grace;
 use crate::grade::{self, Escolha, GRADE, Grade};
 use crate::hybras;
@@ -88,6 +87,7 @@ use crate::worldcover;
 use crate::zee;
 use crate::zoom;
 use crate::{agro, blocos, consulta, contagem, datacommons, fbds, ghsl, glofas, gpw, gsw, inmet, modis, setores_tema};
+use crate::{glw, glwd};
 // A Chuva agora (PARDIG) fica em comandos/agora.rs.
 mod agora;
 mod hiper;
@@ -527,6 +527,7 @@ fn executar_comando(req: Request) -> Result<Value, String> {
         "gaez-aptidao" => gaez_aptidao(&req),
         "gaez-clima" => gaez_clima(&req),
         "glw-rebanhos" => rebanhos_do_glw(&req),
+        "glwd-areas-umidas" => areas_umidas_do_glwd(&req),
         "gaez-qualidade-solo" => gaez_qualidade_solo(&req),
         "zee-estado" => zee_do_estado(),
         "soilgrids-solo" => soilgrids_na_area(&req),
@@ -3855,6 +3856,8 @@ fn citacoes() -> Result<(Vec<Value>, String), String> {
             lista.push(json!({"layer": n, "source": gaez::CITACAO, "license": gaez::licenca(cmd)}));
         } else if glw::da_camada(&n).is_some() {
             lista.push(json!({"layer": n, "source": glw::CITACAO, "license": glw::LICENCA}));
+        } else if glwd::da_camada(&n).is_some() {
+            lista.push(json!({"layer": n, "source": glwd::CITACAO, "license": glwd::LICENCA}));
         } else if gedi::eh_do_gedi(&n) {
             lista.push(json!({"layer": n, "source": gedi::CITACAO, "license": gedi::LICENCA}));
         } else if dist::eh_do_dist(&n) {
@@ -14121,7 +14124,7 @@ fn onde_ficou(nativa: Option<f64>, lado: &str, k: i32, lido: f64, resampling: &s
 fn classes_do_gaez(raster: &str, classes: &[(u8, &str, &str)], c: [f64; 4], g: &Grade, nativa: Option<f64>, chave: String) -> String {
     let nome = gaez::nome_das_classes(raster);
     let estilo = (nome.as_str(), gaez::estilo_das_classes(&nome, classes), gaez::expressao_das_classes(classes));
-    // Na resolução do dado, o raster está em graus e em poucas células: elas vão como estão.
+    // Na resolução do dado, o raster está em graus: as células vão como estão, se não são demais.
     let (epsg, celula) = match nativa {
         Some(m) => (4326, m),
         None => (g.epsg, g.celula),
@@ -14425,6 +14428,60 @@ fn rebanhos_do_glw(req: &Request) -> Result<Value, String> {
         avisar(&a);
     }
     Ok(json!({"layer": l.saida, "species": e.valor(), "year": 2020, "native": nativa.is_some(), "level": k}))
+}
+
+/// O tipo de área úmida que mais ocupa em cada célula de 15″ do GLWD v2 ([`glwd`]), do recorte do Brasil:
+/// na resolução do dado quando a grade é mais fina, com os nomes das classes numa camada logo abaixo.
+fn areas_umidas_do_glwd(req: &Request) -> Result<Value, String> {
+    let q =
+        escolha(req.str("celulas"), "células", glwd::Celulas::ler, glwd::Celulas::Maioria, &glwd::Celulas::TODAS, glwd::Celulas::valor)?;
+    let (c, g) = area_e_grade(req)?;
+    let janela = |k: i32| q.janela_nome(k);
+    let l = LeituraGlobal {
+        arquivo: q.arquivo(),
+        janela: &janela,
+        saida: q.camada(),
+        divisor: 1.0,
+        soma: 0.0,
+        faixa: glwd::FAIXA,
+        classes: true,
+        dado: "o mapa de áreas úmidas do GLWD v2",
+        servidor: "o GitHub, onde ficam os arquivos das áreas úmidas,",
+        limpeza: None,
+    };
+    let (k, lido, resampling, nativa) = match ler_cog_da_fao(&l, c, &g, true)? {
+        Ok(r) => r,
+        Err(pendente) => return Ok(pendente),
+    };
+    // O máximo conta também o 0 (terra seca), que a máscara só esconde.
+    if faixa_do_raster(&l.saida).is_none_or(|(_, maximo)| maximo < glwd::FAIXA.0) {
+        remover(&[&l.saida])?;
+        return Err(match q {
+            glwd::Celulas::Maioria => {
+                "nenhuma célula da área tem mais de 50% de área úmida no GLWD v2: escolha Qualquer área úmida, ou uma área maior".into()
+            }
+            glwd::Celulas::Qualquer => "o GLWD v2 não tem área úmida nesta área (o arquivo só cobre o Brasil e arredores)".into(),
+        });
+    }
+    host::run("style.importQgis", json!({"layer": l.saida, "text": gaez::qml(&glwd::CLASSES)}))?;
+    let detalhe = classes_do_gaez(&l.saida, &glwd::CLASSES, c, &g, nativa, format!("Códigos: {}", glwd::chave()));
+    let onde = match nativa {
+        Some(_) => {
+            format!("em células de {}, em graus, fora da grade do projeto, que é mais fina ({})", glwd::celula_do_nivel(k), g.texto())
+        }
+        None => texto_da_leitura(k, lido, resampling, &g),
+    };
+    let texto = format!("{}: o tipo de área úmida que mais ocupa em cada célula, por volta de 1984 a 2020, {onde}; {detalhe}", l.saida);
+    avisar(&texto);
+    if k > 0 && nativa.is_some() {
+        avisar("Áreas úmidas (GLWD v2): a área é grande demais para todas as células do dado, e a camada tem uma em cada quatro ou menos");
+    }
+    if glwd::passa_do_arquivo(c) {
+        avisar(
+            "Áreas úmidas (GLWD v2): a área passa do recorte do Brasil (de 74,05° O a 28,75° O e de 34° S a 5,35° N); fora dele, sem cor quer dizer sem dado, e não sem área úmida",
+        );
+    }
+    Ok(json!({"layer": l.saida, "cells": q.valor(), "native": nativa.is_some(), "level": k, "report": texto.trim_start_matches(PREFIXO)}))
 }
 
 /// Uma qualidade do solo para a agricultura do GAEZ v5 a 1 km ([`gaez`]): a que mais limita, ou a
@@ -15092,6 +15149,14 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
         None if glw::da_camada(&principal).is_some() && em_graus(&principal).unwrap_or(true) => {
             format!("; células do dado: 5′ (cerca de {})", glw::LADO)
         }
+        None if glwd::da_camada(&principal).is_some() && em_graus(&principal).unwrap_or(true) => {
+            format!("; células do dado: {}", glwd::celula_do_nivel(glwd::nivel(c, g.as_ref().map_or(30.0, |g| g.celula))))
+        }
+        // Na grade do projeto, mas lido de uma visão reduzida (o Brasil inteiro).
+        None if glwd::da_camada(&principal).is_some() && g.as_ref().is_some_and(|g| glwd::nivel(c, g.celula) > 0) => {
+            let g = g.as_ref().map_or(0.0, |g| g.celula);
+            format!("; células de {}, lidas de uma visão de {}", grade::texto_da_celula(g), glwd::celula_do_nivel(glwd::nivel(c, g)))
+        }
         None => g.as_ref().map(|g| format!("; células de {}", grade::texto_da_celula(g.celula))).unwrap_or_default(),
     };
     let referencia = [
@@ -15193,7 +15258,7 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
     // As camadas das classes do MapBiomas e do GAEZ são do plugin, sem o prefixo: o nome delas é o
     // título das classes na legenda.
     let mut alheias = layout::camadas_alheias(&info);
-    alheias.retain(|n| !mapbiomas::eh_das_classes(n) && gaez::comando_da_camada(n).is_none());
+    alheias.retain(|n| !mapbiomas::eh_das_classes(n) && gaez::comando_da_camada(n).is_none() && glwd::da_camada(n).is_none());
     if !alheias.is_empty() {
         host::run("layer.visibility", json!({"layer": alheias, "visible": false}))?;
     }
@@ -15239,6 +15304,13 @@ fn layout_do_mapa(req: &Request) -> Result<Value, String> {
             visiveis.iter().filter(|v| !fora.contains(v)).map(|v| (v.clone(), json!(v.trim_start_matches(PREFIXO)))).collect();
         if sobra && !rotulos.is_empty() {
             let _ = host::run("layout.update", json!({"layout": nome, "element": id, "labels": rotulos}));
+        }
+        // Até 31 classes de nome comprido: em duas colunas e letra menor, elas cabem na caixa.
+        if glwd::da_camada(&principal).is_some() {
+            let _ = host::run("layout.update", json!({"layout": nome, "element": id, "columns": 2, "textSize": 7.5}));
+            // À parte: sem a camada das classes, o RustGIS recusa a chamada inteira.
+            let titulo = json!({gaez::nome_das_classes(&principal): "Tipo de área úmida"});
+            let _ = host::run("layout.update", json!({"layout": nome, "element": id, "labels": titulo}));
         }
     }
     // Sem legenda nem barra de cores (uma composição colorida), a caixa delas sai também.
@@ -15419,7 +15491,10 @@ fn poligonos_com_nomes(raster: &str, nome: &str, c: [f64; 4], epsg: u32, celula:
     let feito = (|| {
         let grossa = mapbiomas::celula_das_classes(c, celula);
         let origem = if grossa > celula {
-            host::run("raster.project", json!({"layer": raster, "crs": epsg, "cellSize": grossa, "resampling": "mode", "name": maiores}))?;
+            host::run(
+                "raster.project",
+                json!({"layer": raster, "crs": epsg, "cellSize": mapbiomas::celula_no_sistema(grossa, epsg), "resampling": "mode", "name": maiores}),
+            )?;
             maiores.as_str()
         } else {
             raster
