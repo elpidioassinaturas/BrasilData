@@ -136,7 +136,17 @@ CORES_OUTORGAS = ["Finalidade do uso", "Situação da outorga", "Vazão média",
 # Os temas do comando indicadores-data-commons (os mesmos de src/dialogos.rs, TEMAS_DATA_COMMONS).
 TEMAS_DATA_COMMONS = ["Autos de infração ambiental (IBAMA)", "Conectividade (Anatel)", "Prefeitos e vereadores eleitos em 2024 (TSE)", "Mortes violentas (SIM, Ipeadata)", "Religião e alfabetização (Censo 2022)", "Os cinco de uma vez"]
 # A janela dos temas do fontes.csv que têm uma (os outros não têm parâmetros).
+FONTES_ENERGIA = ["IBGE (BC250 2025)", "OpenStreetMap, pelo Overture Maps (mais completa)"]
+# A mesma janela nas linhas e nas subestações (src/energia.rs).
+JANELA_ENERGIA = {
+    "params": "{\"fonte\"?: \"ibge\" (padrão) | \"osm\"}",
+    "form": [
+        {"name": "fonte", "label": "Fonte", "kind": "choice", "required": True, "choices": FONTES_ENERGIA, "default": FONTES_ENERGIA[0], "help": "O IBGE, na escala 1:250.000, traz só as maiores. O OpenStreetMap traz muito mais, com a tensão e o operador, mas é o que os colaboradores mapearam, não um cadastro oficial."},
+    ],
+}
 JANELAS_DOS_TEMAS = {
+    "linhas-energia": JANELA_ENERGIA,
+    "subestacoes": JANELA_ENERGIA,
     "sgb-siagas": {
         "params": "{\"cor\"?: \"situacao\" (padrão) | \"ph\" | \"condutividade\" | \"vazao\" | \"profundidade\"}",
         "form": [

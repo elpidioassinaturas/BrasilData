@@ -100,6 +100,9 @@ pub const CAMADAS_DIST: [(&str, &str); 4] = [
 pub const TIPOS_ENDERECOS: [(&str, &str); 2] =
     [("Endereços do Censo 2022 (IBGE, CNEFE)", "enderecos"), ("Lugares: comércio, serviços e pontos de interesse (Overture)", "lugares")];
 
+/// As escolhas da fonte dos comandos `linhas-energia` e `subestacoes` e a `fonte` de cada uma.
+pub const FONTES_ENERGIA: [(&str, &str); 2] = [("IBGE (BC250 2025)", "ibge"), ("OpenStreetMap, pelo Overture Maps (mais completa)", "osm")];
+
 /// As escolhas da fonte do comando `prodes` e a `fonte` de cada uma.
 pub const FONTES_DESMATAMENTO: [(&str, &str); 2] =
     [("PRODES, do INPE (polígonos por bioma)", "prodes"), ("Global Forest Watch (perda de árvores a 30 m)", "gfw")];
@@ -743,6 +746,8 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("dist", "paleta", &PALETAS),
     ("prodes", "fonte", &FONTES_DESMATAMENTO),
     ("enderecos", "tipo", &TIPOS_ENDERECOS),
+    ("linhas-energia", "fonte", &FONTES_ENERGIA),
+    ("subestacoes", "fonte", &FONTES_ENERGIA),
     ("prodes", "bioma", &BIOMAS_PRODES),
     ("inpe-focos", "periodo", &PERIODOS_FOCOS),
     ("aneel-usinas", "tipo", &TIPOS_USINAS),
