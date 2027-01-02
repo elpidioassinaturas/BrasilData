@@ -270,8 +270,8 @@ fn abrir_arquivo(pedido: Value) -> Result<Value, String> {
     if !crate::servidor_nao_atende(&erro) {
         return Err(erro);
     }
-    // No app web, um servidor sem CORS só trocaria o erro por outro.
-    let Some(outro) = crate::outro_endereco(url).filter(|o| !(crate::sem_cors(o) && crate::erro_do_app_web(&erro))) else {
+    let rustgis = || host::call("host.info", json!({})).ok().and_then(|i| i["rustgis"].as_str().map(str::to_string)).unwrap_or_default();
+    let Some(outro) = crate::outro_endereco(url).filter(|o| crate::vale_a_troca(o, &erro, &rustgis())) else {
         return Err(erro);
     };
     let (de, para) = (crate::servidor(url), crate::servidor(&outro));

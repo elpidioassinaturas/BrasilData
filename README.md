@@ -745,8 +745,8 @@ Fora da tabela, com a citação no comando **Fontes**:
   grupo da categoria; o nome ainda não vem, porque o RustGIS 0.10 deixa de fora as colunas de
   estrutura do GeoParquet. Por script: `plugin:brasildata/enderecos={"tipo": "lugares"}`. Nos
   endereços, nos lugares e nas vias, o catálogo do Overture tem uma reserva, a cópia dele no S3,
-  para quando o servidor não atende. Os arquivos também têm, na Azure, só no desktop: os maiores
-  pedem um RustGIS posterior ao 0.14.0;
+  para quando o servidor não atende. Os arquivos também têm, na Azure, só no desktop e num RustGIS
+  posterior ao 0.14.0;
 - **Radar NISAR:** NISAR Geocoded Polarimetric Covariance Product, versão 1, da NASA/JPL e da ISRO,
   pelo ASF DAAC (doi:10.5067/NIL2GCOV-V1). Banda L a 20 m, nas polarizações HH e HV, com a razão e
   a composição colorida. Pede o login Earthdata, como o Sentinel-1;
