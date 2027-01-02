@@ -148,9 +148,20 @@ pub fn da_camada(nome: &str) -> Option<i64> {
     n.parse().ok().filter(|r| RETORNOS.contains(r))
 }
 
+/// O começo do nome das janelas do tempo de retorno `rp`.
+fn janelas(rp: i64) -> String {
+    format!("{PREFIXO}GloFAS {rp} anos ")
+}
+
 /// O nome da janela do bloco `b` no nível `k`.
 pub fn janela_nome(rp: i64, b: &Bloco, k: i32) -> String {
-    format!("{PREFIXO}GloFAS {rp} anos {} nível {k} (janela)", b.chave)
+    format!("{}{} nível {k} (janela)", janelas(rp), b.chave)
+}
+
+/// Das camadas `no_mapa`, as janelas do tempo de retorno `rp` que um clique que falhou deixou, também
+/// as repetidas ("… (janela) (2)").
+pub fn sobras(rp: i64, no_mapa: &[String]) -> Vec<String> {
+    no_mapa.iter().filter(|n| n.strip_prefix(&janelas(rp)).is_some_and(|f| f.contains("(janela)"))).cloned().collect()
 }
 
 pub fn citacao(rp: i64) -> String {
@@ -205,6 +216,17 @@ mod tests {
         // Entre o limite do arquivo (50,0112° O) e os 50° O, o dado está no bloco do leste.
         let faixa = blocos([-50.009, -15.2, -50.002, -15.1], 100);
         assert_eq!(faixa.iter().map(|b| b.chave.as_str()).collect::<Vec<_>>(), ["S10_W50"]);
+    }
+
+    #[test]
+    fn as_janelas_que_sobram() {
+        let b = &blocos(VICOSA, 100)[0];
+        let (uma, outra) = (janela_nome(100, b, 0), janela_nome(10, b, 0));
+        let repetida = format!("{uma} (2)");
+        let mapa = [camada(100), uma.clone(), repetida.clone(), outra.clone(), "GloFAS 100 anos (janela)".into()];
+        assert_eq!(sobras(100, &mapa), [uma, repetida]);
+        assert_eq!(sobras(10, &mapa), [outra]);
+        assert!(sobras(50, &mapa).is_empty());
     }
 
     #[test]

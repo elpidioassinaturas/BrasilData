@@ -11364,8 +11364,8 @@ fn ler_em_blocos(l: &LeituraEmBlocos, c: [f64; 4], g: &Grade) -> Result<Result<(
             return Err(sem_janela);
         }
         // Uma janela velha que não cobre a parte (de outra área, ou de um clique que falhou) só sai
-        // depois que a nova chega: tirada antes do pedido, ela voltaria com a rodada desfeita, e a
-        // nova ficaria ao lado dela, com "(2)" no nome.
+        // depois que a nova chega: tirada antes do pedido, ela voltaria com a rodada desfeita. A nova
+        // entra ao lado dela, com "(2)" no nome, e aqui fica com o nome da velha.
         substituir(&[&nome], &nome, &r["layer"])?;
         lidas.push(nome);
     }
@@ -11572,6 +11572,9 @@ fn inundacao_glofas(req: &Request) -> Result<Value, String> {
         Ok(r) => r,
         Err(pendente) => return Ok(pendente),
     };
+    // As repetidas de um clique que falhou: o `ler_em_blocos` só tira as de nome exato.
+    let sobras = glofas::sobras(rp, &nomes()?);
+    remover(&sobras.iter().map(String::as_str).collect::<Vec<_>>())?;
     cores_na_escala(&l.saida, glofas::RAMPA, "Blues", glofas::ESCALA)?;
     let media = media_na_area(&l.saida, "m");
     let texto = format!(
