@@ -94,6 +94,8 @@ pub fn comando_da_camada(nome: &str, fonte: &str) -> Option<&'static str> {
         id
     } else if crate::glw::da_camada(nome).is_some() {
         "glw-rebanhos"
+    } else if crate::glwd::da_camada(nome).is_some() {
+        "glwd-areas-umidas"
     } else if gedi::eh_do_gedi(nome) {
         gedi::Variavel::TODAS.into_iter().find(|v| v.camada() == nome)?.comando()
     } else if dist::eh_do_dist(nome) {
@@ -272,6 +274,7 @@ mod tests {
             (irrigacao::CAMADA, "irrigacao-gmia"),
             ("BrasilData: Bovinos por km² em 2020 (GLW4, FAO)", "glw-rebanhos"),
             ("BrasilData: Cobertura da terra 2021 (ESA WorldCover, 10 m)", "worldcover"),
+            ("BrasilData: Áreas úmidas, mais de 50% da célula (GLWD v2)", "glwd-areas-umidas"),
         ];
         for (nome, id) in casos {
             assert_eq!(comando_da_camada(nome, ""), Some(id), "{nome}");

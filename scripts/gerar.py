@@ -235,6 +235,7 @@ MANEJOS_GAEZ = ["Sequeiro, insumo alto", "Sequeiro, insumo baixo", "Irrigado, in
 PERIODOS_GAEZ = ["2001 a 2020 (1 km)", "1981 a 2000 (1 km)", "2021 a 2040 (futuro, 9 km)", "2041 a 2060 (futuro, 9 km)", "2061 a 2080 (futuro, 9 km)", "2081 a 2100 (futuro, 9 km)"]
 CENARIOS_GAEZ = ["SSP3-7.0 (intermediário alto)", "SSP1-2.6 (emissões baixas)", "SSP5-8.5 (emissões muito altas)"]
 INDICADORES_GAEZ = ["Clima de Köppen-Geiger", "Período de crescimento (dias)", "Chuva / evapotranspiração potencial (P/PET, %)", "Temperatura média anual (°C)", "Chuva anual (mm)", "Dias com mínima abaixo de 0 °C"]
+CELULAS_GLWD = ["Mais de 50% de área úmida", "Qualquer área úmida"]
 ESPECIES_GLW = ["Bovinos", "Búfalos", "Suínos", "Galinhas", "Caprinos", "Ovinos"]
 PERIODOS_CLIMA_GAEZ = ["2001 a 2020", "1981 a 2000"]
 QUALIDADES_GAEZ = ["A que mais limita", "Disponibilidade de nutrientes", "Retenção de nutrientes", "Condições de enraizamento", "Oxigênio para as raízes", "Sais e sódio", "Calcário e gesso", "Trabalhabilidade"]
@@ -2070,6 +2071,20 @@ EM_MENUS = [
             "params": "{\"ano\"?: de 1985 a 2025 (padrão: o do painel, ou 2025)}",
             "form": [
                 {"name": "ano", "label": "Ano", "kind": "number", "required": True, "default": 2025, "help": "O ano do mapa, de 1985 a 2025."},
+            ],
+        },
+    ),
+    (
+        "Água",
+        "Recursos hídricos",
+        {
+            "id": "glwd-areas-umidas",
+            "label": "Áreas úmidas (GLWD v2)",
+            "help": "Onde há área úmida e de que tipo, em células de 15″ (cerca de 500 m), do Global Lakes and Wetlands Database v2 (GLWD v2): lagos, reservatórios, grandes rios, várzeas, brejos, turfeiras, manguezais, deltas e arrozais, em 33 tipos, por volta de 1984 a 2020 (um mapa só, sem série por ano). Cada célula leva o tipo que mais ocupa nela. Serve para bacias, regiões e estados, e não para uma propriedade. Só a área, lida do recorte do Brasil feito pelo BrasilData e recortada pelo contorno; numa grade mais fina que 500 m, fica na resolução do dado, fora da grade do projeto. Sem login. Só no app desktop e no rustgis-cli.",
+            "icon": "raster_layer",
+            "params": "{\"celulas\"?: \"mais-de-50\" (padrão) | \"qualquer\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+            "form": [
+                {"name": "celulas", "label": "Células com cor", "kind": "choice", "required": True, "choices": CELULAS_GLWD, "default": CELULAS_GLWD[0], "help": "Mais de 50%: onde a área úmida predomina. Qualquer: também as células com só um pedaço pequeno dela, como as dos riachos; mostra onde há área úmida, e não quanta."},
             ],
         },
     ),

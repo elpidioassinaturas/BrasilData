@@ -511,6 +511,11 @@ pub fn celula_das_classes(c: [f64; 4], celula: f64) -> f64 {
     if n <= MAX_CELULAS_CLASSES { celula } else { celula * (n / MAX_CELULAS_CLASSES).sqrt().ceil() }
 }
 
+/// O lado de uma célula de `metros` na unidade do sistema `epsg`: graus no WGS 84, metros nos outros.
+pub fn celula_no_sistema(metros: f64, epsg: u32) -> f64 {
+    if epsg == 4326 { metros / 111_320.0 } else { metros }
+}
+
 /// O estilo do raster recortado, no QML que o `style.importQgis` lê: cada código com a cor e o nome
 /// da legenda oficial. O `raster.process` leva junto a tabela de cores do arquivo, mas o recorte do
 /// GeoLibre (o caminho sem a extensão Imagens do RustGIS 0.7.0) a perde: com este estilo, os dois
@@ -826,6 +831,11 @@ mod tests {
         assert_eq!(z, 150.0);
         assert_eq!(nome_das_classes(2024), "Uso e cobertura da terra em 2024 (MapBiomas)");
         assert!(eh_das_classes(&nome_das_classes(2019)));
+        // Minas Gerais nas células de 15″ do GLWD passa do limite: a célula maior vai em graus.
+        let grossa = celula_das_classes([-51.05, -22.93, -39.85, -14.23], 440.0);
+        assert!(grossa > 440.0);
+        assert!((celula_no_sistema(grossa, 4326) * 111_320.0 - grossa).abs() < 1e-6 && celula_no_sistema(grossa, 4326) < 0.01);
+        assert_eq!(celula_no_sistema(grossa, 10857), grossa);
         assert!(!eh_das_classes("Uso e cobertura da terra em 2024 (outra fonte)"));
         assert!(!eh_das_classes("BrasilData: Uso e cobertura 2024 (MapBiomas)"));
     }

@@ -328,6 +328,9 @@ pub const ESPECIES_GLW: [(&str, &str); 6] = [
     ("Ovinos", "ovinos"),
 ];
 
+/// As escolhas das células do GLWD v2 e as `celulas` de cada uma.
+pub const CELULAS_GLWD: [(&str, &str); 2] = [("Mais de 50% de área úmida", "mais-de-50"), ("Qualquer área úmida", "qualquer")];
+
 /// As escolhas do período do clima agrícola do GAEZ e o `periodo` de cada uma.
 pub const PERIODOS_CLIMA_GAEZ: [(&str, &str); 2] = [("2001 a 2020", "2001-2020"), ("1981 a 2000", "1981-2000")];
 
@@ -776,6 +779,7 @@ const TROCAS: &[(&str, &str, Escolhas)] = &[
     ("gaez-clima", "indicador", &INDICADORES_GAEZ),
     ("gaez-clima", "periodo", &PERIODOS_CLIMA_GAEZ),
     ("glw-rebanhos", "especie", &ESPECIES_GLW),
+    ("glwd-areas-umidas", "celulas", &CELULAS_GLWD),
     ("gaez-qualidade-solo", "qualidade", &QUALIDADES_GAEZ),
     ("gaez-qualidade-solo", "insumo", &INSUMOS_GAEZ),
     ("olm-solo", "propriedade", &PROPRIEDADES_OLM),
@@ -1030,6 +1034,7 @@ mod tests {
         );
         assert_eq!(norm("layout", json!({"perfil": "Folha A3", "estilo": "Pôster"})), json!({"perfil": "a3", "estilo": "poster"}));
         assert_eq!(norm("glw-rebanhos", json!({"especie": "Suínos"})), json!({"especie": "suinos"}));
+        assert_eq!(norm("glwd-areas-umidas", json!({"celulas": "Qualquer área úmida"})), json!({"celulas": "qualquer"}));
         assert_eq!(norm("layout", json!({"perfil": "a2"})), json!({"perfil": "a2"}));
         assert_eq!(norm("layout", json!({"orientacao": "Paisagem (deitada)"})), json!({"orientacao": "paisagem"}));
         assert_eq!(norm("dist", json!({"paleta": "A oficial da OPERA", "data": ""})), json!({"paleta": "oficial"}));

@@ -3727,6 +3727,27 @@
       ]
     },
     {
+      "id": "glwd-areas-umidas",
+      "label": "Áreas úmidas (GLWD v2)",
+      "help": "Onde há área úmida e de que tipo, em células de 15″ (cerca de 500 m), do Global Lakes and Wetlands Database v2 (GLWD v2): lagos, reservatórios, grandes rios, várzeas, brejos, turfeiras, manguezais, deltas e arrozais, em 33 tipos, por volta de 1984 a 2020 (um mapa só, sem série por ano). Cada célula leva o tipo que mais ocupa nela. Serve para bacias, regiões e estados, e não para uma propriedade. Só a área, lida do recorte do Brasil feito pelo BrasilData e recortada pelo contorno; numa grade mais fina que 500 m, fica na resolução do dado, fora da grade do projeto. Sem login. Só no app desktop e no rustgis-cli. Período: por volta de 1984 a 2020 (um mapa só). Resolução ou escala: 15″ (cerca de 500 m), na resolução do dado; posto na grade do projeto só quando as células dela têm uns 300 m ou mais; o Brasil inteiro, de uma visão de 30″ (cerca de 900 m), com uma célula em cada quatro. Unidades: classe (de 1 a 33). Licença: CC BY 4.0. Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/glwd-areas-umidas.md",
+      "icon": "raster_layer",
+      "params": "{\"celulas\"?: \"mais-de-50\" (padrão) | \"qualquer\", \"celula\"?: sem grade, o tamanho das células da grade que ela cria, em metros (padrão 30)}",
+      "form": [
+        {
+          "name": "celulas",
+          "label": "Células com cor",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Mais de 50% de área úmida",
+            "Qualquer área úmida"
+          ],
+          "default": "Mais de 50% de área úmida",
+          "help": "Mais de 50%: onde a área úmida predomina. Qualquer: também as células com só um pedaço pequeno dela, como as dos riachos; mostra onde há área úmida, e não quanta."
+        }
+      ]
+    },
+    {
       "id": "irrigacao-gmia",
       "label": "Área equipada para irrigação (GMIA v5, FAO)",
       "help": "A porcentagem de cada célula de 5′ (cerca de 9 km) equipada para irrigação, por volta de 2005, do Global Map of Irrigation Areas versão 5 (FAO e Universidade de Bonn). Só a área, lida do arquivo mundial da FAO e recortada pelo contorno, na resolução do dado (fora da grade do projeto); numa grade de células de uns 6 km ou mais, posta nela; a escala de cores vai de 0 ao máximo na área. Para a área irrigada por município, há o Censo Agropecuário 2017 (Agricultura). Precisa de um RustGIS depois da 0.5.0 (leitura da janela da área). Período: por volta de 2005. Resolução ou escala: 5′ (cerca de 9 km), na resolução do dado; posto na grade do projeto só quando as células dela têm uns 6 km ou mais. Unidades: % da área da célula. Licença: CC BY 4.0 (FAO). Ficha completa e mapa exemplo: https://github.com/elpidioassinaturas/BrasilData/blob/main/docs/camadas/irrigacao-gmia.md",
@@ -5793,6 +5814,7 @@
               "agua-superficial",
               "inundacao-glofas",
               "mapbiomas-irrigacao",
+              "glwd-areas-umidas",
               "irrigacao-gmia",
               "mapbiomas-agua",
               "grace-seca"

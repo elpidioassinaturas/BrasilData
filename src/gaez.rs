@@ -697,12 +697,12 @@ pub fn nome_das_classes(raster: &str) -> String {
     raster.trim_start_matches(PREFIXO).to_string()
 }
 
-/// Os rasters de classes do GAEZ que têm a camada das classes no mapa: a legenda do layout mostra
+/// Os rasters de classes do GAEZ e do GLWD ([`crate::glwd`]) que têm a camada das classes no mapa: a legenda do layout mostra
 /// a camada das classes, com os nomes, e não os códigos do raster.
 pub fn rasters_com_classes(nomes: &[String]) -> Vec<String> {
     nomes
         .iter()
-        .filter(|n| !n.starts_with(PREFIXO) && comando_da_camada(n).is_some())
+        .filter(|n| !n.starts_with(PREFIXO) && (comando_da_camada(n).is_some() || crate::glwd::da_camada(n).is_some()))
         .map(|n| format!("{PREFIXO}{n}"))
         .filter(|r| nomes.contains(r))
         .collect()
@@ -855,6 +855,8 @@ mod tests {
         assert_eq!(comando_da_camada(&classes), Some("gaez-clima"));
         assert_eq!(rasters_com_classes(&[raster.clone(), classes.clone(), "Outra".into()]), vec![raster.clone()]);
         assert!(rasters_com_classes(&[classes]).is_empty());
+        let umidas = crate::glwd::Celulas::Maioria.camada();
+        assert_eq!(rasters_com_classes(&[umidas.clone(), nome_das_classes(&umidas)]), vec![umidas]);
         let e = expressao_das_classes(&CLASSES_KOPPEN);
         assert!(e.starts_with("CASE WHEN VALUE = 1 THEN 'Af: tropical úmido'") && e.ends_with(" ELSE '' END"));
         let s: Value = serde_json::from_str(&estilo_das_classes("x", &CLASSES_APTIDAO)).unwrap();

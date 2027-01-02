@@ -2,7 +2,7 @@
 
 <!-- Gerado por scripts/gerar.py a partir do fontes.csv e do fichas.csv; não edite à mão. -->
 
-A ficha de cada uma das 239 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
+A ficha de cada uma das 240 camadas que os botões da aba BrasilData trazem: o que é, a fonte, o período, a resolução, as unidades, a legenda, a licença, a citação, os cuidados de uso, se funciona no app web, e um mapa exemplo feito com o plugin (o botão Layout). Os mapas exemplo são de Viçosa (MG), ou da Zona da Mata mineira para os produtos de baixa resolução; os temas que não existem lá vêm de outro município, dito em cada ficha. Os mapas saem do `scripts/mapas_exemplo.py`.
 
 ## Território
 
@@ -212,6 +212,7 @@ A ficha de cada uma das 239 camadas que os botões da aba BrasilData trazem: o q
 | [Água superficial 1984–2024 (JRC)](agua-superficial.md) | Água › Recursos hídricos | Onde houve água em 41 anos de imagens do Landsat, a 30 m (Global Surface Water do JRC): a ocorrência, a recorrência, os meses com água em 2024, a mudança da ocorrência entre 1984–1999 e 2000–2024 ou as transições entre água permanente, sazonal, nova e perdida. |
 | [Inundação por tempo de retorno (GloFAS, JRC)](inundacao-glofas.md) | Água › Recursos hídricos | A profundidade da água numa cheia de 10, 20, 50, 75, 100, 200 ou 500 anos de tempo de retorno, dos mapas globais de perigo de inundação dos rios do JRC (CEMS-GloFAS). |
 | [Sistemas de irrigação (MapBiomas)](mapbiomas-irrigacao.md) | Água › Recursos hídricos | Os sistemas de irrigação mapeados pelo MapBiomas: pivô central, inundação (arroz) e outros sistemas. |
+| [Áreas úmidas (GLWD v2)](glwd-areas-umidas.md) | Água › Recursos hídricos | Os lagos, os rios e as áreas úmidas do Brasil em 33 tipos, do Global Lakes and Wetlands Database v2 (GLWD v2): o tipo que mais ocupa em cada célula de cerca de 500 m. |
 | [Área equipada para irrigação (GMIA v5, FAO)](irrigacao-gmia.md) | Água › Recursos hídricos | A porcentagem de cada célula equipada para irrigação, do Global Map of Irrigation Areas versão 5 (FAO e Universidade de Bonn). |
 | [Vazão nas estações (ANA)](vazao-estacoes.md) | Água › Vazão e nível | A vazão e o nível dos rios medidos agora nas estações telemétricas da ANA, comparados com as estatísticas da série de cada estação. |
 | [Vazão de referência dos rios (UFRGS)](vazao-referencia.md) | Água › Vazão e nível | A vazão de referência de cada trecho de rio do Brasil, a Q95 (a superada em 95% do tempo) e a média de longo termo, estimadas por modelos de aprendizado de máquina do IPH/UFRGS a partir das estações fluviométricas e das características das bacias. |
